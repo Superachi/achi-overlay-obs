@@ -3,6 +3,7 @@
 ## Working style
 
 - Work in small iterations that a human can follow.
+- Spec first: write a spec in `docs/ai-specs/` and get it agreed before implementing.
 - Keep files small, ideally under 200 lines.
 
 ## Code style
