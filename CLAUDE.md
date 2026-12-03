@@ -5,6 +5,10 @@
 - Work in small iterations that a human can follow.
 - Keep files small, ideally under 200 lines.
 
+## Code style
+
+- When writing code, check `docs/code-style/` for a relevant doc and follow it.
+
 ## Godot
 
 - Refer to the official Godot docs: https://docs.godotengine.org/en/stable/
