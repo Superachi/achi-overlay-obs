@@ -5,7 +5,7 @@ Status: all 6 iterations done.
 ## Shape
 
 ```
-Twitch ──> AnonymousIrcChatSource ──(IChatSource event)──> ChatOverlay ──> ChatMessageVisual
+Twitch ──> AnonymousIrcChatSource ──(IChatSource event)──> ChatWidget ──> ChatMessageVisual
 ```
 
 | Piece                    | Kind      | Job                                  |
@@ -14,7 +14,7 @@ Twitch ──> AnonymousIrcChatSource ──(IChatSource event)──> ChatOverl
 | `IChatSource`            | interface | Contract any chat reader follows     |
 | `AnonymousIrcChatSource` | Node      | Implements it using anonymous IRC    |
 | `IrcMessageParser`       | class     | Raw IRC line to `ChatMessage`        |
-| `ChatOverlay`            | Node2D    | Listens to source, creates visuals   |
+| `ChatWidget`             | Control   | Listens to source, creates visuals   |
 
 ## Interface
 

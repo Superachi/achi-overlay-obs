@@ -1,7 +1,7 @@
 using Godot;
 
-// Shows each chat message on screen, newest at the bottom.
-public partial class ChatOverlay : Node2D
+// Shows chat messages in a box, newest at the bottom edge.
+public partial class ChatWidget : OverlayWidget
 {
 	private const string VisualScenePath = "res://ChatMessageVisual.tscn";
 
@@ -9,12 +9,23 @@ public partial class ChatOverlay : Node2D
 	private readonly VBoxContainer _list = new();
 	private PackedScene _visualScene;
 
-	public int MaxMessages { get; init; } = 20;
+	protected override string Type => "chat";
+
+	// Where text wraps.
+	public float Width { get; set; } = 395;
+	// Oldest messages are removed beyond this.
+	public float Height { get; set; } = 310;
+	public int MaxMessages { get; set; } = 20;
 
 	public override void _Ready()
 	{
 		_visualScene = GD.Load<PackedScene>(VisualScenePath);
+		Size = new Vector2(Width, Height);
+
 		AddChild(_list);
+		// Pinned to the bottom edge, so the list grows upward.
+		_list.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+		_list.GrowVertical = GrowDirection.Begin;
 	}
 
 	// Checked every frame, because a message's height is only known after layout.
@@ -32,11 +43,9 @@ public partial class ChatOverlay : Node2D
 		return text.Replace("[", "[lb]");
 	}
 
-	// True if the messages reach below the bottom of the window.
 	private bool IsTooTall()
 	{
-		float availableHeight = GetViewportRect().Size.Y - GlobalPosition.Y;
-		return _list.GetCombinedMinimumSize().Y > availableHeight;
+		return _list.GetCombinedMinimumSize().Y > Height;
 	}
 
 	private void RemoveOldest()
@@ -50,6 +59,7 @@ public partial class ChatOverlay : Node2D
 	private void AddMessage(ChatMessage message)
 	{
 		var visual = _visualScene.Instantiate<ChatMessageVisual>();
+		visual.MaxWidth = Width;
 		visual.SetMessage($"[b]{EscapeBbcode(message.Username)}[/b]: {EscapeBbcode(message.Text)}");
 		_list.AddChild(visual);
 	}

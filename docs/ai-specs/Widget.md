@@ -1,6 +1,6 @@
 # Spec: Overlay Widgets
 
-Status: iteration 1 of 4 done.
+Status: iteration 2 of 4 done.
 
 A widget is a thing on the overlay that can be moved, scaled and layered, and is saved to a file.
 

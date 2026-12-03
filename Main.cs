@@ -8,16 +8,18 @@ public partial class Main : Node
 	{
 		AppConfig config = ConfigLoader.Load();
 
-		var overlay = new ChatOverlay
+		var chat = new ChatWidget
 		{
-			Position = new Vector2(42, 35),
+			Name = "chat",
+			Position = new Vector2(1511, 600),
+			ZIndex = 10,
 			MaxMessages = config.Overlay.MaxMessages
 		};
-		AddChild(overlay);
+		AddChild(chat);
 
 		var chatSource = new AnonymousIrcChatSource();
 		AddChild(chatSource);
-		overlay.Listen(chatSource);
+		chat.Listen(chatSource);
 		chatSource.MessageReceived += message => Log.Info($"{message.Username}: {message.Text}");
 		chatSource.JoinChannel(config.Twitch.Channel);
 	}
