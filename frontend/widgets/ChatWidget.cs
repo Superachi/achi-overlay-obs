@@ -17,6 +17,13 @@ public partial class ChatWidget : OverlayWidget
 	public float Height { get; set; } = 310;
 	public int MaxMessages { get; set; } = 20;
 
+	// Where chat goes unless the layout file says otherwise.
+	public ChatWidget()
+	{
+		Position = new Vector2(1511, 600);
+		ZIndex = 10;
+	}
+
 	public override void _Ready()
 	{
 		_visualScene = GD.Load<PackedScene>(VisualScenePath);
