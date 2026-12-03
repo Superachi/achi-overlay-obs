@@ -1,4 +1,5 @@
 using Godot;
+using System;
 using System.IO;
 using System.Runtime.CompilerServices;
 
@@ -8,7 +9,7 @@ public static class Log
 {
 	private static string Format(string message, string file, int line)
 	{
-		return $"[{Path.GetFileName(file)}:{line}] {message}";
+		return $"{DateTime.Now:HH:mm:ss} [{Path.GetFileName(file)}:{line}] {message}";
 	}
 
 	public static void Info(string message,
