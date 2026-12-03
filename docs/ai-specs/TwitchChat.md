@@ -1,6 +1,6 @@
 # Spec: Twitch Chat (Anonymous IRC)
 
-Status: iteration 5 of 6 done, messages show on screen.
+Status: all 6 iterations done.
 
 ## Shape
 

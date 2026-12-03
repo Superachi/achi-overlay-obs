@@ -8,7 +8,11 @@ public partial class Main : Node
 	{
 		AppConfig config = ConfigLoader.Load();
 
-		var overlay = new ChatOverlay { Position = new Vector2(42, 80) };
+		var overlay = new ChatOverlay
+		{
+			Position = new Vector2(42, 35),
+			MaxMessages = config.Overlay.MaxMessages
+		};
 		AddChild(overlay);
 
 		var chatSource = new AnonymousIrcChatSource();

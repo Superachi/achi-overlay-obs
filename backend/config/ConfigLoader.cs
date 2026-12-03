@@ -15,6 +15,7 @@ public static class ConfigLoader
 		if (error == Error.FileNotFound)
 		{
 			file.SetValue("twitch", "channel", config.Twitch.Channel);
+			file.SetValue("overlay", "max_messages", config.Overlay.MaxMessages);
 			error = file.Save(Path);
 		}
 
@@ -25,6 +26,7 @@ public static class ConfigLoader
 		}
 
 		config.Twitch.Channel = file.GetValue("twitch", "channel", config.Twitch.Channel).AsString();
+		config.Overlay.MaxMessages = file.GetValue("overlay", "max_messages", config.Overlay.MaxMessages).AsInt32();
 		return config;
 	}
 }
