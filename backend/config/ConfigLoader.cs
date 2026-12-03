@@ -20,7 +20,7 @@ public static class ConfigLoader
 
 		if (error != Error.Ok)
 		{
-			GD.PushError($"Could not read or create {Path}: {error}");
+			Log.Error($"Could not read or create {Path}: {error}");
 			return config;
 		}
 
