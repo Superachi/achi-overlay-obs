@@ -1,7 +1,7 @@
 using Godot;
 using System;
 
-public partial class ChatMessageVisual : Node2D
+public partial class ChatMessageVisual : MarginContainer
 {
 	private string _message = "";
 	private RichTextLabel _label;
