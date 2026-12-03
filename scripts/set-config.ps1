@@ -44,7 +44,8 @@ Example:
   .\scripts\set-config.ps1 twitch channel somechannel
 
 Known settings:
-  [twitch] channel   Twitch account whose chat is read
+  [twitch] channel        Twitch account whose chat is read
+  [overlay] max_messages  Most chat messages kept on screen
 '@
 	return
 }
