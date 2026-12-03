@@ -7,6 +7,8 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 	private const string Url = "wss://irc-ws.chat.twitch.tv:443";
 	// Twitch accepts "justinfan" followed by digits as an anonymous user.
 	private const string Nickname = "justinfan12345";
+	// A quiet connection was seen closing after 60 s, so ping more often than that.
+	private const double HeartbeatSeconds = 30;
 
 	private readonly WebSocketPeer _socket = new();
 	private string _channel = "";
@@ -19,6 +21,7 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 
 	public override void _Ready()
 	{
+		_socket.HeartbeatInterval = HeartbeatSeconds;
 		_reconnectTimer.Timeout += Connect;
 		AddChild(_reconnectTimer);
 	}

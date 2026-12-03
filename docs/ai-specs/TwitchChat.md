@@ -37,6 +37,7 @@ Not named `Connect` / `Disconnect`: those clash with `GodotObject` signal method
 | Client       | Godot `WebSocketPeer`, polled in `_Process` |
 | Login        | `NICK justinfan12345` (no token)         |
 | Keep-alive   | Reply `PONG` to every `PING`             |
+| Heartbeat    | WebSocket ping every 30 s                |
 | Reconnect    | Automatic, delay 1 s doubling to 30 s    |
 | Capabilities | `twitch.tv/tags`, `twitch.tv/commands`   |
 
