@@ -39,6 +39,11 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 		_socket.SendText("CAP REQ :twitch.tv/tags twitch.tv/commands");
 		_socket.SendText($"NICK {Nickname}");
 		_loggedIn = true;
+
+		if (_channel == "")
+			Log.Warning("No Twitch channel set in user://config.cfg.");
+		else
+			_socket.SendText($"JOIN #{_channel}");
 	}
 
 	// One packet can hold several IRC lines.
@@ -47,12 +52,24 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 		string packet = _socket.GetPacket().GetStringFromUtf8();
 
 		foreach (string line in packet.Split("\r\n", StringSplitOptions.RemoveEmptyEntries))
-			Log.Info(line);
+			HandleLine(line);
+	}
+
+	private void HandleLine(string line)
+	{
+		Log.Info(line);
+
+		// Twitch disconnects clients that don't answer with the same payload.
+		//   Twitch:  PING :tmi.twitch.tv
+		//   Us:      PONG :tmi.twitch.tv
+		if (line.StartsWith("PING"))
+			_socket.SendText("PONG" + line.Substring("PING".Length));
 	}
 
 	public void JoinChannel(string channel)
 	{
-		_channel = channel; // Joined in iteration 3.
+		// IRC channel names are lowercase and get their "#" when joining.
+		_channel = channel.Trim().TrimStart('#').ToLowerInvariant();
 		_loggedIn = false;
 
 		Error error = _socket.ConnectToUrl(Url);

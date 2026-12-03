@@ -1,6 +1,6 @@
 # Spec: Twitch Chat (Anonymous IRC)
 
-Status: iteration 2 of 6 written, not yet checked in Godot.
+Status: iteration 3 of 6 written, not yet checked in Godot.
 
 ## Shape
 
