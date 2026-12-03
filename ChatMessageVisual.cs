@@ -41,4 +41,16 @@ public partial class ChatMessageVisual : Node2D
 	public override void _Process(double delta)
 	{
 	}
+
+	// Sets the string shown by the label. Safe to call before the node is in the tree.
+	public void SetMessage(string message)
+	{
+		Message = message;
+	}
+
+	// Removes this chat message and its label. The node is freed at the end of the frame.
+	public void Delete()
+	{
+		QueueFree();
+	}
 }
