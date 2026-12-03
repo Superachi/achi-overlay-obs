@@ -34,7 +34,7 @@ Usage:
 Arguments:
   section   Config section, without brackets (e.g. twitch)
   key       Setting name (e.g. channel)
-  value     New value. Numbers and true/false are written unquoted.
+  value     New value. Numbers, true/false and Vector2(x, y) are written unquoted.
 
 Options:
   -Help     Show this text
@@ -42,6 +42,7 @@ Options:
 
 Example:
   .\scripts\set-config.ps1 twitch channel somechannel
+  .\scripts\set-config.ps1 chat position 'Vector2(1000, 400)' -Path <layout.cfg>
 
 Known settings:
   [twitch] channel        Twitch account whose chat is read
@@ -58,8 +59,9 @@ else {
 	New-Item -ItemType Directory -Force (Split-Path $Path) | Out-Null
 }
 
-# Numbers and true/false are written as they are, everything else as a quoted string.
-if ($Value -cmatch '^(true|false|-?\d+(\.\d+)?)$') {
+# Numbers, true/false and Vector2(x, y) are written as they are, everything else as a quoted string.
+$number = '-?\d+(\.\d+)?'
+if ($Value -cmatch "^(true|false|$number|Vector2\(\s*$number\s*,\s*$number\s*\))$") {
 	$formatted = $Value
 }
 else {
