@@ -15,6 +15,8 @@ class
 └── 3. Custom methods    SetMessage, Delete, ...
 ```
 
+Within each section, private members come before public ones.
+
 ## Example
 
 ```csharp
@@ -22,12 +24,14 @@ public partial class Example : Node2D
 {
 	// 1. Fields
 	private RichTextLabel _label;
+	public float MaxWidth { get; set; }
 
 	// 2. Godot methods
 	public override void _Ready() { }
 	public override void _Process(double delta) { }
 
 	// 3. Custom methods
+	private void UpdateLabel() { }
 	public void SetMessage(string message) { }
 	public void Delete() { }
 }
