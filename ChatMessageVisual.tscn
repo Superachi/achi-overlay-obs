@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bws4b23qvqf6x"]
+
+[ext_resource type="Script" uid="uid://bn0qvebmcjmwc" path="res://ChatMessageVisual.cs" id="1_cmvis"]
+
+[node name="ChatMessageVisual" type="Node2D" unique_id=40556228]
+script = ExtResource("1_cmvis")

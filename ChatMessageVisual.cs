@@ -1,0 +1,44 @@
+using Godot;
+using System;
+
+public partial class ChatMessageVisual : Node2D
+{
+	private string _message = "";
+	private RichTextLabel _label;
+
+	// The string shown by the label. BBCode tags are supported.
+	[Export(PropertyHint.MultilineText)]
+	public string Message
+	{
+		get => _message;
+		set
+		{
+			_message = value ?? "";
+			if (_label != null)
+				_label.Text = _message;
+		}
+	}
+
+	// Width at which the text wraps. The height grows to fit the text.
+	[Export]
+	public float MaxWidth { get; set; } = 400f;
+
+	// Called when the node enters the scene tree for the first time.
+	public override void _Ready()
+	{
+		_label = new RichTextLabel
+		{
+			BbcodeEnabled = true,
+			FitContent = true,
+			ScrollActive = false,
+			CustomMinimumSize = new Vector2(MaxWidth, 0),
+			Text = _message
+		};
+		AddChild(_label);
+	}
+
+	// Called every frame. 'delta' is the elapsed time since the previous frame.
+	public override void _Process(double delta)
+	{
+	}
+}
