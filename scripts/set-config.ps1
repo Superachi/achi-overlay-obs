@@ -46,7 +46,9 @@ Example:
 
 Known settings:
   [twitch] channel        Twitch account whose chat is read
-  [overlay] max_messages  Most chat messages kept on screen
+
+Known settings in layout.cfg (use -Path):
+  [chat] position, scale, layer, width, height, max_messages
 '@
 	return
 }

@@ -71,6 +71,26 @@ public partial class ChatWidget : OverlayWidget
 		_list.AddChild(visual);
 	}
 
+	public override void Load(ConfigFile file)
+	{
+		base.Load(file);
+
+		string section = Name;
+		Width = file.GetValue(section, "width", Width).AsSingle();
+		Height = file.GetValue(section, "height", Height).AsSingle();
+		MaxMessages = file.GetValue(section, "max_messages", MaxMessages).AsInt32();
+	}
+
+	public override void Save(ConfigFile file)
+	{
+		base.Save(file);
+
+		string section = Name;
+		file.SetValue(section, "width", Width);
+		file.SetValue(section, "height", Height);
+		file.SetValue(section, "max_messages", MaxMessages);
+	}
+
 	public void Listen(IChatSource source)
 	{
 		source.MessageReceived += AddMessage;

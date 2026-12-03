@@ -2,5 +2,4 @@
 public class AppConfig
 {
 	public TwitchConfig Twitch { get; } = new();
-	public OverlayConfig Overlay { get; } = new();
 }

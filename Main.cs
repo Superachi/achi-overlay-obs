@@ -15,7 +15,6 @@ public partial class Main : Node
 		{
 			if (widget is ChatWidget chat)
 			{
-				chat.MaxMessages = config.Overlay.MaxMessages;
 				chat.Listen(chatSource);
 			}
 
