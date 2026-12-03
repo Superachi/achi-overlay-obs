@@ -77,6 +77,7 @@ max_messages=20
 |-----------------------|--------------------------------|
 | File missing          | Created with a default chat    |
 | Value missing         | Default used                   |
+| `type` missing        | Section name used as the type  |
 | Unknown `type`        | Warning logged, section skipped |
 
 ## Iterations

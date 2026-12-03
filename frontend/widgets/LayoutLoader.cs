@@ -25,7 +25,8 @@ public static class LayoutLoader
 		var widgets = new List<OverlayWidget>();
 		foreach (string section in file.GetSections())
 		{
-			string type = file.GetValue(section, "type", "").AsString();
+			// A hand-written section may lack "type": [chat] is then a chat.
+			string type = file.GetValue(section, "type", section).AsString();
 			OverlayWidget widget = Create(type);
 
 			if (widget == null)
