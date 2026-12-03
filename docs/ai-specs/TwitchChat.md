@@ -1,6 +1,6 @@
 # Spec: Twitch Chat (Anonymous IRC)
 
-Status: iteration 3 of 6 written, not yet checked in Godot.
+Status: iteration 4 of 6 written, not yet checked in Godot.
 
 ## Shape
 
@@ -13,6 +13,7 @@ Twitch ──> AnonymousIrcChatSource ──(IChatSource event)──> ChatOverl
 | `ChatMessage`            | record    | Plain data: `Username`, `Text`       |
 | `IChatSource`            | interface | Contract any chat reader follows     |
 | `AnonymousIrcChatSource` | Node      | Implements it using anonymous IRC    |
+| `IrcMessageParser`       | class     | Raw IRC line to `ChatMessage`        |
 | `ChatOverlay`            | Node2D    | Listens to source, creates visuals   |
 
 ## Interface

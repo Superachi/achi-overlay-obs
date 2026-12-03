@@ -10,6 +10,7 @@ public partial class Main : Node
 
 		var chatSource = new AnonymousIrcChatSource();
 		AddChild(chatSource);
+		chatSource.MessageReceived += message => Log.Info($"{message.Username}: {message.Text}");
 		chatSource.JoinChannel(config.Twitch.Channel);
 	}
 

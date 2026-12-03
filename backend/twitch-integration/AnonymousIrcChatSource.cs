@@ -12,7 +12,7 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 	private string _channel = "";
 	private bool _loggedIn;
 
-	// Not raised yet: parsing comes in iteration 4.
+	// Raised once for every chat message received.
 	public event Action<ChatMessage> MessageReceived;
 
 	public override void _Process(double delta)
@@ -57,13 +57,17 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 
 	private void HandleLine(string line)
 	{
-		Log.Info(line);
-
 		// Twitch disconnects clients that don't answer with the same payload.
 		//   Twitch:  PING :tmi.twitch.tv
 		//   Us:      PONG :tmi.twitch.tv
 		if (line.StartsWith("PING"))
 			_socket.SendText("PONG" + line.Substring("PING".Length));
+
+		ChatMessage message = IrcMessageParser.Parse(line);
+		if (message != null)
+			MessageReceived?.Invoke(message);
+		else
+			Log.Info(line);
 	}
 
 	public void JoinChannel(string channel)
