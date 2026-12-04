@@ -42,15 +42,23 @@ public partial class Main : Node
 			new MenuEntry("Say hello", () => Log.Info("hello from the menu")),
 			new MenuEntry("More", Children: [
 				new MenuEntry("Say hi", () => Log.Info("hi from a submenu")),
-			]));
-		var editMode = new ActionButton("Edit mode", () => Log.Info("edit mode clicked"));
+			]))
+		{ TooltipText = "View options" };
+		var editMode = new ActionButton("Edit mode", () => Log.Info("edit mode clicked"))
+		{ TooltipText = "Arrange the overlay" };
 
-		var minimize = new ActionButton("_", () => GetWindow().Mode = Window.ModeEnum.Minimized);
-		var close = new ActionButton("X", () => GetTree().Quit());
+		var minimize = new ActionButton("_", () => GetWindow().Mode = Window.ModeEnum.Minimized)
+		{ TooltipText = "Minimize" };
+		var close = new ActionButton("X", () => GetTree().Quit())
+		{ TooltipText = "Close the overlay" };
 
 		Control[] windowButtons = [minimize, close];
 		if (WindowOrder.IsSupported)
-			windowButtons = [new ActionButton("↓", WindowOrder.SendToBack), .. windowButtons];
+		{
+			var back = new ActionButton("↓", WindowOrder.SendToBack)
+			{ TooltipText = "Send behind other windows" };
+			windowButtons = [back, .. windowButtons];
+		}
 
 		return new TopBar(left: [view, editMode], right: windowButtons);
 	}
