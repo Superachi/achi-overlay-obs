@@ -10,7 +10,8 @@ public static class AboutModal
 
 		modal = new Modal("About",
 			"This app is designed, developed and tested by Achi.\n\n" +
-			"I've used Claude to iterate on the code " +
+            "It's made using Godot and C#.\n" +
+            "I've used Claude to iterate on the code " +
 			"and features, and to help write specifications.\n\n" +
 			"Icons by Font Awesome Free (fontawesome.com), licensed under " +
 			"CC BY 4.0, recoloured and resized.", ok);
