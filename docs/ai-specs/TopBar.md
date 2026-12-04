@@ -1,0 +1,71 @@
+# Spec: Top Bar, Buttons and Dropdowns
+
+Status: iteration 1 of 4 done.
+
+A bar that shows when the mouse is at the top of the screen, like the menu bar in a drawing app or Notepad++. Edit mode comes later and is switched on from here.
+
+```
+┌──────────────────────────────────────────┐
+│ [View ▾] [Help ▾]  [Edit mode]           │  top bar
+├─┬──────────────┬─────────────────────────┘
+  │ Item         │
+  │ Submenu    ▸ ├──────────────┐
+  └──────────────┤ Item         │
+                 │ Submenu    ▸ │ ... any depth
+                 └──────────────┘
+```
+
+(Menu names are examples.)
+
+## Pieces
+
+```
+ActionButton (Button)         text + action
+Dropdown (MenuButton)         opens a PopupMenu built from MenuEntry
+  └─ entry with children      becomes a PopupMenu submenu
+TopBar                        a row of ActionButtons and Dropdowns
+```
+
+| Piece          | Built on (Godot)                 | Job                                    |
+|----------------|----------------------------------|----------------------------------------|
+| `ActionButton` | `Button`                         | Runs the `Action` plugged into it      |
+| `MenuEntry`    | C# record                        | Label, plus an action or child entries |
+| `Dropdown`     | `MenuButton`, `PopupMenu`        | Turns entries into menu items          |
+| `TopBar`       | `CanvasLayer`, `PanelContainer`, `HBoxContainer` | Holds items, shows and hides |
+
+```csharp
+var button = new ActionButton("Say hello", () => Log.Info("hello"));
+public record MenuEntry(string Label, Action OnPressed = null, MenuEntry[] Children = null);
+```
+
+Buttons and menu entries are both given an `Action`. Menu items are not `ActionButton`s.
+
+Code in `frontend/ui/`.
+
+## Behaviour
+
+| Case                          | Result                    |
+|-------------------------------|---------------------------|
+| Mouse within 40 px of the top | Bar shows                 |
+| Mouse moves below the bar     | Bar hides                 |
+| A dropdown is open            | Bar stays                 |
+| Mouse leaves the window       | Bar hides, unless a dropdown is open |
+| Start of the game             | Bar hidden                |
+
+OBS captures the window, so the bar and its menus are visible on stream while open.
+
+## Iterations
+
+| # | Build                                  | Check                                  |
+|---|----------------------------------------|----------------------------------------|
+| 1 | `ActionButton` with a log action       | Clicking it logs a line                |
+| 2 | `Dropdown` with `PopupMenu`, one level | Opens; each entry runs its action      |
+| 3 | Submenus from child entries            | Submenus open at any depth             |
+| 4 | `TopBar` with show and hide            | Appears at the top with the items in it |
+
+Until iteration 4, a test button or dropdown is placed directly on the screen and removed afterwards.
+
+## Not included
+
+- Edit mode itself (its button only logs for now)
+- Keyboard shortcuts, icons, custom styling
