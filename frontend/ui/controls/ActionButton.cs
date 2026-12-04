@@ -12,6 +12,9 @@ public partial class ActionButton : Control
 	private readonly SmoothValue _scale = new(ShrinkSpeed, 1);
 	private bool _held;
 
+	// For subclasses that change how the button behaves.
+	protected Button Button => _button;
+
 	// Godot needs a constructor without parameters.
 	public ActionButton() { }
 

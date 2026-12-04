@@ -1,13 +1,13 @@
 using Godot;
 
-// What is in the top bar. The entries only log until their features exist.
+// What is in the top bar. Some entries only log until their features exist.
 public static class TopBarContent
 {
 	// Red on hover, for actions that take the overlay off the stream. See theme.tres.
 	private const string Danger = "DangerButton";
 
 	// The host is any node in the game, used to reach the window.
-	public static TopBar Create(Node host)
+	public static TopBar Create(Node host, EditMode editMode)
 	{
 		var view = new Dropdown(new MenuEntry("View", Tooltip: "View options", Icon: Icons.Load("eye"), Children: [
 			new MenuEntry("Say hello", () => Log.Info("hello from the menu"),
@@ -20,11 +20,10 @@ public static class TopBarContent
 				]),
 			]),
 		]));
-		var editMode = new ActionButton(new MenuEntry("Edit mode",
-			() => Log.Info("edit mode clicked"), Tooltip: "Arrange the overlay",
-			Icon: Icons.Load("pen-to-square")));
+		var edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
+			Icon: Icons.Load("pen-to-square")), editMode.Set);
 
-		return new TopBar(left: [view, editMode], right: CreateWindowButtons(host));
+		return new TopBar(left: [view, edit], right: CreateWindowButtons(host));
 	}
 
 	private static Control[] CreateWindowButtons(Node host)

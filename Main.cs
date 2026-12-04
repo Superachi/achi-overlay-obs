@@ -24,7 +24,9 @@ public partial class Main : Node
 		// After the saved widgets, so dropped images join them.
 		AddChild(new ImageDropHandler());
 
-		AddChild(TopBarContent.Create(this));
+		var editMode = new EditMode();
+		AddChild(editMode);
+		AddChild(TopBarContent.Create(this, editMode));
 
 		chatSource.MessageReceived += message => Log.Info($"{message.Username}: {message.Text}");
 		chatSource.JoinChannel(config.Twitch.Channel);
