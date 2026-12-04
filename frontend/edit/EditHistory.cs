@@ -25,6 +25,17 @@ public partial class EditHistory : Node
 		_actions.CommitAction();
 	}
 
+	public void Scale(OverlayWidget widget, float from, float to)
+	{
+		if (from == to)
+			return;
+
+		_actions.CreateAction($"Scale {widget.Name}");
+		_actions.AddDoProperty(widget, Control.PropertyName.Scale, Vector2.One * to);
+		_actions.AddUndoProperty(widget, Control.PropertyName.Scale, Vector2.One * from);
+		_actions.CommitAction();
+	}
+
 	public void Undo()
 	{
 		if (!_actions.HasUndo())

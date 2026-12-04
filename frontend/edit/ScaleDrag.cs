@@ -1,0 +1,41 @@
+using System;
+using Godot;
+
+// Scales evenly from the bottom-right corner. The top-left corner stays put.
+public class ScaleDrag : WidgetDrag
+{
+	private readonly float _start;
+	// From the mouse to the bottom-right corner of the widget.
+	private readonly Vector2 _grabOffset;
+	private readonly float _smallest;
+
+	public ScaleDrag(OverlayWidget widget, Vector2 mouse) : base(widget)
+	{
+		_start = widget.Scale.X;
+		_grabOffset = widget.Bounds.End - mouse;
+
+		Vector2 size = widget.Size;
+		// The shortest side stays big enough, and a widget hanging off the left
+		// or top of the screen can't shrink out of sight.
+		float smallest = Math.Max(
+			MinVisible / Math.Min(size.X, size.Y),
+			Math.Max((MinVisible - widget.Position.X) / size.X,
+				(MinVisible - widget.Position.Y) / size.Y));
+		// One that is already smaller doesn't jump up on the first move.
+		_smallest = Math.Min(smallest, _start);
+	}
+
+	public override void Update(Vector2 mouse)
+	{
+		Vector2 corner = mouse + _grabOffset - Widget.Position;
+		// The scale whose corner, along the diagonal, is nearest to the mouse.
+		float scale = corner.Dot(Widget.Size) / Widget.Size.LengthSquared();
+
+		Widget.Scale = Vector2.One * Math.Max(scale, _smallest);
+	}
+
+	public override void Finish(EditHistory history)
+	{
+		history.Scale(Widget, _start, Widget.Scale.X);
+	}
+}

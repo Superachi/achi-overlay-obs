@@ -8,18 +8,13 @@ public partial class EditMode : CanvasLayer
 {
 	// Above the widgets (0), below the top bar (2).
 	private const int EditLayer = 1;
-	// How much of a moved widget has to stay on the screen.
-	private const float MinVisible = 20;
 
 	// Covers the screen and gets the clicks the top bar and modals leave.
 	private readonly Control _catcher = new() { Visible = false };
 	private readonly SelectionBox _box = new();
 	private readonly EditHistory _history = new();
-	private bool _dragging;
-	// From the mouse to the top-left corner of the dragged widget.
-	private Vector2 _grabOffset;
-	// Where the dragged widget was before the drag.
-	private Vector2 _dragStart;
+	// The drag in progress, or null.
+	private WidgetDrag _drag;
 
 	public bool IsOn => _catcher.Visible;
 
@@ -40,7 +35,7 @@ public partial class EditMode : CanvasLayer
 	// Ctrl+Z and Ctrl+Y.
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
-		if (!IsOn || _dragging || Modal.IsOpen)
+		if (!IsOn || _drag is not null || Modal.IsOpen)
 			return;
 
 		if (@event is not InputEventKey { Pressed: true, Echo: false, CtrlPressed: true } key)
@@ -74,50 +69,39 @@ public partial class EditMode : CanvasLayer
 			else
 				EndDrag();
 		}
-		else if (@event is InputEventMouseMotion motion && _dragging)
+		else if (@event is InputEventMouseMotion motion)
 		{
-			Drag(motion.GlobalPosition);
+			_drag?.Update(motion.GlobalPosition);
 		}
 	}
 
-	// Selects what is under the mouse, which can then be dragged.
+	// On the handle, starts scaling. Otherwise selects what is under the mouse,
+	// which can then be dragged.
 	private void Press(Vector2 mouse)
 	{
 		if (IsBlocked())
 			return;
 
+		// Before the widgets, so another widget can't cover the handle.
+		if (_box.IsOnHandle(mouse))
+		{
+			_drag = new ScaleDrag(_box.Target, mouse);
+			return;
+		}
+
 		// Empty space gives null, which selects nothing.
 		OverlayWidget widget = WidgetAt(mouse);
 		_box.Target = widget;
-		_dragging = widget is not null;
-		if (_dragging)
-		{
-			_dragStart = widget.Position;
-			_grabOffset = widget.Position - mouse;
-		}
+		if (widget is not null)
+			_drag = new MoveDrag(widget, mouse, _catcher.Size);
 
 		Log.Info(widget is null ? "nothing selected" : $"selected {widget.Name}");
 	}
 
-	private void Drag(Vector2 mouse)
-	{
-		OverlayWidget widget = _box.Target;
-		Vector2 screen = _catcher.Size;
-		Vector2 lowest = Vector2.One * MinVisible - widget.Bounds.Size;
-		Vector2 highest = screen - Vector2.One * MinVisible;
-
-		// Whole pixels, so images stay sharp.
-		widget.Position = (mouse + _grabOffset).Clamp(lowest, highest).Round();
-	}
-
-	// One drag, from press to release, is one change in the history.
 	private void EndDrag()
 	{
-		if (!_dragging)
-			return;
-
-		_dragging = false;
-		_history.Move(_box.Target, _dragStart, _box.Target.Position);
+		_drag?.Finish(_history);
+		_drag = null;
 	}
 
 	// The widget drawn on top at that point: the highest layer, and among

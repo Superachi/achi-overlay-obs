@@ -1,6 +1,6 @@
 # Spec: Edit Mode
 
-Status: iterations 1 to 4 done.
+Status: iterations 1 to 5 done.
 
 Arrange the widgets with the mouse. Builds on [Widget.md](Widget.md) and [TopBar.md](TopBar.md).
 
@@ -103,6 +103,7 @@ delete ──> soft: hidden, deleted=true in layout.cfg ──(undo)──> back
 | Switch edit mode off             | Box and menu disappear                       |
 | Scale                            | Same on both axes; top-left corner stays put |
 | Smallest scale                   | Shortest side stays at least 20 px           |
+| Handle under another widget      | The handle still wins                        |
 | Move near a screen edge          | At least 20 px stays on the screen           |
 | Mouse released after a change    | Widget saved to `layout.cfg`                 |
 | Click without moving             | Nothing saved                                |
