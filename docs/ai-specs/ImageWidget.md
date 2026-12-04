@@ -2,8 +2,8 @@
 
 Status: both iterations done.
 
-Drag a PNG or JPG onto the overlay window and it appears there. This is changing to edit
-mode only, see [EditMode.md](EditMode.md). Builds on [Widget.md](Widget.md).
+Drag a PNG or JPG onto the overlay window and it appears there. Only in edit
+mode, and a drop can be undone: see [EditMode.md](EditMode.md). Builds on [Widget.md](Widget.md).
 
 ## Flow
 

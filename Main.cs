@@ -21,10 +21,10 @@ public partial class Main : Node
 			AddChild(widget);
 		}
 
-		// After the saved widgets, so dropped images join them.
-		AddChild(new ImageDropHandler());
-
 		var editMode = new EditMode();
+
+		// After the saved widgets, so dropped images join them.
+		AddChild(new ImageDropHandler(editMode));
 		AddChild(editMode);
 		TopBar topBar = TopBarContent.Create(this, editMode);
 		AddChild(topBar);

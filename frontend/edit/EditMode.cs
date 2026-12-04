@@ -75,6 +75,13 @@ public partial class EditMode : CanvasLayer
 		Log.Info(on ? "edit mode on" : "edit mode off");
 	}
 
+	// Images that were just dropped onto the overlay.
+	public void RecordDrop(IReadOnlyList<OverlayWidget> widgets)
+	{
+		_menu.Close();
+		_history.Drop(widgets);
+	}
+
 	private bool CanUseHistory()
 	{
 		return IsOn && _drag is null && !Modal.IsOpen;

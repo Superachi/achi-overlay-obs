@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 // One property of a widget going from one value to another.
@@ -74,6 +75,18 @@ public partial class EditHistory : Node
 			new Change(OverlayWidget.PropertyName.Deleted, false, true));
 	}
 
+	// All images from one drop are one action. They are on screen already: undo
+	// soft deletes them, redo brings them back.
+	public void Drop(IReadOnlyList<OverlayWidget> widgets)
+	{
+		string what = widgets.Count == 1 ? widgets[0].Name : $"{widgets.Count} images";
+
+		_actions.CreateAction($"Drop {what}");
+		foreach (OverlayWidget widget in widgets)
+			Add(widget, new Change(OverlayWidget.PropertyName.Deleted, true, false));
+		_actions.CommitAction();
+	}
+
 	public void Undo()
 	{
 		if (!_actions.HasUndo())
@@ -94,12 +107,20 @@ public partial class EditHistory : Node
 		Log.Info($"redo: {_actions.GetCurrentActionName()}");
 	}
 
-	// Applies the changes. The widget is saved then, and after each undo and redo.
+	// An action on one widget, applied at once.
 	private void Record(string name, OverlayWidget widget, params Change[] changes)
+	{
+		_actions.CreateAction(name);
+		Add(widget, changes);
+		_actions.CommitAction();
+	}
+
+	// Adds a widget's changes to the action being built. The widget is saved when
+	// they are applied, and after each undo and redo.
+	private void Add(OverlayWidget widget, params Change[] changes)
 	{
 		Callable save = new Callable(widget, OverlayWidget.MethodName.SaveToLayout);
 
-		_actions.CreateAction(name);
 		// They run in the order added: set the values first, then save them.
 		foreach (Change change in changes)
 		{
@@ -109,6 +130,5 @@ public partial class EditHistory : Node
 
 		_actions.AddDoMethod(save);
 		_actions.AddUndoMethod(save);
-		_actions.CommitAction();
 	}
 }
