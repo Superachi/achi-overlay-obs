@@ -7,9 +7,17 @@ public partial class Modal : CanvasLayer
 	private const int ModalLayer = 50;
 	private const float Width = 480;
 	private const int Padding = 12;
+	// How far above the centre it starts, and goes back to.
+	private const float SlideDistance = 60;
+	private const float AnimationSpeed = 20;
 
 	// The modal on screen. Only one at a time.
 	private static Modal _current;
+
+	// A ColorRect catches clicks, so nothing below it gets them.
+	private readonly ColorRect _darken = new() { Color = new Color(0, 0, 0, 0.6f) };
+	// 0 is gone, 1 is fully shown.
+	private readonly SmoothValue _shown = new(AnimationSpeed);
 
 	// Looks defined in theme.tres.
 	private readonly PanelContainer _box = new()
@@ -25,10 +33,11 @@ public partial class Modal : CanvasLayer
 	{
 		Layer = ModalLayer;
 
-		// A ColorRect catches clicks, so nothing below it gets them.
-		var darken = new ColorRect { Color = new Color(0, 0, 0, 0.6f) };
-		AddChild(darken);
-		darken.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		AddChild(_darken);
+		_darken.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+		_darken.Modulate = Colors.Transparent;
+		_box.Modulate = Colors.Transparent;
+		_shown.Target = 1;
 
 		var rows = new VBoxContainer();
 		rows.AddThemeConstantOverride("separation", Padding);
@@ -72,10 +81,9 @@ public partial class Modal : CanvasLayer
 
 	public override void _Process(double delta)
 	{
-		// Fit the content and stay centred. A CenterContainer would
-		// undo the scaling we animate later.
+		// Fit the content.
 		_box.ResetSize();
-		_box.Position = ((GetViewport().GetVisibleRect().Size - _box.Size) / 2).Round();
+		Animate(delta);
 	}
 
 	public override void _Input(InputEvent @event)
@@ -88,9 +96,28 @@ public partial class Modal : CanvasLayer
 		Close();
 	}
 
+	// Fades out first, and removes itself when it is gone.
 	public void Close()
 	{
-		QueueFree();
+		_shown.Target = 0;
+	}
+
+	private void Animate(double delta)
+	{
+		float shown = _shown.Update(delta);
+		var fade = new Color(1, 1, 1, shown);
+
+		_darken.Modulate = fade;
+		_box.Modulate = fade;
+
+		// Slides down into the centre. We place it ourselves, as a
+		// CenterContainer would not let us move it.
+		Vector2 centre = (GetViewport().GetVisibleRect().Size - _box.Size) / 2;
+		float above = Mathf.Lerp(SlideDistance, 0, shown);
+		_box.Position = (centre - new Vector2(0, above)).Round();
+
+		if (shown == 0 && _shown.Target == 0)
+			QueueFree();
 	}
 
 	// Buttons and dropdowns, centred.

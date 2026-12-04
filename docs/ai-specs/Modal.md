@@ -1,6 +1,6 @@
 # Spec: Modal Pop-up
 
-Status: iteration 3 of 5 done.
+Status: iteration 4 of 5 done.
 
 A box in the middle of the screen that must be dealt with first. The rest of the screen darkens and stops reacting.
 
@@ -40,8 +40,8 @@ host.AddChild(modal);
 
 | Case                          | Result                                          |
 |-------------------------------|-------------------------------------------------|
-| Opens                         | Darkening fades in; box fades and grows from 0.8 |
-| Closes                        | Fades out, then removes itself                  |
+| Opens                         | Darkening fades in; box slides down from 60 px above while fading in |
+| Closes                        | Slides back up while fading out, then removes itself                  |
 | `X` or Escape                 | Closes                                          |
 | Click on the darkened screen  | Nothing                                         |
 | A button in the bottom row    | Runs its action; the action decides about closing |
@@ -60,7 +60,7 @@ OBS captures the window, so the modal and the darkening show on stream.
 | 1 | Darkening and box with title, message, `X`; opened from `View` | Centred; blocks clicks; `X` and Escape close |
 | 2 | Bottom row                                   | Buttons act; a dropdown opens properly |
 | 3 | Disable the top bar and image drops          | Neither reacts while open            |
-| 4 | Animation                                    | Fades and grows both ways            |
+| 4 | Animation                                    | Slides and fades both ways           |
 | 5 | Confirm before closing the overlay (proposal) | `X` in the top bar asks first       |
 
 ## Not included
