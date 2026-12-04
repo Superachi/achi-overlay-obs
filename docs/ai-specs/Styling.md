@@ -46,8 +46,31 @@ theme.tres ──> project setting gui/theme/custom ──> bar, menus, tooltips
 | 2 | `Icon` in `MenuEntry`, icons on the bar | Icons show, sharp and white        |
 | 3 | Icons on menu lines                    | Show in menus and submenus         |
 
-## Known issues
+## Addition: hover colour per button
 
-| Issue | Notes |
-|---|---|
-| Submenu blinks when its parent item is clicked | Cosmetic; cause unknown. Still there with the new theme; left as is |
+Status: done.
+
+Buttons that do something drastic hover red instead of purple.
+
+```
+MenuEntry.Style ──> ActionButton sets ThemeTypeVariation ──> theme.tres picks the colours
+```
+
+| Topic   | Choice                                                                 |
+|---------|------------------------------------------------------------------------|
+| Setting | `MenuEntry` gets `Style`, the name of a theme type variation           |
+| Colours | In `theme.tres` only: a `DangerButton` variation of `Button`           |
+| Default | No `Style`: purple, as now                                             |
+| Red     | Hover `#B22E30`, pressed `#8A2124`                         |
+| Covers  | `ActionButton` and `Dropdown` buttons, not menu lines                  |
+
+| Red                                     | Purple, as now                   |
+|-----------------------------------------|----------------------------------|
+| Top bar: close, rebuild                 | All other top bar buttons        |
+| Modal: the `Close` and `Rebuild` button | `Cancel`, `Minimize`, modal `X`  |
+
+`Modal.Confirm` gets an optional style for the button that goes ahead.
+
+| # | Build                                | Check                                          |
+|---|--------------------------------------|------------------------------------------------|
+| 4 | `Style` and `DangerButton`           | The buttons in the red column hover red         |

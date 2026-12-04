@@ -20,6 +20,10 @@ public partial class ActionButton : Control
 		_button.Text = entry.Label;
 		Tooltip.Attach(_button, entry.Tooltip);
 		_button.Icon = entry.Icon;
+
+		if (entry.Style is not null)
+			_button.ThemeTypeVariation = entry.Style;
+
 		_button.ButtonDown += OnButtonDown;
 		_button.ButtonUp += OnButtonUp;
 		_button.Pressed += OnPressed;

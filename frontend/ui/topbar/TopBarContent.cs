@@ -3,6 +3,9 @@ using Godot;
 // What is in the top bar. The entries only log until their features exist.
 public static class TopBarContent
 {
+	// Red on hover, for actions that take the overlay off the stream. See theme.tres.
+	private const string Danger = "DangerButton";
+
 	// The host is any node in the game, used to reach the window.
 	public static TopBar Create(Node host)
 	{
@@ -29,7 +32,7 @@ public static class TopBarContent
 		var minimize = new ActionButton(new MenuEntry("", () => AskMinimize(host),
 			Tooltip: "Minimize", Icon: Icons.Load("window-minimize")));
 		var close = new ActionButton(new MenuEntry("", () => AskClose(host),
-			Tooltip: "Close the overlay", Icon: Icons.Load("xmark")));
+			Tooltip: "Close the overlay", Icon: Icons.Load("xmark"), Style: Danger));
 
 		if (!WindowOrder.IsSupported)
 			return [minimize, close];
@@ -40,7 +43,7 @@ public static class TopBarContent
 			return [back, minimize, close];
 
 		var rebuild = new ActionButton(new MenuEntry("", () => AskRebuild(host),
-			Tooltip: "Rebuild and restart", Icon: Icons.Load("rotate")));
+			Tooltip: "Rebuild and restart", Icon: Icons.Load("rotate"), Style: Danger));
 		return [rebuild, back, minimize, close];
 	}
 
@@ -49,7 +52,7 @@ public static class TopBarContent
 		host.AddChild(Modal.Confirm("Rebuild the overlay",
 			"The overlay will disappear from your stream while it rebuilds. " +
 			"OBS may need the window picked up again.",
-			"Rebuild", () => Rebuild.Start(host)));
+			"Rebuild", () => Rebuild.Start(host), Danger));
 	}
 
 	private static void AskMinimize(Node host)
@@ -63,6 +66,6 @@ public static class TopBarContent
 	{
 		host.AddChild(Modal.Confirm("Close the overlay",
 			"The overlay will disappear from your stream.",
-			"Close", () => host.GetTree().Quit()));
+			"Close", () => host.GetTree().Quit(), Danger));
 	}
 }

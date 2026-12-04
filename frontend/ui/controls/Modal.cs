@@ -62,7 +62,8 @@ public partial class Modal : CanvasLayer
 	public static bool IsOpen => _current is not null;
 
 	// A question with Cancel and a button that goes ahead.
-	public static Modal Confirm(string title, string message, string confirmLabel, Action onConfirm)
+	public static Modal Confirm(string title, string message, string confirmLabel,
+		Action onConfirm, string style = null)
 	{
 		Modal modal = null;
 		var cancel = new ActionButton(new MenuEntry("Cancel", () => modal.Close()));
@@ -70,7 +71,7 @@ public partial class Modal : CanvasLayer
 		{
 			modal.Close();
 			onConfirm();
-		}));
+		}, Style: style));
 
 		modal = new Modal(title, message, cancel, confirm);
 		return modal;
