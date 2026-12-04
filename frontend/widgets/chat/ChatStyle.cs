@@ -19,6 +19,10 @@ public partial class ChatStyle : RefCounted
 	public Color CardColor { get; set; } = DefaultCardColor;
 	public float CardTransparency { get; set; } = DefaultCardTransparency;
 
+	// The name in front of the text instead of above it.
+	public bool NameBeside { get; set; }
+	public bool RoleIcon { get; set; } = true;
+
 	// The box behind the messages, which these two leave alone. Transparency 1,
 	// the default, is invisible. Dim 1 turns it black.
 	public Color BackgroundColor { get; set; } = DefaultBackgroundColor;
@@ -39,6 +43,8 @@ public partial class ChatStyle : RefCounted
 
 		CardColor = file.GetValue(section, "card_color", CardColor).AsColor();
 		CardTransparency = LoadFraction(file, section, "card_transparency", CardTransparency);
+		NameBeside = file.GetValue(section, "name_beside", NameBeside).AsBool();
+		RoleIcon = file.GetValue(section, "role_icon", RoleIcon).AsBool();
 		BackgroundColor = file.GetValue(section, "background_color", BackgroundColor).AsColor();
 		BackgroundTransparency = LoadFraction(file, section, "background_transparency",
 			BackgroundTransparency);
@@ -50,6 +56,8 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "max_messages", MaxMessages);
 		file.SetValue(section, "card_color", CardColor);
 		file.SetValue(section, "card_transparency", CardTransparency);
+		file.SetValue(section, "name_beside", NameBeside);
+		file.SetValue(section, "role_icon", RoleIcon);
 		file.SetValue(section, "background_color", BackgroundColor);
 		file.SetValue(section, "background_transparency", BackgroundTransparency);
 		file.SetValue(section, "background_dim", BackgroundDim);

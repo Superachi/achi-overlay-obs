@@ -8,8 +8,7 @@ public static class ChatTabs
 		return [
 			new ConfigTab("Panel", Panel(widget, actions), "The chat as a whole"),
 			new ConfigTab("Message card", Card(widget, actions), "The box around each message"),
-			// Gets its settings in later steps of the spec.
-			new ConfigTab("Message content", [], "What is in the box"),
+			new ConfigTab("Message content", Content(widget, actions), "What is in the box"),
 			new ConfigTab("All", All(widget, actions), "Everything in this widget together"),
 		];
 	}
@@ -37,6 +36,21 @@ public static class ChatTabs
 				Colour(widget, actions, ChatStyle.PropertyName.CardColor, ChatStyle.DefaultCardColor),
 				Fraction(widget, actions, "Transparency", ChatStyle.PropertyName.CardTransparency,
 					ChatStyle.DefaultCardTransparency),
+			]),
+		];
+	}
+
+	private static ConfigGroup[] Content(ChatWidget widget, WidgetActions actions)
+	{
+		ChatStyle style = widget.Style;
+		return [
+			new ConfigGroup(null, [
+				new ChoiceProperty("Name position", ["Beside", "Above"], () => style.NameBeside ? 0 : 1,
+					choice => actions.SetSetting(widget, style, ChatStyle.PropertyName.NameBeside,
+						choice == 0), Reset: 1),
+				new ToggleProperty("Role icon", () => style.RoleIcon,
+					on => actions.SetSetting(widget, style, ChatStyle.PropertyName.RoleIcon, on),
+					Reset: true),
 			]),
 		];
 	}

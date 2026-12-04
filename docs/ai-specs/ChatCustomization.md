@@ -1,6 +1,6 @@
 # Spec: Chat Customization
 
-Status: iterations 1 to 3 done. Open questions remain.
+Status: iterations 1 to 4 done. Open questions remain.
 
 Make chat highly customizable: how messages enter and leave, how their text looks and
 moves, how long they stay, and a background behind them all. Builds on
@@ -60,7 +60,7 @@ Name colours stay readable against the chosen colour, not the fixed one as now.
 
 | Setting          | Values                         | Default |
 |------------------|--------------------------------|---------|
-| Name             | Above, Beside                  | Above   |
+| Name position    | Beside, Above                  | Above   |
 | Role icon        | On, off                        | On      |
 | Typewriter speed | 0 (off) to 100 letters a second | 0      |
 | Bob height       | 0 (off) to 20 px               | 0       |
@@ -127,8 +127,8 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 
 | New row kind | Control                                            |
 |--------------|----------------------------------------------------|
-| Choice       | The existing `Dropdown`                            |
-| On/off       | Godot's `CheckButton`                              |
+| Choice       | Reset, then our `ToggleButton`s as radio buttons, stacked, with the dot on the left |
+| On/off       | Reset, then Godot's `CheckBox`: `On` pulses purple, `Off` is grey; animated as `ToggleButton` |
 | Colour       | Text box for hex, with a swatch; a picker later    |
 | Button       | Godot's `Button`, for the test message             |
 
@@ -156,8 +156,8 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | 1    | Button row and `Send test message`, in the current menu | Each press adds one; long ones wrap; all roles appear |
 | 2    | `ChatStyle`, real tabs with the existing rows; white background with transparency and dim | Saved, duplicated, undone; button at the top of `Panel` |
 | 3    | Colour row; card and background colours (and card transparency) | Hex and transparency; names readable |
-| ➡️ 4 | Choice and on/off rows; name placement, role icon on/off | Both layouts; wraps and flips |
-| 5    | Name and message font: size, bold, italic | Each alone; both separately; long messages wrap |
+| 4    | Choice row; name position, role icon on/off | Both layouts; wraps and flips |
+| ➡️ 5 | Name and message font: size, bold, italic | Each alone; both separately; long messages wrap |
 | 6    | Enter animation | Each part alone and together |
 | 7    | Time-to-live and leave animation | Leaves on time and when full |
 | 8    | Smooth scrolling | No jumps, also with many messages |

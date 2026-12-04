@@ -47,6 +47,9 @@ public static class PropertyRow
 			TextProperty { Multiline: true } area => new TextArea(area.Get, area.Set),
 			TextProperty text => new TextField(text.Get, text.Set),
 			ColorProperty color => new ColorField(color.Get, color.Set, color.Reset),
+			ChoiceProperty choice => new ChoiceField(choice.Choices, choice.Get, choice.Set,
+				choice.Reset),
+			ToggleProperty toggle => new ToggleField(toggle.Get, toggle.Set, toggle.Reset),
 			_ => throw new ArgumentException($"No row for {property.GetType().Name}")
 		};
 	}

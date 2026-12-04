@@ -10,7 +10,7 @@ public partial class ActionButton : Control
 	private const float PressedScale = 0.9f;
 	private const float ShrinkSpeed = 30;
 
-	private readonly Button _button = new();
+	private readonly Button _button;
 	private readonly SmoothValue _scale = new(ShrinkSpeed, 1);
 	private bool _held;
 	private readonly Control _frame = new() { MouseFilter = MouseFilterEnum.Ignore };
@@ -20,10 +20,12 @@ public partial class ActionButton : Control
 	protected Button Button => _button;
 
 	// Godot needs a constructor without parameters.
-	public ActionButton() { }
+	public ActionButton() => _button = new Button();
 
-	public ActionButton(MenuEntry entry)
+	// Give a button of another kind, such as a CheckBox, to animate that instead.
+	public ActionButton(MenuEntry entry, Button button = null)
 	{
+		_button = button ?? new Button();
 		// Grows from the middle. Subscribed here, before the frame first gets a size.
 		_frame.Resized += () => _frame.PivotOffset = _frame.Size / 2;
 		_appearance = Transition.Attach(_frame, TransitionStyle.Pop);

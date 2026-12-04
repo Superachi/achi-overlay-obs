@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=40 format=3]
+[gd_resource type="Theme" load_steps=44 format=3]
 
 [ext_resource type="Texture2D" path="res://frontend/ui/theme/icons/slider-ball.svg" id="slider_ball"]
 [ext_resource type="Texture2D" path="res://frontend/ui/theme/icons/slider-ball-active.svg" id="slider_ball_active"]
@@ -85,6 +85,49 @@ corner_radius_bottom_left = 4
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 26.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.115, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="radio"]
+content_margin_left = 26.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.18, 0.18, 0.2, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="radio_hover"]
+content_margin_left = 26.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="radio_on"]
+content_margin_left = 26.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.115, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="check_on"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
 content_margin_bottom = 4.0
 bg_color = Color(0.1, 0.1, 0.115, 1)
 corner_radius_top_left = 4
@@ -319,6 +362,8 @@ Button/styles/hover = SubResource("hover")
 Button/styles/hover_pressed = SubResource("pressed")
 Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("pressed")
+CheckBox/styles/hover_pressed = SubResource("check_on")
+CheckBox/styles/pressed = SubResource("check_on")
 ChatIcon/base_type = &"TextureRect"
 ChatIcon/colors/broadcaster = Color(0.95, 0.3, 0.3, 1)
 ChatIcon/colors/moderator = Color(0.2, 0.78, 0.4, 1)
@@ -378,6 +423,11 @@ PopupListRow/styles/hover = SubResource("menu_hover_row")
 PopupListRow/styles/hover_pressed = SubResource("menu_hover_row")
 PopupListRow/styles/normal = SubResource("row")
 PopupListRow/styles/pressed = SubResource("menu_hover_row")
+RadioButton/base_type = &"ToggleButton"
+RadioButton/styles/hover = SubResource("radio_hover")
+RadioButton/styles/hover_pressed = SubResource("radio_on")
+RadioButton/styles/normal = SubResource("radio")
+RadioButton/styles/pressed = SubResource("radio_on")
 SelectionHandle/base_type = &"Panel"
 SelectionHandle/styles/panel = SubResource("handle")
 SelectionTag/base_type = &"Label"

@@ -1,10 +1,13 @@
 using Godot;
 
-// Draws one message: a box with the name and role icon above the text. Looks are in theme.tres,
-// except for the colours in ChatStyle.
+// Draws one message: a box with the name and role icon above the text, or the name
+// beside it. Looks are in theme.tres, except for what is in ChatStyle.
 public partial class ChatCard : PanelContainer
 {
+	// The name and icon, when the name is above.
 	private readonly HBoxContainer _header = new();
+	// The text, and the icon when the name is beside it.
+	private readonly HBoxContainer _body = new();
 	private readonly ChatRoleIcon _icon;
 	private readonly Label _name = new()
 	{
@@ -15,17 +18,15 @@ public partial class ChatCard : PanelContainer
 		// A long name is cut off instead of making the box wider than the widget.
 		TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis
 	};
-	private readonly RichTextLabel _text = new()
-	{
-		ThemeTypeVariation = "ChatText",
-		FitContent = true,
-		ScrollActive = false
-	};
+	private readonly ChatText _text = new();
 
 	private readonly ChatStyle _style;
 	private readonly ChatMessage _message;
 	// The theme's box, copied so that this card can colour it.
 	private StyleBoxFlat _box;
+	// The settings as last shown.
+	private (Color Box, bool NameBeside, bool RoleIcon) _shown;
+	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
 	public ChatCard() { }
@@ -44,37 +45,8 @@ public partial class ChatCard : PanelContainer
 		_icon = new ChatRoleIcon(message.Role);
 		_header.AddChild(_icon);
 
-		// Added as plain text: what viewers type must not be read as BBCode.
-		_text.AddText(message.Text);
-		rows.AddChild(_text);
-	}
-
-	// The theme's box is only known once in the tree.
-	public override void _Ready()
-	{
-		_box = (StyleBoxFlat)GetThemeStylebox("panel").Duplicate();
-		AddThemeStyleboxOverride("panel", _box);
-		ShowColors();
-	}
-
-	// Cards on screen follow the settings.
-	public override void _Process(double delta)
-	{
-		if (_box.BgColor != BoxColor())
-			ShowColors();
-	}
-
-	private Color BoxColor()
-	{
-		return new Color(_style.CardColor, 1 - _style.CardTransparency);
-	}
-
-	// The name's colour depends on the box, to stay readable.
-	private void ShowColors()
-	{
-		_box.BgColor = BoxColor();
-		_name.AddThemeColorOverride("font_color",
-			NameColor.For(_message.Username, _message.Color, _style.CardColor));
+		rows.AddChild(_body);
+		_body.AddChild(_text);
 	}
 
 	// Text is never mirrored: flipping aligns it to the right and moves the icon left.
@@ -82,10 +54,62 @@ public partial class ChatCard : PanelContainer
 	{
 		set
 		{
+			_alignRight = value;
 			HorizontalAlignment alignment = value ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 			_name.HorizontalAlignment = alignment;
 			_text.HorizontalAlignment = alignment;
-			_header.MoveChild(_icon, value ? 0 : 1);
+			PlaceIcon();
 		}
+	}
+
+	// The theme's box is only known once in the tree.
+	public override void _Ready()
+	{
+		_box = (StyleBoxFlat)GetThemeStylebox("panel").Duplicate();
+		AddThemeStyleboxOverride("panel", _box);
+		ShowStyle();
+	}
+
+	// Cards on screen follow the settings.
+	public override void _Process(double delta)
+	{
+		if (_shown != Wanted())
+			ShowStyle();
+	}
+
+	private (Color Box, bool NameBeside, bool RoleIcon) Wanted()
+	{
+		var box = new Color(_style.CardColor, 1 - _style.CardTransparency);
+		return (box, _style.NameBeside, _style.RoleIcon);
+	}
+
+	private void ShowStyle()
+	{
+		_shown = Wanted();
+		_box.BgColor = _shown.Box;
+		// The name's colour depends on the box, to stay readable.
+		Color nameColor = NameColor.For(_message.Username, _message.Color, _style.CardColor);
+		_name.AddThemeColorOverride("font_color", nameColor);
+
+		_header.Visible = !_shown.NameBeside;
+		_text.ShowMessage(_message.Text, _shown.NameBeside ? _message.Username : null, nameColor);
+
+		_icon.Visible = _shown.RoleIcon && _message.Role != ChatRole.None;
+		PlaceIcon();
+	}
+
+	// In the row that holds the name, at its end, or its start when aligned right.
+	private void PlaceIcon()
+	{
+		HBoxContainer row = _style.NameBeside ? _body : _header;
+		if (_icon.GetParent() != row)
+		{
+			_icon.GetParent().RemoveChild(_icon);
+			row.AddChild(_icon);
+		}
+
+		// Beside a long text it stays at the top.
+		_icon.SizeFlagsVertical = _style.NameBeside ? SizeFlags.ShrinkBegin : SizeFlags.ShrinkCenter;
+		row.MoveChild(_icon, _alignRight ? 0 : 1);
 	}
 }
