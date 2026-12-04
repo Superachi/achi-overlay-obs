@@ -45,3 +45,9 @@ An icon font was the alternative: every icon at once, but unreadable code points
 | Icon set  | Font Awesome Free (CC BY 4.0, credit), Lucide (ISC), Material Symbols (Apache 2.0) |
 | Colours   | Dark like now, or something matching the stream                     |
 | Font size | To be picked on screen                                              |
+
+## Known issues
+
+| Issue | Notes |
+|---|---|
+| Submenu blinks when its parent item is clicked | Cosmetic; cause unknown. Look again when restyling menus |
