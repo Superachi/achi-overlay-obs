@@ -14,10 +14,10 @@ public partial class TopBar : CanvasLayer
 	// Seconds the mouse has to be off the bar before it hides.
 	private const double HideDelay = 0.5;
 
-	private readonly PanelContainer _panel = new() { Visible = false };
+	private readonly PanelContainer _panel = new();
 	private readonly HBoxContainer _row = new();
-	// 0 is fully above the screen, 1 is fully shown.
-	private readonly SmoothValue _shown = new(GlideSpeed);
+	// Glides the panel in from above the screen.
+	private Transition _glide;
 	// False until the mouse moves, so the bar is hidden at the start.
 	private bool _mouseInWindow;
 	private double _timeAway;
@@ -58,6 +58,9 @@ public partial class TopBar : CanvasLayer
 		AddChild(_panel);
 		// Full width, as high as its items need.
 		_panel.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.TopWide);
+		// From just out of sight, which depends on how high the items made it.
+		_glide = Transition.Attach(_panel, new TransitionStyle(GlideSpeed, Fade: false,
+			SlideFrom: new Vector2(0, -_panel.GetCombinedMinimumSize().Y)));
 		GetWindow().MouseExited += OnMouseExitedWindow;
 	}
 
@@ -85,8 +88,6 @@ public partial class TopBar : CanvasLayer
 			_timeAway = 0;
 		else
 			ChooseTarget(delta);
-
-		Glide(delta);
 	}
 
 	private void ChooseTarget(double delta)
@@ -95,7 +96,7 @@ public partial class TopBar : CanvasLayer
 
 		if (_mouseInWindow && y < ShowZone)
 		{
-			_shown.Target = 1;
+			_glide.Show();
 			_timeAway = 0;
 		}
 		else if (_mouseInWindow && y <= _panel.Size.Y)
@@ -107,21 +108,13 @@ public partial class TopBar : CanvasLayer
 			_timeAway += delta;
 
 			if (_timeAway >= HideDelay)
-				_shown.Target = 0;
+				_glide.Hide();
 		}
-	}
-
-	private void Glide(double delta)
-	{
-		float shown = _shown.Update(delta);
-
-		_panel.Visible = shown > 0;
-		_panel.Position = new Vector2(0, Mathf.Lerp(-_panel.Size.Y, 0, shown));
 	}
 
 	private void StayOpen()
 	{
-		_shown.Target = 1;
+		_glide.Show();
 		_timeAway = 0;
 	}
 
@@ -131,7 +124,7 @@ public partial class TopBar : CanvasLayer
 		foreach (Dropdown dropdown in _row.GetChildren().OfType<Dropdown>())
 			dropdown.CloseList();
 
-		_shown.Target = 0;
+		_glide.Hide();
 	}
 
 	private bool IsDropdownOpen()
