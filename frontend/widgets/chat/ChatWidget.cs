@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 // Shows chat messages in a box, newest at the bottom edge.
@@ -70,9 +71,7 @@ public partial class ChatWidget : BoxWidget
 	// Checked every frame, because a message's height is only known after layout.
 	public override void _Process(double delta)
 	{
-		// The newest message always stays, even if it's too tall by itself.
-		while (_list.GetChildCount() > 1 && (_list.GetChildCount() > Style.MaxMessages || IsTooTall()))
-			RemoveOldest();
+		MakeRoom();
 
 		_justAdded = false;
 		// Every frame, so previews, undo and redo are seen.
@@ -105,18 +104,38 @@ public partial class ChatWidget : BoxWidget
 		_background.SelfModulate = new Color(light, light, light, 1 - Style.BackgroundTransparency);
 	}
 
+	// Cards that are leaving no longer count, though they are still in the list.
+	private void MakeRoom()
+	{
+		// Oldest first.
+		ChatEntry[] staying = _list.GetChildren().Cast<ChatEntry>()
+			.Where(entry => !entry.IsLeaving)
+			.ToArray();
+
+		// The newest message always stays, even if it's too tall by itself.
+		for (int oldest = 0; oldest < staying.Length - 1; oldest++)
+		{
+			if (staying.Length - oldest <= Style.MaxMessages && !IsTooTall())
+				break;
+
+			staying[oldest].Leave();
+		}
+	}
+
 	private bool IsTooTall()
 	{
 		// Before layout the new text wraps after every letter, which is far too tall.
-		return !_justAdded && _list.GetCombinedMinimumSize().Y > Height;
-	}
+		if (_justAdded)
+			return false;
 
-	private void RemoveOldest()
-	{
-		Node oldest = _list.GetChild(0);
-		// QueueFree only frees at the end of the frame, so take it out of the list now.
-		_list.RemoveChild(oldest);
-		oldest.QueueFree();
+		// Added up here, as the list's own height includes the ones leaving.
+		float[] heights = _list.GetChildren().Cast<ChatEntry>()
+			.Where(entry => !entry.IsLeaving)
+			.Select(entry => entry.GetCombinedMinimumSize().Y)
+			.ToArray();
+		int gap = _list.GetThemeConstant("separation");
+
+		return heights.Sum() + gap * (heights.Length - 1) > Height;
 	}
 
 	private void AddMessage(ChatMessage message)

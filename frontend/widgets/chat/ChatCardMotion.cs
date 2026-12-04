@@ -1,78 +1,83 @@
+using System;
 using Godot;
 
-// Brings in the card it is a child of: grows it from nothing, slides it from a side and
-// fades it in, each at its own speed. Uses the settings as they were for this message.
+// Brings in and takes away the card it is a child of: grows or shrinks it, slides it and
+// fades it, each at its own speed. Enters with the settings the message arrived with, and
+// leaves with those at the time of leaving.
 public partial class ChatCardMotion : Node
 {
 	// A control with a scale of exactly 0 has no way back from the screen to itself.
 	private const float SmallestScale = 0.001f;
 
-	// Each goes from its start to rest. Null for a part that is off.
-	private readonly SmoothValue _scale;
-	private readonly SmoothValue _alpha;
-	private readonly SmoothValue _distance;
-	private readonly Vector2 _from;
+	private readonly ChatMotionRun _enter;
+	private readonly ChatStyle _style;
+	// Null until it leaves.
+	private ChatMotionRun _leave;
+	// Set while leaving: what to call when the card is gone.
+	private Action _gone;
 
 	// Godot needs a constructor without parameters.
 	public ChatCardMotion() { }
 
 	public ChatCardMotion(ChatStyle style)
 	{
-		_scale = Part(style.EnterGrow, 0, 1);
-		_alpha = Part(style.EnterFade, 0, 1);
-
-		_from = (SlideSide)style.EnterSlideFrom switch
-		{
-			SlideSide.Left => Vector2.Left,
-			SlideSide.Right => Vector2.Right,
-			SlideSide.Top => Vector2.Up,
-			SlideSide.Bottom => Vector2.Down,
-			_ => Vector2.Zero,
-		};
-		if (_from != Vector2.Zero)
-			_distance = Part(style.EnterSlideSpeed, style.EnterSlideDistance, 0);
+		_enter = new ChatMotionRun(style.Enter, entering: true);
+		_style = style;
 	}
 
 	// At once, so the card never shows at rest first.
 	public override void _Ready()
 	{
-		Apply(0);
+		Apply();
 	}
 
 	public override void _Process(double delta)
 	{
-		Apply(delta);
+		// Leaving carries on from wherever entering has got to.
+		_enter.Update(delta);
+		if (_gone is not null)
+			_leave.Update(delta);
+
+		Apply();
+
+		if (_gone is not null && _leave.IsDone)
+		{
+			SetProcess(false);
+			_gone();
+		}
+		// Nothing left to do until it leaves.
+		else if (_gone is null && _enter.IsDone)
+		{
+			SetProcess(false);
+		}
 	}
 
-	private static SmoothValue Part(float speed, float start, float end)
+	// Calls gone when the card has left, which is at once with every part off.
+	public void Leave(Action gone)
 	{
-		return speed > 0 ? new SmoothValue(speed, start) { Target = end } : null;
+		_leave = new ChatMotionRun(_style.Leave, entering: false);
+		// A leave with nothing to show is done before it starts.
+		if (_leave.IsDone)
+		{
+			gone();
+			return;
+		}
+
+		_gone = gone;
+		SetProcess(true);
 	}
 
 	// The entry only sets the card's size, so the rest is ours.
-	private void Apply(double delta)
+	private void Apply()
 	{
 		var card = GetParent<Control>();
+		bool leaving = _gone is not null;
 
 		// Grows from the middle.
 		card.PivotOffset = card.Size / 2;
-		float scale = _scale?.Update(delta) ?? 1;
+		float scale = _enter.Scale * (leaving ? _leave.Scale : 1);
 		card.Scale = Vector2.One * Mathf.Max(scale, SmallestScale);
-		card.Position = _from * (_distance?.Update(delta) ?? 0);
-
-		float alpha = _alpha?.Update(delta) ?? 1;
-		card.Modulate = new Color(1, 1, 1, alpha);
-
-		// Nothing left to do once everything is at rest.
-		if (IsAtRest(_scale) && IsAtRest(_alpha) && IsAtRest(_distance))
-			SetProcess(false);
-	}
-
-	private static bool IsAtRest(SmoothValue part)
-	{
-		return part is null || part.Current == part.Target;
+		card.Position = _enter.Offset + (leaving ? _leave.Offset : Vector2.Zero);
+		card.Modulate = new Color(1, 1, 1, _enter.Alpha * (leaving ? _leave.Alpha : 1));
 	}
 }
-
-// The side a card slides in from, in the order the settings list them.
-public enum SlideSide { None, Left, Right, Top, Bottom }

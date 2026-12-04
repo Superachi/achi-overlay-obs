@@ -86,7 +86,10 @@ public partial class EditHistory : Node
 		if (value.Obj.Equals(old.Obj))
 			return;
 
-		_actions.CreateAction($"{(scrolled ? "Scroll" : "Set")} {property} of {WidgetTitle.Of(widget.Name)}",
+		// Objects can share property names, so scrolls only merge within one of them.
+		string within = scrolled ? $" ({settings.GetInstanceId()})" : "";
+		_actions.CreateAction(
+			$"{(scrolled ? "Scroll" : "Set")} {property} of {WidgetTitle.Of(widget.Name)}{within}",
 			scrolled ? UndoRedo.MergeMode.Ends : UndoRedo.MergeMode.Disable);
 		_actions.AddDoProperty(settings, property, value);
 		_actions.AddUndoProperty(settings, property, old);

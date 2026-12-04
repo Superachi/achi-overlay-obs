@@ -1,6 +1,6 @@
 # Spec: Chat Customization
 
-Status: iterations 1 to 6 done. Open questions remain.
+Status: iterations 1 to 7 done. Open questions remain.
 
 Make chat highly customizable: how messages enter and leave, how their text looks and
 moves, how long they stay, and a background behind them all. Builds on
@@ -50,7 +50,11 @@ Two groups with the same rows, set separately.
 
 - Higher speed arrives sooner. Each part has its own, using `SmoothValue`.
 - Growing starts from nothing; leaving shrinks to nothing.
-- Leave's "from" is where the card goes to.
+- Leave's side is labelled `Slide to`: where the card goes.
+- Time-to-live and leave settings apply to every message not yet leaving. Time-to-live
+  counts from arrival, so lowering it can make old messages leave at once.
+- Enter settings apply from the next message.
+- A leaving card keeps its place until gone, so above a full chat it can pass the top edge.
 
 ### Message card
 
@@ -145,6 +149,9 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 |---------------------|--------------------------------------------------------|
 | `ChatStyle`         | All settings of one widget; load and save              |
 | `ChatTabs`          | The config menu pages                                  |
+| `ChatMotion`        | The settings of entering or leaving                    |
+| `ChatMotionRows`    | Their rows in the config menu                          |
+| `ChatMotionRun`     | One card entering or leaving                           |
 | `ChatCardMotion`    | Enter and leave, on the `ChatCard`                     |
 | `ChatEntry`         | Time-to-live, smooth scrolling, frees itself once gone |
 | `ChatText`          | Name placement, highlights, typewriter                 |
@@ -166,8 +173,8 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | 4    | Choice row; name position, role icon on/off | Both layouts; wraps and flips |
 | 5    | Name and message font: size, bold, italic | Each alone; both separately; long messages wrap |
 | 6    | Enter animation | Each part alone and together |
-| ➡️ 7 | Time-to-live and leave animation | Leaves on time and when full |
-| 8    | Smooth scrolling | No jumps, also with many messages |
+| 7    | Time-to-live and leave animation | Leaves on time and when full |
+| ➡️ 8 | Smooth scrolling | No jumps, also with many messages |
 | 9    | Typewriter and bobbing | Alone and together |
 | 10   | Highlights | Matching words coloured |
 

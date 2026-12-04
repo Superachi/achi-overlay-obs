@@ -56,25 +56,13 @@ public static class ChatTabs
 				Fraction(widget, actions, "Transparency", ChatStyle.PropertyName.CardTransparency,
 					ChatStyle.DefaultCardTransparency),
 			]),
-			new ConfigGroup("Enter", Enter(widget, actions)),
-		];
-	}
-
-	private static WidgetProperty[] Enter(ChatWidget widget, WidgetActions actions)
-	{
-		ChatStyle style = widget.Style;
-		const float speed = ChatStyle.MaxMotionSpeed;
-		return [
-			Number(widget, actions, "Grow speed", ChatStyle.PropertyName.EnterGrow, 0, speed, 1, 0),
-			new ChoiceProperty("Slide from", System.Enum.GetNames<SlideSide>(),
-				() => style.EnterSlideFrom,
-				side => actions.SetSetting(widget, style, ChatStyle.PropertyName.EnterSlideFrom, side),
-				Reset: (int)SlideSide.None),
-			Number(widget, actions, "Slide distance", ChatStyle.PropertyName.EnterSlideDistance,
-				0, ChatStyle.MaxSlideDistance, 1, ChatStyle.DefaultSlideDistance),
-			Number(widget, actions, "Slide speed", ChatStyle.PropertyName.EnterSlideSpeed,
-				1, speed, 1, ChatStyle.DefaultSlideSpeed),
-			Number(widget, actions, "Fade speed", ChatStyle.PropertyName.EnterFade, 0, speed, 1, 0),
+			new ConfigGroup("Time to live", [
+				TimeToLive(widget, actions),
+			]),
+			new ConfigGroup("Enter",
+				ChatMotionRows.Create(widget, actions, widget.Style.Enter, "Slide from")),
+			new ConfigGroup("Leave",
+				ChatMotionRows.Create(widget, actions, widget.Style.Leave, "Slide to")),
 		];
 	}
 
@@ -150,18 +138,18 @@ public static class ChatTabs
 	private static NumberProperty Fraction(ChatWidget widget, WidgetActions actions,
 		string label, StringName property, float reset)
 	{
-		return Number(widget, actions, label, property, 0, 1, 0.01, reset);
+		return Number(widget, actions, widget.Style, label, property, 0, 1, 0.01, reset);
 	}
 
-	// With a slider, so only for what is safe to preview.
-	private static NumberProperty Number(ChatWidget widget, WidgetActions actions,
-		string label, StringName property, double min, double max, double step, float reset)
+	// No slider, for the same reason as max messages below.
+	private static NumberProperty TimeToLive(ChatWidget widget, WidgetActions actions)
 	{
 		ChatStyle style = widget.Style;
-		return new NumberProperty(label, min, max, step,
-			() => style.Get(property).AsSingle(),
-			(value, scrolled) => actions.SetSetting(widget, style, property, (float)value, scrolled),
-			Reset: reset, Preview: value => style.Set(property, (float)value));
+		return new NumberProperty("Seconds (0 is forever)", 0, ChatStyle.MaxTimeToLive, 1,
+			() => style.TimeToLive,
+			(value, scrolled) => actions.SetSetting(widget, style, ChatStyle.PropertyName.TimeToLive,
+				(float)value, scrolled),
+			Reset: 0);
 	}
 
 	// No slider: previewing a low number would remove messages for good.
@@ -173,5 +161,16 @@ public static class ChatTabs
 			(value, scrolled) => actions.SetSetting(widget, style, ChatStyle.PropertyName.MaxMessages,
 				(int)value, scrolled),
 			Reset: ChatStyle.DefaultMaxMessages);
+	}
+
+	// With a slider, so only for what is safe to preview.
+	public static NumberProperty Number(ChatWidget widget, WidgetActions actions,
+		GodotObject settings, string label, StringName property, double min, double max,
+		double step, float reset)
+	{
+		return new NumberProperty(label, min, max, step,
+			() => settings.Get(property).AsSingle(),
+			(value, scrolled) => actions.SetSetting(widget, settings, property, (float)value, scrolled),
+			Reset: reset, Preview: value => settings.Set(property, (float)value));
 	}
 }
