@@ -12,7 +12,7 @@ theme.tres ──> project setting gui/theme/custom ──> bar, menus, tooltips
 
 | Topic     | Choice                                                            |
 |-----------|-------------------------------------------------------------------|
-| Styling   | One `Theme` resource (built into Godot), no colours in code       |
+| Styling   | One `Theme` resource (built into Godot), no colours in code, except the purple and red in `Palette.cs` |
 | Location  | `frontend/ui/theme/theme.tres`                                          |
 | Covers    | `Button`, `MenuButton`, `PopupMenu`, `PanelContainer`, tooltips   |
 | Colours   | Dark as now, plus one accent for hover and pressed                |

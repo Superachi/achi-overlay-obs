@@ -6,6 +6,8 @@ public partial class Main : Node
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
+		// Before any UI is made.
+		Palette.Apply(ThemeDB.GetProjectTheme());
 		AppConfig config = ConfigLoader.Load();
 
 		var chatSource = new AnonymousIrcChatSource();
