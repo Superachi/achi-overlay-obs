@@ -4,29 +4,42 @@ using Godot;
 // A label and a box to type a number in, kept between a minimum and a maximum.
 // Enter or clicking elsewhere applies it, Escape brings the old value back.
 // Built on Godot's SpinBox, which does the parsing and clamping.
+// It can have a slider, which previews while dragged and applies on release.
 public partial class NumberField : HBoxContainer
 {
 	private const float LabelWidth = 70;
+	private const float SliderWidth = 140;
 
 	private readonly SpinBox _box = new();
 	private readonly Func<double> _get;
 	// The text as it was before typing started.
 	private string _before = "";
+	private readonly Action<double> _set;
+	// Null without a slider.
+	private readonly Action<double> _preview;
+	private HSlider _slider;
+	private bool _sliding;
+	// The value when the slider was grabbed.
+	private double _slideStart;
 
 	// Godot needs a constructor without parameters.
 	public NumberField() { }
 
 	// get is asked for the value to show, set is given what was typed. With a
-	// reset value, a button next to the box sets that.
+	// reset value, a button next to the box sets that. Giving preview adds a
+	// slider: preview shows a value without recording it.
 	public NumberField(string label, double min, double max, double step,
-		Func<double> get, Action<double> set, double? reset = null)
+		Func<double> get, Action<double> set, double? reset = null,
+		Action<double> preview = null)
 	{
 		_get = get;
+		_set = set;
+		_preview = preview;
 		_box.MinValue = min;
 		_box.MaxValue = max;
 		_box.Step = step;
 		_box.SetValueNoSignal(get());
-		_box.ValueChanged += value => set(value);
+		_box.ValueChanged += OnValueChanged;
 
 		AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(LabelWidth, 0) });
 		AddChild(_box);
@@ -36,6 +49,9 @@ public partial class NumberField : HBoxContainer
 			AddChild(new ActionButton(new MenuEntry("", () => set(value),
 				Tooltip: $"Reset to {value}", Icon: Icons.Load("rotate"))));
 		}
+
+		if (preview is not null)
+			AddSlider();
 	}
 
 	private LineEdit Text => _box.GetLineEdit();
@@ -61,8 +77,70 @@ public partial class NumberField : HBoxContainer
 	// Follows changes made elsewhere, such as an undo, but not while typing.
 	public override void _Process(double delta)
 	{
-		if (!Text.HasFocus())
-			_box.SetValueNoSignal(_get());
+		if (Text.HasFocus() || _sliding)
+			return;
+
+		_box.SetValueNoSignal(_get());
+		// It shares the value, but isn't told to draw it again.
+		_slider?.QueueRedraw();
+	}
+
+	private void AddSlider()
+	{
+		_slider = new HSlider
+		{
+			CustomMinimumSize = new Vector2(SliderWidth, 0),
+			SizeFlagsVertical = SizeFlags.ShrinkCenter,
+			// No keys. The wheel is ours: Godot's would follow the curved track.
+			FocusMode = FocusModeEnum.None,
+			Scrollable = false
+		};
+		// One value and range for both, so they always agree.
+		_box.Share(_slider);
+		// Finer at the low end. Only works for ranges above 0.
+		_slider.ExpEdit = _box.MinValue > 0;
+
+		_slider.DragStarted += () =>
+		{
+			_sliding = true;
+			_slideStart = _get();
+		};
+		_slider.DragEnded += _ => EndSlide();
+		_slider.GuiInput += OnSliderScroll;
+		AddChild(_slider);
+	}
+
+	// One step per notch, as the box does. Each is a change of its own.
+	private void OnSliderScroll(InputEvent @event)
+	{
+		if (_sliding || @event is not InputEventMouseButton { Pressed: true } click)
+			return;
+
+		if (click.ButtonIndex == MouseButton.WheelUp)
+			_box.Value += _box.Step;
+		else if (click.ButtonIndex == MouseButton.WheelDown)
+			_box.Value -= _box.Step;
+		else
+			return;
+
+		_slider.AcceptEvent();
+	}
+
+	private void OnValueChanged(double value)
+	{
+		if (_sliding)
+			_preview(value);
+		else
+			_set(value);
+	}
+
+	// The whole drag becomes one change: back to the start, then set the result.
+	private void EndSlide()
+	{
+		_sliding = false;
+		double result = _box.Value;
+		_preview(_slideStart);
+		_set(result);
 	}
 
 	private void OnTextInput(InputEvent @event)

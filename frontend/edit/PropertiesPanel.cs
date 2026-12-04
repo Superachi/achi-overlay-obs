@@ -37,7 +37,7 @@ public partial class PropertiesPanel : PanelContainer
 		foreach (NumberProperty property in properties)
 		{
 			rows.AddChild(new NumberField(property.Label, property.Min, property.Max,
-				property.Step, property.Get, property.Set, property.Reset));
+				property.Step, property.Get, property.Set, property.Reset, property.Preview));
 		}
 
 		var margin = new MarginContainer();

@@ -110,7 +110,8 @@ public partial class EditMode : CanvasLayer
 
 	private bool CanUseHistory()
 	{
-		return IsOn && _drag is null && !Modal.IsOpen;
+		// A held button may be dragging a slider.
+		return IsOn && _drag is null && !Modal.IsOpen && !Input.IsMouseButtonPressed(MouseButton.Left);
 	}
 
 	// The catcher keeps getting these while the button is held, wherever the mouse is.

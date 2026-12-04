@@ -1,6 +1,6 @@
 # Spec: Edit Mode, Part 2
 
-Status: iterations 1 to 6 done.
+Status: iterations 1 to 7 done.
 
 Adding widgets and typing exact values. Builds on [EditMode.md](EditMode.md).
 
@@ -76,6 +76,8 @@ Right-click > `Properties` opens a small panel next to the widget, so changes ar
 - Every change goes through the edit history and is saved.
 - The panel closes on `X`, when its widget is no longer selected, and when edit mode goes off.
 - The scale limits also apply to the drag handle.
+- The slider is finer at the low end (`ExpEdit`) and ignores the keys.
+- The wheel over it changes the value by one step, 0.01 for scale; each notch is one undo step.
 - Undo and redo update the shown values.
 - It fades and grows in and out, as the menus do.
 - A number with a default has a reset button beside it; scale resets to 1.
@@ -138,8 +140,8 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 | 5  | `SpaceWidget` and `Game space` entry          | Lines up with the game capture in OBS          |
 | 5b | Stripes and label on the game space           | Size and ratio follow while scaling            |
 | 6  | `NumberField`, in a `Properties` panel for scale | Typing scales; limits hold                  |
-| ➡️ 7 | Optional slider, on for scale                 | Live; one undo per drag                        |
-| 8  | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |
+| 7  | Optional slider, on for scale                 | Live; one undo per drag                        |
+| ➡️ 8 | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |
 | 9  | `TextField`                                   | See open questions                             |
 | 10 | Fade and grow or shrink                       | Every add and remove animates, undo included   |
 
