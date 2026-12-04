@@ -2,6 +2,7 @@ using System;
 using Godot;
 
 // A small panel next to a widget with its values, so changes are seen at once.
+// Without room beside the widget, it opens at the mouse instead.
 // It fades and grows in and out, like our menus.
 public partial class PropertiesPanel : PanelContainer
 {
@@ -10,13 +11,16 @@ public partial class PropertiesPanel : PanelContainer
 	private readonly OverlayWidget _widget;
 	private readonly Func<bool> _stillWanted;
 	private readonly Transition _transition;
+	private readonly Func<Rect2> _freeArea;
 
 	// Godot needs a constructor without parameters.
 	public PropertiesPanel() { }
 
 	// The panel closes once stillWanted returns false.
-	public PropertiesPanel(OverlayWidget widget, WidgetProperty[] properties, Func<bool> stillWanted)
+	public PropertiesPanel(OverlayWidget widget, WidgetProperty[] properties, Func<bool> stillWanted,
+		Func<Rect2> freeArea)
 	{
+		_freeArea = freeArea;
 		_widget = widget;
 		_stillWanted = stillWanted;
 		_transition = Transition.Attach(this, TransitionStyle.Pop);
@@ -41,19 +45,7 @@ public partial class PropertiesPanel : PanelContainer
 	// Placed once, so it doesn't move away from the mouse while scaling.
 	public override void _Ready()
 	{
-		Vector2 size = GetCombinedMinimumSize();
-		Vector2 screen = GetViewportRect().Size;
-		Rect2 bounds = _widget.Bounds;
-
-		// Right of the widget, or left of it where the screen ends.
-		bool fitsRight = bounds.End.X + Gap + size.X <= screen.X;
-		var wanted = new Vector2(
-			fitsRight ? bounds.End.X + Gap : bounds.Position.X - Gap - size.X,
-			bounds.Position.Y);
-
-		Position = wanted.Clamp(Vector2.Zero, screen - size).Round();
-		// Grow out of the corner nearest the widget.
-		PivotOffset = new Vector2(fitsRight ? 0 : size.X, 0);
+		Place();
 		_transition.Show();
 	}
 
@@ -61,12 +53,45 @@ public partial class PropertiesPanel : PanelContainer
 	{
 		if (!_stillWanted())
 			Close();
+
+		// The top bar may have been dragged to the other edge.
+		KeepInFreeArea();
 	}
 
 	// Fades out first, and removes itself when it is gone.
 	public void Close()
 	{
 		_transition.Hide();
+	}
+
+	// Right of the widget, or left of it, or else by the mouse.
+	private void Place()
+	{
+		Vector2 size = GetCombinedMinimumSize();
+		Rect2 free = _freeArea();
+		Rect2 bounds = _widget.Bounds;
+
+		bool fitsRight = bounds.End.X + Gap + size.X <= free.End.X;
+		bool fitsLeft = bounds.Position.X - Gap - size.X >= free.Position.X;
+
+		Vector2 wanted;
+		if (fitsRight)
+			wanted = new Vector2(bounds.End.X + Gap, bounds.Position.Y);
+		else if (fitsLeft)
+			wanted = new Vector2(bounds.Position.X - Gap - size.X, bounds.Position.Y);
+		else
+			wanted = GetViewport().GetMousePosition();
+
+		Position = wanted.Round();
+		KeepInFreeArea();
+		// Grow out of the corner nearest what we belong to.
+		PivotOffset = new Vector2(!fitsRight && fitsLeft ? size.X : 0, 0);
+	}
+
+	private void KeepInFreeArea()
+	{
+		Rect2 free = _freeArea();
+		Position = Position.Clamp(free.Position, (free.End - Size).Max(free.Position)).Round();
 	}
 
 	private static Control CreateRow(WidgetProperty property)

@@ -34,6 +34,9 @@ public partial class EditMode : CanvasLayer
 	// While this returns true, clicks leave the selection alone.
 	public Func<bool> IsBlocked { get; set; } = () => false;
 
+	// Where on the screen our own panels may go, such as clear of the top bar.
+	public Func<Rect2> FreeArea { get; set; }
+
 	public override void _Ready()
 	{
 		Layer = EditLayer;
@@ -107,7 +110,7 @@ public partial class EditMode : CanvasLayer
 
 		_box.Target = widget;
 		_properties = new PropertiesPanel(widget, widget.Properties(_actions),
-			() => _box.Target == widget);
+			() => _box.Target == widget, FreeArea);
 		_catcher.AddChild(_properties);
 	}
 
@@ -180,7 +183,7 @@ public partial class EditMode : CanvasLayer
 			return;
 
 		_box.Target = widget;
-		_menu.Open(widget.Menu(_actions), mouse);
+		_menu.Open(widget.Menu(_actions), mouse, FreeArea());
 	}
 
 	private void EndDrag()

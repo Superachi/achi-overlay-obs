@@ -37,6 +37,17 @@ public partial class TopBar : CanvasLayer
 	// Set before the bar is added to the tree.
 	public bool AtBottom { get; set; }
 
+	// The part of the screen the bar leaves free while it is shown.
+	public Rect2 FreeArea
+	{
+		get
+		{
+			Vector2 screen = GetViewport().GetVisibleRect().Size;
+			float height = _panel.Size.Y;
+			return new Rect2(0, AtBottom ? 0 : height, screen.X, screen.Y - height);
+		}
+	}
+
 	// Godot needs a constructor without parameters.
 	public TopBar() { }
 

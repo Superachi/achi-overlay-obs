@@ -76,6 +76,8 @@ Chat also has a text row, `Channel`: see below.
 
 - Each widget kind supplies its rows, as it does its menu.
 - Every change goes through the edit history and is saved.
+- It sits right of the widget, else left of it, else at the mouse, and never under the top bar.
+- The right-click menu keeps clear of the top bar too.
 - The panel closes on `X`, when its widget is no longer selected, and when edit mode goes off.
 - The scale limits also apply to the drag handle.
 - The slider is finer at the low end (`ExpEdit`) and ignores the keys.

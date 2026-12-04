@@ -42,6 +42,7 @@ public partial class Main : Node
 		// A click that closes a menu must not also select a widget.
 		editMode.IsBlocked = () => topBar.IsMenuOpen;
 		topBar.KeepShown = () => editMode.IsOn;
+		editMode.FreeArea = () => topBar.FreeArea;
 
 		chatSource.MessageReceived += message => Log.Info($"{message.Username}: {message.Text}");
 		channel.Join();

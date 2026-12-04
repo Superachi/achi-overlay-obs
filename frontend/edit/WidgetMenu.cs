@@ -28,7 +28,8 @@ public partial class WidgetMenu : Node
 			Close();
 	}
 
-	public void Open(MenuEntry[] entries, Vector2 mouse)
+	// The menu stays within the free area, given on screen.
+	public void Open(MenuEntry[] entries, Vector2 mouse, Rect2 free)
 	{
 		_list?.QueueFree();
 		_list = new PopupList(entries);
@@ -36,8 +37,11 @@ public partial class WidgetMenu : Node
 		screen.AddChild(_list);
 		_list.Open();
 
-		// Moved left or up where it would leave the screen.
-		_list.Position = mouse.Min(screen.Size - _list.GetCombinedMinimumSize());
+		// Moved where it would leave the free area.
+		Vector2 size = _list.GetCombinedMinimumSize();
+		_list.Position = mouse.Clamp(free.Position, (free.End - size).Max(free.Position));
+		// Having had to move up, its submenus build upwards as well.
+		_list.Upwards = _list.Position.Y < mouse.Y;
 	}
 
 	public void Close()
