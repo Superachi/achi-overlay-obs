@@ -1,6 +1,6 @@
 # Spec: Edit Mode
 
-Status: iterations 1 and 2 done.
+Status: iterations 1 to 3 done.
 
 Arrange the widgets with the mouse. Builds on [Widget.md](Widget.md) and [TopBar.md](TopBar.md).
 
@@ -50,6 +50,7 @@ A widget's clickable area, which is its `Position`, `Size` and `Scale`.
 | Switch edit mode off             | Box and menu disappear                       |
 | Scale                            | Same on both axes; top-left corner stays put |
 | Smallest scale                   | Shortest side stays at least 20 px           |
+| Move near a screen edge          | At least 20 px stays on the screen           |
 | Mouse released after a change    | Widget saved to `layout.cfg`                 |
 | Click without moving             | Nothing saved                                |
 | Top bar, menu or modal in use    | Clicks don't reach widgets                   |
@@ -75,7 +76,6 @@ OBS captures the window, so the box and menus show on stream.
 |------------------------------------|----------------------------------------------|-----------|
 | Which right-click options?         | Bring to front, send to back, delete (images, with a confirmation) | 7 |
 | Does Escape leave edit mode?       | No, the button only                          | 1         |
-| Keep widgets on the screen?        | Yes, at least 20 px stays visible            | 3         |
 
 ## Not included
 
