@@ -29,6 +29,11 @@ public static class ChatContentTab
 			new ConfigGroup("Typewriter", [
 				ChatRows.Number(widget, actions, style, "Letters a second (0 is off)",
 					ChatStyle.PropertyName.TypewriterSpeed, 0, ChatStyle.MaxTypewriterSpeed, 1, 0),
+				new ChoiceProperty("Letters not yet typed", ["Hidden", "Random letters", "Binary"],
+					() => style.TypewriterUntyped,
+					choice => actions.SetSetting(widget, style,
+						ChatStyle.PropertyName.TypewriterUntyped, choice),
+					Reset: (int)Untyped.Hidden),
 			]),
 			new ConfigGroup("Bobbing", [
 				ChatRows.Number(widget, actions, style, "Height (0 is off)",

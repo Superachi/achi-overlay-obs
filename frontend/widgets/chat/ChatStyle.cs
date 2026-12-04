@@ -57,6 +57,8 @@ public partial class ChatStyle : RefCounted
 
 	// Letters a second, or 0 to show a message all at once.
 	public float TypewriterSpeed { get; set; }
+	// An Untyped.
+	public int TypewriterUntyped { get; set; }
 	// How many pixels each letter hops, or 0 for none, and the seconds between letters.
 	public float BobHeight { get; set; }
 	public float BobDelay { get; set; } = DefaultBobDelay;
@@ -105,6 +107,8 @@ public partial class ChatStyle : RefCounted
 		TextItalic = file.GetValue(section, "text_italic", TextItalic).AsBool();
 		float speed = file.GetValue(section, "typewriter_speed", TypewriterSpeed).AsSingle();
 		TypewriterSpeed = Mathf.Clamp(speed, 0, MaxTypewriterSpeed);
+		int untyped = file.GetValue(section, "typewriter_untyped", TypewriterUntyped).AsInt32();
+		TypewriterUntyped = Mathf.Clamp(untyped, 0, (int)Untyped.Binary);
 		float height = file.GetValue(section, "bob_height", BobHeight).AsSingle();
 		BobHeight = Mathf.Clamp(height, 0, MaxBobHeight);
 		float delay = file.GetValue(section, "bob_delay", BobDelay).AsSingle();
@@ -137,6 +141,7 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "text_bold", TextBold);
 		file.SetValue(section, "text_italic", TextItalic);
 		file.SetValue(section, "typewriter_speed", TypewriterSpeed);
+		file.SetValue(section, "typewriter_untyped", TypewriterUntyped);
 		file.SetValue(section, "bob_height", BobHeight);
 		file.SetValue(section, "bob_delay", BobDelay);
 		file.SetValue(section, "bob_speed", BobSpeed);

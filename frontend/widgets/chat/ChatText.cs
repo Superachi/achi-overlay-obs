@@ -1,11 +1,14 @@
 using Godot;
 
 // A message's text, with the sender's name in front of it when the two go side by side.
-// The message, not the name, can be typed out letter by letter and bob.
+// The message, not the name, can be typed out or decoded letter by letter, and bob.
 public partial class ChatText : RichTextLabel
 {
 	// Letters a second, or 0 to show them all at once. As when the message arrived.
 	private readonly float _typeSpeed;
+	private readonly Untyped _untyped;
+	// Null unless letters not yet typed show as made-up ones.
+	private DecodeEffect _decode;
 	// Null without bobbing.
 	private readonly BobEffect _bob;
 	private double _age;
@@ -25,6 +28,7 @@ public partial class ChatText : RichTextLabel
 		VisibleCharactersBehavior = TextServer.VisibleCharactersBehavior.CharsAfterShaping;
 
 		_typeSpeed = style.TypewriterSpeed;
+		_untyped = (Untyped)style.TypewriterUntyped;
 		if (style.BobHeight > 0)
 		{
 			// With the typewriter, each letter hops as it appears.
@@ -43,6 +47,8 @@ public partial class ChatText : RichTextLabel
 		_age += delta;
 		if (_bob is not null)
 			_bob.Age = _age;
+		if (_decode is not null)
+			_decode.Age = _age;
 
 		Type();
 	}
@@ -67,8 +73,15 @@ public partial class ChatText : RichTextLabel
 		_start = GetTotalCharacterCount();
 		if (_bob is not null)
 			PushCustomfx(_bob, []);
+		if (_typeSpeed > 0 && _untyped != Untyped.Hidden)
+		{
+			_decode = new DecodeEffect(text, _untyped == Untyped.Binary) { Age = _age };
+			PushCustomfx(_decode, []);
+		}
 
 		AddText(text);
+		if (_decode is not null)
+			Pop();
 		if (_bob is not null)
 			Pop();
 
@@ -82,7 +95,15 @@ public partial class ChatText : RichTextLabel
 		if (_typeSpeed <= 0)
 			return;
 
-		int shown = _start + (int)(_age * _typeSpeed);
+		int typed = (int)(_age * _typeSpeed);
+		// Decoding shows the whole text, and tells the effect how far it is.
+		if (_decode is not null)
+		{
+			_decode.Typed = typed;
+			return;
+		}
+
+		int shown = _start + typed;
 		VisibleCharacters = shown < GetTotalCharacterCount() ? shown : -1;
 	}
 }

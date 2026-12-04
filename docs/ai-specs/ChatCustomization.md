@@ -72,6 +72,7 @@ Name colours stay readable against the chosen colour, not the fixed one as now.
 | Name position    | Beside, Above                  | Above   |
 | Role icon        | On, off                        | On      |
 | Typewriter speed | 0 (off) to 100 letters a second | 0      |
+| Letters not yet typed | Hidden, Random letters, Binary (0/1) | Hidden |
 | Bob height       | 0 (off) to 20 px               | 0       |
 | Bob speed        | 1 to 20; a hop takes 1 / speed seconds | 4 |
 | Bob delay        | 0 to 0.5 s between letters     | 0.04 s  |
@@ -91,6 +92,7 @@ Above                      Beside
 | With typewriter   | Each letter hops as it appears; bob delay is not used      |
 | Name              | Never typed or bobbing, also when beside                   |
 | Changed settings  | Apply from the next message                                |
+| Decoding          | Random or binary: all text shows, made-up letters turn real at typewriter speed; needs a speed above 0 |
 | Card height       | Full from the start; typing does not resize it             |
 | Highlight match   | Whole words, any capitals; message text only               |
 | Bad highlight line | Skipped, with a warning in the log                        |
