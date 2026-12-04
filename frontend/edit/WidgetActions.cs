@@ -6,20 +6,27 @@ using Godot;
 // What the options in a widget's menu do. Every change goes through the history.
 public class WidgetActions
 {
+	// How far a copy is placed from its original.
+	private const float CopyOffset = 30;
+
 	private readonly EditHistory _history;
 	// All widgets on the overlay, asked each time, as they can come and go.
 	private readonly Func<IEnumerable<OverlayWidget>> _widgets;
+	// Puts a new widget on the overlay and selects it.
+	private readonly Action<OverlayWidget> _add;
 
-	public WidgetActions(EditHistory history, Func<IEnumerable<OverlayWidget>> widgets)
+	public WidgetActions(EditHistory history, Func<IEnumerable<OverlayWidget>> widgets,
+		Action<OverlayWidget> add)
 	{
 		_history = history;
 		_widgets = widgets;
+		_add = add;
 	}
 
 	// The menu every widget gets, unless its class changes it.
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
-		return [DeleteEntry(widget), Transform(widget), Ordering(widget)];
+		return [DeleteEntry(widget), DuplicateEntry(widget), Transform(widget), Ordering(widget)];
 	}
 
 	public MenuEntry DeleteEntry(OverlayWidget widget)
@@ -30,6 +37,23 @@ public class WidgetActions
 	public void Delete(OverlayWidget widget)
 	{
 		_history.Delete(widget);
+	}
+
+	public MenuEntry DuplicateEntry(OverlayWidget widget)
+	{
+		return new MenuEntry("Duplicate", () => Duplicate(widget));
+	}
+
+	// A little down and right of the original, and on top of everything.
+	public void Duplicate(OverlayWidget widget)
+	{
+		OverlayWidget copy = LayoutLoader.Copy(widget);
+		copy.Position = widget.KeepOnScreen(widget.Position + Vector2.One * CopyOffset).Round();
+		copy.ZIndex = Math.Min(_widgets().Max(other => other.ZIndex) + 1,
+			(int)RenderingServer.CanvasItemZMax);
+
+		_add(copy);
+		_history.Duplicate(widget, copy);
 	}
 
 	public MenuEntry Transform(OverlayWidget widget)

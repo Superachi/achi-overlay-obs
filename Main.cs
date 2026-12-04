@@ -11,16 +11,18 @@ public partial class Main : Node
 		var chatSource = new AnonymousIrcChatSource();
 		AddChild(chatSource);
 
+		// Every chat widget listens, also one that is added later as a copy.
+		ChildEnteredTree += node =>
+		{
+			if (node is ChatWidget chat)
+				chat.Listen(chatSource);
+		};
+
 		// Before loading, in case the last session ended without doing it.
 		LayoutCleanup.Run();
 
 		foreach (OverlayWidget widget in LayoutLoader.Load())
 		{
-			if (widget is ChatWidget chat)
-			{
-				chat.Listen(chatSource);
-			}
-
 			AddChild(widget);
 		}
 

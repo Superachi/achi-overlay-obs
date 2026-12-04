@@ -22,7 +22,7 @@ public partial class EditMode : CanvasLayer
 
 	public EditMode()
 	{
-		_actions = new WidgetActions(_history, Widgets);
+		_actions = new WidgetActions(_history, Widgets, Add);
 	}
 
 	public bool IsOn => _catcher.Visible;
@@ -80,6 +80,12 @@ public partial class EditMode : CanvasLayer
 	{
 		_menu.Close();
 		_history.Drop(widgets);
+	}
+
+	private void Add(OverlayWidget widget)
+	{
+		GetParent().AddChild(widget);
+		_box.Target = widget;
 	}
 
 	private bool CanUseHistory()

@@ -75,13 +75,24 @@ public partial class EditHistory : Node
 			new Change(OverlayWidget.PropertyName.Deleted, false, true));
 	}
 
-	// All images from one drop are one action. They are on screen already: undo
-	// soft deletes them, redo brings them back.
+	// All images from one drop are one action.
 	public void Drop(IReadOnlyList<OverlayWidget> widgets)
 	{
 		string what = widgets.Count == 1 ? widgets[0].Name : $"{widgets.Count} images";
 
-		_actions.CreateAction($"Drop {what}");
+		Show($"Drop {what}", widgets);
+	}
+
+	public void Duplicate(OverlayWidget original, OverlayWidget copy)
+	{
+		Show($"Duplicate {original.Name} as {copy.Name}", [copy]);
+	}
+
+	// For new widgets, which are on screen already: undo soft deletes them,
+	// redo brings them back.
+	private void Show(string name, IReadOnlyList<OverlayWidget> widgets)
+	{
+		_actions.CreateAction(name);
 		foreach (OverlayWidget widget in widgets)
 			Add(widget, new Change(OverlayWidget.PropertyName.Deleted, true, false));
 		_actions.CommitAction();

@@ -69,6 +69,28 @@ public static class LayoutLoader
 		return widgets;
 	}
 
+	// A new widget of the same kind with the same settings, under a new id.
+	// It still needs to be added to the scene tree and saved.
+	public static OverlayWidget Copy(OverlayWidget original)
+	{
+		// Through a file object, so each kind's own settings come along.
+		var saved = new ConfigFile();
+		original.Save(saved);
+
+		string section = original.Name;
+		string type = saved.GetValue(section, "type").AsString();
+		string id = NextId(type);
+
+		var renamed = new ConfigFile();
+		foreach (string key in saved.GetSectionKeys(section))
+			renamed.SetValue(id, key, saved.GetValue(section, key));
+
+		OverlayWidget copy = Create(type);
+		copy.Name = id;
+		copy.Load(renamed);
+		return copy;
+	}
+
 	// The first free id such as "image_1", counting skipped sections as taken.
 	public static string NextId(string prefix)
 	{
