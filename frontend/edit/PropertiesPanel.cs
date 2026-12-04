@@ -3,6 +3,7 @@ using Godot;
 
 // A small panel next to a widget with its values, so changes are seen at once.
 // Without room beside the widget, it opens at the mouse instead.
+// It can be dragged by its title.
 // It fades and grows in and out, like our menus.
 public partial class PropertiesPanel : PanelContainer
 {
@@ -12,6 +13,9 @@ public partial class PropertiesPanel : PanelContainer
 	private readonly Func<bool> _stillWanted;
 	private readonly Transition _transition;
 	private readonly Func<Rect2> _freeArea;
+	private HBoxContainer _header;
+	// From the mouse to our top-left corner while being dragged, or else null.
+	private Vector2? _grabOffset;
 
 	// Godot needs a constructor without parameters.
 	public PropertiesPanel() { }
@@ -29,7 +33,8 @@ public partial class PropertiesPanel : PanelContainer
 		ThemeTypeVariation = "ModalPanel";
 
 		var rows = new VBoxContainer();
-		rows.AddChild(CreateHeader(widget.Name));
+		_header = CreateHeader(widget.Name);
+		rows.AddChild(_header);
 
 		foreach (WidgetProperty property in properties)
 			rows.AddChild(CreateRow(property));
@@ -56,6 +61,29 @@ public partial class PropertiesPanel : PanelContainer
 
 		// The top bar may have been dragged to the other edge.
 		KeepInFreeArea();
+	}
+
+	// What the controls on the title bar leave arrives here.
+	public override void _GuiInput(InputEvent @event)
+	{
+		if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left } click)
+		{
+			// The title bar includes the space above it.
+			bool onTitle = click.Position.Y <= Padding + _header.Size.Y;
+			_grabOffset = click.Pressed && onTitle ? Position - click.GlobalPosition : null;
+		}
+		else if (@event is InputEventMouseMotion motion && _grabOffset is Vector2 offset)
+		{
+			// A release we never got, such as after another program took over.
+			if (!motion.ButtonMask.HasFlag(MouseButtonMask.Left))
+			{
+				_grabOffset = null;
+				return;
+			}
+
+			Position = motion.GlobalPosition + offset;
+			KeepInFreeArea();
+		}
 	}
 
 	// Fades out first, and removes itself when it is gone.
@@ -108,7 +136,7 @@ public partial class PropertiesPanel : PanelContainer
 	// The widget's name on the left, a close button on the right.
 	private HBoxContainer CreateHeader(string title)
 	{
-		var header = new HBoxContainer();
+		var header = new HBoxContainer { MouseDefaultCursorShape = CursorShape.Move };
 		header.AddChild(new Label { Text = title, SizeFlagsHorizontal = SizeFlags.ExpandFill });
 		header.AddChild(new ActionButton(new MenuEntry("", Close,
 			Tooltip: "Close", Icon: Icons.Load("xmark"))));
