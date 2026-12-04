@@ -63,17 +63,20 @@ public static class TopBarContent
 		var close = new ActionButton(new MenuEntry("", () => AskClose(host),
 			Tooltip: "Close the overlay", Icon: Icons.Load("xmark"), Style: Danger));
 
+		var about = new ActionButton(new MenuEntry("About", () => AboutModal.Open(host),
+			Tooltip: "About this app", Icon: Icons.Load("circle-info")));
+
 		if (!WindowOrder.IsSupported)
-			return [minimize, close];
+			return [about, minimize, close];
 
 		var back = new ActionButton(new MenuEntry("", WindowOrder.SendToBack,
 			Tooltip: "Send behind other windows", Icon: Icons.Load("arrow-down")));
 		if (!Rebuild.IsSupported)
-			return [back, minimize, close];
+			return [about, back, minimize, close];
 
-		var restart = new ActionButton(new MenuEntry("", () => AskRestart(host),
-			Tooltip: "Restart or rebuild", Icon: Icons.Load("rotate"), Style: Danger));
-		return [restart, back, minimize, close];
+		var restart = new ActionButton(new MenuEntry("Restart", () => AskRestart(host),
+			Tooltip: "Restart or rebuild the app", Icon: Icons.Load("rotate"), Style: Danger));
+		return [about, restart, back, minimize, close];
 	}
 
 	private static void AskRestart(Node host)
