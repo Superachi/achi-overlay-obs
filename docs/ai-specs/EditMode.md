@@ -1,12 +1,13 @@
 # Spec: Edit Mode
 
-Status: iterations 1 to 3 done.
+Status: iterations 1 to 4 done.
 
 Arrange the widgets with the mouse. Builds on [Widget.md](Widget.md) and [TopBar.md](TopBar.md).
 
 ```
 [Edit mode] ──on──> click widget ──> bounding box ──> move / scale ──> layout.cfg
                     right-click widget ──> dropdown of options
+Ctrl+Z / Ctrl+Y ──> undo / redo
 ```
 
 ## Bounding box
@@ -30,13 +31,65 @@ A widget's clickable area, which is its `Position`, `Size` and `Scale`.
 
 | Piece          | Built on (Godot)  | Job                                       |
 |----------------|-------------------|-------------------------------------------|
-| `EditMode`     | `Node`            | On or off, mouse input, selected widget   |
+| `EditMode`     | `CanvasLayer`     | On or off, mouse input, selected widget   |
+| `UndoRedo`     | Built into Godot  | Keeps the edit history                    |
 | `SelectionBox` | `Control`         | Draws the box and handle over the widget  |
 | Right-click    | `PopupList` (ours) | The same list the dropdowns use          |
 
 - Code goes in `frontend/edit/`.
 - Widgets don't handle the mouse themselves; `EditMode` does it for all of them.
 - Colours come from `theme.tres`.
+
+## Edit history
+
+Every change is recorded as an action that knows how to replay and how to revert itself.
+Built on Godot's `UndoRedo` class, which does exactly this.
+
+```
+change ──> UndoRedo action: do = new value, undo = old value ──> apply ──> save
+Ctrl+Z ──> undo ──> save
+Ctrl+Y ──> redo ──> save
+```
+
+| Action        | Do                      | Undo                         |
+|---------------|-------------------------|------------------------------|
+| Move          | New `position`          | Old `position`               |
+| Scale         | New `scale`             | Old `scale`                  |
+| Layer change  | New `z_index`           | Old `z_index`                |
+| Delete widget | Soft delete: hide it and mark it | Show it, remove the mark |
+
+| Case                           | Result                                           |
+|--------------------------------|--------------------------------------------------|
+| One drag, from press to release | One action                                      |
+| Nothing changed                | Nothing recorded                                 |
+| New change after an undo       | The undone actions are dropped                   |
+| Nothing left to undo or redo   | Nothing happens                                  |
+| Undo or redo                   | Logged with the action's name, e.g. `undo: Move image_4` |
+| Edit mode off                  | `Ctrl+Z` and `Ctrl+Y` do nothing                 |
+| Edit mode off and on again     | History is kept                                  |
+| Undo while dragging, or with a modal open | Ignored                               |
+| Restart                        | History is empty                                 |
+| Deleted widget                 | Gone from the screen, kept until the game closes |
+
+### Deleting: soft, then hard
+
+```
+delete ──> soft: hidden, deleted=true in layout.cfg ──(undo)──> back
+                        │
+        session start or end
+                        v
+           hard: section removed, image file removed
+```
+
+| Case                                    | Result                                          |
+|-----------------------------------------|-------------------------------------------------|
+| Which widgets                           | Any                                             |
+| Soft-deleted widget                     | Not drawn, can't be selected                    |
+| Start and end of every game session     | Everything marked is hard-deleted               |
+| Image file used by another widget       | File kept                                       |
+| Original file that was dropped in       | Never touched; we only remove our copy          |
+
+**Rule for later features:** anything that changes a widget goes through the history, never directly.
 
 ## Behaviour
 
@@ -65,21 +118,27 @@ OBS captures the window, so the box and menus show on stream.
 | 1 | Top bar button toggles edit mode; stays highlighted while on | Highlight follows each click; both changes are logged |
 | 2 | Click selects a widget and shows its box           | Right widget is picked, also when overlapping     |
 | 3 | Drag inside the box to move                        | Widget and box follow the mouse                   |
-| 4 | Corner handle to scale                             | Grows and shrinks in proportion                   |
-| 5 | Save position and scale on mouse release           | Both survive a restart                            |
-| 6 | Right-click opens a dropdown at the mouse          | Opens on a widget only; closes on a click elsewhere |
-| 7 | Options in that dropdown                           | Each one acts and survives a restart              |
+| 4 | History for moves, with `Ctrl+Z` and `Ctrl+Y`      | Several moves undo and redo in order              |
+| 5 | Corner handle to scale, recorded in history        | Grows and shrinks in proportion; can be undone    |
+| 6 | Save after each change, undo and redo              | What is on screen survives a restart              |
+| 7 | Right-click opens a dropdown at the mouse          | Opens on a widget only; closes on a click elsewhere |
+| 8 | Layer options in that dropdown, recorded in history | Each one acts, can be undone and survives a restart |
+| 9 | Delete as a soft delete                            | Widget goes; `Ctrl+Z` brings it back              |
+| 10 | Hard delete at session start and end              | Section and image file are gone after a restart   |
 
 ## Open questions
 
 | Question                           | Suggestion                                   | Iteration |
 |------------------------------------|----------------------------------------------|-----------|
-| Which right-click options?         | Bring to front, send to back, delete (images, with a confirmation) | 7 |
-| Does Escape leave edit mode?       | No, the button only                          | 1         |
+| Which right-click options?         | Bring to front, send to back, delete           | 8         |
+| Should dropping an image be undoable? | Yes, added after delete exists            | 8         |
+| Confirm before deleting?           | No, undo covers it                           | 8         |
+| How to get a deleted chat or log back after closing? | Add it again from the `View` menu, built later | 8 |
 
 ## Not included
 
 - Resizing the chat box (`width`, `height`)
 - Handles on the other corners, rotating
-- Undo
+- Keeping the history after a restart
+- Undo and redo buttons: hotkeys only for now, UI can come later
 - Selecting several widgets
