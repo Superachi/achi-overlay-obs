@@ -24,8 +24,13 @@ public partial class PopupList : PanelContainer
 		_rows.AddThemeConstantOverride("separation", 0);
 		AddChild(_rows);
 
+		// With an icon on any line, the others get an empty one, so the texts line up.
+		Texture2D blank = Array.Exists(entries, entry => entry.Icon is not null)
+			? ImageTexture.CreateFromImage(Image.CreateEmpty(16, 16, false, Image.Format.Rgba8))
+			: null;
+
 		foreach (MenuEntry entry in entries)
-			_rows.AddChild(CreateRow(entry));
+			_rows.AddChild(CreateRow(entry, blank));
 	}
 
 	// Raised when a row here or in a submenu was chosen.
@@ -69,14 +74,14 @@ public partial class PopupList : PanelContainer
 		return IsOpen && (GetGlobalRect().HasPoint(point) || _openSubmenu?.ContainsPoint(point) == true);
 	}
 
-	private Button CreateRow(MenuEntry entry)
+	private Button CreateRow(MenuEntry entry, Texture2D blank)
 	{
 		bool hasSubmenu = entry.Children is not null;
 		var row = new Button
 		{
-			ThemeTypeVariation = "PopupListRow",
+			ThemeTypeVariation = entry.Style ?? "PopupListRow",
 			Text = hasSubmenu ? $"{entry.Label}   ›" : entry.Label,
-			Icon = entry.Icon,
+			Icon = entry.Icon ?? blank,
 			Alignment = HorizontalAlignment.Left,
 		};
 

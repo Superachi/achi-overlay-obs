@@ -21,6 +21,7 @@ public static class Palette
 		Fill(theme, "ToggleButton", "hover", Accent);
 		Fill(theme, "PopupMenu", "hover", Accent);
 		Fill(theme, "PopupListRow", "hover", Accent);
+		Fill(theme, "PopupListDangerRow", "hover", Danger);
 		Fill(theme, "SelectionHandle", "panel", Accent);
 		Fill(theme, "SelectionTag", "normal", Accent);
 		Outline(theme, "SelectionBox", "panel", Accent);

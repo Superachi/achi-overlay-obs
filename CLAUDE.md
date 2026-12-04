@@ -22,6 +22,11 @@ When asked to start or stop the game, use these scripts, not Godot directly.
 
 If the game is already running, don't ask to restart it after a change: the user does that with the in-game rebuild and restart button.
 
+## Art
+
+- No AI art: never draw or generate icons, images or other art.
+- Icons come from Font Awesome Free, in `frontend/ui/theme/icons/`.
+
 ## Godot
 
 - Refer to the official Godot docs: https://docs.godotengine.org/en/stable/

@@ -36,7 +36,8 @@ public class WidgetActions
 
 	public MenuEntry DeleteEntry(OverlayWidget widget)
 	{
-		return new MenuEntry("Delete", () => Delete(widget));
+		return new MenuEntry("Delete", () => Delete(widget),
+			Icon: Icons.Load("trash-can"), Style: "PopupListDangerRow");
 	}
 
 	public void Delete(OverlayWidget widget)
@@ -46,7 +47,7 @@ public class WidgetActions
 
 	public MenuEntry DuplicateEntry(OverlayWidget widget)
 	{
-		return new MenuEntry("Duplicate", () => Duplicate(widget));
+		return new MenuEntry("Duplicate", () => Duplicate(widget), Icon: Icons.Load("copy"));
 	}
 
 	// A little down and right of the original, and on top of everything.
@@ -74,7 +75,8 @@ public class WidgetActions
 
 	public MenuEntry PropertiesEntry(OverlayWidget widget)
 	{
-		return new MenuEntry("Properties", () => _showProperties(widget));
+		return new MenuEntry("Properties", () => _showProperties(widget),
+			Icon: Icons.Load("pen-to-square"));
 	}
 
 	// The numbers every widget has in its Properties panel.

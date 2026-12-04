@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=26 format=3]
+[gd_resource type="Theme" load_steps=27 format=3]
 
 ; Dark look. The accent purple and the red are filled in by Palette.cs at the start,
 ; so styles here that use them have no colour. MenuButton takes the Button styles.
@@ -147,6 +147,16 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="menu_danger_row"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 2.0
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [sub_resource type="StyleBoxFlat" id="modal"]
 bg_color = Color(0.14, 0.14, 0.16, 1)
 corner_radius_top_left = 6
@@ -229,6 +239,10 @@ ModalPanel/styles/panel = SubResource("modal")
 PanelContainer/styles/panel = SubResource("bar")
 PopupMenu/styles/hover = SubResource("menu_hover")
 PopupMenu/styles/panel = SubResource("menu")
+PopupListDangerRow/base_type = &"PopupListRow"
+PopupListDangerRow/styles/hover = SubResource("menu_danger_row")
+PopupListDangerRow/styles/hover_pressed = SubResource("menu_danger_row")
+PopupListDangerRow/styles/pressed = SubResource("menu_danger_row")
 PopupListPanel/base_type = &"PanelContainer"
 PopupListPanel/styles/panel = SubResource("menu")
 PopupListRow/base_type = &"Button"

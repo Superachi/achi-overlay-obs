@@ -74,3 +74,13 @@ MenuEntry.Style ──> ActionButton sets ThemeTypeVariation ──> theme.tres 
 | # | Build                                | Check                                          |
 |---|--------------------------------------|------------------------------------------------|
 | 4 | `Style` and `DangerButton`           | The buttons in the red column hover red         |
+
+## Widget menu
+
+| Line        | Icon              | Hover  |
+|-------------|-------------------|--------|
+| Delete      | `trash-can`       | Red    |
+| Duplicate   | `copy`            | Purple |
+| Properties  | `pen-to-square`   | Purple |
+
+Lines without an icon get an empty one in menus that have icons, so the texts line up.
