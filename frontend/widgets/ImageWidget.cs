@@ -3,6 +3,8 @@ using Godot;
 // Shows a PNG, JPG or GIF from user://images/.
 public partial class ImageWidget : OverlayWidget
 {
+	public const string Folder = "user://images/";
+
 	// The TextureRect or AnimatedSprite2D showing the file.
 	private CanvasItem _content;
 	private readonly ImageBlur _blurEffect = new();
@@ -29,7 +31,7 @@ public partial class ImageWidget : OverlayWidget
 
 	public override void _Ready()
 	{
-		string path = ImageStore.Folder + File;
+		string path = Folder + File;
 		CanvasItem content = null;
 		Vector2 size = Vector2.Zero;
 		if (FileAccess.FileExists(path))

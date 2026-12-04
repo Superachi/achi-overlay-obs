@@ -53,7 +53,8 @@ public partial class Sounds : Node
 		return player;
 	}
 
-	private static AudioStream Load(string path)
+	// Null if there is no such file, or it is not a readable WAV or MP3.
+	public static AudioStream Load(string path)
 	{
 		if (!FileAccess.FileExists(path))
 			return null;

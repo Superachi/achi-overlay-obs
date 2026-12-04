@@ -1,15 +1,12 @@
 using Godot;
 
-// A button that plays a sound: a speaker icon and a name.
+// A button that plays a sound: a speaker icon and a name. It looks and animates as
+// the top bar's buttons, being the same ActionButton.
 public partial class SoundButtonWidget : OverlayWidget
 {
-	// Looks defined in theme.tres.
-	private readonly PanelContainer _box = new() { ThemeTypeVariation = "SoundButtonPanel" };
-	private readonly Label _text = new() { ThemeTypeVariation = "SoundButtonLabel" };
-	// The name shown. Empty means the file's name.
-	private string _label = "";
-	// A plain file name in Sounds.Folder, or empty for none.
-	private string _sound = "";
+	private readonly ActionButton _button;
+	private string _title = "";
+	private string _soundFile = "";
 	private float _volume = 1;
 
 	protected override string Type => "sound_button";
@@ -18,51 +15,65 @@ public partial class SoundButtonWidget : OverlayWidget
 	public override bool CanFlipHorizontally => false;
 	public override bool CanFlipVertically => false;
 
+	// The name shown. Empty means the file's name.
+	public string Title
+	{
+		get => _title;
+		set { _title = value; ShowName(); }
+	}
+
+	// A plain file name in Sounds.Folder, or empty for none.
+	public string SoundFile
+	{
+		get => _soundFile;
+		set { _soundFile = value; ShowName(); }
+	}
+
+	// Linear, 0 to 1.
+	public float Volume
+	{
+		get => _volume;
+		set => _volume = Mathf.Clamp(value, 0, 1);
+	}
+
 	public SoundButtonWidget()
 	{
-		// Outside edit mode the button takes clicks itself.
-		MouseFilter = MouseFilterEnum.Stop;
-		MouseDefaultCursorShape = CursorShape.PointingHand;
+		_button = new ActionButton(new MenuEntry("", PlaySound, Icon: Icons.Load("volume-high")));
 	}
+
+	// Unlike other widgets, it takes the mouse itself outside edit mode.
+	protected override bool TakesMouse => true;
 
 	public override void _Ready()
 	{
-		var row = new HBoxContainer();
-		row.AddThemeConstantOverride("separation", 10);
-		row.AddChild(new TextureRect
-		{
-			Texture = Icons.Load("volume-high"),
-			StretchMode = TextureRect.StretchModeEnum.KeepCentered
-		});
-		row.AddChild(_text);
-		_box.AddChild(row);
-		Content.AddChild(_box);
-
-		_box.MinimumSizeChanged += FitBox;
+		Content.AddChild(_button);
+		_button.MinimumSizeChanged += FitButton;
 		ShowName();
+		FitButton();
 	}
 
-	// A deleted button is only hidden, so it must not take clicks.
-	public override bool _HasPoint(Vector2 point)
-	{
-		return !Deleted && new Rect2(Vector2.Zero, Size).HasPoint(point);
-	}
-
-	// Edit mode covers the widgets, so this only gets clicks while it is off.
-	public override void _GuiInput(InputEvent @event)
-	{
-		if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } release
-			&& new Rect2(Vector2.Zero, Size).HasPoint(release.Position))
-		{
-			Click();
-			AcceptEvent();
-		}
-	}
-
+	// Edit mode covers the button, so a click there is passed on to it.
 	public override void Click()
 	{
-		if (_sound != "")
-			Sounds.Play(_sound, _volume);
+		_button.Press();
+	}
+
+	// Its own settings first, then those every widget has.
+	public override WidgetProperty[] Properties(WidgetActions actions)
+	{
+		return [
+			new TextProperty("Name", () => Title,
+				text => actions.SetSetting(this, this, PropertyName.Title, text.Trim())),
+			new FileProperty("Sound", ["wav", "mp3"], () => SoundFile,
+				source => ImportSound(source, actions),
+				() => actions.SetSetting(this, this, PropertyName.SoundFile, ""),
+				PlaySound),
+			new NumberProperty("Volume", 0, 1, 0.01, () => Volume,
+				(value, scrolled) => actions.SetSetting(this, this, PropertyName.Volume,
+					(float)value, scrolled),
+				Reset: 1, Preview: value => Volume = (float)value),
+			.. base.Properties(actions),
+		];
 	}
 
 	public override void Load(ConfigFile file)
@@ -70,9 +81,9 @@ public partial class SoundButtonWidget : OverlayWidget
 		base.Load(file);
 
 		string section = Name;
-		_label = file.GetValue(section, "name", _label).AsString();
-		_sound = file.GetValue(section, "sound", _sound).AsString();
-		_volume = file.GetValue(section, "volume", _volume).AsSingle();
+		Title = file.GetValue(section, "name", Title).AsString();
+		SoundFile = file.GetValue(section, "sound", SoundFile).AsString();
+		Volume = file.GetValue(section, "volume", Volume).AsSingle();
 	}
 
 	public override void Save(ConfigFile file)
@@ -80,25 +91,43 @@ public partial class SoundButtonWidget : OverlayWidget
 		base.Save(file);
 
 		string section = Name;
-		file.SetValue(section, "name", _label);
-		file.SetValue(section, "sound", _sound);
-		file.SetValue(section, "volume", _volume);
+		file.SetValue(section, "name", Title);
+		file.SetValue(section, "sound", SoundFile);
+		file.SetValue(section, "volume", Volume);
+	}
+
+	// A file that can't be played is not copied, and the old sound stays.
+	private void ImportSound(string source, WidgetActions actions)
+	{
+		if (Sounds.Load(source) is null)
+		{
+			Log.Warning($"\"{source}\" is not a readable WAV or MP3.");
+			return;
+		}
+
+		string fileName = FileStore.CopyIn(source, Sounds.Folder);
+		if (fileName is not null)
+			actions.SetSetting(this, this, PropertyName.SoundFile, fileName);
+	}
+
+	private void PlaySound()
+	{
+		if (SoundFile != "")
+			Sounds.Play(SoundFile, Volume);
 	}
 
 	private void ShowName()
 	{
-		if (_label != "")
-			_text.Text = _label;
+		if (Title != "")
+			_button.Text = Title;
 		else
-			_text.Text = _sound == "" ? "No sound" : _sound.GetBaseName();
-
-		FitBox();
+			_button.Text = SoundFile == "" ? "No sound" : SoundFile.GetBaseName();
 	}
 
-	// The widget is as big as its icon and name need.
-	private void FitBox()
+	// The widget is as big as its button needs.
+	private void FitButton()
 	{
-		Size = _box.GetCombinedMinimumSize();
-		_box.Size = Size;
+		Size = _button.GetCombinedMinimumSize();
+		_button.Size = Size;
 	}
 }

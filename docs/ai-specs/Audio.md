@@ -1,6 +1,6 @@
 # Spec: Audio and Sound Button
 
-Status: proposal, to be agreed. Nothing built.
+Status: iterations 1 to 3 done.
 
 A button widget that plays a sound file you drag into its config menu. It is the
 first user of a small, shared way to play sounds. Builds on [Widget.md](Widget.md)
@@ -21,6 +21,7 @@ The icon is Font Awesome's `volume-high`, not an emoji.
 | Add            | `Add widget` > `Sound button`; type `sound_button`       |
 | Label          | The `Name` setting; if empty, the sound's file name without extension |
 | Size           | Fits the icon and label; `Scale` as for every widget     |
+| Look           | The top bar's `ActionButton`: same style, shrinks on click |
 | Click          | Plays the sound, with edit mode on or off; in edit mode it also selects |
 | Click and drag in edit mode | Moves it and does not play                  |
 | No sound set   | Shows `No sound`; a click does nothing                   |
@@ -32,7 +33,7 @@ The icon is Font Awesome's `volume-high`, not an emoji.
 Name
 [ airhorn                    ]
 Sound
-↻ [ airhorn.mp3 — drop WAV or MP3 here ]  [▶]
+↻ [ airhorn.mp3 — drop WAV or MP3 here ]  [Play]
 Volume
 ↻ [ 1.00 ]  ──────●
 ```
@@ -43,7 +44,7 @@ Volume
 | Sound   | none    | Set by dropping a file on the field |
 | Volume  | 1.0     | Linear, 0 to 1                     |
 
-`▶` plays the sound, so it can be tested without leaving edit mode.
+`Play` plays the sound, so it can be tested without leaving edit mode.
 
 ## File field (new kind of setting)
 
@@ -127,9 +128,9 @@ removed. This covers deleted buttons and replaced sounds.
 | #    | Build                                             | Check                                       |
 |------|---------------------------------------------------|---------------------------------------------|
 | 1    | `Sounds`, button widget, sound set by hand in `layout.cfg` | Click plays; rapid clicks overlap; drag doesn't play; OBS captures it |
-| ➡️ 2 | `Name`, `Volume` and `▶` in the config menu       | Changes, undo, survive a restart            |
+| 2    | `Name`, `Volume` and `Play` in the config menu       | Changes, undo, survive a restart            |
 | 3    | File field with drag and drop, `FileStore`        | A dropped WAV or MP3 plays after a restart; dropping the same sound or image again adds no copy |
-| 4    | Cleanup of unused sounds                          | Replaced and deleted sounds are removed     |
+| ➡️ 4 | Cleanup of unused sounds                          | Replaced and deleted sounds are removed     |
 | 5    | `docs/code-style/Controls.md` (see below)         | Every button and input type is listed       |
 
 ## Controls documentation
@@ -143,7 +144,7 @@ code reuse what exists.
 | Inputs           | Each field and its property, e.g. `TextField`, `TextProperty` |
 | Rule             | Check this list before specifying or building a new control  |
 
-`CLAUDE.md` gets a line under "Working style" pointing specs to it.
+The line in `CLAUDE.md` about checking the docs covers pointing specs to it.
 
 ## Later
 

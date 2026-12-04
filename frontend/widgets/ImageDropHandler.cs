@@ -30,17 +30,11 @@ public partial class ImageDropHandler : Node
 		GetWindow().FilesDropped -= OnFilesDropped;
 	}
 
-	// The mouse in canvas coordinates. The screen position is asked for directly,
-	// because the game gets no mouse movement while a file is dragged over it.
-	private Vector2 DropPosition()
-	{
-		Vector2 inWindow = DisplayServer.MouseGetPosition() - GetWindow().Position;
-		return GetViewport().GetFinalTransform().AffineInverse() * inWindow;
-	}
-
 	private void OnFilesDropped(string[] files)
 	{
-		if (Modal.IsOpen)
+		Vector2 position = DropPoint.In(this);
+		// What is dropped on a floating panel is for its settings.
+		if (Modal.IsOpen || FloatingPanel.Covers(GetTree(), position))
 			return;
 
 		if (!_editMode.IsOn)
@@ -49,11 +43,16 @@ public partial class ImageDropHandler : Node
 			return;
 		}
 
-		Vector2 position = DropPosition();
 		var added = new List<OverlayWidget>();
 
 		foreach (string source in files)
 		{
+			if (source.GetExtension().ToLowerInvariant() is "wav" or "mp3")
+			{
+				Log.Warning("Drop sounds on a sound button's Sound setting, in its Properties.");
+				continue;
+			}
+
 			ImageWidget widget = AddImage(source, position);
 			if (widget is null)
 				continue;
@@ -76,7 +75,7 @@ public partial class ImageDropHandler : Node
 
 		content.Free(); // The widget creates its own.
 
-		string fileName = ImageStore.CopyIn(source);
+		string fileName = FileStore.CopyIn(source, ImageWidget.Folder);
 		if (fileName == null)
 			return null;
 

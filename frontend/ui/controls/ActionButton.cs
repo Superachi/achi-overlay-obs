@@ -16,6 +16,12 @@ public partial class ActionButton : Control
 	private readonly Control _frame = new() { MouseFilter = MouseFilterEnum.Ignore };
 	private readonly Transition _appearance;
 
+	// For a button whose text changes after it is made.
+	public string Text
+	{
+		set => _button.Text = value;
+	}
+
 	// For subclasses that change how the button behaves.
 	protected Button Button => _button;
 
@@ -75,6 +81,14 @@ public partial class ActionButton : Control
 		// Scale around the middle.
 		_button.PivotOffset = _button.Size / 2;
 		_button.Scale = Vector2.One * scale;
+	}
+
+	// As a click: it shrinks and runs its action. For clicks the button can't get.
+	public void Press()
+	{
+		_button.EmitSignal(BaseButton.SignalName.ButtonDown);
+		_button.EmitSignal(BaseButton.SignalName.ButtonUp);
+		_button.EmitSignal(BaseButton.SignalName.Pressed);
 	}
 
 	// Fades and grows in, or shrinks out. Set Visible instead to do it at once.

@@ -27,15 +27,12 @@ public static class PropertyRow
 		return setting;
 	}
 
-	private static Button CreateButton(ButtonProperty property)
+	private static ActionButton CreateButton(ButtonProperty property)
 	{
-		var button = new Button
+		return new ActionButton(new MenuEntry(property.Label, property.Press))
 		{
-			Text = property.Label,
 			SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin,
 		};
-		button.Pressed += property.Press;
-		return button;
 	}
 
 	private static Control CreateControls(WidgetProperty property, bool resetSpace)
@@ -46,6 +43,7 @@ public static class PropertyRow
 				number.Get, number.Set, number.Reset, number.Preview, resetSpace),
 			TextProperty { Multiline: true } area => new TextArea(area.Get, area.Set, area.Tooltip),
 			TextProperty text => new TextField(text.Get, text.Set, text.Tooltip),
+			FileProperty file => new FileField(file),
 			ColorProperty color => new ColorField(color.Get, color.Set, color.Preview, color.Reset),
 			ChoiceProperty choice => new ChoiceField(choice.Choices, choice.Get, choice.Set,
 				choice.Reset),

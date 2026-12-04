@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 
 // A box on the screen that belongs to a widget, with a title bar to drag it by and
@@ -6,6 +7,7 @@ using Godot;
 public abstract partial class FloatingPanel : PanelContainer
 {
 	protected const int Padding = 8;
+	private const string Group = "floating_panels";
 	private readonly Func<bool> _stillWanted;
 	private readonly Transition _transition;
 	private HBoxContainer _header;
@@ -23,6 +25,7 @@ public abstract partial class FloatingPanel : PanelContainer
 	// The panel closes once stillWanted returns false.
 	protected FloatingPanel(string title, Func<bool> stillWanted, Func<Rect2> freeArea)
 	{
+		AddToGroup(Group);
 		FreeArea = freeArea;
 		_stillWanted = stillWanted;
 		_transition = Transition.Attach(this, TransitionStyle.Pop);
@@ -79,6 +82,13 @@ public abstract partial class FloatingPanel : PanelContainer
 			Position = motion.GlobalPosition + offset;
 			KeepInFreeArea();
 		}
+	}
+
+	// Whether any panel is at that point of the screen.
+	public static bool Covers(SceneTree tree, Vector2 point)
+	{
+		return tree.GetNodesInGroup(Group).OfType<FloatingPanel>()
+			.Any(panel => panel.GetGlobalRect().HasPoint(point));
 	}
 
 	// Fades out first, and removes itself when it is gone.

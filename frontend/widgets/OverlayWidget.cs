@@ -23,17 +23,29 @@ public abstract partial class OverlayWidget : Control
 	// Written to the layout file, so we know which class to create when loading.
 	protected abstract string Type { get; }
 
+	// Whether what is drawn gets the mouse outside edit mode, as a button does.
+	protected virtual bool TakesMouse => false;
+
 	// What subclasses draw goes in here, not directly in the widget.
 	protected Control Content { get; } = new() { MouseFilter = MouseFilterEnum.Ignore };
 
 	protected OverlayWidget()
 	{
-		// Widgets let clicks through, unless a kind says otherwise. Disabled for
-		// everything drawn inside, so nothing there blocks a button underneath.
+		// Widgets let clicks through, unless a kind takes the mouse. So that nothing
+		// drawn inside the others blocks it, Content sits in a layer without the mouse.
+		// Not set on Content itself: its Transition sets that property.
 		MouseFilter = MouseFilterEnum.Ignore;
-		Content.MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
+		var inert = new Control
+		{
+			MouseFilter = MouseFilterEnum.Ignore,
+			MouseBehaviorRecursive = TakesMouse
+				? MouseBehaviorRecursiveEnum.Inherited
+				: MouseBehaviorRecursiveEnum.Disabled
+		};
+		AddChild(inert);
+		inert.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-		AddChild(Content);
+		inert.AddChild(Content);
 		// Always as big as the widget, and grows from the middle.
 		Content.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		Content.Resized += () => Content.PivotOffset = Content.Size / 2;

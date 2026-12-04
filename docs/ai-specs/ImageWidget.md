@@ -27,7 +27,7 @@ startup   ──> layout.cfg ──> ImageWidget
 | Size                     | Original; larger than the canvas is scaled to fit  |
 | Layer                    | 0, so below chat (10)                              |
 | Id                       | `image_1`, `image_2`, ...                          |
-| Same file name again     | New copy gets a number; nothing is overwritten. Planned: reuse identical files, see [Audio.md](Audio.md) |
+| Same file name again     | Identical content is reused, else the new copy gets a number: see [Audio.md](Audio.md) |
 | Several files at once    | One widget each, slightly offset                   |
 | Other file type          | Warning logged, ignored                            |
 | File missing at startup  | Warning logged, widget skipped, section kept       |

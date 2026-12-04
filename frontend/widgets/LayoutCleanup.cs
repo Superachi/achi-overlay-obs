@@ -56,7 +56,7 @@ public static class LayoutCleanup
 			if (image == "" || image != image.GetFile() || used.Contains(image))
 				continue;
 
-			string path = ImageStore.Folder + image;
+			string path = ImageWidget.Folder + image;
 			if (!FileAccess.FileExists(path))
 				continue;
 
