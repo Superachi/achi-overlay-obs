@@ -1,6 +1,6 @@
 # Spec: Edit Mode, Part 2
 
-Status: iterations 1 to 8 done.
+Status: iterations 1 to 8b done.
 
 Adding widgets and typing exact values. Builds on [EditMode.md](EditMode.md).
 
@@ -114,6 +114,19 @@ A see-through black box marking where the OBS game capture goes.
 | Common  | 16:9, 16:10, 4:3, 21:9                                                 |
 | Text    | Centred, not stretched by the widget's scale; updates while resizing   |
 
+### Edge handles
+
+The selected chat, log or game space also has a handle in the middle of each edge.
+A box widget kind can turn this off by overriding `CanResize`; the fields stay.
+
+| Case                    | Result                                           |
+|-------------------------|--------------------------------------------------|
+| Drag left or right      | Width changes; the opposite edge stays put       |
+| Drag top or bottom      | Height changes; the opposite edge stays put      |
+| Limits                  | As the fields; the widget can't shrink off screen |
+| Release                 | One undo step, saved                             |
+| Images                  | No edge handles; see cropping under For later    |
+
 ## Appearing and disappearing
 
 Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the menus do.
@@ -142,7 +155,8 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 | 6  | `NumberField`, in a `Properties` panel for scale | Typing scales; limits hold                  |
 | 7  | Optional slider, on for scale                 | Live; one undo per drag                        |
 | 8  | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |
-| 9  | `TextField`                                   | See open questions                             |
+| 8b | Handles on the edges of chat, log and space | Dragging resizes; one undo per drag |
+| ➡️ 9 | `TextField`                                   | See open questions                             |
 | 10 | Fade and grow or shrink                       | Every add and remove animates, undo included   |
 
 ## Open questions
@@ -162,3 +176,4 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 | Handles on the other corners      | A large widget's only handle can be off screen        |
 | Selecting several widgets         |                                                       |
 | Undo and redo buttons             | Hotkeys only for now                                  |
+| Crop images by their edges        | Hides part of the picture, without stretching it      |

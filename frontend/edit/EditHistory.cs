@@ -119,12 +119,24 @@ public partial class EditHistory : Node
 
 		Vector2 position = widget.KeepOnScreen(widget.Position, newSize: size).Round();
 
-		_actions.CreateAction($"Resize {widget.Name}");
-		Add(widget,
-			new Change(BoxWidget.PropertyName.Width, old.X, size.X),
-			new Change(BoxWidget.PropertyName.Height, old.Y, size.Y),
-			new Change(Control.PropertyName.Position, widget.Position, position));
-		_actions.CommitAction();
+		RecordResize(widget, old, widget.Position, size, position);
+	}
+
+	// After a drag on an edge: the widget already has its new size and position.
+	public void Resized(BoxWidget widget, Vector2 fromSize, Vector2 fromPosition)
+	{
+		var size = new Vector2(widget.Width, widget.Height);
+		if (size != fromSize)
+			RecordResize(widget, fromSize, fromPosition, size, widget.Position);
+	}
+
+	private void RecordResize(BoxWidget widget, Vector2 fromSize, Vector2 fromPosition,
+		Vector2 size, Vector2 position)
+	{
+		Record($"Resize {widget.Name}", widget,
+			new Change(BoxWidget.PropertyName.Width, fromSize.X, size.X),
+			new Change(BoxWidget.PropertyName.Height, fromSize.Y, size.Y),
+			new Change(Control.PropertyName.Position, fromPosition, position));
 	}
 
 	public void Undo()

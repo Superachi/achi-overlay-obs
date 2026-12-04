@@ -142,12 +142,10 @@ public partial class EditMode : CanvasLayer
 		if (IsBlocked() || _menu.ClosedByClick)
 			return;
 
-		// Before the widgets, so another widget can't cover the handle.
-		if (_box.IsOnHandle(mouse))
-		{
-			_drag = new ScaleDrag(_box.Target, mouse);
+		// Before the widgets, so another widget can't cover a handle.
+		_drag = HandleDrag(mouse);
+		if (_drag is not null)
 			return;
-		}
 
 		// Empty space gives null, which selects nothing.
 		OverlayWidget widget = WidgetAt(mouse);
@@ -156,6 +154,16 @@ public partial class EditMode : CanvasLayer
 			_drag = new MoveDrag(widget, mouse);
 
 		Log.Info(widget is null ? "nothing selected" : $"selected {widget.Name}");
+	}
+
+	// The drag for the selection handle at that point, or null if there is none.
+	private WidgetDrag HandleDrag(Vector2 mouse)
+	{
+		if (_box.IsOnHandle(mouse))
+			return new ScaleDrag(_box.Target, mouse);
+
+		Vector2I side = _box.EdgeAt(mouse);
+		return side == Vector2I.Zero ? null : new ResizeDrag((BoxWidget)_box.Target, side, mouse);
 	}
 
 	// Selects the right-clicked widget and shows its options.

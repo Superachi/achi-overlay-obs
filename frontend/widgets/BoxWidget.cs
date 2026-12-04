@@ -35,6 +35,10 @@ public abstract partial class BoxWidget : OverlayWidget
 		set { _height = value; ApplySize(); }
 	}
 
+	// Whether edit mode shows handles to drag the edges. The Width and Height
+	// fields are there either way.
+	public virtual bool CanResize => true;
+
 	// For what doesn't follow the size by itself. Can be called before _Ready.
 	protected virtual void OnResized() { }
 
