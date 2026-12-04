@@ -1,6 +1,6 @@
 # Spec: Modal Pop-up
 
-Status: iteration 1 of 5 done.
+Status: iteration 2 of 5 done.
 
 A box in the middle of the screen that must be dealt with first. The rest of the screen darkens and stops reacting.
 
@@ -11,8 +11,8 @@ A box in the middle of the screen that must be dealt with first. The rest of the
 ░░░░░░░├──────────────────────────────┤░░░░░░░░
 ░░░░░░░│ Message text, wrapping over  │░░░░░░░░  message
 ░░░░░░░│ several lines if needed.     │░░░░░░░░
-░░░░░░░├──────────────────────────────┤░░░░░░░░
-░░░░░░░│          [Options ▾] [OK]    │░░░░░░░░  buttons, dropdowns
+░░░░░░░│                              │░░░░░░░░
+░░░░░░░│       [Options ▾] [OK]       │░░░░░░░░  buttons, dropdowns
 ░░░░░░░└──────────────────────────────┘░░░░░░░░
 ```
 
@@ -32,7 +32,7 @@ host.AddChild(modal);
 | Darken   | Full-screen `ColorRect` that catches all clicks               |
 | Box      | `PanelContainer`, 480 px wide, height fits the content        |
 | Top bar  | Title and an `ActionButton` with the `xmark` icon             |
-| Bottom   | Any `ActionButton` or `Dropdown`, aligned right               |
+| Bottom   | Any `ActionButton` or `Dropdown`, centred               |
 | Looks    | `theme.tres`                                                  |
 | Code     | `frontend/ui/controls/Modal.cs`                               |
 

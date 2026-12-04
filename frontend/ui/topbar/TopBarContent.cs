@@ -16,14 +16,29 @@ public static class TopBarContent
 					new MenuEntry("Say hey", () => Log.Info("hey from two submenus deep")),
 				]),
 			]),
-			new MenuEntry("Show modal", () => host.AddChild(new Modal("Test modal",
-				"This is a test message, long enough that it has to wrap onto a second line."))),
+			new MenuEntry("Show modal", () => ShowTestModal(host)),
 		]));
 		var editMode = new ActionButton(new MenuEntry("Edit mode",
 			() => Log.Info("edit mode clicked"), Tooltip: "Arrange the overlay",
 			Icon: Icons.Load("pen-to-square")));
 
 		return new TopBar(left: [view, editMode], right: CreateWindowButtons(host));
+	}
+
+	// Temporary: tries out the modal and its bottom row.
+	private static void ShowTestModal(Node host)
+	{
+		Modal modal = null;
+		var options = new Dropdown(new MenuEntry("Options", Children: [
+			new MenuEntry("First", () => Log.Info("first option")),
+			new MenuEntry("Second", () => Log.Info("second option")),
+		]));
+		var ok = new ActionButton(new MenuEntry("OK", () => modal.Close()));
+
+		modal = new Modal("Test modal",
+			"This is a test message, long enough that it has to wrap onto a second line.",
+			options, ok);
+		host.AddChild(modal);
 	}
 
 	private static Control[] CreateWindowButtons(Node host)

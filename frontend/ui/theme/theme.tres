@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=12 format=3]
+[gd_resource type="Theme" load_steps=13 format=3]
 
 ; Dark look with one accent, #9146FF. MenuButton takes the Button styles.
 
@@ -94,12 +94,17 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxLine" id="separator"]
+color = Color(1, 1, 1, 0.1)
+thickness = 1
+
 [resource]
 Button/styles/focus = SubResource("none")
 Button/styles/hover = SubResource("hover")
 Button/styles/hover_pressed = SubResource("pressed")
 Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("pressed")
+HSeparator/styles/separator = SubResource("separator")
 ModalPanel/base_type = &"PanelContainer"
 ModalPanel/styles/panel = SubResource("modal")
 PanelContainer/styles/panel = SubResource("bar")

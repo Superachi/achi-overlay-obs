@@ -18,7 +18,7 @@ public partial class Modal : CanvasLayer
 	// Godot needs a constructor without parameters.
 	public Modal() { }
 
-	public Modal(string title, string message)
+	public Modal(string title, string message, params Control[] buttons)
 	{
 		Layer = ModalLayer;
 
@@ -32,6 +32,9 @@ public partial class Modal : CanvasLayer
 		rows.AddChild(CreateHeader(title));
 		rows.AddChild(new HSeparator());
 		rows.AddChild(new Label { Text = message, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+
+		if (buttons.Length > 0)
+			rows.AddChild(CreateButtonRow(buttons));
 
 		var margin = new MarginContainer();
 		foreach (string side in new[] { "left", "top", "right", "bottom" })
@@ -63,6 +66,18 @@ public partial class Modal : CanvasLayer
 	public void Close()
 	{
 		QueueFree();
+	}
+
+	// Buttons and dropdowns, centred.
+	private static HBoxContainer CreateButtonRow(Control[] buttons)
+	{
+		var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+		row.AddThemeConstantOverride("separation", Padding);
+
+		foreach (Control button in buttons)
+			row.AddChild(button);
+
+		return row;
 	}
 
 	// The title on the left, a close button on the right.
