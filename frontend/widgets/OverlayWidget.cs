@@ -10,6 +10,7 @@ public abstract partial class OverlayWidget : Control
 
 	private bool _flipH;
 	private bool _flipV;
+	private bool _deleted;
 
 	// Written to the layout file, so we know which class to create when loading.
 	protected abstract string Type { get; }
@@ -25,6 +26,13 @@ public abstract partial class OverlayWidget : Control
 	{
 		get => _flipV;
 		set { _flipV = value; ApplyFlip(); }
+	}
+
+	// Soft delete: hidden and marked in the layout file, so it can still come back.
+	public bool Deleted
+	{
+		get => _deleted;
+		set { _deleted = value; Visible = !value; }
 	}
 
 	// Kinds that can't be flipped upside down leave the option out of their menu.
@@ -65,6 +73,13 @@ public abstract partial class OverlayWidget : Control
 
 		FlipH = file.GetValue(section, "flip_h", FlipH).AsBool();
 		FlipV = file.GetValue(section, "flip_v", FlipV).AsBool();
+		Deleted = file.GetValue(section, "deleted", Deleted).AsBool();
+	}
+
+	// Writes this widget to the layout file.
+	public void SaveToLayout()
+	{
+		LayoutLoader.SaveWidget(this);
 	}
 
 	// Puts the values into the file object. The caller writes it to disk.
@@ -78,5 +93,11 @@ public abstract partial class OverlayWidget : Control
 		file.SetValue(section, "layer", ZIndex);
 		file.SetValue(section, "flip_h", FlipH);
 		file.SetValue(section, "flip_v", FlipV);
+
+		// Only written while deleted, so the file stays tidy.
+		if (Deleted)
+			file.SetValue(section, "deleted", true);
+		else if (file.HasSectionKey(section, "deleted"))
+			file.EraseSectionKey(section, "deleted");
 	}
 }

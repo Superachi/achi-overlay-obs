@@ -68,6 +68,12 @@ public partial class EditHistory : Node
 			new Change(OverlayWidget.PropertyName.FlipV, widget.FlipV, !widget.FlipV));
 	}
 
+	public void Delete(OverlayWidget widget)
+	{
+		Record($"Delete {widget.Name}", widget,
+			new Change(OverlayWidget.PropertyName.Deleted, false, true));
+	}
+
 	public void Undo()
 	{
 		if (!_actions.HasUndo())
@@ -91,7 +97,7 @@ public partial class EditHistory : Node
 	// Applies the changes. The widget is saved then, and after each undo and redo.
 	private void Record(string name, OverlayWidget widget, params Change[] changes)
 	{
-		Callable save = Callable.From(() => LayoutLoader.SaveWidget(widget));
+		Callable save = new Callable(widget, OverlayWidget.MethodName.SaveToLayout);
 
 		_actions.CreateAction(name);
 		// They run in the order added: set the values first, then save them.

@@ -148,7 +148,7 @@ public partial class EditMode : CanvasLayer
 	{
 		return GetParent().GetChildren()
 			.OfType<OverlayWidget>()
-			.Where(widget => !widget.IsQueuedForDeletion());
+			.Where(widget => !widget.IsQueuedForDeletion() && !widget.Deleted);
 	}
 
 	// The widget drawn on top at that point: the highest layer, and among

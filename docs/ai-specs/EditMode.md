@@ -1,6 +1,6 @@
 # Spec: Edit Mode
 
-Status: iterations 1 to 10 done.
+Status: iterations 1 to 11 done.
 
 Arrange the widgets with the mouse. Builds on [Widget.md](Widget.md) and [TopBar.md](TopBar.md).
 
@@ -57,6 +57,7 @@ Ctrl+Y ──> redo ──> save
 | Scale         | New `scale`             | Old `scale`                  |
 | Layer change  | New `z_index`           | Old `z_index`                |
 | Delete widget | Soft delete: hide it and mark it | Show it, remove the mark |
+| Drop images   | Show them (added the first time) | Soft delete them          |
 
 | Case                           | Result                                           |
 |--------------------------------|--------------------------------------------------|
@@ -106,6 +107,15 @@ delete ──> soft: hidden, deleted=true in layout.cfg ──(undo)──> back
 | Start and end of every game session     | Everything marked is hard-deleted               |
 | Image file used by another widget       | File kept                                       |
 | Original file that was dropped in       | Never touched; we only remove our copy          |
+
+### Dropping images
+
+| Case                              | Result                                                   |
+|-----------------------------------|----------------------------------------------------------|
+| Edit mode off                     | Nothing is added; a log warning says why                 |
+| Several files at once             | One action: a single `Ctrl+Z` removes them all           |
+| Same file dropped again           | A new widget and file copy; a soft-deleted one stays so  |
+| Undone, then another change made  | Stays soft-deleted, and the cleanup removes it           |
 
 **Rule for later features:** anything that changes a widget goes through the history, never directly.
 
@@ -186,7 +196,7 @@ through the history and a replaced list can still reuse single entries.
 | Right-click a widget             | It is selected and its menu opens at the mouse |
 | Click outside that menu          | Closes it, and does nothing else             |
 | Top bar, menu or modal in use    | Clicks don't reach widgets                   |
-| Image dropped during edit mode   | Added as usual, and selectable               |
+| Image dropped during edit mode   | Added, selectable and undoable               |
 
 OBS captures the window, so the box and menus show on stream.
 
@@ -206,6 +216,7 @@ OBS captures the window, so the box and menus show on stream.
 | 9 | `Transform`: reset scale and center; `KeepOnScreen`, also used by dragging | Same |
 | 10 | `Transform`: both flips                           | Images and GIFs mirror; chat and log text aligns right |
 | 11 | Delete as a soft delete                           | Widget goes; `Ctrl+Z` brings it back              |
+| 11b | Drops: only in edit mode, as one undoable action  | Refused when off; one `Ctrl+Z` removes a whole batch |
 | 12 | Hard delete at session start and end              | Section and image file are gone after a restart   |
 | 13 | Duplicate                                         | Copy appears; can be undone; survives a restart   |
 
@@ -214,7 +225,6 @@ OBS captures the window, so the box and menus show on stream.
 | Question                           | Suggestion                                   | Iteration |
 |------------------------------------|----------------------------------------------|-----------|
 | Duplicate chat and log too?        | Yes; a copied chat shows new messages        | 13        |
-| Should dropping an image be undoable? | Yes, added after delete exists            | 13        |
 | Confirm before deleting?           | No, undo covers it                           | 11        |
 | How to get a deleted chat or log back after closing? | Add it again from the `View` menu, built later | 12 |
 
@@ -225,3 +235,4 @@ OBS captures the window, so the box and menus show on stream.
 - Keeping the history after a restart
 - Undo and redo buttons: hotkeys only for now, UI can come later
 - Selecting several widgets
+- A pop-up telling why a drop was refused; planned for later

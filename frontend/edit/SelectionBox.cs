@@ -32,6 +32,10 @@ public partial class SelectionBox : Panel
 	// Every frame, so the box stays on the widget.
 	public override void _Process(double delta)
 	{
+		// A deleted widget can't stay selected.
+		if (Target?.Deleted == true)
+			Target = null;
+
 		Visible = Target is not null;
 		if (Target is null)
 			return;

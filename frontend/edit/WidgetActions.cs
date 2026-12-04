@@ -19,7 +19,17 @@ public class WidgetActions
 	// The menu every widget gets, unless its class changes it.
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
-		return [Transform(widget), Ordering(widget)];
+		return [DeleteEntry(widget), Transform(widget), Ordering(widget)];
+	}
+
+	public MenuEntry DeleteEntry(OverlayWidget widget)
+	{
+		return new MenuEntry("Delete", () => Delete(widget));
+	}
+
+	public void Delete(OverlayWidget widget)
+	{
+		_history.Delete(widget);
 	}
 
 	public MenuEntry Transform(OverlayWidget widget)
