@@ -28,11 +28,22 @@ public static class TopBarContent
 				add.SetShown(on);
 			});
 
+		var transparent = new ToggleButton(new MenuEntry("Transparent",
+			Tooltip: "Show what is behind the overlay"), on => SetTransparent(host, on));
+
 		// Deferred, so the whole bar is on screen when it is switched on.
 		if (EditModeNote.Take())
 			Callable.From(edit.SwitchOn).CallDeferred();
 
-		return new TopBar(left: [view, edit, add], right: CreateWindowButtons(host, editMode));
+		return new TopBar(left: [view, edit, transparent, add], right: CreateWindowButtons(host, editMode));
+	}
+
+	// Only the background: widgets and UI are still drawn.
+	private static void SetTransparent(Node host, bool on)
+	{
+		Window window = host.GetWindow();
+		window.Transparent = on;
+		window.TransparentBg = on;
 	}
 
 	// Only shown in edit mode.
