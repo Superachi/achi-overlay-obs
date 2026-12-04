@@ -1,6 +1,6 @@
 # Spec: Chat Widget Revamp
 
-Status: agreed. Iterations 1 to 3 done.
+Status: built.
 
 Rebuild what the chat widget draws, from scratch: a box per message, the name in its
 Twitch colour, white text and a role icon. Reading chat stays as in
@@ -107,7 +107,7 @@ Width and Height, `max_messages`, removing the oldest when full, horizontal flip
 | 1    | New fields, parsed from the tags                | Colour and role show in the log                 |
 | 2    | `ChatEntry` and `ChatCard`: box, name, text; old files removed | Wraps, resizes, flips, oldest removed |
 | 3    | Name colours                                    | As on Twitch; dark colours readable             |
-| ➡️ 4 | Role icons                                      | Own message shows the camera                    |
+| 4    | Role icons                                      | Own message shows the camera                    |
 
 ## Open questions
 

@@ -111,10 +111,7 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 
 		ChatMessage message = IrcMessageParser.Parse(line);
 		if (message != null)
-		{
-			Log.Info($"{message.Username}: color '{message.Color}', role {message.Role}.");
 			MessageReceived?.Invoke(message);
-		}
 		else
 			Log.Info(line);
 	}
