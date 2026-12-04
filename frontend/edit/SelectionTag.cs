@@ -23,5 +23,7 @@ public partial class SelectionTag : Label
 		float x = Mathf.Max(0, -box.X);
 		float y = box.Y >= Size.Y ? -Size.Y : Mathf.Max(0, -box.Y);
 		Position = new Vector2(x, y);
+		// Pops from the corner it shares with the outline.
+		PivotOffset = new Vector2(0, y < 0 ? Size.Y : 0);
 	}
 }

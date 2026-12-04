@@ -3,7 +3,7 @@ using Godot;
 
 // The outline around the selected widget, with its title, a handle to scale it and, for
 // widgets that can resize, one on each edge.
-public partial class SelectionBox : Panel
+public partial class SelectionBox : Control
 {
 	private const float HandleSize = 16;
 
@@ -13,25 +13,45 @@ public partial class SelectionBox : Panel
 	// In the same order as Sides.
 	private readonly Panel[] _edges = [NewHandle(), NewHandle(), NewHandle(), NewHandle()];
 	private readonly SelectionTag _tag = new();
+	private readonly SelectionOutline _outline = new();
+	private OverlayWidget _target;
+	// How the tag and the handles appear, once the outline is traced.
+	private Transition _tagPop;
+	private Transition _handlePop;
+	private Transition[] _edgePops;
 
 	// The widget to outline, or null for none.
-	public OverlayWidget Target { get; set; }
+	public OverlayWidget Target
+	{
+		get => _target;
+		set
+		{
+			// Selecting the same widget again doesn't replay the animation.
+			if (value is not null && value != _target)
+				Restart();
+
+			_target = value;
+		}
+	}
 
 	public override void _Ready()
 	{
-		// Looks defined in theme.tres.
-		ThemeTypeVariation = "SelectionBox";
 		// Clicks go through to what is behind us.
 		MouseFilter = MouseFilterEnum.Ignore;
 		Visible = false;
 
-		// Before the handles, so they are drawn on top of it.
+		// Before the handles, so they are drawn on top of these.
+		AddChild(_outline);
 		AddChild(_tag);
+		_tagPop = Transition.Attach(_tag, TransitionStyle.PopIn);
 
 		// The corner, then the middle of each edge.
 		Place(_handle, Vector2.One);
 		for (int i = 0; i < Sides.Length; i++)
-			Place(_edges[i], (Vector2.One + Sides[i]) / 2);
+			Place(_edges[i], Middle(Sides[i]));
+
+		_handlePop = PopOf(_handle);
+		_edgePops = Array.ConvertAll(_edges, PopOf);
 	}
 
 	// Every frame, so the box stays on the widget.
@@ -45,18 +65,18 @@ public partial class SelectionBox : Panel
 		if (Target is null)
 			return;
 
-		foreach (Panel edge in _edges)
-			edge.Visible = CanResizeTarget;
-
 		Rect2 bounds = Target.Bounds;
 		Position = bounds.Position;
 		Size = bounds.Size;
 		_tag.ShowAt(WidgetTitle.Of(Target.Name), bounds.Position);
+
+		if (_outline.IsNearlyTraced)
+			Pop();
 	}
 
 	public bool IsOnHandle(Vector2 point)
 	{
-		return Target is not null && _handle.GetGlobalRect().HasPoint(point);
+		return Target is not null && HandleRect(Vector2.One).HasPoint(point);
 	}
 
 	// The side whose handle is at that point, or zero for none.
@@ -65,11 +85,52 @@ public partial class SelectionBox : Panel
 		if (!CanResizeTarget)
 			return Vector2I.Zero;
 
-		int index = Array.FindIndex(_edges, edge => edge.GetGlobalRect().HasPoint(point));
+		int index = Array.FindIndex(Sides, side => HandleRect(Middle(side)).HasPoint(point));
 		return index < 0 ? Vector2I.Zero : Sides[index];
 	}
 
 	private bool CanResizeTarget => Target is BoxWidget { CanResize: true };
+
+	// Traces the outline anew, with the rest gone until it has.
+	private void Restart()
+	{
+		_outline.Trace();
+		_tagPop.Snap(false);
+		_handlePop.Snap(false);
+		foreach (Transition pop in _edgePops)
+			pop.Snap(false);
+	}
+
+	// Asking again once they are there changes nothing.
+	private void Pop()
+	{
+		_tagPop.Show();
+		_handlePop.Show();
+		foreach (Transition pop in _edgePops)
+		{
+			if (CanResizeTarget)
+				pop.Show();
+			else
+				pop.Snap(false);
+		}
+	}
+
+	private static Transition PopOf(Panel handle)
+	{
+		// Grows around its centre.
+		handle.PivotOffset = Vector2.One * HandleSize / 2;
+		return Transition.Attach(handle, TransitionStyle.PopIn);
+	}
+
+	// The middle of an edge, as a point of the box from 0 to 1.
+	private static Vector2 Middle(Vector2I side) => (Vector2.One + side) / 2;
+
+	// Where a handle is on the screen at full size, so it works while still popping.
+	private Rect2 HandleRect(Vector2 at)
+	{
+		Vector2 size = Vector2.One * HandleSize;
+		return new Rect2(GlobalPosition + Size * at - size / 2, size);
+	}
 
 	private static Panel NewHandle()
 	{

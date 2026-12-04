@@ -10,5 +10,7 @@ public record TransitionStyle(float Speed = 20, bool Fade = true, float FromScal
 	public static readonly TransitionStyle Pop = new(FromScale: 0.8f);
 	// Comes down from 60 px above.
 	public static readonly TransitionStyle Drop = new(SlideFrom: new Vector2(0, -60));
+	// Fade, grow from nothing.
+	public static readonly TransitionStyle PopIn = new(FromScale: 0);
 	public static readonly TransitionStyle FadeOnly = new();
 }

@@ -24,7 +24,6 @@ public static class Palette
 		Fill(theme, "PopupListDangerRow", "hover", Danger);
 		Fill(theme, "SelectionHandle", "panel", Accent);
 		Fill(theme, "SelectionTag", "normal", Accent);
-		Outline(theme, "SelectionBox", "panel", Accent);
 		Outline(theme, "LineEdit", "focus", Accent);
 	}
 
