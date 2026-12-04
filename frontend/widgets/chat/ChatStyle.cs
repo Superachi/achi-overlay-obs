@@ -19,6 +19,19 @@ public partial class ChatStyle : RefCounted
 	public Color CardColor { get; set; } = DefaultCardColor;
 	public float CardTransparency { get; set; } = DefaultCardTransparency;
 
+	public const float MaxMotionSpeed = 40;
+	public const float MaxSlideDistance = 1000;
+	public const float DefaultSlideDistance = 200;
+	public const float DefaultSlideSpeed = 15;
+
+	// How a new message comes in. A speed of 0 turns that part off.
+	public float EnterGrow { get; set; }
+	// A SlideSide.
+	public int EnterSlideFrom { get; set; }
+	public float EnterSlideDistance { get; set; } = DefaultSlideDistance;
+	public float EnterSlideSpeed { get; set; } = DefaultSlideSpeed;
+	public float EnterFade { get; set; }
+
 	// The name in front of the text instead of above it.
 	public bool NameBeside { get; set; }
 	public bool RoleIcon { get; set; } = true;
@@ -54,6 +67,12 @@ public partial class ChatStyle : RefCounted
 		return Mathf.Clamp(file.GetValue(section, key, fallback).AsInt32(), MinFontSize, MaxFontSize);
 	}
 
+	private static float LoadNumber(ConfigFile file, string section, string key, float fallback,
+		float min, float max)
+	{
+		return Mathf.Clamp(file.GetValue(section, key, fallback).AsSingle(), min, max);
+	}
+
 	// Values missing from the file keep what is already here.
 	public void Load(ConfigFile file, string section)
 	{
@@ -62,6 +81,14 @@ public partial class ChatStyle : RefCounted
 
 		CardColor = file.GetValue(section, "card_color", CardColor).AsColor();
 		CardTransparency = LoadFraction(file, section, "card_transparency", CardTransparency);
+		EnterGrow = LoadNumber(file, section, "enter_grow", EnterGrow, 0, MaxMotionSpeed);
+		int side = file.GetValue(section, "enter_slide_from", EnterSlideFrom).AsInt32();
+		EnterSlideFrom = Mathf.Clamp(side, 0, (int)SlideSide.Bottom);
+		EnterSlideDistance = LoadNumber(file, section, "enter_slide_distance", EnterSlideDistance,
+			0, MaxSlideDistance);
+		EnterSlideSpeed = LoadNumber(file, section, "enter_slide_speed", EnterSlideSpeed,
+			1, MaxMotionSpeed);
+		EnterFade = LoadNumber(file, section, "enter_fade", EnterFade, 0, MaxMotionSpeed);
 		NameBeside = file.GetValue(section, "name_beside", NameBeside).AsBool();
 		RoleIcon = file.GetValue(section, "role_icon", RoleIcon).AsBool();
 		NameSize = LoadFontSize(file, section, "name_size", NameSize);
@@ -82,6 +109,11 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "max_messages", MaxMessages);
 		file.SetValue(section, "card_color", CardColor);
 		file.SetValue(section, "card_transparency", CardTransparency);
+		file.SetValue(section, "enter_grow", EnterGrow);
+		file.SetValue(section, "enter_slide_from", EnterSlideFrom);
+		file.SetValue(section, "enter_slide_distance", EnterSlideDistance);
+		file.SetValue(section, "enter_slide_speed", EnterSlideSpeed);
+		file.SetValue(section, "enter_fade", EnterFade);
 		file.SetValue(section, "name_beside", NameBeside);
 		file.SetValue(section, "role_icon", RoleIcon);
 		file.SetValue(section, "name_size", NameSize);

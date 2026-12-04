@@ -12,6 +12,7 @@ public partial class ChatEntry : Control
 	public ChatEntry(ChatMessage message, ChatStyle style)
 	{
 		_card = new ChatCard(message, style);
+		_card.AddChild(new ChatCardMotion(style));
 		AddChild(_card);
 		_card.MinimumSizeChanged += FitCard;
 		Resized += FitCard;

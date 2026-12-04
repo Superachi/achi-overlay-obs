@@ -15,10 +15,28 @@ public partial class ChatWidget : BoxWidget
 	// A message added this frame is not laid out yet.
 	private bool _justAdded;
 
+	// Sends test messages while TestInterval is above 0.
+	private readonly Timer _testTimer = new();
+	private double _testInterval;
+
+	public const double MaxTestInterval = 10;
+
 	protected override string Type => "chat";
 
 	// Width is where text wraps. Beyond Height the oldest messages are removed.
 	public ChatStyle Style { get; } = new();
+
+	// Seconds between automatic test messages, or 0 for none. A testing aid: it is not
+	// saved, so it is off again after a restart.
+	public double TestInterval
+	{
+		get => _testInterval;
+		set
+		{
+			_testInterval = value;
+			ApplyTestInterval();
+		}
+	}
 
 	// Text upside down would be unreadable.
 	public override bool CanFlipVertically => false;
@@ -35,6 +53,13 @@ public partial class ChatWidget : BoxWidget
 		Content.AddChild(_background);
 		_background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		ShowBackground();
+
+		AddChild(_testTimer);
+		_testTimer.Timeout += () =>
+		{
+			if (!Deleted)
+				SendTestMessage();
+		};
 
 		Content.AddChild(_list);
 		// Pinned to the bottom edge, so the list grows upward.
@@ -61,6 +86,15 @@ public partial class ChatWidget : BoxWidget
 	{
 		foreach (Node child in _list.GetChildren())
 			((ChatEntry)child).AlignRight = FlipH;
+	}
+
+	private void ApplyTestInterval()
+	{
+		if (_testInterval <= 0)
+			_testTimer.Stop();
+		// Only when it changes, as starting begins the wait anew.
+		else if (_testTimer.IsStopped() || _testTimer.WaitTime != _testInterval)
+			_testTimer.Start(_testInterval);
 	}
 
 	// On the box only, so the messages keep their own looks.

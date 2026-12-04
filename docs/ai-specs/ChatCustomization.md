@@ -1,6 +1,6 @@
 # Spec: Chat Customization
 
-Status: iterations 1 to 5 done. Open questions remain.
+Status: iterations 1 to 6 done. Open questions remain.
 
 Make chat highly customizable: how messages enter and leave, how their text looks and
 moves, how long they stay, and a background behind them all. Builds on
@@ -22,10 +22,15 @@ Built first, so everything after it can be tried without waiting for chat.
 | Topic    | Behaviour                                                    |
 |----------|--------------------------------------------------------------|
 | Label    | `Send test message`                                          |
-| Where    | Top of the `Panel` tab (until that exists, of the first tab) |
+| Where    | The `Test` tab, the last one                                 |
 | Sends to | This widget only                                             |
 | Message  | Made up: random name, colour, role and length                |
 | After    | Behaves as a real message; not saved, nothing to undo        |
+
+### Automatic test messages
+
+A slider under that button: `Test message every X seconds`, 0 (off, the default) to 10 s.
+Not saved and nothing to undo; it keeps sending outside edit mode.
 
 ## Settings
 
@@ -121,10 +126,11 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 
 | Tab             | Groups, in order                                                     |
 |-----------------|----------------------------------------------------------------------|
-| Panel           | Test message, channel, flow (max messages, scrolling), background (colour, transparency, dim) |
+| Panel           | Channel, flow (max messages, scrolling), background (colour, transparency, dim) |
 | Message card    | Colour and transparency, time-to-live, enter, leave                  |
 | Message content | Name placement, role icon, name font, message font, typewriter, bobbing, highlights |
 | All             | The whole widget: size (scale, width, height), effects (transparency, dim) |
+| Test            | Send test message, automatic test messages |
 
 | New row kind | Control                                            |
 |--------------|----------------------------------------------------|
@@ -155,12 +161,12 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | #    | Build | Check |
 |------|-------|-------|
 | 1    | Button row and `Send test message`, in the current menu | Each press adds one; long ones wrap; all roles appear |
-| 2    | `ChatStyle`, real tabs with the existing rows; white background with transparency and dim | Saved, duplicated, undone; button at the top of `Panel` |
+| 2    | `ChatStyle`, real tabs with the existing rows; white background with transparency and dim | Saved, duplicated, undone; test button reachable |
 | 3    | Colour row; card and background colours (and card transparency) | Hex and transparency; names readable |
 | 4    | Choice row; name position, role icon on/off | Both layouts; wraps and flips |
 | 5    | Name and message font: size, bold, italic | Each alone; both separately; long messages wrap |
-| ➡️ 6 | Enter animation | Each part alone and together |
-| 7    | Time-to-live and leave animation | Leaves on time and when full |
+| 6    | Enter animation | Each part alone and together |
+| ➡️ 7 | Time-to-live and leave animation | Leaves on time and when full |
 | 8    | Smooth scrolling | No jumps, also with many messages |
 | 9    | Typewriter and bobbing | Alone and together |
 | 10   | Highlights | Matching words coloured |

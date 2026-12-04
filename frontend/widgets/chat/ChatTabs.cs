@@ -10,13 +10,23 @@ public static class ChatTabs
 			new ConfigTab("Message card", Card(widget, actions), "The box around each message"),
 			new ConfigTab("Message content", Content(widget, actions), "What is in the box"),
 			new ConfigTab("All", All(widget, actions), "Everything in this widget together"),
+			new ConfigTab("Test", Test(widget), "Made-up messages, to try the looks"),
+		];
+	}
+
+	private static ConfigGroup[] Test(ChatWidget widget)
+	{
+		return [
+			new ConfigGroup(null, [
+				new ButtonProperty("Send test message", widget.SendTestMessage),
+				AutoTest(widget),
+			]),
 		];
 	}
 
 	private static ConfigGroup[] Panel(ChatWidget widget, WidgetActions actions)
 	{
 		return [
-			new ConfigGroup(null, [new ButtonProperty("Send test message", widget.SendTestMessage)]),
 			new ConfigGroup(null, [actions.ChannelProperty()]),
 			new ConfigGroup("Flow", [MaxMessages(widget, actions)]),
 			new ConfigGroup("Background", [
@@ -29,6 +39,15 @@ public static class ChatTabs
 		];
 	}
 
+	// Not a setting of the chat's looks, so there is nothing to save or undo.
+	private static NumberProperty AutoTest(ChatWidget widget)
+	{
+		return new NumberProperty("Test message every X seconds (0 is off)",
+			0, ChatWidget.MaxTestInterval, 0.1,
+			() => widget.TestInterval, (value, _) => widget.TestInterval = value,
+			Reset: 0, Preview: value => widget.TestInterval = value);
+	}
+
 	private static ConfigGroup[] Card(ChatWidget widget, WidgetActions actions)
 	{
 		return [
@@ -37,6 +56,25 @@ public static class ChatTabs
 				Fraction(widget, actions, "Transparency", ChatStyle.PropertyName.CardTransparency,
 					ChatStyle.DefaultCardTransparency),
 			]),
+			new ConfigGroup("Enter", Enter(widget, actions)),
+		];
+	}
+
+	private static WidgetProperty[] Enter(ChatWidget widget, WidgetActions actions)
+	{
+		ChatStyle style = widget.Style;
+		const float speed = ChatStyle.MaxMotionSpeed;
+		return [
+			Number(widget, actions, "Grow speed", ChatStyle.PropertyName.EnterGrow, 0, speed, 1, 0),
+			new ChoiceProperty("Slide from", System.Enum.GetNames<SlideSide>(),
+				() => style.EnterSlideFrom,
+				side => actions.SetSetting(widget, style, ChatStyle.PropertyName.EnterSlideFrom, side),
+				Reset: (int)SlideSide.None),
+			Number(widget, actions, "Slide distance", ChatStyle.PropertyName.EnterSlideDistance,
+				0, ChatStyle.MaxSlideDistance, 1, ChatStyle.DefaultSlideDistance),
+			Number(widget, actions, "Slide speed", ChatStyle.PropertyName.EnterSlideSpeed,
+				1, speed, 1, ChatStyle.DefaultSlideSpeed),
+			Number(widget, actions, "Fade speed", ChatStyle.PropertyName.EnterFade, 0, speed, 1, 0),
 		];
 	}
 
@@ -112,8 +150,15 @@ public static class ChatTabs
 	private static NumberProperty Fraction(ChatWidget widget, WidgetActions actions,
 		string label, StringName property, float reset)
 	{
+		return Number(widget, actions, label, property, 0, 1, 0.01, reset);
+	}
+
+	// With a slider, so only for what is safe to preview.
+	private static NumberProperty Number(ChatWidget widget, WidgetActions actions,
+		string label, StringName property, double min, double max, double step, float reset)
+	{
 		ChatStyle style = widget.Style;
-		return new NumberProperty(label, 0, 1, 0.01,
+		return new NumberProperty(label, min, max, step,
 			() => style.Get(property).AsSingle(),
 			(value, scrolled) => actions.SetSetting(widget, style, property, (float)value, scrolled),
 			Reset: reset, Preview: value => style.Set(property, (float)value));
