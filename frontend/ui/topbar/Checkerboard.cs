@@ -3,12 +3,9 @@ using Godot;
 // Squares in two alternating colours over its whole area. Clicks go through it.
 public partial class Checkerboard : Control
 {
-	public static readonly Color DefaultColor1 = new(0.7f, 0.7f, 0.7f);
-	public static readonly Color DefaultColor2 = new(0.3f, 0.3f, 0.3f);
-
 	private int _square = 1;
-	private Color _color1 = DefaultColor1;
-	private Color _color2 = DefaultColor2;
+	private Color _color1;
+	private Color _color2;
 
 	public Checkerboard() => MouseFilter = MouseFilterEnum.Ignore;
 

@@ -2,74 +2,123 @@ using Godot;
 
 // What is behind the widgets: the normal background, or nothing, with a
 // checkerboard that shows this window sits in front of something else.
+// Changes are saved in the config file.
 // See docs/ai-specs/TransparentMode.md.
 public partial class Background : CanvasLayer
 {
-	public const int DefaultGridSize = 40;
-	public const float DefaultGridTransparency = 0.5f;
 	// Below the widgets and all UI.
 	private const int BackgroundLayer = -100;
 
-	private readonly Checkerboard _grid = new() { Visible = false };
-	private bool _transparent;
-	private float _gridTransparency = DefaultGridTransparency;
+	private readonly Checkerboard _grid = new();
+	private readonly BackgroundConfig _settings;
+	private bool _unsaved;
 
-	public Background() => Layer = BackgroundLayer;
+	// Godot needs a constructor without parameters.
+	public Background() : this(new BackgroundConfig()) { }
+
+	public Background(BackgroundConfig settings)
+	{
+		_settings = settings;
+		Layer = BackgroundLayer;
+	}
 
 	public bool Transparent
 	{
-		get => _transparent;
+		get => _settings.Transparent;
 		set
 		{
-			_transparent = value;
-			Window window = GetWindow();
-			window.Transparent = value;
-			window.TransparentBg = value;
-			ShowGrid();
+			_settings.Transparent = value;
+			Change();
 		}
 	}
 
 	// The side of one square.
 	public int GridSize
 	{
-		get => _grid.Square;
-		set => _grid.Square = value;
-	}
-
-	public Color GridColor1
-	{
-		get => _grid.Color1;
-		set => _grid.Color1 = value;
-	}
-
-	public Color GridColor2
-	{
-		get => _grid.Color2;
-		set => _grid.Color2 = value;
+		get => _settings.GridSize;
+		set
+		{
+			_settings.GridSize = value;
+			Change();
+		}
 	}
 
 	// 0 is solid, 1 is no grid.
 	public float GridTransparency
 	{
-		get => _gridTransparency;
+		get => _settings.GridTransparency;
 		set
 		{
-			_gridTransparency = value;
-			ShowGrid();
+			_settings.GridTransparency = value;
+			Change();
+		}
+	}
+
+	public Color GridColor1
+	{
+		get => _settings.GridColor1;
+		set
+		{
+			_settings.GridColor1 = value;
+			Change();
+		}
+	}
+
+	public Color GridColor2
+	{
+		get => _settings.GridColor2;
+		set
+		{
+			_settings.GridColor2 = value;
+			Change();
 		}
 	}
 
 	public override void _Ready()
 	{
-		_grid.Square = DefaultGridSize;
 		AddChild(_grid);
 		_grid.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
-		ShowGrid();
+		Apply();
 	}
 
-	private void ShowGrid()
+	// Not while a button is held: a slider being dragged changes every frame.
+	public override void _Process(double delta)
 	{
-		_grid.Visible = _transparent && _gridTransparency < 1;
-		_grid.Modulate = new Color(1, 1, 1, 1 - _gridTransparency);
+		if (!Input.IsMouseButtonPressed(MouseButton.Left))
+			Save();
+	}
+
+	// In case the game closes before the next frame.
+	public override void _ExitTree()
+	{
+		Save();
+	}
+
+	private void Change()
+	{
+		_unsaved = true;
+		Apply();
+	}
+
+	private void Apply()
+	{
+		Window window = GetWindow();
+		window.Transparent = _settings.Transparent;
+		window.TransparentBg = _settings.Transparent;
+
+		_grid.Square = _settings.GridSize;
+		_grid.Color1 = _settings.GridColor1;
+		_grid.Color2 = _settings.GridColor2;
+		_grid.Visible = _settings.Transparent && _settings.GridTransparency < 1;
+		_grid.Modulate = new Color(1, 1, 1, 1 - _settings.GridTransparency);
+	}
+
+	private void Save()
+	{
+		if (!_unsaved)
+			return;
+
+		_unsaved = false;
+		ConfigLoader.SaveBackground(_settings);
 	}
 }

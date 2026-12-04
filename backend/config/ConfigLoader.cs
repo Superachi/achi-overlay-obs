@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 // Fills an AppConfig from user://config.cfg, using Godot's ConfigFile.
@@ -16,6 +17,7 @@ public static class ConfigLoader
 		{
 			file.SetValue("twitch", "channel", config.Twitch.Channel);
 			file.SetValue("topbar", "edge", config.TopBar.Edge);
+			SetBackground(file, config.Background);
 			error = file.Save(Path);
 		}
 
@@ -27,32 +29,61 @@ public static class ConfigLoader
 
 		config.Twitch.Channel = file.GetValue("twitch", "channel", config.Twitch.Channel).AsString();
 		config.TopBar.Edge = file.GetValue("topbar", "edge", config.TopBar.Edge).AsString();
+		LoadBackground(file, config.Background);
 		return config;
 	}
 
 	public static void SaveChannel(string channel)
 	{
-		Save("twitch", "channel", channel);
+		Save(file => file.SetValue("twitch", "channel", channel), "[twitch] channel");
 	}
 
 	public static void SaveTopBarEdge(string edge)
 	{
-		Save("topbar", "edge", edge);
+		Save(file => file.SetValue("topbar", "edge", edge), "[topbar] edge");
 	}
 
-	// Changes only one value, keeping the others in the file.
-	private static void Save(string section, string key, string value)
+	public static void SaveBackground(BackgroundConfig background)
+	{
+		Save(file => SetBackground(file, background), "[background]");
+	}
+
+	// A value that is missing keeps its default.
+	private static void LoadBackground(ConfigFile file, BackgroundConfig background)
+	{
+		Variant Get(string key, Variant fallback) => file.GetValue("background", key, fallback);
+
+		background.Transparent = Get("transparent", background.Transparent).AsBool();
+		background.GridSize = Get("grid_size", background.GridSize).AsInt32();
+		background.GridTransparency =
+			Get("grid_transparency", background.GridTransparency).AsSingle();
+		background.GridColor1 = Get("grid_color_1", background.GridColor1).AsColor();
+		background.GridColor2 = Get("grid_color_2", background.GridColor2).AsColor();
+	}
+
+	private static void SetBackground(ConfigFile file, BackgroundConfig background)
+	{
+		file.SetValue("background", "transparent", background.Transparent);
+		file.SetValue("background", "grid_size", background.GridSize);
+		file.SetValue("background", "grid_transparency", background.GridTransparency);
+		file.SetValue("background", "grid_color_1", background.GridColor1);
+		file.SetValue("background", "grid_color_2", background.GridColor2);
+	}
+
+	// Changes only what "change" sets, keeping the other values in the file.
+	// "what" names that for the log.
+	private static void Save(Action<ConfigFile> change, string what)
 	{
 		var file = new ConfigFile();
 		Error error = file.Load(Path);
 
 		if (error is Error.Ok or Error.FileNotFound)
 		{
-			file.SetValue(section, key, value);
+			change(file);
 			error = file.Save(Path);
 		}
 
 		if (error != Error.Ok)
-			Log.Error($"Could not save [{section}] {key} to {Path}: {error}");
+			Log.Error($"Could not save {what} to {Path}: {error}");
 	}
 }

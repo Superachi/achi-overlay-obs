@@ -1,6 +1,6 @@
 # Spec: Transparent Mode
 
-Status: iterations 1 and 2 done.
+Status: iterations 1 and 2 done. Building iteration 3.
 
 A toggle that makes the overlay's background transparent, so OBS can place it
 **above** the gameplay. Based on the test in [FrontWindow.md](FrontWindow.md).

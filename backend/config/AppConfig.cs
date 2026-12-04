@@ -3,4 +3,5 @@ public class AppConfig
 {
 	public TwitchConfig Twitch { get; } = new();
 	public TopBarConfig TopBar { get; } = new();
+	public BackgroundConfig Background { get; } = new();
 }

@@ -1,0 +1,14 @@
+using Godot;
+
+// The [background] section of the config file. The values here are the defaults.
+public class BackgroundConfig
+{
+	// Whether what is behind the overlay shows through.
+	public bool Transparent { get; set; }
+	// The side of one square of the grid.
+	public int GridSize { get; set; } = 40;
+	// 0 is solid, 1 is no grid.
+	public float GridTransparency { get; set; } = 0.5f;
+	public Color GridColor1 { get; set; } = new(0.7f, 0.7f, 0.7f);
+	public Color GridColor2 { get; set; } = new(0.3f, 0.3f, 0.3f);
+}

@@ -60,25 +60,27 @@ public partial class BackgroundPanel : FloatingPanel
 
 	private static WidgetProperty[] Settings(Background background)
 	{
+		var defaults = new BackgroundConfig();
+
 		return [
 			new ToggleProperty("Transparent",
-				() => background.Transparent, on => background.Transparent = on, false),
+				() => background.Transparent, on => background.Transparent = on, defaults.Transparent),
 			new NumberProperty("Grid size", 10, 200, 1,
 				() => background.GridSize,
 				(value, _) => background.GridSize = (int)value,
-				Background.DefaultGridSize,
+				defaults.GridSize,
 				value => background.GridSize = (int)value),
 			new NumberProperty("Grid transparency", 0, 1, 0.01,
 				() => background.GridTransparency,
 				(value, _) => background.GridTransparency = (float)value,
-				Background.DefaultGridTransparency,
+				defaults.GridTransparency,
 				value => background.GridTransparency = (float)value),
 			new ColorProperty("Grid color 1",
 				() => background.GridColor1, color => background.GridColor1 = color,
-				color => background.GridColor1 = color, Checkerboard.DefaultColor1),
+				color => background.GridColor1 = color, defaults.GridColor1),
 			new ColorProperty("Grid color 2",
 				() => background.GridColor2, color => background.GridColor2 = color,
-				color => background.GridColor2 = color, Checkerboard.DefaultColor2),
+				color => background.GridColor2 = color, defaults.GridColor2),
 			new ButtonProperty("Match color 2 to color 1",
 				() => background.GridColor2 = background.GridColor1),
 		];

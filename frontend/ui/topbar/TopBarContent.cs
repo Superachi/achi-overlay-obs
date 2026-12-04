@@ -8,7 +8,7 @@ public static class TopBarContent
 	private const string Danger = "DangerButton";
 
 	// The host is any node in the game, used to reach the window.
-	public static TopBar Create(Node host, EditMode editMode)
+	public static TopBar Create(Node host, EditMode editMode, BackgroundConfig settings)
 	{
 		var view = new Dropdown(new MenuEntry("View", Tooltip: "View options", Icon: Icons.Load("eye"), Children: [
 			new MenuEntry("Say hello", () => Log.Info("hello from the menu"),
@@ -31,7 +31,7 @@ public static class TopBarContent
 
 		// The bar doesn't exist yet when the button that needs it is made.
 		TopBar bar = null;
-		ActionButton background = CreateBackgroundButton(host, () => bar.FreeArea);
+		ActionButton background = CreateBackgroundButton(host, settings, () => bar.FreeArea);
 
 		// Deferred, so the whole bar is on screen when it is switched on.
 		if (EditModeNote.Take())
@@ -42,9 +42,10 @@ public static class TopBarContent
 	}
 
 	// Opens the background's panel, or closes it.
-	private static ActionButton CreateBackgroundButton(Node host, Func<Rect2> freeArea)
+	private static ActionButton CreateBackgroundButton(Node host, BackgroundConfig settings,
+		Func<Rect2> freeArea)
 	{
-		var background = new Background();
+		var background = new Background(settings);
 		host.AddChild(background);
 		// With the top bar, so above what edit mode draws.
 		var layer = new CanvasLayer { Layer = 2 };
