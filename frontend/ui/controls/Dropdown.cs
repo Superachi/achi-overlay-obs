@@ -64,6 +64,7 @@ public partial class Dropdown : ActionButton
 		float height = _list.GetCombinedMinimumSize().Y;
 		bool below = GlobalPosition.Y + Size.Y + Gap + height <= GetViewportRect().Size.Y;
 
+		_list.Upwards = !below;
 		_list.Position = new Vector2(0, below ? Size.Y + Gap : -Gap - height);
 		// Grows out of the side nearest the button.
 		_list.PivotOffset = new Vector2(0, below ? 0 : height);

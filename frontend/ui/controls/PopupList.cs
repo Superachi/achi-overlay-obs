@@ -7,6 +7,7 @@ using Godot;
 public partial class PopupList : PanelContainer
 {
 	private readonly Transition _transition;
+	private readonly VBoxContainer _rows = new();
 	// Submenus are made the first time their row is hovered.
 	private readonly Dictionary<Button, PopupList> _submenus = [];
 	private PopupList _openSubmenu;
@@ -20,18 +21,21 @@ public partial class PopupList : PanelContainer
 		ThemeTypeVariation = "PopupListPanel";
 		_transition = Transition.Attach(this, TransitionStyle.Pop);
 
-		var rows = new VBoxContainer();
-		rows.AddThemeConstantOverride("separation", 0);
-		AddChild(rows);
+		_rows.AddThemeConstantOverride("separation", 0);
+		AddChild(_rows);
 
 		foreach (MenuEntry entry in entries)
-			rows.AddChild(CreateRow(entry));
+			_rows.AddChild(CreateRow(entry));
 	}
 
 	// Raised when a row here or in a submenu was chosen.
 	public event Action Chosen;
 
 	public bool IsOpen => _transition.IsShowing;
+
+	// Set when the list itself was built upwards, so its submenus are too: below
+	// there may be what it opened from, such as the bar at the bottom.
+	public bool Upwards { get; set; }
 
 	public override void _Notification(int what)
 	{
@@ -136,7 +140,8 @@ public partial class PopupList : PanelContainer
 		_openSubmenu = null;
 	}
 
-	// Right of its row, or left and higher up where the screen ends.
+	// Right of its row, or left where the screen ends. Its top is level with the row,
+	// or when building upwards, its bottom.
 	private void Place(PopupList submenu, Button row)
 	{
 		Vector2 size = submenu.GetCombinedMinimumSize();
@@ -145,10 +150,16 @@ public partial class PopupList : PanelContainer
 
 		bool fitsRight = origin.X + Position.X + Size.X + size.X <= screen.X;
 		float x = fitsRight ? Position.X + Size.X : Position.X - size.X;
-		float y = Mathf.Min(Position.Y + row.Position.Y, screen.Y - origin.Y - size.Y);
+		float top = Position.Y + row.Position.Y;
+		submenu.Upwards = Upwards || origin.Y + top + size.Y > screen.Y;
+		// The space our panel leaves around its rows, so that edges line up.
+		float padding = Size.Y - _rows.Size.Y;
+		float y = submenu.Upwards ? top + row.Size.Y + padding - size.Y : top;
+		// Too long for either way: as far as the screen allows.
+		y = Mathf.Max(Mathf.Min(y, screen.Y - origin.Y - size.Y), -origin.Y);
 
 		submenu.Position = new Vector2(x, y);
-		// Grow out of the side that touches us.
-		submenu.PivotOffset = new Vector2(fitsRight ? 0 : size.X, 0);
+		// Grow out of the corner that touches us.
+		submenu.PivotOffset = new Vector2(fitsRight ? 0 : size.X, submenu.Upwards ? size.Y : 0);
 	}
 }

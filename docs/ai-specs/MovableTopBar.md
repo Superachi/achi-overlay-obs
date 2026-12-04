@@ -1,6 +1,6 @@
 # Spec: Movable Top Bar
 
-Status: iterations 1 and 2 built but not yet checked by hand.
+Status: iterations 1 and 2 done.
 
 Drag the bar to the bottom of the screen, to see and arrange what is at the top, much like
 the Windows taskbar. Builds on [TopBar.md](TopBar.md) and [Transitions.md](Transitions.md).
@@ -35,7 +35,7 @@ Everything mirrors the top.
 | Shows when      | Mouse within 40 px of top | Mouse within 40 px of bottom |
 | Hides           | Glides up                 | Glides down                  |
 | Dropdowns       | Open below their button   | Open above their button      |
-| Submenus        | Stay on screen, as now    | Same                         |
+| Submenus        | Top level with their row  | Bottom level with their row  |
 | Tooltips        | Flip at edges, as now     | Same                         |
 | Widgets under it | Can't be clicked there   | Same                         |
 
@@ -61,9 +61,9 @@ Everything mirrors the top.
 
 | #    | Build                                    | Check                                           |
 |------|------------------------------------------|-------------------------------------------------|
-| ➡️ 1 | Bar can sit at the bottom, set in `config.cfg` | Shows, hides and opens lists correctly    |
+| 1    | Bar can sit at the bottom, set in `config.cfg` | Shows, hides and opens lists correctly    |
 | 2    | Dragging it, with the icon               | Snaps to either edge; buttons still click       |
-| 3    | Dragging saves the edge                  | Stays there after restart                       |
+| ➡️ 3 | Dragging saves the edge                  | Stays there after restart                       |
 
 ## Open questions
 
