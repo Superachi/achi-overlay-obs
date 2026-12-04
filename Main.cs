@@ -24,6 +24,14 @@ public partial class Main : Node
 		// After the saved widgets, so dropped images join them.
 		AddChild(new ImageDropHandler());
 
+		// Temporary (top bar iteration 1): a test button.
+		// A CanvasLayer draws above all widgets, whatever their layer.
+		var uiLayer = new CanvasLayer();
+		AddChild(uiLayer);
+		var testButton = new ActionButton("Say hello", () => Log.Info("hello"));
+		testButton.Position = new Vector2(40, 40);
+		uiLayer.AddChild(testButton);
+
 		chatSource.MessageReceived += message => Log.Info($"{message.Username}: {message.Text}");
 		chatSource.JoinChannel(config.Twitch.Channel);
 	}
