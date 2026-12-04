@@ -2,14 +2,15 @@ using System;
 using Godot;
 
 // Animates the control it is added to, appearing and disappearing. It sets the
-// control's alpha, scale and visibility. Where the control is, and which corner it
-// grows from (PivotOffset), is up to the control's owner.
+// control's alpha, scale and visibility, and its position if the style slides.
+// Which corner it grows from (PivotOffset) is up to the control's owner.
 public partial class Transition : Node
 {
 	private readonly Control _target;
 	private readonly TransitionStyle _style;
 	// 0 is gone, 1 is fully there. Can be turned around midway.
 	private readonly SmoothValue _shown;
+	private Vector2 _rest;
 
 	// Godot needs a constructor without parameters.
 	public Transition() { }
@@ -23,6 +24,16 @@ public partial class Transition : Node
 
 	// Whether it is appearing or there, rather than going or gone.
 	public bool IsShowing => _shown.Target > 0;
+
+	// Where a sliding control ends up. Its owner sets this, not the position.
+	public Vector2 Rest
+	{
+		set
+		{
+			_rest = value;
+			ApplySlide(_shown.Current);
+		}
+	}
 
 	// Raised each time it has fully disappeared, when the owner may free the control.
 	public event Action Hidden;
@@ -91,5 +102,13 @@ public partial class Transition : Node
 			_target.Modulate = new Color(_target.Modulate, shown);
 
 		_target.Scale = Vector2.One * Mathf.Lerp(_style.FromScale, 1, shown);
+		ApplySlide(shown);
+	}
+
+	// Styles that don't slide leave the position alone.
+	private void ApplySlide(float shown)
+	{
+		if (_style.SlideFrom != Vector2.Zero)
+			_target.Position = (_rest + _style.SlideFrom * (1 - shown)).Round();
 	}
 }
