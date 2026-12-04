@@ -17,6 +17,30 @@ public static class IrcMessageParser
 		return "";
 	}
 
+	// The "badges" tag looks like "broadcaster/1,subscriber/12".
+	private static ChatRole ReadRole(string badges)
+	{
+		ChatRole role = ChatRole.None;
+
+		foreach (string badge in badges.Split(','))
+		{
+			ChatRole found = badge.Split('/')[0] switch
+			{
+				"broadcaster" => ChatRole.Broadcaster,
+				"moderator" => ChatRole.Moderator,
+				"vip" => ChatRole.Vip,
+				// A channel's first subscribers get "founder" instead of "subscriber".
+				"subscriber" or "founder" => ChatRole.Subscriber,
+				_ => ChatRole.None,
+			};
+
+			if (found > role)
+				role = found;
+		}
+
+		return role;
+	}
+
 	// "/me waves" arrives as "\u0001ACTION waves\u0001".
 	private static string RemoveActionMarkers(string text)
 	{
@@ -58,6 +82,7 @@ public static class IrcMessageParser
 			username = sender[1..nameEnd];
 
 		string text = parts[3].StartsWith(':') ? parts[3][1..] : parts[3];
-		return new ChatMessage(username, RemoveActionMarkers(text));
+		return new ChatMessage(username, RemoveActionMarkers(text),
+			ReadTag(tags, "color"), ReadRole(ReadTag(tags, "badges")));
 	}
 }

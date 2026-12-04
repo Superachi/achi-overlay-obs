@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=38 format=3]
+[gd_resource type="Theme" load_steps=40 format=3]
 
 [ext_resource type="Texture2D" path="res://frontend/ui/theme/icons/slider-ball.svg" id="slider_ball"]
 [ext_resource type="Texture2D" path="res://frontend/ui/theme/icons/slider-ball-active.svg" id="slider_ball_active"]
@@ -294,6 +294,21 @@ corner_radius_bottom_left = 4
 [sub_resource type="FontVariation" id="italic"]
 variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
 
+; Chat: a box per message, and the default font made bold.
+[sub_resource type="StyleBoxFlat" id="chat"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.12, 0.12, 0.13, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="FontVariation" id="bold"]
+variation_embolden = 0.8
+
 [sub_resource type="StyleBoxLine" id="separator"]
 color = Color(1, 1, 1, 0.1)
 thickness = 1
@@ -304,6 +319,18 @@ Button/styles/hover = SubResource("hover")
 Button/styles/hover_pressed = SubResource("pressed")
 Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("pressed")
+ChatList/base_type = &"VBoxContainer"
+ChatList/constants/separation = 6
+ChatName/base_type = &"Label"
+ChatName/colors/font_color = Color(1, 1, 1, 1)
+ChatName/font_sizes/font_size = 14
+ChatName/fonts/font = SubResource("bold")
+ChatPanel/base_type = &"PanelContainer"
+ChatPanel/styles/panel = SubResource("chat")
+ChatText/base_type = &"RichTextLabel"
+ChatText/colors/default_color = Color(1, 1, 1, 1)
+ChatText/font_sizes/normal_font_size = 20
+ChatText/fonts/normal_font = SubResource("bold")
 ClockLabel/base_type = &"Label"
 ClockLabel/colors/font_color = Color(1, 1, 1, 1)
 ClockLabel/font_sizes/font_size = 48

@@ -3,11 +3,11 @@ using Godot;
 // Shows chat messages in a box, newest at the bottom edge.
 public partial class ChatWidget : BoxWidget
 {
-	private const string VisualScenePath = "res://ChatMessageVisual.tscn";
-
 	// A container stacks its children, so we don't position messages ourselves.
-	private readonly VBoxContainer _list = new();
-	private PackedScene _visualScene;
+	private readonly VBoxContainer _list = new() { ThemeTypeVariation = "ChatList" };
+
+	// A message added this frame is not laid out yet.
+	private bool _justAdded;
 
 	protected override string Type => "chat";
 
@@ -26,7 +26,6 @@ public partial class ChatWidget : BoxWidget
 
 	public override void _Ready()
 	{
-		_visualScene = GD.Load<PackedScene>(VisualScenePath);
 		Content.AddChild(_list);
 		// Pinned to the bottom edge, so the list grows upward.
 		_list.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
@@ -39,6 +38,8 @@ public partial class ChatWidget : BoxWidget
 		// The newest message always stays, even if it's too tall by itself.
 		while (_list.GetChildCount() > 1 && (_list.GetChildCount() > MaxMessages || IsTooTall()))
 			RemoveOldest();
+
+		_justAdded = false;
 	}
 
 	// Width and the rest, then the channel.
@@ -49,47 +50,31 @@ public partial class ChatWidget : BoxWidget
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions) => ChatDummyTabs.Create();
 
-	// Messages already there wrap at the new width.
-	protected override void OnResized()
-	{
-		foreach (Node child in _list.GetChildren())
-			((ChatMessageVisual)child).MaxWidth = Width;
-	}
-
 	// Text is never mirrored: flipping aligns it to the right instead.
 	protected override void ApplyFlip()
 	{
 		foreach (Node child in _list.GetChildren())
-			((ChatMessageVisual)child).AlignRight = FlipH;
-	}
-
-	// Chat text comes from viewers, so it must not be read as BBCode.
-	// "[lb]" is the BBCode for a literal "[".
-	private static string EscapeBbcode(string text)
-	{
-		return text.Replace("[", "[lb]");
+			((ChatEntry)child).AlignRight = FlipH;
 	}
 
 	private bool IsTooTall()
 	{
-		return _list.GetCombinedMinimumSize().Y > Height;
+		// Before layout the new text wraps after every letter, which is far too tall.
+		return !_justAdded && _list.GetCombinedMinimumSize().Y > Height;
 	}
 
 	private void RemoveOldest()
 	{
-		var oldest = _list.GetChild<ChatMessageVisual>(0);
-		// Delete only frees at the end of the frame, so take it out of the list now.
+		Node oldest = _list.GetChild(0);
+		// QueueFree only frees at the end of the frame, so take it out of the list now.
 		_list.RemoveChild(oldest);
-		oldest.Delete();
+		oldest.QueueFree();
 	}
 
 	private void AddMessage(ChatMessage message)
 	{
-		var visual = _visualScene.Instantiate<ChatMessageVisual>();
-		visual.MaxWidth = Width;
-		visual.AlignRight = FlipH;
-		visual.SetMessage($"[b]{EscapeBbcode(message.Username)}[/b]: {EscapeBbcode(message.Text)}");
-		_list.AddChild(visual);
+		_list.AddChild(new ChatEntry(message) { AlignRight = FlipH });
+		_justAdded = true;
 	}
 
 	public override void Load(ConfigFile file)
