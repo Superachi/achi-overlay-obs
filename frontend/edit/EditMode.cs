@@ -119,7 +119,7 @@ public partial class EditMode : CanvasLayer
 		OverlayWidget widget = WidgetAt(mouse);
 		_box.Target = widget;
 		if (widget is not null)
-			_drag = new MoveDrag(widget, mouse, _catcher.Size);
+			_drag = new MoveDrag(widget, mouse);
 
 		Log.Info(widget is null ? "nothing selected" : $"selected {widget.Name}");
 	}

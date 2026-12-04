@@ -1,5 +1,8 @@
 using Godot;
 
+// One property of a widget going from one value to another.
+public record Change(StringName Property, Variant From, Variant To);
+
 // The changes made in edit mode, which can be undone and redone.
 // Anything that changes a widget goes through here.
 public partial class EditHistory : Node
@@ -19,7 +22,8 @@ public partial class EditHistory : Node
 		if (from == to)
 			return;
 
-		Record($"Move {widget.Name}", widget, Control.PropertyName.Position, from, to);
+		Record($"Move {widget.Name}", widget,
+			new Change(Control.PropertyName.Position, from, to));
 	}
 
 	public void Scale(OverlayWidget widget, float from, float to)
@@ -27,8 +31,8 @@ public partial class EditHistory : Node
 		if (from == to)
 			return;
 
-		Record($"Scale {widget.Name}", widget, Control.PropertyName.Scale,
-			Vector2.One * from, Vector2.One * to);
+		Record($"Scale {widget.Name}", widget,
+			new Change(Control.PropertyName.Scale, Vector2.One * from, Vector2.One * to));
 	}
 
 	public void Layer(OverlayWidget widget, int from, int to)
@@ -36,7 +40,20 @@ public partial class EditHistory : Node
 		if (from == to)
 			return;
 
-		Record($"Layer {widget.Name}", widget, CanvasItem.PropertyName.ZIndex, from, to);
+		Record($"Layer {widget.Name}", widget,
+			new Change(CanvasItem.PropertyName.ZIndex, from, to));
+	}
+
+	// Scale 1, moving too if that would leave the widget off the screen.
+	public void ResetScale(OverlayWidget widget)
+	{
+		Vector2 position = widget.KeepOnScreen(widget.Position, 1).Round();
+		if (widget.Scale == Vector2.One && position == widget.Position)
+			return;
+
+		Record($"Reset scale {widget.Name}", widget,
+			new Change(Control.PropertyName.Scale, widget.Scale, Vector2.One),
+			new Change(Control.PropertyName.Position, widget.Position, position));
 	}
 
 	public void Undo()
@@ -59,17 +76,20 @@ public partial class EditHistory : Node
 		Log.Info($"redo: {_actions.GetCurrentActionName()}");
 	}
 
-	// Applies the change. The widget is saved then, and after each undo and redo.
-	private void Record(string name, OverlayWidget widget, StringName property,
-		Variant from, Variant to)
+	// Applies the changes. The widget is saved then, and after each undo and redo.
+	private void Record(string name, OverlayWidget widget, params Change[] changes)
 	{
 		Callable save = Callable.From(() => LayoutLoader.SaveWidget(widget));
 
 		_actions.CreateAction(name);
-		// They run in the order added: set the value first, then save it.
-		_actions.AddDoProperty(widget, property, to);
+		// They run in the order added: set the values first, then save them.
+		foreach (Change change in changes)
+		{
+			_actions.AddDoProperty(widget, change.Property, change.To);
+			_actions.AddUndoProperty(widget, change.Property, change.From);
+		}
+
 		_actions.AddDoMethod(save);
-		_actions.AddUndoProperty(widget, property, from);
 		_actions.AddUndoMethod(save);
 		_actions.CommitAction();
 	}

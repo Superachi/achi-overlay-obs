@@ -5,11 +5,25 @@ using Godot;
 // Subclasses override Load and Save for their own settings, and call base.
 public abstract partial class OverlayWidget : Control
 {
+	// How much of a widget has to stay on the screen, whatever repositions it.
+	public const float MinVisible = 20;
+
 	// Written to the layout file, so we know which class to create when loading.
 	protected abstract string Type { get; }
 
 	// The area the widget covers on the screen, which can be clicked in edit mode.
 	public Rect2 Bounds => new(Position, Size * Scale);
+
+	// The allowed position nearest to the wanted one. Give the scale if the widget
+	// is about to get a new one.
+	public Vector2 KeepOnScreen(Vector2 position, float? scale = null)
+	{
+		Vector2 size = Size * (scale ?? Scale.X);
+		Vector2 lowest = Vector2.One * MinVisible - size;
+		Vector2 highest = GetViewportRect().Size - Vector2.One * MinVisible;
+
+		return position.Clamp(lowest, highest);
+	}
 
 	// The right-click menu in edit mode. Subclasses can add to base.Menu(actions),
 	// or return a list of their own.

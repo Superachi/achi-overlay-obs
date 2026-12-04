@@ -19,7 +19,27 @@ public class WidgetActions
 	// The menu every widget gets, unless its class changes it.
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
-		return [Ordering(widget)];
+		return [Transform(widget), Ordering(widget)];
+	}
+
+	public MenuEntry Transform(OverlayWidget widget)
+	{
+		return new MenuEntry("Transform", Children: [
+			new MenuEntry("Reset scale", () => ResetScale(widget)),
+			new MenuEntry("Center on screen", () => Center(widget)),
+		]);
+	}
+
+	public void ResetScale(OverlayWidget widget)
+	{
+		_history.ResetScale(widget);
+	}
+
+	// The middle of the widget goes to the middle of the screen.
+	public void Center(OverlayWidget widget)
+	{
+		Vector2 middle = (widget.GetViewportRect().Size - widget.Bounds.Size) / 2;
+		_history.Move(widget, widget.Position, widget.KeepOnScreen(middle).Round());
 	}
 
 	public MenuEntry Ordering(OverlayWidget widget)

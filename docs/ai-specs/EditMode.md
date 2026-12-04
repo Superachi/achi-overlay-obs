@@ -1,6 +1,6 @@
 # Spec: Edit Mode
 
-Status: iterations 1 to 8 done.
+Status: iterations 1 to 9 done.
 
 Arrange the widgets with the mouse. Builds on [Widget.md](Widget.md) and [TopBar.md](TopBar.md).
 
@@ -126,7 +126,7 @@ Ordering  ›   Send to back
 |-------------------|-----------------------------------------------------------|
 | Delete            | Soft delete, see Edit history                             |
 | Duplicate         | Same widget and settings, new id, 30 px down and right, kept on screen, on top, selected |
-| Reset scale       | Scale 1.0; top-left corner stays                          |
+| Reset scale       | Scale 1.0; top-left stays, unless that leaves it off screen |
 | Center on screen  | Middle of the widget to the middle of the screen          |
 | Flip              | See Flipping text; saved as `flip_h`, `flip_v`            |
 | Send to back      | Layer one below the lowest other widget                   |
@@ -141,7 +141,8 @@ One shared method on `OverlayWidget` gives the nearest allowed position, with at
 use it, so none has its own check.
 
 ```csharp
-public Vector2 KeepOnScreen(Vector2 position); // returns it, so history can record it
+// Returns it, so history can record it. Give the scale if that is changing too.
+public Vector2 KeepOnScreen(Vector2 position, float? scale = null);
 ```
 
 ### Flipping text

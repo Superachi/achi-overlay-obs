@@ -5,6 +5,7 @@ using Godot;
 public class ScaleDrag : WidgetDrag
 {
 	private readonly float _start;
+	private const float MinVisible = OverlayWidget.MinVisible;
 	// From the mouse to the bottom-right corner of the widget.
 	private readonly Vector2 _grabOffset;
 	private readonly float _smallest;
