@@ -1,6 +1,6 @@
 # Spec: Chat Customization
 
-Status: iterations 1 to 8 done. Open questions remain.
+Status: iterations 1 to 9 done. Open questions remain.
 
 Make chat highly customizable: how messages enter and leave, how their text looks and
 moves, how long they stay, and a background behind them all. Builds on
@@ -73,7 +73,8 @@ Name colours stay readable against the chosen colour, not the fixed one as now.
 | Role icon        | On, off                        | On      |
 | Typewriter speed | 0 (off) to 100 letters a second | 0      |
 | Bob height       | 0 (off) to 20 px               | 0       |
-| Bob delay        | Time between letters           | 0.04 s  |
+| Bob speed        | 1 to 20; a hop takes 1 / speed seconds | 4 |
+| Bob delay        | 0 to 0.5 s between letters     | 0.04 s  |
 | Highlights       | One `word #RRGGBB` per line    | Empty   |
 
 ```
@@ -87,7 +88,9 @@ Above                      Beside
 | Topic             | Behaviour                                                  |
 |-------------------|------------------------------------------------------------|
 | Bobbing           | Each letter hops once, one after the other                 |
-| With typewriter   | Each letter hops as it appears                             |
+| With typewriter   | Each letter hops as it appears; bob delay is not used      |
+| Name              | Never typed or bobbing, also when beside                   |
+| Changed settings  | Apply from the next message                                |
 | Card height       | Full from the start; typing does not resize it             |
 | Highlight match   | Whole words, any capitals; message text only               |
 | Bad highlight line | Skipped, with a warning in the log                        |
@@ -176,8 +179,8 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | 6    | Enter animation | Each part alone and together |
 | 7    | Time-to-live and leave animation | Leaves on time and when full |
 | 8    | Smooth scrolling | No jumps, also with many messages |
-| ➡️ 9 | Typewriter and bobbing | Alone and together |
-| 10   | Highlights | Matching words coloured |
+| 9    | Typewriter and bobbing | Alone and together |
+| ➡️ 10 | Highlights | Matching words coloured |
 
 ## Open questions
 

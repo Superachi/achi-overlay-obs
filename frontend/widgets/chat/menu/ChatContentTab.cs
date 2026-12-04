@@ -26,6 +26,19 @@ public static class ChatContentTab
 			new ConfigGroup("Message font", Fonts(widget, actions, ChatStyle.PropertyName.TextSize,
 				ChatStyle.PropertyName.TextBold, ChatStyle.PropertyName.TextItalic,
 				ChatStyle.DefaultTextSize)),
+			new ConfigGroup("Typewriter", [
+				ChatRows.Number(widget, actions, style, "Letters a second (0 is off)",
+					ChatStyle.PropertyName.TypewriterSpeed, 0, ChatStyle.MaxTypewriterSpeed, 1, 0),
+			]),
+			new ConfigGroup("Bobbing", [
+				ChatRows.Number(widget, actions, style, "Height (0 is off)",
+					ChatStyle.PropertyName.BobHeight, 0, ChatStyle.MaxBobHeight, 1, 0),
+				ChatRows.Number(widget, actions, style, "Speed", ChatStyle.PropertyName.BobSpeed,
+					1, ChatStyle.MaxBobSpeed, 0.5, ChatStyle.DefaultBobSpeed),
+				ChatRows.Number(widget, actions, style, "Delay between letters (without typewriter)",
+					ChatStyle.PropertyName.BobDelay, 0, ChatStyle.MaxBobDelay, 0.01,
+					ChatStyle.DefaultBobDelay),
+			]),
 		];
 	}
 

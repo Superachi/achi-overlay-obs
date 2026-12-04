@@ -17,7 +17,7 @@ public partial class ChatCard : PanelContainer
 		// A long name is cut off instead of making the box wider than the widget.
 		TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis
 	};
-	private readonly ChatText _text = new();
+	private readonly ChatText _text;
 
 	private readonly ChatStyle _style;
 	private readonly ChatMessage _message;
@@ -36,6 +36,7 @@ public partial class ChatCard : PanelContainer
 	{
 		_message = message;
 		_style = style;
+		_text = new ChatText(style);
 		ThemeTypeVariation = "ChatPanel";
 		var rows = new VBoxContainer();
 		AddChild(rows);

@@ -48,6 +48,21 @@ public partial class ChatStyle : RefCounted
 	public bool TextBold { get; set; } = true;
 	public bool TextItalic { get; set; }
 
+	public const float MaxTypewriterSpeed = 100;
+	public const float MaxBobHeight = 20;
+	public const float MaxBobDelay = 0.5f;
+	public const float DefaultBobDelay = 0.04f;
+	public const float MaxBobSpeed = 20;
+	public const float DefaultBobSpeed = 4;
+
+	// Letters a second, or 0 to show a message all at once.
+	public float TypewriterSpeed { get; set; }
+	// How many pixels each letter hops, or 0 for none, and the seconds between letters.
+	public float BobHeight { get; set; }
+	public float BobDelay { get; set; } = DefaultBobDelay;
+	// A higher speed makes each hop shorter: at 1 it takes a second.
+	public float BobSpeed { get; set; } = DefaultBobSpeed;
+
 	// The box behind the messages, which these two leave alone. Transparency 1,
 	// the default, is invisible. Dim 1 turns it black.
 	public Color BackgroundColor { get; set; } = DefaultBackgroundColor;
@@ -88,6 +103,14 @@ public partial class ChatStyle : RefCounted
 		TextSize = LoadFontSize(file, section, "text_size", TextSize);
 		TextBold = file.GetValue(section, "text_bold", TextBold).AsBool();
 		TextItalic = file.GetValue(section, "text_italic", TextItalic).AsBool();
+		float speed = file.GetValue(section, "typewriter_speed", TypewriterSpeed).AsSingle();
+		TypewriterSpeed = Mathf.Clamp(speed, 0, MaxTypewriterSpeed);
+		float height = file.GetValue(section, "bob_height", BobHeight).AsSingle();
+		BobHeight = Mathf.Clamp(height, 0, MaxBobHeight);
+		float delay = file.GetValue(section, "bob_delay", BobDelay).AsSingle();
+		BobDelay = Mathf.Clamp(delay, 0, MaxBobDelay);
+		float hops = file.GetValue(section, "bob_speed", BobSpeed).AsSingle();
+		BobSpeed = Mathf.Clamp(hops, 1, MaxBobSpeed);
 		BackgroundColor = file.GetValue(section, "background_color", BackgroundColor).AsColor();
 		BackgroundTransparency = LoadFraction(file, section, "background_transparency",
 			BackgroundTransparency);
@@ -113,6 +136,10 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "text_size", TextSize);
 		file.SetValue(section, "text_bold", TextBold);
 		file.SetValue(section, "text_italic", TextItalic);
+		file.SetValue(section, "typewriter_speed", TypewriterSpeed);
+		file.SetValue(section, "bob_height", BobHeight);
+		file.SetValue(section, "bob_delay", BobDelay);
+		file.SetValue(section, "bob_speed", BobSpeed);
 		file.SetValue(section, "background_color", BackgroundColor);
 		file.SetValue(section, "background_transparency", BackgroundTransparency);
 		file.SetValue(section, "background_dim", BackgroundDim);
