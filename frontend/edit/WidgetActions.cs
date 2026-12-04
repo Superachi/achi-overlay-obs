@@ -80,7 +80,7 @@ public class WidgetActions
 	{
 		return [
 			new NumberProperty("Scale", OverlayWidget.MinScale, OverlayWidget.MaxScale, 0.01,
-				() => widget.Scale.X, value => _history.SetScale(widget, (float)value), Reset: 1,
+				() => widget.Scale.X, (value, scrolled) => _history.SetScale(widget, (float)value, scrolled), Reset: 1,
 				Preview: value => widget.Scale = Vector2.One * (float)value),
 		];
 	}

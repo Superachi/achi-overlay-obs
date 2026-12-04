@@ -14,7 +14,9 @@ public partial class NumberField : HBoxContainer
 	private readonly Func<double> _get;
 	// The text as it was before typing started.
 	private string _before = "";
-	private readonly Action<double> _set;
+	// The second value is true for changes that belong to one run of scrolling.
+	private readonly Action<double, bool> _set;
+	private bool _scrolling;
 	// Null without a slider.
 	private readonly Action<double> _preview;
 	private HSlider _slider;
@@ -29,7 +31,7 @@ public partial class NumberField : HBoxContainer
 	// reset value, a button next to the box sets that. Giving preview adds a
 	// slider: preview shows a value without recording it.
 	public NumberField(string label, double min, double max, double step,
-		Func<double> get, Action<double> set, double? reset = null,
+		Func<double> get, Action<double, bool> set, double? reset = null,
 		Action<double> preview = null)
 	{
 		_get = get;
@@ -46,7 +48,7 @@ public partial class NumberField : HBoxContainer
 
 		if (reset is double value)
 		{
-			AddChild(new ActionButton(new MenuEntry("", () => set(value),
+			AddChild(new ActionButton(new MenuEntry("", () => set(value, false),
 				Tooltip: $"Reset to {value}", Icon: Icons.Load("rotate"))));
 		}
 
@@ -110,19 +112,23 @@ public partial class NumberField : HBoxContainer
 		AddChild(_slider);
 	}
 
-	// One step per notch, as the box does. Each is a change of its own.
+	// One step per notch, as the box does.
 	private void OnSliderScroll(InputEvent @event)
 	{
 		if (_sliding || @event is not InputEventMouseButton { Pressed: true } click)
 			return;
 
+		double step;
 		if (click.ButtonIndex == MouseButton.WheelUp)
-			_box.Value += _box.Step;
+			step = _box.Step;
 		else if (click.ButtonIndex == MouseButton.WheelDown)
-			_box.Value -= _box.Step;
+			step = -_box.Step;
 		else
 			return;
 
+		_scrolling = true;
+		_box.Value += step;
+		_scrolling = false;
 		_slider.AcceptEvent();
 	}
 
@@ -131,7 +137,7 @@ public partial class NumberField : HBoxContainer
 		if (_sliding)
 			_preview(value);
 		else
-			_set(value);
+			_set(value, _scrolling);
 	}
 
 	// The whole drag becomes one change: back to the start, then set the result.
@@ -140,7 +146,7 @@ public partial class NumberField : HBoxContainer
 		_sliding = false;
 		double result = _box.Value;
 		_preview(_slideStart);
-		_set(result);
+		_set(result, false);
 	}
 
 	private void OnTextInput(InputEvent @event)

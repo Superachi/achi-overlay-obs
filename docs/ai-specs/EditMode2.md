@@ -77,7 +77,7 @@ Right-click > `Properties` opens a small panel next to the widget, so changes ar
 - The panel closes on `X`, when its widget is no longer selected, and when edit mode goes off.
 - The scale limits also apply to the drag handle.
 - The slider is finer at the low end (`ExpEdit`) and ignores the keys.
-- The wheel over it changes the value by one step, 0.01 for scale; each notch is one undo step.
+- The wheel over it changes the value by one step, 0.01 for scale; notches less than 0.8 s apart are one undo step.
 - Undo and redo update the shown values.
 - It fades and grows in and out, as the menus do.
 - A number with a default has a reset button beside it; scale resets to 1.

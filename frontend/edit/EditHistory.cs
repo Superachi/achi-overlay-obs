@@ -46,15 +46,22 @@ public partial class EditHistory : Node
 	}
 
 	// A given scale, moving too if that would leave the widget off the screen.
-	public void SetScale(OverlayWidget widget, float scale)
+	// Scrolled changes that follow each other quickly become one action.
+	public void SetScale(OverlayWidget widget, float scale, bool scrolled = false)
 	{
 		Vector2 position = widget.KeepOnScreen(widget.Position, scale).Round();
 		if (widget.Scale == Vector2.One * scale && position == widget.Position)
 			return;
 
-		Record($"Scale {widget.Name}", widget,
+		// Godot merges an action into the one before if both have the same name and
+		// are less than 0.8 s apart. It keeps the first old and the last new values.
+		// Its own name, so a scroll never swallows another kind of change.
+		_actions.CreateAction($"{(scrolled ? "Scroll scale" : "Scale")} {widget.Name}",
+			scrolled ? UndoRedo.MergeMode.Ends : UndoRedo.MergeMode.Disable);
+		Add(widget,
 			new Change(Control.PropertyName.Scale, widget.Scale, Vector2.One * scale),
 			new Change(Control.PropertyName.Position, widget.Position, position));
+		_actions.CommitAction();
 	}
 
 	public void FlipHorizontally(OverlayWidget widget)
