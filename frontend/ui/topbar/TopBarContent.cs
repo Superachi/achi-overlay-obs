@@ -20,7 +20,7 @@ public static class TopBarContent
 				]),
 			]),
 		]));
-		Dropdown add = CreateAddMenu(editMode);
+		Dropdown add = CreateAddMenu(host, editMode);
 		var edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
 			Icon: Icons.Load("pen-to-square")), on =>
 			{
@@ -32,15 +32,28 @@ public static class TopBarContent
 	}
 
 	// Only shown in edit mode.
-	private static Dropdown CreateAddMenu(EditMode editMode)
+	private static Dropdown CreateAddMenu(Node host, EditMode editMode)
 	{
 		var add = new Dropdown(new MenuEntry("Add widget", Tooltip: "Put a new widget on the overlay",
 			Children: [
 				new MenuEntry("Chat", () => editMode.AddWidget("chat")),
 				new MenuEntry("Log", () => editMode.AddWidget("log")),
+				new MenuEntry("Image", () => ExplainImages(host)),
 			]));
 		add.Visible = false;
 		return add;
+	}
+
+	// Images are added by dropping files, so we only say how.
+	private static void ExplainImages(Node host)
+	{
+		Modal modal = null;
+		var ok = new ActionButton(new MenuEntry("OK", () => modal.Close()));
+
+		modal = new Modal("Add an image",
+			"Drag PNG, JPG or GIF files from a folder onto the overlay " +
+			"while edit mode is on.", ok);
+		host.AddChild(modal);
 	}
 
 	private static Control[] CreateWindowButtons(Node host)
