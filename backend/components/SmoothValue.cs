@@ -18,6 +18,13 @@ public class SmoothValue
 	public float Current { get; private set; }
 	public float Target { get; set; }
 
+	// There at once, without gliding.
+	public void Jump(float value)
+	{
+		Current = value;
+		Target = value;
+	}
+
 	public float Update(double delta)
 	{
 		// Covers the same share of the distance per second at any frame rate.

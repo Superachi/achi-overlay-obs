@@ -29,11 +29,11 @@ public partial class SpaceWidget : BoxWidget
 	public override void _Ready()
 	{
 		var box = new Panel { ThemeTypeVariation = "SpacePanel" };
-		AddChild(box);
+		Content.AddChild(box);
 		box.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		AddStripes(box);
 
-		AddChild(_label);
+		Content.AddChild(_label);
 		UpdateLabel();
 	}
 

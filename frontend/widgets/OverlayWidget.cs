@@ -14,9 +14,26 @@ public abstract partial class OverlayWidget : Control
 	private bool _flipH;
 	private bool _flipV;
 	private bool _deleted;
+	// Fades and grows or shrinks what is drawn. We animate Content, never the widget
+	// itself, whose scale and position are saved.
+	private readonly Transition _appearance;
 
 	// Written to the layout file, so we know which class to create when loading.
 	protected abstract string Type { get; }
+
+	// What subclasses draw goes in here, not directly in the widget.
+	protected Control Content { get; } = new() { MouseFilter = MouseFilterEnum.Ignore };
+
+	protected OverlayWidget()
+	{
+		AddChild(Content);
+		// Always as big as the widget, and grows from the middle.
+		Content.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		Content.Resized += () => Content.PivotOffset = Content.Size / 2;
+
+		_appearance = Transition.Attach(Content, TransitionStyle.Pop);
+		_appearance.Snap(true);
+	}
 
 	// What flipping looks like is up to each kind, in ApplyFlip.
 	public bool FlipH
@@ -32,10 +49,24 @@ public abstract partial class OverlayWidget : Control
 	}
 
 	// Soft delete: hidden and marked in the layout file, so it can still come back.
+	// Animates, except while the widget is still being loaded.
 	public bool Deleted
 	{
 		get => _deleted;
-		set { _deleted = value; Visible = !value; }
+		set
+		{
+			if (value == _deleted)
+				return;
+
+			_deleted = value;
+
+			if (!IsNodeReady())
+				_appearance.Snap(!value);
+			else if (value)
+				_appearance.Hide();
+			else
+				_appearance.Show();
+		}
 	}
 
 	// Kinds that can't be flipped a certain way leave the option out of their menu.
@@ -54,6 +85,13 @@ public abstract partial class OverlayWidget : Control
 		Vector2 highest = GetViewportRect().Size - Vector2.One * MinVisible;
 
 		return position.Clamp(lowest, highest);
+	}
+
+	// Grows in, for a widget that was just added.
+	public void Appear()
+	{
+		_appearance.Snap(false);
+		_appearance.Show();
 	}
 
 	// Shows the current FlipH and FlipV. Can be called before _Ready.

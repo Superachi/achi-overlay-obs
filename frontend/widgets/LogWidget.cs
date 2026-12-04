@@ -26,7 +26,7 @@ public partial class LogWidget : BoxWidget
 	{
 		// Looks defined in theme.tres.
 		var background = new PanelContainer { ThemeTypeVariation = "LogPanel" };
-		AddChild(background);
+		Content.AddChild(background);
 		background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		background.AddChild(_text);
 		// We never scroll by hand, so the bar is only in the way.

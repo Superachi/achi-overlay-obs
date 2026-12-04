@@ -27,7 +27,7 @@ public partial class ImageWidget : OverlayWidget
 			return;
 		}
 
-		AddChild(content);
+		Content.AddChild(content);
 		Size = size;
 		_content = content;
 		ApplyFlip();

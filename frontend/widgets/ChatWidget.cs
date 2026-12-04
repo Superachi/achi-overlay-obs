@@ -27,7 +27,7 @@ public partial class ChatWidget : BoxWidget
 	public override void _Ready()
 	{
 		_visualScene = GD.Load<PackedScene>(VisualScenePath);
-		AddChild(_list);
+		Content.AddChild(_list);
 		// Pinned to the bottom edge, so the list grows upward.
 		_list.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
 		_list.GrowVertical = GrowDirection.Begin;

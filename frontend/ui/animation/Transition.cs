@@ -86,6 +86,18 @@ public partial class Transition : Node
 		GoTo(0);
 	}
 
+	// Fully there or fully gone at once, without animating or raising Hidden.
+	public void Snap(bool shown)
+	{
+		_shown.Jump(shown ? 1 : 0);
+		_target.Visible = shown;
+		_target.MouseBehaviorRecursive = shown
+			? Control.MouseBehaviorRecursiveEnum.Inherited
+			: Control.MouseBehaviorRecursiveEnum.Disabled;
+		Apply(_shown.Current);
+		SetProcess(false);
+	}
+
 	// Asking again for where it is already heading changes nothing.
 	private void GoTo(float shown)
 	{

@@ -106,7 +106,10 @@ public partial class EditHistory : Node
 	{
 		_actions.CreateAction(name);
 		foreach (OverlayWidget widget in widgets)
+		{
+			widget.Appear();
 			Add(widget, new Change(OverlayWidget.PropertyName.Deleted, true, false));
+		}
 		_actions.CommitAction();
 	}
 

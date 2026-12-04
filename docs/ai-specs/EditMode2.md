@@ -1,6 +1,6 @@
 # Spec: Edit Mode, Part 2
 
-Status: iterations 1 to 9 done.
+Status: all iterations done.
 
 Adding widgets and typing exact values. Builds on [EditMode.md](EditMode.md).
 
@@ -142,7 +142,7 @@ A box widget kind can turn this off by overriding `CanResize`; the fields stay.
 
 ## Appearing and disappearing
 
-Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the menus do.
+Widgets fade and grow in, and fade and shrink out, using `Transition` as the menus do ([Transitions.md](Transitions.md)).
 
 | Case                                        | Animation          |
 |---------------------------------------------|--------------------|
@@ -154,6 +154,7 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 
 - Grows and shrinks around the widget's middle.
 - Only the look changes: the saved position and scale are never touched.
+- What a widget draws goes in its `Content` child, which is what animates.
 
 ## Iterations
 
@@ -170,7 +171,7 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 | 8  | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |
 | 8b | Handles on the edges of chat, log and space | Dragging resizes; one undo per drag |
 | 9  | `TextField`                                   | Changing the channel switches chat; undo works |
-| ➡️ 10 | Fade and grow or shrink                       | Every add and remove animates, undo included   |
+| 10 | Fade and grow or shrink                       | Every add and remove animates, undo included   |
 
 ## Open questions
 
