@@ -1,5 +1,4 @@
 using Godot;
-using System;
 
 // A button with an action plugged into it.
 public partial class ActionButton : Button
@@ -7,9 +6,12 @@ public partial class ActionButton : Button
 	// Godot needs a constructor without parameters.
 	public ActionButton() { }
 
-	public ActionButton(string text, Action action)
+	public ActionButton(MenuEntry entry)
 	{
-		Text = text;
-		Pressed += action;
+		Text = entry.Label;
+		TooltipText = entry.Tooltip ?? "";
+
+		if (entry.OnPressed is not null)
+			Pressed += entry.OnPressed;
 	}
 }

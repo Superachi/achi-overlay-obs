@@ -1,6 +1,6 @@
 # Spec: Hover Tooltips
 
-Status: iteration 1 of 2 done.
+Status: iteration 2 of 3 done.
 
 A see-through box with a short explanation, shown when the mouse rests on something.
 
@@ -43,7 +43,26 @@ Godot's default tooltip is already see-through, so we leave it. Changes to its l
 | `_`         | Minimize               |
 | `X`         | Close the overlay      |
 
-`ActionButton`, `Dropdown` and `MenuEntry` get an optional tooltip.
+## One description for every item
+
+A `MenuEntry` describes an item, tooltip included. Whatever shows it sets the tooltip itself.
+
+```csharp
+public record MenuEntry(string Label, Action OnPressed = null,
+    MenuEntry[] Children = null, string Tooltip = null);
+```
+
+```
+                 ┌──> ActionButton      sets TooltipText
+MenuEntry ───────┼──> Dropdown          sets TooltipText (Children = its menu)
+                 └──> line in a menu    sets SetItemTooltip
+```
+
+```csharp
+var close = new ActionButton(new MenuEntry("X", Quit, Tooltip: "Close the overlay"));
+```
+
+`ActionButton` and `Dropdown` take a `MenuEntry` instead of separate text and action. No tooltip means none is shown.
 
 OBS captures the window, so tooltips show on stream.
 
@@ -52,6 +71,7 @@ OBS captures the window, so tooltips show on stream.
 | # | Build                            | Check                                     |
 |---|----------------------------------|-------------------------------------------|
 | 1 | Tooltips on the bar's buttons    | Text shows; right-edge tooltips stay on screen |
-| 2 | Tooltips on menu entries         | Show in menus and submenus                |
+| 2 | `Tooltip` in `MenuEntry`; buttons and dropdowns built from it | Bar tooltips work as before |
+| 3 | Tooltips on menu lines           | Show in menus and submenus                |
 
 The bottom edge can only be checked once something sits near it, such as a widget in edit mode.

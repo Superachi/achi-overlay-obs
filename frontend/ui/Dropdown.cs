@@ -6,12 +6,13 @@ public partial class Dropdown : MenuButton
 	// Godot needs a constructor without parameters.
 	public Dropdown() { }
 
-	public Dropdown(string text, params MenuEntry[] entries)
+	public Dropdown(MenuEntry entry)
 	{
-		Text = text;
+		Text = entry.Label;
+		TooltipText = entry.Tooltip ?? "";
 		// MenuButton is flat by default. This makes it look like our other buttons.
 		Flat = false;
-		Fill(GetPopup(), entries);
+		Fill(GetPopup(), entry.Children ?? []);
 	}
 
 	// Calls itself for entries with children, so submenus work at any depth.

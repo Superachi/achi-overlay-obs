@@ -38,25 +38,25 @@ public partial class Main : Node
 	// What is in the top bar. The entries only log until their features exist.
 	private TopBar CreateTopBar()
 	{
-		var view = new Dropdown("View",
+		var view = new Dropdown(new MenuEntry("View", Tooltip: "View options", Children: [
 			new MenuEntry("Say hello", () => Log.Info("hello from the menu")),
 			new MenuEntry("More", Children: [
 				new MenuEntry("Say hi", () => Log.Info("hi from a submenu")),
-			]))
-		{ TooltipText = "View options" };
-		var editMode = new ActionButton("Edit mode", () => Log.Info("edit mode clicked"))
-		{ TooltipText = "Arrange the overlay" };
+			]),
+		]));
+		var editMode = new ActionButton(new MenuEntry("Edit mode",
+			() => Log.Info("edit mode clicked"), Tooltip: "Arrange the overlay"));
 
-		var minimize = new ActionButton("_", () => GetWindow().Mode = Window.ModeEnum.Minimized)
-		{ TooltipText = "Minimize" };
-		var close = new ActionButton("X", () => GetTree().Quit())
-		{ TooltipText = "Close the overlay" };
+		var minimize = new ActionButton(new MenuEntry("_",
+			() => GetWindow().Mode = Window.ModeEnum.Minimized, Tooltip: "Minimize"));
+		var close = new ActionButton(new MenuEntry("X",
+			() => GetTree().Quit(), Tooltip: "Close the overlay"));
 
 		Control[] windowButtons = [minimize, close];
 		if (WindowOrder.IsSupported)
 		{
-			var back = new ActionButton("↓", WindowOrder.SendToBack)
-			{ TooltipText = "Send behind other windows" };
+			var back = new ActionButton(new MenuEntry("↓",
+				WindowOrder.SendToBack, Tooltip: "Send behind other windows"));
 			windowButtons = [back, .. windowButtons];
 		}
 
