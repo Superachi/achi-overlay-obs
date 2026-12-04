@@ -1,9 +1,9 @@
 # Spec: Config Menu and Frosted Glass
 
-Status: agreed, except the open questions. Iterations 1 and 3 done.
+Status: agreed, except the open questions. Iterations 1, 3 and 4 done.
 
 Every widget's properties menu, with tabs or a single page and a scrolling list of
-settings. Its background will look like frosted glass, an effect other things can use
+settings. Its background looks like frosted glass, an effect other things can use
 later. It replaced the small Properties panel. See also [ChatWidget.md](ChatWidget.md).
 
 ```
@@ -113,7 +113,8 @@ what is already drawn ──> BackBufferCopy ──> frosted.gdshader ──> bl
 | Reuse      | `Frost.Apply(control)`, in `frontend/ui/effects/`: works on any control with a panel style |
 | Shader     | Reads the screen (`hint_screen_texture`) at a smaller mipmap, as in Godot's docs on screen-reading shaders |
 | Shape      | The panel style's, so rounded corners stay                              |
-| Tint       | The panel style's colour and alpha, from `theme.tres`                   |
+| Tint       | The panel style's colour and alpha: `FrostedPanel` in `theme.tres`      |
+| Blur       | 24 screen pixels, the `blur` uniform in the shader                      |
 | Fading     | Follows the control's `Modulate`                                        |
 | Overlap    | Each use copies the screen again, so glass over glass blurs both        |
 | Children   | Text and controls on top stay sharp                                     |

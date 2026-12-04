@@ -26,6 +26,8 @@ public partial class ConfigMenu : FloatingPanel
 		: base($"{WidgetTitle.Of(widget.Name)} - Properties", stillWanted, freeArea)
 	{
 		_widget = widget;
+		// Its colour's alpha is how strongly the glass is tinted.
+		ThemeTypeVariation = "FrostedPanel";
 		_smallest = tabs.Length == 1 ? SinglePageSize : TabbedSize;
 		CustomMinimumSize = _smallest;
 
@@ -51,6 +53,7 @@ public partial class ConfigMenu : FloatingPanel
 	public override void _Ready()
 	{
 		base._Ready();
+		Frost.Apply(this);
 
 		foreach (SmoothScroll page in Rows.GetChildren().OfType<SmoothScroll>())
 		{

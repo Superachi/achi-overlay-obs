@@ -1,4 +1,7 @@
-[gd_resource type="Theme" load_steps=29 format=3]
+[gd_resource type="Theme" load_steps=38 format=3]
+
+[ext_resource type="Texture2D" path="res://frontend/ui/theme/icons/slider-ball.svg" id="slider_ball"]
+[ext_resource type="Texture2D" path="res://frontend/ui/theme/icons/slider-ball-active.svg" id="slider_ball_active"]
 
 ; Dark look. The accent purple and the red are filled in by Palette.cs at the start,
 ; so styles here that use them have no colour. MenuButton takes the Button styles.
@@ -175,6 +178,67 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+[sub_resource type="StyleBoxFlat" id="frosted"]
+bg_color = Color(0.14, 0.14, 0.16, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+; The slider: its track as dark as an input, filled in the grey of its ball.
+[sub_resource type="StyleBoxFlat" id="slider_track"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.06, 0.06, 0.07, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="slider_fill"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.651, 0.651, 0.678, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="slider_active"]
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+; The scrollbar, in the colours of the slider.
+[sub_resource type="StyleBoxFlat" id="scroll_track"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.06, 0.06, 0.07, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="scroll_grabber"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+bg_color = Color(0.651, 0.651, 0.678, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="scroll_active"]
+content_margin_left = 4.0
+content_margin_right = 4.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="log"]
 content_margin_left = 8.0
 content_margin_top = 4.0
@@ -249,11 +313,18 @@ DangerButton/base_type = &"Button"
 DangerButton/styles/hover = SubResource("danger_hover")
 DangerButton/styles/hover_pressed = SubResource("danger_pressed")
 DangerButton/styles/pressed = SubResource("danger_pressed")
+FrostedPanel/base_type = &"PanelContainer"
+FrostedPanel/styles/panel = SubResource("frosted")
 GroupTitle/base_type = &"Label"
 GroupTitle/colors/font_color = Color(1, 1, 1, 0.45)
 GroupTitle/font_sizes/font_size = 13
 GroupTitle/fonts/font = SubResource("italic")
 HSeparator/styles/separator = SubResource("separator")
+HSlider/icons/grabber = ExtResource("slider_ball")
+HSlider/icons/grabber_highlight = ExtResource("slider_ball_active")
+HSlider/styles/grabber_area = SubResource("slider_fill")
+HSlider/styles/grabber_area_highlight = SubResource("slider_active")
+HSlider/styles/slider = SubResource("slider_track")
 LogPanel/base_type = &"PanelContainer"
 LogPanel/styles/panel = SubResource("log")
 LineEdit/styles/focus = SubResource("input_focus")
@@ -299,6 +370,11 @@ ToggleButton/styles/hover_pressed = SubResource("toggle_on")
 ToggleButton/styles/normal = SubResource("toggle")
 ToggleButton/styles/outline = SubResource("toggle_outline")
 ToggleButton/styles/pressed = SubResource("toggle_on")
+VScrollBar/styles/grabber = SubResource("scroll_grabber")
+VScrollBar/styles/grabber_highlight = SubResource("scroll_active")
+VScrollBar/styles/grabber_pressed = SubResource("scroll_active")
+VScrollBar/styles/scroll = SubResource("scroll_track")
+VScrollBar/styles/scroll_focus = SubResource("scroll_track")
 WindowTitle/base_type = &"Label"
 WindowTitle/font_sizes/font_size = 20
 HoverTooltip/base_type = &"PanelContainer"

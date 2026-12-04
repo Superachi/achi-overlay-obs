@@ -20,6 +20,9 @@ public static class Palette
 		Fill(theme, "DangerButton", "pressed", DangerDark);
 		Fill(theme, "ToggleButton", "hover", Accent);
 		Fill(theme, "PopupMenu", "hover", Accent);
+		Fill(theme, "HSlider", "grabber_area_highlight", Accent);
+		// Its pressed style is the same one.
+		Fill(theme, "VScrollBar", "grabber_highlight", Accent);
 		Fill(theme, "PopupListRow", "hover", Accent);
 		Fill(theme, "PopupListDangerRow", "hover", Danger);
 		Fill(theme, "SelectionHandle", "panel", Accent);
