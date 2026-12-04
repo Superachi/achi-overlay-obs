@@ -28,7 +28,11 @@ public static class ChatTabs
 	{
 		return [
 			new ConfigGroup(null, [actions.ChannelProperty()]),
-			new ConfigGroup("Flow", [MaxMessages(widget, actions), Scrolling(widget, actions)]),
+			new ConfigGroup("Flow", [
+				MaxMessages(widget, actions),
+				Scrolling(widget, actions),
+				LeavingCards(widget, actions),
+			]),
 			new ConfigGroup("Background", [
 				Colour(widget, actions, ChatStyle.PropertyName.BackgroundColor,
 					ChatStyle.DefaultBackgroundColor),
@@ -147,6 +151,15 @@ public static class ChatTabs
 		return new ChoiceProperty("Scrolling", ["Instant", "Smooth"],
 			() => style.SmoothScrolling ? 1 : 0,
 			choice => actions.SetSetting(widget, style, ChatStyle.PropertyName.SmoothScrolling,
+				choice == 1), Reset: 0);
+	}
+
+	private static ChoiceProperty LeavingCards(ChatWidget widget, WidgetActions actions)
+	{
+		ChatStyle style = widget.Style;
+		return new ChoiceProperty("Leaving cards", ["Move along", "Stay in place"],
+			() => style.LeavingStaysPut ? 1 : 0,
+			choice => actions.SetSetting(widget, style, ChatStyle.PropertyName.LeavingStaysPut,
 				choice == 1), Reset: 0);
 	}
 

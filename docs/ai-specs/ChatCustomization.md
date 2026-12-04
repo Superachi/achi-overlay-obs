@@ -112,6 +112,7 @@ Two groups with the same rows, `Name font` and `Message font`, set separately.
 |--------------|-------------------------|---------|--------------------------------------|
 | Time-to-live | 0 (forever) to 600 s    | 0       | The newest message leaves too        |
 | Scrolling    | Instant, Smooth         | Instant | How older cards move up or close gaps |
+| Leaving cards | Move along, Stay in place | Move along | Staying ones are not pushed, so only the leave animation moves them |
 | Max messages | 1 to 100                | 20      | Exists, but has no row yet           |
 
 A card that leaves for lack of room plays the leave animation too.

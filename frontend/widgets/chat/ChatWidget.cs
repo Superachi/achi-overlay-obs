@@ -72,7 +72,14 @@ public partial class ChatWidget : BoxWidget
 	// Checked every frame, because a message's height is only known after layout.
 	public override void _Process(double delta)
 	{
+		// A new message has no height yet, so room for it is only decided a frame later.
+		bool decided = !_justAdded;
 		MakeRoom();
+		if (decided)
+		{
+			foreach (ChatEntry entry in _list.GetChildren().Cast<ChatEntry>())
+				entry.Release();
+		}
 
 		_justAdded = false;
 		// Every frame, so previews, undo and redo are seen.
@@ -151,6 +158,9 @@ public partial class ChatWidget : BoxWidget
 
 	private void AddMessage(ChatMessage message)
 	{
+		foreach (ChatEntry entry in _list.GetChildren().Cast<ChatEntry>())
+			entry.Wait();
+
 		_list.AddChild(new ChatEntry(message, Style) { AlignRight = FlipH });
 		_justAdded = true;
 	}

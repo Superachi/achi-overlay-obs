@@ -14,6 +14,11 @@ public partial class ChatEntry : Control
 	private readonly SmoothValue _scroll = new(ScrollSpeed);
 	// Where the place was, or null before the first layout.
 	private float? _bottom;
+	// With leaving cards staying put, nothing moves on screen after a new message until the
+	// chat knows which cards have to leave for it. That takes a frame or two.
+	private bool _waiting;
+	// Not shown yet, as the others haven't made way.
+	private bool _arriving = true;
 	private readonly ChatCard _card;
 	private readonly ChatCardMotion _motion;
 	// Read as it is now, so a change reaches messages already on screen.
@@ -43,6 +48,16 @@ public partial class ChatEntry : Control
 	// It keeps its place in the list until it is gone.
 	public bool IsLeaving { get; private set; }
 
+	// Whether it is held where it is drawn instead of moving with the others.
+	private bool StaysPut => IsLeaving && _style.LeavingStaysPut;
+
+	public override void _Ready()
+	{
+		Wait();
+		if (_waiting)
+			_holder.Modulate = Colors.Transparent;
+	}
+
 	public override void _Process(double delta)
 	{
 		_age += delta;
@@ -50,7 +65,8 @@ public partial class ChatEntry : Control
 		if (_style.TimeToLive > 0 && _age >= _style.TimeToLive)
 			Leave();
 
-		ShowScroll(_scroll.Update(delta));
+		if (!_waiting)
+			ShowScroll(_scroll.Update(delta));
 	}
 
 	// As tall as the card. The width is whatever the list gives.
@@ -65,15 +81,39 @@ public partial class ChatEntry : Control
 	{
 		// Several layouts in one frame add up, so passing ones cancel out.
 		// A new message is simply in its place while its first layout settles.
-		if (_style.SmoothScrolling && _age > 0 && _bottom is float old)
+		if ((StaysPut || _waiting || _style.SmoothScrolling) && _age > 0 && _bottom is float old)
 			_scroll.Jump(_scroll.Current + old - bottom);
 		else
 			_scroll.Jump(0);
 
-		_scroll.Target = 0;
+		// Back to its place, unless held: then there is nowhere to go.
+		if (!StaysPut)
+			_scroll.Target = 0;
 		_bottom = bottom;
 		// At once, so the card is never drawn in the new place first.
 		ShowScroll(_scroll.Current);
+	}
+
+	// Told when a new message is added.
+	public void Wait()
+	{
+		if (_style.LeavingStaysPut && !IsLeaving)
+			_waiting = true;
+	}
+
+	// Told once the chat knows which cards have to leave.
+	public void Release()
+	{
+		// A new card is simply in its place. So are the others without smooth scrolling.
+		if (_arriving || (_waiting && !StaysPut && !_style.SmoothScrolling))
+		{
+			_scroll.Jump(0);
+			ShowScroll(0);
+		}
+
+		_arriving = false;
+		_waiting = false;
+		_holder.Modulate = Colors.White;
 	}
 
 	public void Leave()
@@ -82,6 +122,9 @@ public partial class ChatEntry : Control
 			return;
 
 		IsLeaving = true;
+		// Stops a glide where it is.
+		if (StaysPut)
+			_scroll.Jump(_scroll.Current);
 		_motion.Leave(() =>
 		{
 			// The list gives up the place at once; QueueFree waits for the frame's end.
