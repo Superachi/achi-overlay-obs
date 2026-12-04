@@ -8,14 +8,15 @@ public static class FieldStart
 	private const float LabelWidth = 135;
 
 	// Without a reset action, the button's place is left empty, unless resetSpace
-	// is false: then the row starts with the label.
+	// is false. Without a label, for rows named elsewhere, none is added.
 	public static void AddTo(Control row, string label, Action reset = null, string tooltip = null,
 		bool resetSpace = true)
 	{
 		if (reset is not null || resetSpace)
 			row.AddChild(CreateReset(reset, tooltip));
 
-		row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(LabelWidth, 0) });
+		if (label is not null)
+			row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(LabelWidth, 0) });
 	}
 
 	private static ActionButton CreateReset(Action reset, string tooltip)

@@ -8,6 +8,8 @@ public partial class ConfigMenu : FloatingPanel
 {
 	// Fixed, so it doesn't jump between tabs.
 	private static readonly Vector2 MenuSize = new(480, 560);
+	// Between settings, which are two lines each.
+	private const int SettingGap = 12;
 
 	// Godot needs a constructor without parameters.
 	public ConfigMenu() { }
@@ -52,7 +54,7 @@ public partial class ConfigMenu : FloatingPanel
 		var group = new ButtonGroup();
 		foreach (ConfigTab tab in tabs)
 		{
-			ScrollContainer page = CreatePage(tab);
+			SmoothScroll page = CreatePage(tab);
 			var button = new ToggleButton(new MenuEntry(tab.Name, Tooltip: tab.Tooltip),
 				on => page.Visible = on, hasDot: false)
 			{ Group = group };
@@ -65,16 +67,31 @@ public partial class ConfigMenu : FloatingPanel
 		}
 	}
 
+	// A faded title, then each setting with its name above its controls.
+	private static void AddGroup(VBoxContainer rows, ConfigGroup group)
+	{
+		rows.AddChild(new Label { Text = group.Title, ThemeTypeVariation = "GroupTitle" });
+
+		// Without any reset button, the boxes start at the left edge.
+		bool resetSpace = group.Properties.Any(property => property is NumberProperty { Reset: not null });
+		foreach (WidgetProperty property in group.Properties)
+			rows.AddChild(PropertyRow.CreateStacked(property, resetSpace));
+	}
+
 	// Hidden until its button is switched on.
-	private static ScrollContainer CreatePage(ConfigTab tab)
+	private static SmoothScroll CreatePage(ConfigTab tab)
 	{
 		var rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		// Without any reset button, the labels start at the left edge.
-		bool resetSpace = tab.Properties.Any(property => property is NumberProperty { Reset: not null });
-		foreach (WidgetProperty property in tab.Properties)
-			rows.AddChild(PropertyRow.Create(property, resetSpace));
+		rows.AddThemeConstantOverride("separation", SettingGap);
+		foreach (ConfigGroup group in tab.Groups)
+		{
+			if (group != tab.Groups[0])
+				rows.AddChild(new HSeparator());
 
-		var page = new ScrollContainer
+			AddGroup(rows, group);
+		}
+
+		var page = new SmoothScroll
 		{
 			Visible = false,
 			SizeFlagsVertical = SizeFlags.ExpandFill,

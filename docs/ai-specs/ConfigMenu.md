@@ -1,6 +1,6 @@
 # Spec: Config Menu and Frosted Glass
 
-Status: agreed, except the open questions. Iteration 1 built, not yet checked.
+Status: agreed, except the open questions. Iterations 1 and 3 done.
 
 A larger menu for widgets with many options, with tabs and a scrolling list of
 options. Its background looks like frosted glass, an effect other things can use
@@ -11,12 +11,26 @@ later. Function comes first. Chat is the first to use it, see
 ┌ Chat 1 ───────────────────────────── [X] ┐  title: drag to move
 │ [Chat]  [Layout]  [Effects]              │  tab buttons, as in the top bar
 ├──────────────────────────────────────────┤
-│ ↻ Scale         [ 1.00 ]  ──●─────────  ▲│
-│ ↻ Width         [  395 ]                █│  scrolls
-│ ↻ Height        [  310 ]                ░│
-│                                         ▼│
+│ Size                                    ▲│  faded group title
+│ Scale                                   █│  name
+│ ↻ [ 1.00 ]  ──●───                      █│  reset, box, slider
+│ Width                                   ░│
+│ ↻ [  395 ]                              ░│  scrolls
+│ ──────────────────────────────────────  ░│  separator between groups
+│ Next group                              ▼│
 └──────────────────────────────────────────┘
 ```
+
+## Rows
+
+| Topic        | Choice                                                          |
+|--------------|-----------------------------------------------------------------|
+| Setting      | Name on its own line, reset, box and slider underneath          |
+| Long name    | Wraps; the menu never widens                                    |
+| Group        | Small, faded, italic title (`GroupTitle` in `theme.tres`), then its settings   |
+| Between groups | `HSeparator`                                                  |
+
+The Properties panel keeps name and controls on one line.
 
 ## Behaviour
 
@@ -50,6 +64,9 @@ The line is always called `Properties`.
 In the config menu the wheel scrolls the list. It changes a number only after its box
 is clicked into. The Properties panel stays as it is.
 
+The wheel glides the list instead of jumping, with `SmoothScroll` (a `ScrollContainer`
+with `SmoothValue`, in `frontend/ui/controls/`). Dragging the scrollbar is unchanged.
+
 ## Tabs for chat
 
 Dummy rows for now (`ChatDummyTabs`); the real ones below come in iteration 2.
@@ -74,7 +91,7 @@ ConfigMenu (PanelContainer, frosted)
 |--------------------------|---------------------------------------------------------------|
 | `FloatingPanel`          | New base of `ConfigMenu` and `PropertiesPanel`: title bar, drag, close, fade |
 | `PropertyRow`            | New: the control for one `WidgetProperty`                     |
-| `ConfigTab`              | Record: a name, its `WidgetProperty` rows and a tooltip       |
+| `ConfigTab`              | Record: a name, its `ConfigGroup`s (title and rows), a tooltip |
 | `ConfigMenu`             | New, in `frontend/edit/`; knows nothing about chat            |
 | `OverlayWidget`          | `ConfigTabs(actions)`: empty by default, meaning no menu      |
 | `ChatWidget`             | Returns the tabs above                                        |
@@ -112,9 +129,9 @@ sources are not part of it, so they are never blurred.
 
 | #    | Build                                              | Check                                          |
 |------|----------------------------------------------------|------------------------------------------------|
-| ➡️ 1 | `ConfigMenu` with title, drag, close, tabs with dummy rows; the two icons | Opens from the chat's menu; all ways of closing; right icon per widget |
-| 2    | Real rows instead of the dummies                   | Changes, undo, reset, channel                  |
-| 3    | Scrolling and the mouse wheel                      | On the dummy rows; no value changes by accident |
+| 1    | `ConfigMenu` with title, drag, close, tabs with dummy rows; the two icons | Opens from the chat's menu; all ways of closing; right icon per widget |
+| ➡️ 2 | Real rows instead of the dummies                   | Changes, undo, reset, channel                  |
+| 3    | Smooth scrolling and the mouse wheel (built early) | On the dummy rows; no value changes by accident |
 | 4    | Frosted glass                                      | Blurs widgets behind it, also while moving and fading |
 
 ## Open questions

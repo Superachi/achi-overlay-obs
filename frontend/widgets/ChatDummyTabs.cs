@@ -7,13 +7,27 @@ public static class ChatDummyTabs
 	public static ConfigTab[] Create()
 	{
 		return [
-			new ConfigTab("Chat", [Text("Dummy text", "hello")], "What chat shows"),
+			new ConfigTab("Chat", [
+				new ConfigGroup("Dummy source", [Text("Dummy text", "hello")]),
+			], "What chat shows"),
 			// Enough rows to need scrolling.
-			new ConfigTab("Layout", Enumerable.Range(1, 30)
-				.Select(number => Number($"Dummy {number}"))
-				.ToArray(), "Size and placing"),
-			new ConfigTab("Effects", [Number("Dummy A"), Number("Dummy B")], "How it looks"),
+			new ConfigTab("Layout", [
+				new ConfigGroup("Long names", [
+					Number("Message background transparency"),
+					Number("How long a message stays on screen before it fades away"),
+				]),
+				new ConfigGroup("Dummy group A", Numbers(1, 3)),
+				new ConfigGroup("Dummy group B", Numbers(4, 12)),
+			], "Size and placing"),
+			new ConfigTab("Effects", [
+				new ConfigGroup("Dummy effects", [Number("Dummy A"), Number("Dummy B")]),
+			], "How it looks"),
 		];
+	}
+
+	private static NumberProperty[] Numbers(int first, int count)
+	{
+		return Enumerable.Range(first, count).Select(number => Number($"Dummy {number}")).ToArray();
 	}
 
 	private static NumberProperty Number(string label)

@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=28 format=3]
+[gd_resource type="Theme" load_steps=29 format=3]
 
 ; Dark look. The accent purple and the red are filled in by Palette.cs at the start,
 ; so styles here that use them have no colour. MenuButton takes the Button styles.
@@ -226,6 +226,10 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+; The default font, slanted into italics.
+[sub_resource type="FontVariation" id="italic"]
+variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
+
 [sub_resource type="StyleBoxLine" id="separator"]
 color = Color(1, 1, 1, 0.1)
 thickness = 1
@@ -245,6 +249,10 @@ DangerButton/base_type = &"Button"
 DangerButton/styles/hover = SubResource("danger_hover")
 DangerButton/styles/hover_pressed = SubResource("danger_pressed")
 DangerButton/styles/pressed = SubResource("danger_pressed")
+GroupTitle/base_type = &"Label"
+GroupTitle/colors/font_color = Color(1, 1, 1, 0.45)
+GroupTitle/font_sizes/font_size = 13
+GroupTitle/fonts/font = SubResource("italic")
 HSeparator/styles/separator = SubResource("separator")
 LogPanel/base_type = &"PanelContainer"
 LogPanel/styles/panel = SubResource("log")

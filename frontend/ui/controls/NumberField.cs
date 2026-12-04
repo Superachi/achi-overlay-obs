@@ -23,6 +23,10 @@ public partial class NumberField : HBoxContainer
 	// The value when the slider was grabbed.
 	private double _slideStart;
 
+	// Whether the wheel over the slider only changes the value after the box was
+	// clicked into, so that it can scroll a list otherwise.
+	public bool WheelNeedsFocus { get; set; }
+
 	// Godot needs a constructor without parameters.
 	public NumberField() { }
 
@@ -31,7 +35,7 @@ public partial class NumberField : HBoxContainer
 	// slider: preview shows a value without recording it.
 	public NumberField(string label, double min, double max, double step,
 		Func<double> get, Action<double, bool> set, double? reset = null,
-		Action<double> preview = null)
+		Action<double> preview = null, bool resetSpace = true)
 	{
 		_get = get;
 		_set = set;
@@ -45,7 +49,7 @@ public partial class NumberField : HBoxContainer
 		if (reset is double value)
 			FieldStart.AddTo(this, label, () => set(value, false), $"Reset to {value}");
 		else
-			FieldStart.AddTo(this, label);
+			FieldStart.AddTo(this, label, resetSpace: resetSpace);
 
 		AddChild(_box);
 
@@ -113,6 +117,10 @@ public partial class NumberField : HBoxContainer
 	private void OnSliderScroll(InputEvent @event)
 	{
 		if (_sliding || @event is not InputEventMouseButton { Pressed: true } click)
+			return;
+
+		// Left alone, it goes on to the list.
+		if (WheelNeedsFocus && !Text.HasFocus())
 			return;
 
 		double step;
