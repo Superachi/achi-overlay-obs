@@ -1,6 +1,6 @@
 # Spec: Transparent Mode
 
-Status: iterations 1 and 2 done. Building iteration 3.
+Status: done.
 
 A toggle that makes the overlay's background transparent, so OBS can place it
 **above** the gameplay. Based on the test in [FrontWindow.md](FrontWindow.md).
@@ -89,7 +89,7 @@ The test used a second, borderless window. Iteration 1 checks the main window.
 |------|-------|-------|
 | 1    | Project setting and toggle, not yet saved | Switches both ways; OBS shows the game through; menus, modals and tooltips look right |
 | 2    | Panel and grid | Each setting works; grid stays behind widgets; OBS as expected |
-| ➡️ 3 | Save the settings in the config | Survives restart and rebuild; OBS picks the window up |
+| 3    | Save the settings in the config | Survives restart and rebuild; OBS picks the window up |
 
 ## Later, each with its own spec
 
