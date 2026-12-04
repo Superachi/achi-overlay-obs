@@ -75,6 +75,13 @@ public partial class EditMode : CanvasLayer
 		Log.Info(on ? "edit mode on" : "edit mode off");
 	}
 
+	// A new widget with default settings, such as "chat" or "log".
+	public void AddWidget(string type)
+	{
+		_menu.Close();
+		_actions.AddNew(type);
+	}
+
 	// Images that were just dropped onto the overlay.
 	public void RecordDrop(IReadOnlyList<OverlayWidget> widgets)
 	{

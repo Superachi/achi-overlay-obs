@@ -49,11 +49,22 @@ public class WidgetActions
 	{
 		OverlayWidget copy = LayoutLoader.Copy(widget);
 		copy.Position = widget.KeepOnScreen(widget.Position + Vector2.One * CopyOffset).Round();
-		copy.ZIndex = Math.Min(_widgets().Max(other => other.ZIndex) + 1,
-			(int)RenderingServer.CanvasItemZMax);
+		copy.ZIndex = TopLayer();
 
 		_add(copy);
 		_history.Duplicate(widget, copy);
+	}
+
+	// A widget with default settings, in the middle of the screen and on top.
+	public void AddNew(string type)
+	{
+		OverlayWidget widget = LayoutLoader.New(type);
+		widget.ZIndex = TopLayer();
+
+		_add(widget);
+		// Only known once it is on the overlay, as that gives it its size.
+		widget.Position = widget.CenteredPosition();
+		_history.AddNew(widget);
 	}
 
 	public MenuEntry Transform(OverlayWidget widget)
@@ -111,6 +122,13 @@ public class WidgetActions
 		int[] others = OtherLayers(widget);
 		if (others.Length > 0 && widget.ZIndex <= others.Max())
 			SetLayer(widget, others.Max() + 1);
+	}
+
+	// One above the highest widget.
+	private int TopLayer()
+	{
+		int highest = _widgets().Select(widget => widget.ZIndex).DefaultIfEmpty().Max();
+		return Math.Min(highest + 1, (int)RenderingServer.CanvasItemZMax);
 	}
 
 	private int[] OtherLayers(OverlayWidget widget)

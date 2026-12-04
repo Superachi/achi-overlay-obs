@@ -20,10 +20,27 @@ public static class TopBarContent
 				]),
 			]),
 		]));
+		Dropdown add = CreateAddMenu(editMode);
 		var edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
-			Icon: Icons.Load("pen-to-square")), editMode.Set);
+			Icon: Icons.Load("pen-to-square")), on =>
+			{
+				editMode.Set(on);
+				add.Visible = on;
+			});
 
-		return new TopBar(left: [view, edit], right: CreateWindowButtons(host));
+		return new TopBar(left: [view, edit, add], right: CreateWindowButtons(host));
+	}
+
+	// Only shown in edit mode.
+	private static Dropdown CreateAddMenu(EditMode editMode)
+	{
+		var add = new Dropdown(new MenuEntry("Add widget", Tooltip: "Put a new widget on the overlay",
+			Children: [
+				new MenuEntry("Chat", () => editMode.AddWidget("chat")),
+				new MenuEntry("Log", () => editMode.AddWidget("log")),
+			]));
+		add.Visible = false;
+		return add;
 	}
 
 	private static Control[] CreateWindowButtons(Node host)

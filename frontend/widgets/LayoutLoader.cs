@@ -69,6 +69,15 @@ public static class LayoutLoader
 		return widgets;
 	}
 
+	// A widget of this type with default settings, under a new id.
+	// It still needs to be added to the scene tree and saved.
+	public static OverlayWidget New(string type)
+	{
+		OverlayWidget widget = Create(type);
+		widget.Name = NextId(type);
+		return widget;
+	}
+
 	// A new widget of the same kind with the same settings, under a new id.
 	// It still needs to be added to the scene tree and saved.
 	public static OverlayWidget Copy(OverlayWidget original)

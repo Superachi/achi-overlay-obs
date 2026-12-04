@@ -83,6 +83,11 @@ public partial class EditHistory : Node
 		Show($"Drop {what}", widgets);
 	}
 
+	public void AddNew(OverlayWidget widget)
+	{
+		Show($"Add {widget.Name}", [widget]);
+	}
+
 	public void Duplicate(OverlayWidget original, OverlayWidget copy)
 	{
 		Show($"Duplicate {original.Name} as {copy.Name}", [copy]);

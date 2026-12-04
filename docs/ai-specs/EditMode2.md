@@ -1,6 +1,6 @@
 # Spec: Edit Mode, Part 2
 
-Status: iterations 1 and 2 done.
+Status: iterations 1 to 3 done.
 
 Adding widgets and typing exact values. Builds on [EditMode.md](EditMode.md).
 
