@@ -34,7 +34,13 @@ public partial class Main : Node
 
 		var testDropdown = new Dropdown("View",
 			new MenuEntry("Say hello", () => Log.Info("hello from the menu")),
-			new MenuEntry("Say bye", () => Log.Info("bye from the menu")));
+			new MenuEntry("Say bye", () => Log.Info("bye from the menu")),
+			new MenuEntry("More", Children: [
+				new MenuEntry("Say hi", () => Log.Info("hi from a submenu")),
+				new MenuEntry("Even more", Children: [
+					new MenuEntry("Say hey", () => Log.Info("hey from two submenus deep")),
+				]),
+			]));
 		testDropdown.Position = new Vector2(200, 40);
 		uiLayer.AddChild(testDropdown);
 

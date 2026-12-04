@@ -3,8 +3,6 @@ using Godot;
 // A button that opens a list of entries, using Godot's PopupMenu.
 public partial class Dropdown : MenuButton
 {
-	private readonly MenuEntry[] _entries = [];
-
 	// Godot needs a constructor without parameters.
 	public Dropdown() { }
 
@@ -13,18 +11,27 @@ public partial class Dropdown : MenuButton
 		Text = text;
 		// MenuButton is flat by default. This makes it look like our other buttons.
 		Flat = false;
-		_entries = entries;
-
-		PopupMenu menu = GetPopup();
-		// Each item's id is its index in the entries.
-		for (int id = 0; id < entries.Length; id++)
-			menu.AddItem(entries[id].Label, id);
-
-		menu.IdPressed += OnIdPressed;
+		Fill(GetPopup(), entries);
 	}
 
-	private void OnIdPressed(long id)
+	// Calls itself for entries with children, so submenus work at any depth.
+	private static void Fill(PopupMenu menu, MenuEntry[] entries)
 	{
-		_entries[id].OnPressed?.Invoke();
+		// Each item's id is its index in the entries of its own menu.
+		for (int id = 0; id < entries.Length; id++)
+		{
+			MenuEntry entry = entries[id];
+			if (entry.Children is null)
+			{
+				menu.AddItem(entry.Label, id);
+				continue;
+			}
+
+			var submenu = new PopupMenu();
+			Fill(submenu, entry.Children);
+			menu.AddSubmenuNodeItem(entry.Label, submenu, id);
+		}
+
+		menu.IdPressed += id => entries[id].OnPressed?.Invoke();
 	}
 }
