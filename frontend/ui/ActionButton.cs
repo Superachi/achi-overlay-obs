@@ -22,6 +22,7 @@ public partial class ActionButton : Control
 		_button.Icon = entry.Icon;
 		_button.ButtonDown += OnButtonDown;
 		_button.ButtonUp += OnButtonUp;
+		_button.Pressed += OnPressed;
 
 		if (entry.OnPressed is not null)
 			_button.Pressed += entry.OnPressed;
@@ -53,6 +54,9 @@ public partial class ActionButton : Control
 		_button.PivotOffset = _button.Size / 2;
 		_button.Scale = Vector2.One * scale;
 	}
+
+	// For subclasses that do something of their own on a click.
+	protected virtual void OnPressed() { }
 
 	private void OnButtonDown()
 	{

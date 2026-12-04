@@ -103,7 +103,7 @@ public partial class TopBar : CanvasLayer
 
 	private bool IsDropdownOpen()
 	{
-		return _row.GetChildren().OfType<Dropdown>().Any(dropdown => dropdown.GetPopup().Visible);
+		return _row.GetChildren().OfType<Dropdown>().Any(dropdown => dropdown.IsOpen);
 	}
 
 	private void OnMouseExitedWindow()

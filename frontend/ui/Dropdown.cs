@@ -1,44 +1,56 @@
 using Godot;
 
-// A button that opens a list of entries, using Godot's PopupMenu.
-public partial class Dropdown : MenuButton
+// A button that opens a list of entries below itself.
+public partial class Dropdown : ActionButton
 {
+	// Space between the button and its list.
+	private const float Gap = 4;
+
+	private readonly PopupList _list;
+
 	// Godot needs a constructor without parameters.
 	public Dropdown() { }
 
-	public Dropdown(MenuEntry entry)
+	public Dropdown(MenuEntry entry) : base(entry)
 	{
-		Text = entry.Label;
-		TooltipText = entry.Tooltip ?? "";
-		Icon = entry.Icon;
-		// MenuButton is flat by default. This makes it look like our other buttons.
-		Flat = false;
-		Fill(GetPopup(), entry.Children ?? []);
+		_list = new PopupList(entry.Children ?? []);
 	}
 
-	// Calls itself for entries with children, so submenus work at any depth.
-	private static void Fill(PopupMenu menu, MenuEntry[] entries)
-	{
-		// Each item's id is its index in the entries of its own menu.
-		for (int id = 0; id < entries.Length; id++)
-		{
-			MenuEntry entry = entries[id];
-			if (entry.Children is null)
-			{
-				menu.AddItem(entry.Label, id);
-			}
-			else
-			{
-				var submenu = new PopupMenu();
-				Fill(submenu, entry.Children);
-				menu.AddSubmenuNodeItem(entry.Label, submenu, id);
-			}
+	public bool IsOpen => _list.IsOpen;
 
-			// Items are added in order, so the id is also the item's index.
-			menu.SetItemTooltip(id, entry.Tooltip ?? "");
-			menu.SetItemIcon(id, entry.Icon);
+	public override void _Ready()
+	{
+		base._Ready();
+		AddChild(_list);
+	}
+
+	// Closes on a click anywhere else.
+	public override void _Input(InputEvent @event)
+	{
+		if (!IsOpen || @event is not InputEventMouseButton { Pressed: true } click)
+			return;
+
+		// A click on our own button is left to OnPressed, which closes too.
+		if (!GetGlobalRect().HasPoint(click.Position) && !_list.GetGlobalRect().HasPoint(click.Position))
+			_list.Close();
+	}
+
+	public override void _Notification(int what)
+	{
+		// Also close when another program takes over.
+		if (what == NotificationWMWindowFocusOut)
+			_list?.Close();
+	}
+
+	protected override void OnPressed()
+	{
+		if (IsOpen)
+		{
+			_list.Close();
+			return;
 		}
 
-		menu.IdPressed += id => entries[id].OnPressed?.Invoke();
+		_list.Position = new Vector2(0, Size.Y + Gap);
+		_list.Open();
 	}
 }

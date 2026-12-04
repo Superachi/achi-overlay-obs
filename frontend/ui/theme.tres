@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=9 format=3]
+[gd_resource type="Theme" load_steps=11 format=3]
 
 ; Dark look with one accent, #9146FF. MenuButton takes the Button styles.
 
@@ -69,6 +69,24 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="row"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 2.0
+draw_center = false
+
+[sub_resource type="StyleBoxFlat" id="menu_hover_row"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 12.0
+content_margin_bottom = 2.0
+bg_color = Color(0.569, 0.275, 1, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [resource]
 Button/styles/focus = SubResource("none")
 Button/styles/hover = SubResource("hover")
@@ -78,4 +96,12 @@ Button/styles/pressed = SubResource("pressed")
 PanelContainer/styles/panel = SubResource("bar")
 PopupMenu/styles/hover = SubResource("menu_hover")
 PopupMenu/styles/panel = SubResource("menu")
+PopupListPanel/base_type = &"PanelContainer"
+PopupListPanel/styles/panel = SubResource("menu")
+PopupListRow/base_type = &"Button"
+PopupListRow/styles/disabled = SubResource("row")
+PopupListRow/styles/hover = SubResource("menu_hover_row")
+PopupListRow/styles/hover_pressed = SubResource("menu_hover_row")
+PopupListRow/styles/normal = SubResource("row")
+PopupListRow/styles/pressed = SubResource("menu_hover_row")
 TooltipPanel/styles/panel = SubResource("tooltip")
