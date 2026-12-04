@@ -30,19 +30,29 @@ public static class ConfigLoader
 		return config;
 	}
 
-	// Changes only the channel, keeping the other values in the file.
 	public static void SaveChannel(string channel)
+	{
+		Save("twitch", "channel", channel);
+	}
+
+	public static void SaveTopBarEdge(string edge)
+	{
+		Save("topbar", "edge", edge);
+	}
+
+	// Changes only one value, keeping the others in the file.
+	private static void Save(string section, string key, string value)
 	{
 		var file = new ConfigFile();
 		Error error = file.Load(Path);
 
 		if (error is Error.Ok or Error.FileNotFound)
 		{
-			file.SetValue("twitch", "channel", channel);
+			file.SetValue(section, key, value);
 			error = file.Save(Path);
 		}
 
 		if (error != Error.Ok)
-			Log.Error($"Could not save the channel to {Path}: {error}");
+			Log.Error($"Could not save [{section}] {key} to {Path}: {error}");
 	}
 }

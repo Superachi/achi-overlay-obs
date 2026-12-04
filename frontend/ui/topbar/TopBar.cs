@@ -198,6 +198,7 @@ public partial class TopBar : CanvasLayer
 		_movingTo = null;
 		AtBottom = bottom;
 		PlaceAtEdge();
+		ConfigLoader.SaveTopBarEdge(bottom ? "bottom" : "top");
 		Log.Info($"top bar moved to the {(bottom ? "bottom" : "top")}");
 		StayOpen();
 	}

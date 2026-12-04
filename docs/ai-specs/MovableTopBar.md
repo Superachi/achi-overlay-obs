@@ -1,6 +1,6 @@
 # Spec: Movable Top Bar
 
-Status: iterations 1 and 2 done.
+Status: all 3 iterations done.
 
 Drag the bar to the bottom of the screen, to see and arrange what is at the top, much like
 the Windows taskbar. Builds on [TopBar.md](TopBar.md) and [Transitions.md](Transitions.md).
@@ -63,7 +63,7 @@ Everything mirrors the top.
 |------|------------------------------------------|-------------------------------------------------|
 | 1    | Bar can sit at the bottom, set in `config.cfg` | Shows, hides and opens lists correctly    |
 | 2    | Dragging it, with the icon               | Snaps to either edge; buttons still click       |
-| ➡️ 3 | Dragging saves the edge                  | Stays there after restart                       |
+| 3    | Dragging saves the edge                  | Stays there after restart                       |
 
 ## Open questions
 
