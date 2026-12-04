@@ -17,6 +17,10 @@ public partial class ConfigMenu : FloatingPanel
 	private readonly Vector2 _smallest;
 	// The only page while its height follows its settings, or else null.
 	private SmoothScroll _fitted;
+	// Both null for a single page, which has no search.
+	private readonly ConfigSearch _search;
+	// Switches the search on and off, on the title bar.
+	private readonly ToggleButton _searchButton;
 
 	// Godot needs a constructor without parameters.
 	public ConfigMenu() { }
@@ -32,11 +36,20 @@ public partial class ConfigMenu : FloatingPanel
 		CustomMinimumSize = _smallest;
 
 		Rows.AddChild(new HSeparator());
-		// A single page needs no buttons to choose it.
+		// A single page needs no buttons to choose it, and no search.
 		if (tabs.Length == 1)
+		{
 			AddOnlyPage(tabs[0]);
+		}
 		else
-			AddTabs(tabs);
+		{
+			var tabBar = new ConfigTabBar(Rows, tabs, Padding, GrowWith);
+			_search = new ConfigSearch(Rows.GetChildren().OfType<ConfigPage>().ToArray(), tabBar,
+				() => _searchButton.SwitchOff());
+			Rows.AddChild(_search.NothingFound);
+			var entry = new MenuEntry("", Tooltip: "Search", Icon: Icons.Load("magnifying-glass"));
+			_searchButton = AddTitleSwap(entry, _search.Box, _search.SetOpen);
+		}
 
 		// Ends the list, and its scrollbar, above the grip.
 		Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, Padding / 2) });
@@ -63,7 +76,7 @@ public partial class ConfigMenu : FloatingPanel
 			// From now on, each time its tab is selected.
 			page.VisibilityChanged += () =>
 			{
-				if (page.Visible)
+				if (page.Visible && _search?.IsFiltering != true)
 					PopInSequence.Play(page);
 			};
 		}
@@ -78,9 +91,20 @@ public partial class ConfigMenu : FloatingPanel
 		base._Process(delta);
 	}
 
-	// Escape that nothing else wanted, such as a box being typed in.
+	// Ctrl+F to search where there is a search, and Escape that nothing else wanted, such as a box being
+	// typed in.
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
+		if (_search is not null && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F } key
+			&& key.IsCommandOrControlPressed())
+		{
+			GetViewport().SetInputAsHandled();
+			_searchButton.SwitchOn();
+			// It may have been open already.
+			_search.Focus();
+			return;
+		}
+
 		if (!@event.IsActionPressed("ui_cancel"))
 			return;
 
@@ -136,35 +160,9 @@ public partial class ConfigMenu : FloatingPanel
 	// Right below the title's line. The tab's name and tooltip aren't shown.
 	private void AddOnlyPage(ConfigTab tab)
 	{
-		_fitted = ConfigPage.Create(tab, GrowWith);
+		_fitted = new ConfigPage(tab, GrowWith);
 		_fitted.Visible = true;
 		Rows.AddChild(_fitted);
-	}
-
-	// A row of buttons as in the top bar, a line, and below it the page of the
-	// button that is on.
-	private void AddTabs(ConfigTab[] tabs)
-	{
-		var buttons = new HBoxContainer();
-		buttons.AddThemeConstantOverride("separation", Padding);
-		Rows.AddChild(buttons);
-		Rows.AddChild(new HSeparator());
-
-		// Only one of the group can be on.
-		var group = new ButtonGroup();
-		foreach (ConfigTab tab in tabs)
-		{
-			SmoothScroll page = ConfigPage.Create(tab, GrowWith);
-			var button = new ToggleButton(new MenuEntry(tab.Name, Tooltip: tab.Tooltip),
-				on => page.Visible = on, hasDot: false)
-			{ Group = group };
-
-			buttons.AddChild(button);
-			Rows.AddChild(page);
-
-			if (tab == tabs[0])
-				button.SwitchOn();
-		}
 	}
 
 	// While a text box is dragged larger than the menu, the menu grows with it, and

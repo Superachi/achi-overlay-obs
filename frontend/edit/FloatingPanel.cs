@@ -9,6 +9,7 @@ public abstract partial class FloatingPanel : PanelContainer
 	private readonly Func<bool> _stillWanted;
 	private readonly Transition _transition;
 	private HBoxContainer _header;
+	private Label _title;
 	// From the mouse to our top-left corner while being dragged, or else null.
 	private Vector2? _grabOffset;
 
@@ -43,6 +44,7 @@ public abstract partial class FloatingPanel : PanelContainer
 	// Placed once, so it doesn't move away from the mouse while scaling.
 	public override void _Ready()
 	{
+		FitHeaderToTextBox();
 		Place();
 		_transition.Show();
 	}
@@ -94,35 +96,58 @@ public abstract partial class FloatingPanel : PanelContainer
 		Position = Position.Clamp(free.Position, (free.End - Size).Max(free.Position)).Round();
 	}
 
-	// The title in the middle, and a close button on the right.
+	// Adds a button left of the close button. While it is on, the replacement is
+	// shown in the title's place. onSwapped is told after each change.
+	protected ToggleButton AddTitleSwap(MenuEntry entry, Control replacement, Action<bool> onSwapped)
+	{
+		replacement.Visible = false;
+		replacement.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+		_header.AddChild(replacement);
+		_header.MoveChild(replacement, _title.GetIndex() + 1);
+
+		var button = new ToggleButton(entry, on =>
+		{
+			_title.Visible = !on;
+			replacement.Visible = on;
+			onSwapped(on);
+		}, hasDot: false, button: new Button { ToggleMode = true });
+		_header.AddChild(button);
+		_header.MoveChild(button, replacement.GetIndex() + 1);
+		return button;
+	}
+
+	// The title bar is always as high as with a box to type in, such as the search,
+	// so swapping the title for one moves nothing.
+	private void FitHeaderToTextBox()
+	{
+		// Only in the tree does a box know its height from the theme.
+		var box = new LineEdit { ClearButtonEnabled = true };
+		_header.AddChild(box);
+		_header.CustomMinimumSize = new Vector2(0, box.GetCombinedMinimumSize().Y);
+		_header.RemoveChild(box);
+		box.QueueFree();
+	}
+
+	// A cog and the title on the left, and a close button on the right.
 	private HBoxContainer CreateHeader(string title)
 	{
 		var header = new HBoxContainer { MouseDefaultCursorShape = CursorShape.Move };
-		// As wide as the close button, so the title is in the true middle.
-		header.AddChild(CreateSpacer());
-		header.AddChild(new Label
+		header.AddChild(new TextureRect
+		{
+			Texture = Icons.Load("gear"),
+			StretchMode = TextureRect.StretchModeEnum.KeepCentered,
+			// What is clicked here drags the panel, as on the rest of the bar.
+			MouseFilter = MouseFilterEnum.Pass,
+		});
+		_title = new Label
 		{
 			Text = title,
 			ThemeTypeVariation = "WindowTitle",
-			HorizontalAlignment = HorizontalAlignment.Center,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-		});
-		header.AddChild(CreateCloseButton(Close));
+		};
+		header.AddChild(_title);
+		header.AddChild(new ActionButton(new MenuEntry("", Close,
+			Tooltip: "Close", Icon: Icons.Load("xmark"))));
 		return header;
-	}
-
-	private static ActionButton CreateCloseButton(Action close)
-	{
-		return new ActionButton(new MenuEntry("", close,
-			Tooltip: close is null ? null : "Close", Icon: Icons.Load("xmark")));
-	}
-
-	// An unseen and unclickable close button.
-	private static ActionButton CreateSpacer()
-	{
-		ActionButton spacer = CreateCloseButton(null);
-		spacer.Modulate = Colors.Transparent;
-		spacer.MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
-		return spacer;
 	}
 }

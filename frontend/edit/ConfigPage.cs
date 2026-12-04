@@ -1,57 +1,97 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// Builds one page of the config menu: its groups of settings, in a list that scrolls.
-public static class ConfigPage
+// One page of the config menu: its groups of settings, in a list that scrolls.
+public partial class ConfigPage : SmoothScroll
 {
 	private const int Padding = 8;
 	// Between settings, which are two lines each.
 	private const int SettingGap = 12;
 
+	// What a search hides and shows, per group.
+	private readonly List<Group> _groups = [];
+
+	// Godot needs a constructor without parameters.
+	public ConfigPage() { }
+
 	// Hidden at first. Each text area is handed to onTextArea.
-	public static SmoothScroll Create(ConfigTab tab, Action<TextArea> onTextArea)
+	public ConfigPage(ConfigTab tab, Action<TextArea> onTextArea)
 	{
+		Visible = false;
+		SizeFlagsVertical = SizeFlags.ExpandFill;
+		HorizontalScrollMode = ScrollMode.Disabled;
+
+
 		var rows = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
 		rows.AddThemeConstantOverride("separation", SettingGap);
 		foreach (ConfigGroup group in tab.Groups)
 		{
+			HSeparator separator = null;
 			if (group != tab.Groups[0])
-				rows.AddChild(new HSeparator());
+				rows.AddChild(separator = new HSeparator());
 
-			AddGroup(rows, group, onTextArea);
+			_groups.Add(AddGroup(rows, group, separator, onTextArea));
 		}
 
-		var page = new SmoothScroll
+		AddChild(PadFromScrollBar(rows, GetVScrollBar()));
+	}
+
+	// Shows only the settings that match, and the titles and lines belonging to them.
+	// An empty search matches everything. False if nothing is left.
+	public bool Filter(string search)
+	{
+		bool anyAbove = false;
+		foreach (Group group in _groups)
 		{
-			Visible = false,
-			SizeFlagsVertical = Control.SizeFlags.ExpandFill,
-			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
-		};
-		page.AddChild(PadFromScrollBar(rows, page.GetVScrollBar()));
-		return page;
+			bool any = false;
+			foreach ((string label, Control slot) in group.Settings)
+			{
+				slot.Visible = SettingSearch.Matches(search, group.Title, label);
+				any |= slot.Visible;
+			}
+
+			if (group.TitleSlot is not null)
+				group.TitleSlot.Visible = any;
+			// Only between two groups that are shown.
+			if (group.Separator is not null)
+				group.Separator.Visible = any && anyAbove;
+
+			anyAbove |= any;
+		}
+
+		return anyAbove;
 	}
 
 	// A faded title if it has one, then each setting with its name above its controls.
-	private static void AddGroup(VBoxContainer rows, ConfigGroup group, Action<TextArea> onTextArea)
+	private static Group AddGroup(VBoxContainer rows, ConfigGroup group, HSeparator separator,
+		Action<TextArea> onTextArea)
 	{
+		PopInSlot titleSlot = null;
 		if (group.Title is not null)
 		{
 			var title = new Label { Text = group.Title, ThemeTypeVariation = "GroupTitle" };
-			rows.AddChild(new PopInSlot(title));
+			rows.AddChild(titleSlot = new PopInSlot(title));
 		}
+
+		var settings = new List<(string, Control)>();
 
 		// Without any reset button, the number boxes start at the left edge.
 		bool resetSpace = group.Properties.Any(property => property is NumberProperty { Reset: not null });
 		foreach (WidgetProperty property in group.Properties)
 		{
 			Control setting = PropertyRow.Create(property, resetSpace);
-			rows.AddChild(new PopInSlot(setting));
+			var slot = new PopInSlot(setting);
+			rows.AddChild(slot);
+			settings.Add((property.Label, slot));
 
 			// The controls come last.
 			if (setting.GetChild(-1) is TextArea area)
 				onTextArea(area);
 		}
+
+		return new Group(group.Title, separator, titleSlot, settings);
 	}
 
 	// Keeps the rows clear of the scrollbar, only while there is one.
@@ -65,4 +105,8 @@ public static class ConfigPage
 		Apply();
 		return padded;
 	}
+
+	// A group's controls. The separator above it and its title can be null.
+	private record Group(string Title, Control Separator, Control TitleSlot,
+		List<(string Label, Control Slot)> Settings);
 }

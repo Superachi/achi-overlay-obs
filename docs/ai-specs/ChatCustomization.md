@@ -139,7 +139,7 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | Panel           | Channel, flow (max messages, scrolling), background (colour, transparency, dim) |
 | Message card    | Colour and transparency, time-to-live, enter, leave                  |
 | Message content | Name placement, role icon, name font, message font, typewriter, bobbing, highlights |
-| All             | The whole widget: size (scale, width, height), effects (transparency, dim) |
+| Widget          | The whole widget: size (scale, width, height), effects (transparency, dim) |
 | Test            | Send test message, automatic test messages |
 
 | New row kind | Control                                            |

@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=43 format=3]
+[gd_resource type="Theme" load_steps=44 format=3]
 
 [ext_resource type="Texture2D" path="res://frontend/ui/theme/icons/slider-ball.svg" id="slider_ball"]
 [ext_resource type="Texture2D" path="res://frontend/ui/theme/icons/slider-ball-active.svg" id="slider_ball_active"]
@@ -382,6 +382,10 @@ corner_radius_bottom_left = 4
 [sub_resource type="FontVariation" id="italic"]
 variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
 
+; The default font, made bold.
+[sub_resource type="FontVariation" id="bold"]
+variation_embolden = 0.8
+
 ; Chat: a box per message. Its fonts are set by the widget's settings.
 [sub_resource type="StyleBoxFlat" id="chat"]
 content_margin_left = 10.0
@@ -501,6 +505,7 @@ VScrollBar/styles/grabber_pressed = SubResource("scroll_active")
 VScrollBar/styles/scroll = SubResource("scroll_track")
 VScrollBar/styles/scroll_focus = SubResource("scroll_track")
 WindowTitle/base_type = &"Label"
-WindowTitle/font_sizes/font_size = 20
+WindowTitle/font_sizes/font_size = 16
+WindowTitle/fonts/font = SubResource("bold")
 HoverTooltip/base_type = &"PanelContainer"
 HoverTooltip/styles/panel = SubResource("tooltip")

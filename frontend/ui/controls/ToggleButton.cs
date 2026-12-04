@@ -42,6 +42,8 @@ public partial class ToggleButton : ActionButton
 		set => Button.ButtonGroup = value;
 	}
 
+	public bool IsOn => Button.ButtonPressed;
+
 	// Godot needs a constructor without parameters.
 	public ToggleButton() { }
 
@@ -92,6 +94,12 @@ public partial class ToggleButton : ActionButton
 	public void SwitchOn()
 	{
 		Button.ButtonPressed = true;
+	}
+
+	// As if clicked off.
+	public void SwitchOff()
+	{
+		Button.ButtonPressed = false;
 	}
 
 	private Color Accent()

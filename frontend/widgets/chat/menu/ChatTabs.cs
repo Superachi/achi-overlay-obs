@@ -7,12 +7,12 @@ public static class ChatTabs
 			new ConfigTab("Panel", ChatPanelTab.Create(widget, actions), "The chat as a whole"),
 			new ConfigTab("Message card", ChatCardTab.Create(widget, actions), "The box around each message"),
 			new ConfigTab("Message content", ChatContentTab.Create(widget, actions), "What is in the box"),
-			new ConfigTab("All", All(widget, actions), "Everything in this widget together"),
+			new ConfigTab("Widget", Widget(widget, actions), "Everything in this widget together"),
 			new ConfigTab("Test", ChatTestTab.Create(widget), "Made-up messages, to try the looks"),
 		];
 	}
 
-	private static ConfigGroup[] All(ChatWidget widget, WidgetActions actions)
+	private static ConfigGroup[] Widget(ChatWidget widget, WidgetActions actions)
 	{
 		return [
 			new ConfigGroup("Size", [actions.ScaleProperty(widget), .. actions.SizeProperties(widget)]),

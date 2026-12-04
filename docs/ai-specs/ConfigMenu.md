@@ -7,7 +7,7 @@ settings. Its background looks like frosted glass, an effect other things can us
 later. It replaced the small Properties panel. See also [ChatWidget.md](ChatWidget.md).
 
 ```
-│          Chat 1 - Properties        [X] │  title, centred: drag to move
+│ ⚙ Chat 1 - Properties                [X] │  title, left: drag to move
 ├──────────────────────────────────────────┤
 │ [Chat]  [Layout]  [Effects]              │  tab buttons, as in the top bar
 ├──────────────────────────────────────────┤
@@ -47,7 +47,7 @@ later. It replaced the small Properties panel. See also [ChatWidget.md](ChatWidg
 | Size, one page     | 340 wide, as high as its settings need                       |
 | Resize             | Drag the bottom right corner (`ResizeGrip`): not below 480 x 560 (one page: 340 x 160); not remembered |
 | Resize grips       | See-through white dots (`grip` icon) on the menu and on multiline text   |
-| Title              | `<widget> - Properties`, centred and bigger; drag to move    |
+| Title              | `<widget> - Properties`, left, after a `gear` icon, bold and a bit bigger; drag to move  |
 | Closes             | `X`, Escape, selecting something else, leaving edit mode     |
 | Changes            | Seen at once; undo and redo as in the Properties panel       |
 | One at a time      | Opening another closes the first                             |
