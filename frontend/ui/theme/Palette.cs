@@ -22,6 +22,7 @@ public static class Palette
 		Fill(theme, "PopupMenu", "hover", Accent);
 		Fill(theme, "PopupListRow", "hover", Accent);
 		Fill(theme, "SelectionHandle", "panel", Accent);
+		Fill(theme, "SelectionTag", "normal", Accent);
 		Outline(theme, "SelectionBox", "panel", Accent);
 		Outline(theme, "LineEdit", "focus", Accent);
 	}

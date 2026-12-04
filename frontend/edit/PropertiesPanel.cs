@@ -33,7 +33,7 @@ public partial class PropertiesPanel : PanelContainer
 		ThemeTypeVariation = "ModalPanel";
 
 		var rows = new VBoxContainer();
-		_header = CreateHeader(widget.Name);
+		_header = CreateHeader(WidgetTitle.Of(widget.Name));
 		rows.AddChild(_header);
 
 		foreach (WidgetProperty property in properties)

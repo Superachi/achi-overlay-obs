@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=25 format=3]
+[gd_resource type="Theme" load_steps=26 format=3]
 
 ; Dark look. The accent purple and the red are filled in by Palette.cs at the start,
 ; so styles here that use them have no colour. MenuButton takes the Button styles.
@@ -174,6 +174,12 @@ border_width_bottom = 2
 
 [sub_resource type="StyleBoxFlat" id="handle"]
 
+[sub_resource type="StyleBoxFlat" id="selection_tag"]
+content_margin_left = 8.0
+content_margin_top = 2.0
+content_margin_right = 8.0
+content_margin_bottom = 2.0
+
 [sub_resource type="StyleBoxFlat" id="space"]
 bg_color = Color(0, 0, 0, 0.3)
 
@@ -235,6 +241,9 @@ SelectionBox/base_type = &"Panel"
 SelectionBox/styles/panel = SubResource("selection")
 SelectionHandle/base_type = &"Panel"
 SelectionHandle/styles/panel = SubResource("handle")
+SelectionTag/base_type = &"Label"
+SelectionTag/colors/font_color = Color(1, 1, 1, 1)
+SelectionTag/styles/normal = SubResource("selection_tag")
 SpacePanel/base_type = &"Panel"
 SpacePanel/styles/panel = SubResource("space")
 SpacePanel/colors/stripe = Color(1, 1, 1, 0.08)

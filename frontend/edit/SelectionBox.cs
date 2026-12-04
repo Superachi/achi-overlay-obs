@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-// The outline around the selected widget, with a handle to scale it and, for
+// The outline around the selected widget, with its title, a handle to scale it and, for
 // widgets that can resize, one on each edge.
 public partial class SelectionBox : Panel
 {
@@ -12,6 +12,7 @@ public partial class SelectionBox : Panel
 	private readonly Panel _handle = NewHandle();
 	// In the same order as Sides.
 	private readonly Panel[] _edges = [NewHandle(), NewHandle(), NewHandle(), NewHandle()];
+	private readonly SelectionTag _tag = new();
 
 	// The widget to outline, or null for none.
 	public OverlayWidget Target { get; set; }
@@ -23,6 +24,9 @@ public partial class SelectionBox : Panel
 		// Clicks go through to what is behind us.
 		MouseFilter = MouseFilterEnum.Ignore;
 		Visible = false;
+
+		// Before the handles, so they are drawn on top of it.
+		AddChild(_tag);
 
 		// The corner, then the middle of each edge.
 		Place(_handle, Vector2.One);
@@ -47,6 +51,7 @@ public partial class SelectionBox : Panel
 		Rect2 bounds = Target.Bounds;
 		Position = bounds.Position;
 		Size = bounds.Size;
+		_tag.ShowAt(WidgetTitle.Of(Target.Name), bounds.Position);
 	}
 
 	public bool IsOnHandle(Vector2 point)
