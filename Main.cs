@@ -34,6 +34,8 @@ public partial class Main : Node
 		AddChild(new ImageDropHandler(editMode));
 		AddChild(editMode);
 		TopBar topBar = TopBarContent.Create(this, editMode);
+		// Anything but "bottom" means the top.
+		topBar.AtBottom = config.TopBar.Edge == "bottom";
 		AddChild(topBar);
 		// A click that closes a menu must not also select a widget.
 		editMode.IsBlocked = () => topBar.IsMenuOpen;

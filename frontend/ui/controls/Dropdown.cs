@@ -1,6 +1,6 @@
 using Godot;
 
-// A button that opens a list of entries below itself.
+// A button that opens a list of entries below itself, or above where there is no room.
 public partial class Dropdown : ActionButton
 {
 	// Space between the button and its list.
@@ -55,7 +55,17 @@ public partial class Dropdown : ActionButton
 			return;
 		}
 
-		_list.Position = new Vector2(0, Size.Y + Gap);
+		Place();
 		_list.Open();
+	}
+
+	private void Place()
+	{
+		float height = _list.GetCombinedMinimumSize().Y;
+		bool below = GlobalPosition.Y + Size.Y + Gap + height <= GetViewportRect().Size.Y;
+
+		_list.Position = new Vector2(0, below ? Size.Y + Gap : -Gap - height);
+		// Grows out of the side nearest the button.
+		_list.PivotOffset = new Vector2(0, below ? 0 : height);
 	}
 }

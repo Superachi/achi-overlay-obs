@@ -7,7 +7,7 @@ using Godot;
 public partial class Transition : Node
 {
 	private readonly Control _target;
-	private readonly TransitionStyle _style;
+	private TransitionStyle _style;
 	// 0 is gone, 1 is fully there. Can be turned around midway.
 	private readonly SmoothValue _shown;
 	private Vector2 _rest;
@@ -20,6 +20,16 @@ public partial class Transition : Node
 		_target = target;
 		_style = style;
 		_shown = new SmoothValue(style.Speed);
+	}
+
+	// Can be changed later, such as to slide from another side.
+	public TransitionStyle Style
+	{
+		set
+		{
+			_style = value;
+			Apply(_shown.Current);
+		}
 	}
 
 	// Whether it is appearing or there, rather than going or gone.

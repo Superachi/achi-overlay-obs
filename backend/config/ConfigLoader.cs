@@ -15,6 +15,7 @@ public static class ConfigLoader
 		if (error == Error.FileNotFound)
 		{
 			file.SetValue("twitch", "channel", config.Twitch.Channel);
+			file.SetValue("topbar", "edge", config.TopBar.Edge);
 			error = file.Save(Path);
 		}
 
@@ -25,6 +26,7 @@ public static class ConfigLoader
 		}
 
 		config.Twitch.Channel = file.GetValue("twitch", "channel", config.Twitch.Channel).AsString();
+		config.TopBar.Edge = file.GetValue("topbar", "edge", config.TopBar.Edge).AsString();
 		return config;
 	}
 
