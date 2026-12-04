@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-// Closes the game and has restart-game.ps1 start it again, rebuilt or not.
+// Closes the game and starts it again. A local dev build uses restart-game.ps1,
+// which can rebuild first; an exported game restarts itself.
 // Windows only.
 public static class Rebuild
 {
@@ -10,10 +11,20 @@ public static class Rebuild
 
 	public static bool IsSupported => OperatingSystem.IsWindows();
 
-	// Without build, the last build is started again.
+	// An exported game has no project folder: no script, and nothing to rebuild.
+	public static bool IsExport => OS.HasFeature("template");
+
+	// Without build, the last build is started again. An export ignores build.
 	// Returns false if the script could not be started, and we stay open.
 	public static bool Start(Node host, bool build)
 	{
+		if (IsExport)
+		{
+			OS.SetRestartOnExit(true, OS.GetCmdlineArgs());
+			host.GetTree().Quit();
+			return true;
+		}
+
 		List<string> arguments =
 		[
 			"-NoProfile",

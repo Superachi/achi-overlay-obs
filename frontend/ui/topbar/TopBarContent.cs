@@ -111,7 +111,8 @@ public static class TopBarContent
 			return [about, back, minimize, close];
 
 		var restart = new ActionButton(new MenuEntry("Restart", () => AskRestart(host, editMode),
-			Tooltip: "Restart or rebuild the app", Icon: Icons.Load("rotate"), Style: Danger));
+			Tooltip: Rebuild.IsExport ? "Restart the app" : "Restart or rebuild the app",
+			Icon: Icons.Load("rotate"), Style: Danger));
 		return [about, restart, back, minimize, close];
 	}
 
@@ -122,11 +123,17 @@ public static class TopBarContent
 		var restart = new ActionButton(new MenuEntry("Restart", () => Go(false), Style: Danger));
 		var rebuild = new ActionButton(new MenuEntry("Rebuild", () => Go(true), Style: Danger));
 
-		modal = new Modal("Restart the overlay",
-			"The overlay will disappear from your stream. " +
-			"Rebuild is only needed after code or asset changes.\n\n" +
-			LastBuild.Describe(),
-			cancel, restart, rebuild);
+		string message = "The overlay will disappear from your stream.";
+		Control[] buttons = [cancel, restart];
+
+		if (!Rebuild.IsExport)
+		{
+			message += " Rebuild is only needed after code or asset changes.\n\n" +
+				LastBuild.Describe();
+			buttons = [cancel, restart, rebuild];
+		}
+
+		modal = new Modal("Restart the overlay", message, buttons);
 		host.AddChild(modal);
 
 		void Go(bool build)
