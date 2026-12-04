@@ -1,6 +1,6 @@
 # Spec: Top Bar, Buttons and Dropdowns
 
-Status: iteration 1 of 4 done.
+Status: iteration 2 of 4 done.
 
 A bar that shows when the mouse is at the top of the screen, like the menu bar in a drawing app or Notepad++. Edit mode comes later and is switched on from here.
 
