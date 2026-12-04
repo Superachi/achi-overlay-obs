@@ -36,7 +36,7 @@ public partial class Main : Node
 	}
 
 	// What is in the top bar. The entries only log until their features exist.
-	private static TopBar CreateTopBar()
+	private TopBar CreateTopBar()
 	{
 		var view = new Dropdown("View",
 			new MenuEntry("Say hello", () => Log.Info("hello from the menu")),
@@ -45,6 +45,9 @@ public partial class Main : Node
 			]));
 		var editMode = new ActionButton("Edit mode", () => Log.Info("edit mode clicked"));
 
-		return new TopBar(view, editMode);
+		var minimize = new ActionButton("_", () => GetWindow().Mode = Window.ModeEnum.Minimized);
+		var close = new ActionButton("X", () => GetTree().Quit());
+
+		return new TopBar(left: [view, editMode], right: [minimize, close]);
 	}
 }

@@ -69,3 +69,30 @@ Until iteration 4, a test button or dropdown is placed directly on the screen an
 
 - Edit mode itself (its button only logs for now)
 - Keyboard shortcuts, icons, custom styling
+
+## Addition: window buttons
+
+Status: done.
+
+```
+┌──────────────────────────────────────────┐
+│ [View ▾] [Edit mode]             [_] [X] │
+└──────────────────────────────────────────┘
+```
+
+| Button | Action (built into Godot)                      |
+|--------|------------------------------------------------|
+| `_`    | `GetWindow().Mode = Window.ModeEnum.Minimized` |
+| `X`    | `GetTree().Quit()`                             |
+
+| Topic     | Choice                                                    |
+|-----------|-----------------------------------------------------------|
+| Buttons   | `ActionButton`; icons come with [Styling.md](Styling.md) |
+| Placement | `TopBar` takes left and right items, with an expanding spacer between |
+| Confirm   | None: `X` closes at once                                  |
+
+| # | Build                    | Check                                                |
+|---|--------------------------|------------------------------------------------------|
+| 5 | `_` and `X` on the right | `X` closes; `_` minimises and restoring is fullscreen again |
+
+OBS may show a frozen or empty picture while the window is minimised.

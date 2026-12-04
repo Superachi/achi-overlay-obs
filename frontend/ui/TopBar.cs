@@ -15,9 +15,15 @@ public partial class TopBar : CanvasLayer
 	// Godot needs a constructor without parameters.
 	public TopBar() { }
 
-	public TopBar(params Control[] items)
+	public TopBar(Control[] left, Control[] right)
 	{
-		foreach (Control item in items)
+		foreach (Control item in left)
+			_row.AddChild(item);
+
+		// Takes up the free space, which pushes the rest to the right edge.
+		_row.AddChild(new Control { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
+
+		foreach (Control item in right)
 			_row.AddChild(item);
 	}
 
