@@ -1,0 +1,69 @@
+using Godot;
+
+// A widget whose box has a width and height of its own, apart from its scale.
+// Its children should follow the size, by anchors or in OnResized.
+public abstract partial class BoxWidget : OverlayWidget
+{
+	// The limits of what edit mode can set.
+	public const float MinSide = 50;
+	public const float MaxWidth = 1920;
+	public const float MaxHeight = 1080;
+
+	private float _width;
+	private float _height;
+
+	// The size a new widget of this kind has, which is also what reset gives.
+	public Vector2 DefaultSize { get; }
+
+	protected BoxWidget(float width, float height)
+	{
+		DefaultSize = new Vector2(width, height);
+		_width = width;
+		_height = height;
+		Size = DefaultSize;
+	}
+
+	public float Width
+	{
+		get => _width;
+		set { _width = value; ApplySize(); }
+	}
+
+	public float Height
+	{
+		get => _height;
+		set { _height = value; ApplySize(); }
+	}
+
+	// For what doesn't follow the size by itself. Can be called before _Ready.
+	protected virtual void OnResized() { }
+
+	public override NumberProperty[] Properties(WidgetActions actions)
+	{
+		return [.. base.Properties(actions), .. actions.SizeProperties(this)];
+	}
+
+	public override void Load(ConfigFile file)
+	{
+		base.Load(file);
+
+		string section = Name;
+		Width = file.GetValue(section, "width", Width).AsSingle();
+		Height = file.GetValue(section, "height", Height).AsSingle();
+	}
+
+	public override void Save(ConfigFile file)
+	{
+		base.Save(file);
+
+		string section = Name;
+		file.SetValue(section, "width", Width);
+		file.SetValue(section, "height", Height);
+	}
+
+	private void ApplySize()
+	{
+		Size = new Vector2(_width, _height);
+		OnResized();
+	}
+}

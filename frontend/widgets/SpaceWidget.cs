@@ -2,7 +2,7 @@ using Godot;
 
 // A see-through black box that marks where the OBS game capture goes,
 // so the rest can be arranged around it.
-public partial class SpaceWidget : OverlayWidget
+public partial class SpaceWidget : BoxWidget
 {
 	private const string StripeShader = "res://frontend/widgets/space_stripes.gdshader";
 
@@ -20,8 +20,7 @@ public partial class SpaceWidget : OverlayWidget
 
 	protected override string Type => "space";
 
-	public float Width { get; set; } = 1465;
-	public float Height { get; set; } = 830;
+	public SpaceWidget() : base(1465, 830) { }
 
 	// A plain box looks the same either way round.
 	public override bool CanFlipHorizontally => false;
@@ -29,8 +28,6 @@ public partial class SpaceWidget : OverlayWidget
 
 	public override void _Ready()
 	{
-		Size = new Vector2(Width, Height);
-
 		var box = new Panel { ThemeTypeVariation = "SpacePanel" };
 		AddChild(box);
 		box.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -68,23 +65,5 @@ public partial class SpaceWidget : OverlayWidget
 		// Scaled the opposite way, so the text stays the same size and sharp.
 		_label.Scale = Vector2.One / Scale;
 		_label.Size = _shownSize;
-	}
-
-	public override void Load(ConfigFile file)
-	{
-		base.Load(file);
-
-		string section = Name;
-		Width = file.GetValue(section, "width", Width).AsSingle();
-		Height = file.GetValue(section, "height", Height).AsSingle();
-	}
-
-	public override void Save(ConfigFile file)
-	{
-		base.Save(file);
-
-		string section = Name;
-		file.SetValue(section, "width", Width);
-		file.SetValue(section, "height", Height);
 	}
 }

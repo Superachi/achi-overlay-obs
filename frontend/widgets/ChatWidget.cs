@@ -1,7 +1,7 @@
 using Godot;
 
 // Shows chat messages in a box, newest at the bottom edge.
-public partial class ChatWidget : OverlayWidget
+public partial class ChatWidget : BoxWidget
 {
 	private const string VisualScenePath = "res://ChatMessageVisual.tscn";
 
@@ -11,17 +11,14 @@ public partial class ChatWidget : OverlayWidget
 
 	protected override string Type => "chat";
 
-	// Where text wraps.
-	public float Width { get; set; } = 395;
-	// Oldest messages are removed beyond this.
-	public float Height { get; set; } = 310;
+	// Width is where text wraps. Beyond Height the oldest messages are removed.
 	public int MaxMessages { get; set; } = 20;
 
 	// Text upside down would be unreadable.
 	public override bool CanFlipVertically => false;
 
 	// Where chat goes unless the layout file says otherwise.
-	public ChatWidget()
+	public ChatWidget() : base(395, 310)
 	{
 		Position = new Vector2(1511, 600);
 		ZIndex = 10;
@@ -30,8 +27,6 @@ public partial class ChatWidget : OverlayWidget
 	public override void _Ready()
 	{
 		_visualScene = GD.Load<PackedScene>(VisualScenePath);
-		Size = new Vector2(Width, Height);
-
 		AddChild(_list);
 		// Pinned to the bottom edge, so the list grows upward.
 		_list.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
@@ -44,6 +39,13 @@ public partial class ChatWidget : OverlayWidget
 		// The newest message always stays, even if it's too tall by itself.
 		while (_list.GetChildCount() > 1 && (_list.GetChildCount() > MaxMessages || IsTooTall()))
 			RemoveOldest();
+	}
+
+	// Messages already there wrap at the new width.
+	protected override void OnResized()
+	{
+		foreach (Node child in _list.GetChildren())
+			((ChatMessageVisual)child).MaxWidth = Width;
 	}
 
 	// Text is never mirrored: flipping aligns it to the right instead.
@@ -87,8 +89,6 @@ public partial class ChatWidget : OverlayWidget
 		base.Load(file);
 
 		string section = Name;
-		Width = file.GetValue(section, "width", Width).AsSingle();
-		Height = file.GetValue(section, "height", Height).AsSingle();
 		MaxMessages = file.GetValue(section, "max_messages", MaxMessages).AsInt32();
 	}
 
@@ -97,8 +97,6 @@ public partial class ChatWidget : OverlayWidget
 		base.Save(file);
 
 		string section = Name;
-		file.SetValue(section, "width", Width);
-		file.SetValue(section, "height", Height);
 		file.SetValue(section, "max_messages", MaxMessages);
 	}
 

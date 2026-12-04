@@ -9,8 +9,11 @@ A widget is a thing on the overlay that can be moved, scaled and layered, and is
 ```
 Control (Godot)
 └── OverlayWidget        position, scale, layer, save/load
-    ├── ChatWidget       + chat settings
-    └── ImageWidget      + image file
+    ├── ImageWidget      + image file
+    └── BoxWidget        + width, height
+        ├── ChatWidget   + chat settings
+        ├── LogWidget
+        └── SpaceWidget
 ```
 
 ## Base: `OverlayWidget`
@@ -41,7 +44,7 @@ public override void Load(ConfigFile file)
 |--------------------------------------------------|------------------------------------|
 | Always call `base` in `Load`, `Save`, `_Ready`   | Otherwise shared behaviour is lost |
 | Settings only one kind needs go in that subclass | Keeps the base small               |
-| Prefer one level of subclasses                   | Easier to follow                   |
+| Add a middle class only to share real code       | Fewer levels are easier to follow  |
 
 ## Scale and size are different
 

@@ -1,7 +1,7 @@
 using Godot;
 
 // Shows the game's log lines in a box, newest at the bottom.
-public partial class LogWidget : OverlayWidget
+public partial class LogWidget : BoxWidget
 {
 	private const int MaxLines = 100;
 
@@ -14,12 +14,9 @@ public partial class LogWidget : OverlayWidget
 
 	protected override string Type => "log";
 
-	public float Width { get; set; } = 700;
-	public float Height { get; set; } = 250;
-
 	public override bool CanFlipVertically => false;
 
-	public LogWidget()
+	public LogWidget() : base(700, 250)
 	{
 		Position = new Vector2(30, 60);
 		ZIndex = 20;
@@ -27,8 +24,6 @@ public partial class LogWidget : OverlayWidget
 
 	public override void _Ready()
 	{
-		Size = new Vector2(Width, Height);
-
 		// Looks defined in theme.tres.
 		var background = new PanelContainer { ThemeTypeVariation = "LogPanel" };
 		AddChild(background);
@@ -66,23 +61,5 @@ public partial class LogWidget : OverlayWidget
 
 		while (_text.GetParagraphCount() > MaxLines)
 			_text.RemoveParagraph(0);
-	}
-
-	public override void Load(ConfigFile file)
-	{
-		base.Load(file);
-
-		string section = Name;
-		Width = file.GetValue(section, "width", Width).AsSingle();
-		Height = file.GetValue(section, "height", Height).AsSingle();
-	}
-
-	public override void Save(ConfigFile file)
-	{
-		base.Save(file);
-
-		string section = Name;
-		file.SetValue(section, "width", Width);
-		file.SetValue(section, "height", Height);
 	}
 }

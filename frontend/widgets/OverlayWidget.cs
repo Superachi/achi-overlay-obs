@@ -45,11 +45,11 @@ public abstract partial class OverlayWidget : Control
 	// The area the widget covers on the screen, which can be clicked in edit mode.
 	public Rect2 Bounds => new(Position, Size * Scale);
 
-	// The allowed position nearest to the wanted one. Give the scale if the widget
-	// is about to get a new one.
-	public Vector2 KeepOnScreen(Vector2 position, float? scale = null)
+	// The allowed position nearest to the wanted one. Give the scale or the
+	// unscaled size if the widget is about to get a new one.
+	public Vector2 KeepOnScreen(Vector2 position, float? scale = null, Vector2? newSize = null)
 	{
-		Vector2 size = Size * (scale ?? Scale.X);
+		Vector2 size = (newSize ?? Size) * (scale ?? Scale.X);
 		Vector2 lowest = Vector2.One * MinVisible - size;
 		Vector2 highest = GetViewportRect().Size - Vector2.One * MinVisible;
 

@@ -110,6 +110,23 @@ public partial class EditHistory : Node
 		_actions.CommitAction();
 	}
 
+	// A new width and height, moving too if that would leave the widget off the screen.
+	public void Resize(BoxWidget widget, Vector2 size)
+	{
+		var old = new Vector2(widget.Width, widget.Height);
+		if (size == old)
+			return;
+
+		Vector2 position = widget.KeepOnScreen(widget.Position, newSize: size).Round();
+
+		_actions.CreateAction($"Resize {widget.Name}");
+		Add(widget,
+			new Change(BoxWidget.PropertyName.Width, old.X, size.X),
+			new Change(BoxWidget.PropertyName.Height, old.Y, size.Y),
+			new Change(Control.PropertyName.Position, widget.Position, position));
+		_actions.CommitAction();
+	}
+
 	public void Undo()
 	{
 		if (!_actions.HasUndo())

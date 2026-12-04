@@ -1,6 +1,6 @@
 # Spec: Edit Mode, Part 2
 
-Status: iterations 1 to 7 done.
+Status: iterations 1 to 8 done.
 
 Adding widgets and typing exact values. Builds on [EditMode.md](EditMode.md).
 
@@ -141,7 +141,7 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 | 5b | Stripes and label on the game space           | Size and ratio follow while scaling            |
 | 6  | `NumberField`, in a `Properties` panel for scale | Typing scales; limits hold                  |
 | 7  | Optional slider, on for scale                 | Live; one undo per drag                        |
-| ➡️ 8 | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |
+| 8  | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |
 | 9  | `TextField`                                   | See open questions                             |
 | 10 | Fade and grow or shrink                       | Every add and remove animates, undo included   |
 

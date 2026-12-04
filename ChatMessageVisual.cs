@@ -6,6 +6,7 @@ public partial class ChatMessageVisual : MarginContainer
 	private string _message = "";
 	private RichTextLabel _label;
 	private bool _alignRight;
+	private float _maxWidth = 400f;
 
 	public bool AlignRight
 	{
@@ -32,7 +33,16 @@ public partial class ChatMessageVisual : MarginContainer
 
 	// Width at which the text wraps. The height grows to fit the text.
 	[Export]
-	public float MaxWidth { get; set; } = 400f;
+	public float MaxWidth
+	{
+		get => _maxWidth;
+		set
+		{
+			_maxWidth = value;
+			if (_label != null)
+				_label.CustomMinimumSize = new Vector2(value, 0);
+		}
+	}
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()

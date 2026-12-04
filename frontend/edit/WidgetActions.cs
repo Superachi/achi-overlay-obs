@@ -85,6 +85,21 @@ public class WidgetActions
 		];
 	}
 
+	// Width and height, for widgets with a box of their own.
+	public NumberProperty[] SizeProperties(BoxWidget widget)
+	{
+		return [
+			new NumberProperty("Width", BoxWidget.MinSide, BoxWidget.MaxWidth, 1,
+				() => widget.Width,
+				(value, _) => _history.Resize(widget, new Vector2((float)value, widget.Height)),
+				Reset: widget.DefaultSize.X),
+			new NumberProperty("Height", BoxWidget.MinSide, BoxWidget.MaxHeight, 1,
+				() => widget.Height,
+				(value, _) => _history.Resize(widget, new Vector2(widget.Width, (float)value)),
+				Reset: widget.DefaultSize.Y),
+		];
+	}
+
 	public MenuEntry Transform(OverlayWidget widget)
 	{
 		List<MenuEntry> options = [
