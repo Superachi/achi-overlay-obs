@@ -39,6 +39,7 @@ public static class TopBarContent
 				new MenuEntry("Chat", () => editMode.AddWidget("chat")),
 				new MenuEntry("Log", () => editMode.AddWidget("log")),
 				new MenuEntry("Image", () => ExplainImages(host)),
+				new MenuEntry("Game space", () => editMode.AddWidget("space")),
 			]));
 		add.Visible = false;
 		return add;

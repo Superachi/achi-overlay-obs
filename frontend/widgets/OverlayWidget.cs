@@ -35,7 +35,8 @@ public abstract partial class OverlayWidget : Control
 		set { _deleted = value; Visible = !value; }
 	}
 
-	// Kinds that can't be flipped upside down leave the option out of their menu.
+	// Kinds that can't be flipped a certain way leave the option out of their menu.
+	public virtual bool CanFlipHorizontally => true;
 	public virtual bool CanFlipVertically => true;
 
 	// The area the widget covers on the screen, which can be clicked in edit mode.

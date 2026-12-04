@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=18 format=3]
+[gd_resource type="Theme" load_steps=19 format=3]
 
 ; Dark look with one accent, #9146FF, and red for DangerButton. MenuButton takes the Button styles.
 
@@ -138,6 +138,9 @@ border_color = Color(0.569, 0.275, 1, 1)
 [sub_resource type="StyleBoxFlat" id="handle"]
 bg_color = Color(0.569, 0.275, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="space"]
+bg_color = Color(0, 0, 0, 0.3)
+
 [sub_resource type="StyleBoxLine" id="separator"]
 color = Color(1, 1, 1, 0.1)
 thickness = 1
@@ -172,5 +175,10 @@ SelectionBox/base_type = &"Panel"
 SelectionBox/styles/panel = SubResource("selection")
 SelectionHandle/base_type = &"Panel"
 SelectionHandle/styles/panel = SubResource("handle")
+SpacePanel/base_type = &"Panel"
+SpacePanel/styles/panel = SubResource("space")
+SpacePanel/colors/stripe = Color(1, 1, 1, 0.08)
+SpaceLabel/base_type = &"Label"
+SpaceLabel/font_sizes/font_size = 32
 HoverTooltip/base_type = &"PanelContainer"
 HoverTooltip/styles/panel = SubResource("tooltip")

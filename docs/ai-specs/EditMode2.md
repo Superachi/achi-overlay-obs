@@ -1,6 +1,6 @@
 # Spec: Edit Mode, Part 2
 
-Status: iterations 1 to 4 done.
+Status: iterations 1 to 5b done.
 
 Adding widgets and typing exact values. Builds on [EditMode.md](EditMode.md).
 
@@ -85,11 +85,29 @@ A see-through black box marking where the OBS game capture goes.
 | Topic    | Choice                                              |
 |----------|-----------------------------------------------------|
 | Type     | `space`, class `SpaceWidget`                        |
-| Colour   | Black at 50 %, in `theme.tres`                      |
+| Colour   | Black at 30 %, in `theme.tres`                      |
 | Default  | 1465 x 830, from [Overlay.md](Overlay.md)           |
 | Behaves  | Like any widget: move, scale, order, delete, copy   |
 | Flips    | None                                                |
 | On stream | Visible wherever OBS sources don't cover it        |
+
+#### Stripes and label
+
+```
+╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+╱╱╱╱   Reserved space   ╱╱╱╱
+╱╱╱╱     1465 x 830     ╱╱╱╱
+╱╱╱╱  1.77:1 (≈ 16:9)   ╱╱╱╱
+╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱╱
+```
+
+| Topic   | Choice                                                                 |
+|---------|------------------------------------------------------------------------|
+| Stripes | Diagonal, faint, over the black; same thickness at any scale           |
+| Size    | Pixels on screen (size times scale), which is what OBS needs           |
+| Ratio   | `16:9` when exact; otherwise `1.77:1`, plus `≈ 16:9` if within 2 %     |
+| Common  | 16:9, 16:10, 4:3, 21:9                                                 |
+| Text    | Centred, not stretched by the widget's scale; updates while resizing   |
 
 ## Appearing and disappearing
 
@@ -115,6 +133,7 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 | 3  | `Add widget` with chat and log                | Appear centred; undo and restart work          |
 | 4  | `Image` entry with its modal                  | Explains; closes on `OK`                       |
 | 5  | `SpaceWidget` and `Game space` entry          | Lines up with the game capture in OBS          |
+| 5b | Stripes and label on the game space           | Size and ratio follow while scaling            |
 | 6  | `NumberField`, in a `Properties` panel for scale | Typing scales; limits hold                  |
 | 7  | Optional slider, on for scale                 | Live; one undo per drag                        |
 | 8  | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |

@@ -72,8 +72,9 @@ public class WidgetActions
 		List<MenuEntry> options = [
 			new MenuEntry("Reset scale", () => ResetScale(widget)),
 			new MenuEntry("Center on screen", () => Center(widget)),
-			new MenuEntry("Flip horizontally", () => FlipHorizontally(widget)),
 		];
+		if (widget.CanFlipHorizontally)
+			options.Add(new MenuEntry("Flip horizontally", () => FlipHorizontally(widget)));
 		if (widget.CanFlipVertically)
 			options.Add(new MenuEntry("Flip vertically", () => FlipVertically(widget)));
 

@@ -14,6 +14,7 @@ public static class LayoutLoader
 			"chat" => new ChatWidget(),
 			"image" => new ImageWidget(),
 			"log" => new LogWidget(),
+			"space" => new SpaceWidget(),
 			_ => null
 		};
 	}
