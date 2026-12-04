@@ -7,15 +7,9 @@ public partial class PropertiesPanel : PanelContainer
 {
 	private const float Gap = 12;
 	private const int Padding = 8;
-	// The same as PopupList.
-	private const float StartScale = 0.8f;
-	private const float AnimationSpeed = 20;
-
-	// 0 is closed, 1 is fully open.
-	private readonly SmoothValue _open = new(AnimationSpeed);
-
 	private readonly OverlayWidget _widget;
 	private readonly Func<bool> _stillWanted;
+	private readonly Transition _transition;
 
 	// Godot needs a constructor without parameters.
 	public PropertiesPanel() { }
@@ -25,9 +19,8 @@ public partial class PropertiesPanel : PanelContainer
 	{
 		_widget = widget;
 		_stillWanted = stillWanted;
-		_open.Target = 1;
-		// Unseen until the first frame of the animation.
-		Modulate = Colors.Transparent;
+		_transition = Transition.Attach(this, TransitionStyle.Pop);
+		_transition.Hidden += QueueFree;
 		// Looks defined in theme.tres.
 		ThemeTypeVariation = "ModalPanel";
 
@@ -61,27 +54,19 @@ public partial class PropertiesPanel : PanelContainer
 		Position = wanted.Clamp(Vector2.Zero, screen - size).Round();
 		// Grow out of the corner nearest the widget.
 		PivotOffset = new Vector2(fitsRight ? 0 : size.X, 0);
+		_transition.Show();
 	}
 
 	public override void _Process(double delta)
 	{
 		if (!_stillWanted())
 			Close();
-
-		float open = _open.Update(delta);
-		Modulate = new Color(1, 1, 1, open);
-		Scale = Vector2.One * Mathf.Lerp(StartScale, 1, open);
-
-		if (open == 0 && _open.Target == 0)
-			QueueFree();
 	}
 
 	// Fades out first, and removes itself when it is gone.
 	public void Close()
 	{
-		_open.Target = 0;
-		// Clicks go to what is behind it while it fades.
-		MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
+		_transition.Hide();
 	}
 
 	private static Control CreateRow(WidgetProperty property)
