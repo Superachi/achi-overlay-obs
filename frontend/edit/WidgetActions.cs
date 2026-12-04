@@ -14,19 +14,22 @@ public class WidgetActions
 	private readonly Func<IEnumerable<OverlayWidget>> _widgets;
 	// Puts a new widget on the overlay and selects it.
 	private readonly Action<OverlayWidget> _add;
+	private readonly Action<OverlayWidget> _showProperties;
 
 	public WidgetActions(EditHistory history, Func<IEnumerable<OverlayWidget>> widgets,
-		Action<OverlayWidget> add)
+		Action<OverlayWidget> add, Action<OverlayWidget> showProperties)
 	{
 		_history = history;
 		_widgets = widgets;
 		_add = add;
+		_showProperties = showProperties;
 	}
 
 	// The menu every widget gets, unless its class changes it.
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
-		return [DeleteEntry(widget), DuplicateEntry(widget), Transform(widget), Ordering(widget)];
+		return [DeleteEntry(widget), DuplicateEntry(widget), Transform(widget), Ordering(widget),
+			PropertiesEntry(widget)];
 	}
 
 	public MenuEntry DeleteEntry(OverlayWidget widget)
@@ -67,6 +70,20 @@ public class WidgetActions
 		_history.AddNew(widget);
 	}
 
+	public MenuEntry PropertiesEntry(OverlayWidget widget)
+	{
+		return new MenuEntry("Properties", () => _showProperties(widget));
+	}
+
+	// The numbers every widget has in its Properties panel.
+	public NumberProperty[] DefaultProperties(OverlayWidget widget)
+	{
+		return [
+			new NumberProperty("Scale", OverlayWidget.MinScale, OverlayWidget.MaxScale, 0.01,
+				() => widget.Scale.X, value => _history.SetScale(widget, (float)value), Reset: 1),
+		];
+	}
+
 	public MenuEntry Transform(OverlayWidget widget)
 	{
 		List<MenuEntry> options = [
@@ -93,7 +110,7 @@ public class WidgetActions
 
 	public void ResetScale(OverlayWidget widget)
 	{
-		_history.ResetScale(widget);
+		_history.SetScale(widget, 1);
 	}
 
 	public void Center(OverlayWidget widget)

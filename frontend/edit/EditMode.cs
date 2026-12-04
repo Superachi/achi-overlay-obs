@@ -19,10 +19,11 @@ public partial class EditMode : CanvasLayer
 	private readonly WidgetActions _actions;
 	// The drag in progress, or null.
 	private WidgetDrag _drag;
+	private PropertiesPanel _properties;
 
 	public EditMode()
 	{
-		_actions = new WidgetActions(_history, Widgets, Add);
+		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties);
 	}
 
 	public bool IsOn => _catcher.Visible;
@@ -93,6 +94,18 @@ public partial class EditMode : CanvasLayer
 	{
 		GetParent().AddChild(widget);
 		_box.Target = widget;
+	}
+
+	// One panel at a time, which stays while its widget stays selected.
+	private void ShowProperties(OverlayWidget widget)
+	{
+		if (IsInstanceValid(_properties))
+			_properties.QueueFree();
+
+		_box.Target = widget;
+		_properties = new PropertiesPanel(widget, widget.Properties(_actions),
+			() => _box.Target == widget);
+		_catcher.AddChild(_properties);
 	}
 
 	private bool CanUseHistory()

@@ -1,6 +1,6 @@
 # Spec: Edit Mode, Part 2
 
-Status: iterations 1 to 5b done.
+Status: iterations 1 to 6 done.
 
 Adding widgets and typing exact values. Builds on [EditMode.md](EditMode.md).
 
@@ -74,8 +74,10 @@ Right-click > `Properties` opens a small panel next to the widget, so changes ar
 
 - Each widget kind supplies its rows, as it does its menu.
 - Every change goes through the edit history and is saved.
-- The panel closes on `X`, on selecting another widget, and when edit mode goes off.
+- The panel closes on `X`, when its widget is no longer selected, and when edit mode goes off.
+- The scale limits also apply to the drag handle.
 - Undo and redo update the shown values.
+- A number with a default has a reset button beside it; scale resets to 1.
 - Width and height change the box, not the text size: chat text rewraps.
 
 ### Game space
@@ -134,8 +136,8 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 | 4  | `Image` entry with its modal                  | Explains; closes on `OK`                       |
 | 5  | `SpaceWidget` and `Game space` entry          | Lines up with the game capture in OBS          |
 | 5b | Stripes and label on the game space           | Size and ratio follow while scaling            |
-| ➡️ 6 | `NumberField`, in a `Properties` panel for scale | Typing scales; limits hold                  |
-| 7  | Optional slider, on for scale                 | Live; one undo per drag                        |
+| 6  | `NumberField`, in a `Properties` panel for scale | Typing scales; limits hold                  |
+| ➡️ 7 | Optional slider, on for scale                 | Live; one undo per drag                        |
 | 8  | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |
 | 9  | `TextField`                                   | See open questions                             |
 | 10 | Fade and grow or shrink                       | Every add and remove animates, undo included   |
@@ -144,8 +146,6 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 
 | Question                                     | Suggestion                                        | Iteration |
 |----------------------------------------------|---------------------------------------------------|-----------|
-| Is a panel the right place for the fields?   | Yes; a modal would darken what you are adjusting  | 6         |
-| Do the 0.2 to 10 limits apply to the handle too? | Yes, replacing the 20 px smallest side        | 6         |
 | What first uses `TextField`?                 | Twitch channel, in chat's `Properties`            | 9         |
 | `Add widget` hidden or greyed out when off?  | Hidden                                            | 3         |
 | More than one chat or log?                   | Allowed, as `Duplicate` already does              | 3         |

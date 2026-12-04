@@ -7,6 +7,9 @@ public abstract partial class OverlayWidget : Control
 {
 	// How much of a widget has to stay on the screen, whatever repositions it.
 	public const float MinVisible = 20;
+	// The limits of what edit mode can set.
+	public const float MinScale = 0.2f;
+	public const float MaxScale = 10;
 
 	private bool _flipH;
 	private bool _flipV;
@@ -66,6 +69,9 @@ public abstract partial class OverlayWidget : Control
 	// The right-click menu in edit mode. Subclasses can add to base.Menu(actions),
 	// or return a list of their own.
 	public virtual MenuEntry[] Menu(WidgetActions actions) => actions.Defaults(this);
+
+	// The rows of the Properties panel. Subclasses add to them as they do to Menu.
+	public virtual NumberProperty[] Properties(WidgetActions actions) => actions.DefaultProperties(this);
 
 	// Values missing from the file keep what the widget already has.
 	public virtual void Load(ConfigFile file)

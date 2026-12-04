@@ -188,7 +188,7 @@ through the history and a replaced list can still reuse single entries.
 | Click empty space                | Nothing selected                             |
 | Switch edit mode off             | Box and menu disappear                       |
 | Scale                            | Same on both axes; top-left corner stays put |
-| Smallest scale                   | Shortest side stays at least 20 px           |
+| Scale limits                     | 0.2 to 10, see [EditMode2.md](EditMode2.md)  |
 | Handle under another widget      | The handle still wins                        |
 | Move near a screen edge          | At least 20 px stays on the screen           |
 | Mouse released after a change    | Widget saved to `layout.cfg`                 |

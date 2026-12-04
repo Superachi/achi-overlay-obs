@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=19 format=3]
+[gd_resource type="Theme" load_steps=21 format=3]
 
 ; Dark look with one accent, #9146FF, and red for DangerButton. MenuButton takes the Button styles.
 
@@ -141,6 +141,29 @@ bg_color = Color(0.569, 0.275, 1, 1)
 [sub_resource type="StyleBoxFlat" id="space"]
 bg_color = Color(0, 0, 0, 0.3)
 
+[sub_resource type="StyleBoxFlat" id="input"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.06, 0.06, 0.07, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="input_focus"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.569, 0.275, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxLine" id="separator"]
 color = Color(1, 1, 1, 0.1)
 thickness = 1
@@ -158,6 +181,8 @@ DangerButton/styles/pressed = SubResource("danger_pressed")
 HSeparator/styles/separator = SubResource("separator")
 LogPanel/base_type = &"PanelContainer"
 LogPanel/styles/panel = SubResource("log")
+LineEdit/styles/focus = SubResource("input_focus")
+LineEdit/styles/normal = SubResource("input")
 ModalPanel/base_type = &"PanelContainer"
 ModalPanel/styles/panel = SubResource("modal")
 PanelContainer/styles/panel = SubResource("bar")

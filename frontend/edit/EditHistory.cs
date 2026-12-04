@@ -45,15 +45,15 @@ public partial class EditHistory : Node
 			new Change(CanvasItem.PropertyName.ZIndex, from, to));
 	}
 
-	// Scale 1, moving too if that would leave the widget off the screen.
-	public void ResetScale(OverlayWidget widget)
+	// A given scale, moving too if that would leave the widget off the screen.
+	public void SetScale(OverlayWidget widget, float scale)
 	{
-		Vector2 position = widget.KeepOnScreen(widget.Position, 1).Round();
-		if (widget.Scale == Vector2.One && position == widget.Position)
+		Vector2 position = widget.KeepOnScreen(widget.Position, scale).Round();
+		if (widget.Scale == Vector2.One * scale && position == widget.Position)
 			return;
 
-		Record($"Reset scale {widget.Name}", widget,
-			new Change(Control.PropertyName.Scale, widget.Scale, Vector2.One),
+		Record($"Scale {widget.Name}", widget,
+			new Change(Control.PropertyName.Scale, widget.Scale, Vector2.One * scale),
 			new Change(Control.PropertyName.Position, widget.Position, position));
 	}
 

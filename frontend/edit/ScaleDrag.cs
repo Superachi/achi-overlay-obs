@@ -5,10 +5,10 @@ using Godot;
 public class ScaleDrag : WidgetDrag
 {
 	private readonly float _start;
-	private const float MinVisible = OverlayWidget.MinVisible;
 	// From the mouse to the bottom-right corner of the widget.
 	private readonly Vector2 _grabOffset;
 	private readonly float _smallest;
+	private readonly float _largest;
 
 	public ScaleDrag(OverlayWidget widget, Vector2 mouse) : base(widget)
 	{
@@ -16,14 +16,12 @@ public class ScaleDrag : WidgetDrag
 		_grabOffset = widget.Bounds.End - mouse;
 
 		Vector2 size = widget.Size;
-		// The shortest side stays big enough, and a widget hanging off the left
-		// or top of the screen can't shrink out of sight.
-		float smallest = Math.Max(
-			MinVisible / Math.Min(size.X, size.Y),
-			Math.Max((MinVisible - widget.Position.X) / size.X,
-				(MinVisible - widget.Position.Y) / size.Y));
-		// One that is already smaller doesn't jump up on the first move.
-		_smallest = Math.Min(smallest, _start);
+		// A widget hanging off the left or top of the screen can't shrink out of sight.
+		float onScreen = Math.Max((OverlayWidget.MinVisible - widget.Position.X) / size.X,
+			(OverlayWidget.MinVisible - widget.Position.Y) / size.Y);
+		// One already outside the limits doesn't jump on the first move.
+		_smallest = Math.Min(Math.Max(OverlayWidget.MinScale, onScreen), _start);
+		_largest = Math.Max(OverlayWidget.MaxScale, _start);
 	}
 
 	public override void Update(Vector2 mouse)
@@ -32,7 +30,7 @@ public class ScaleDrag : WidgetDrag
 		// The scale whose corner, along the diagonal, is nearest to the mouse.
 		float scale = corner.Dot(Widget.Size) / Widget.Size.LengthSquared();
 
-		Widget.Scale = Vector2.One * Math.Max(scale, _smallest);
+		Widget.Scale = Vector2.One * Math.Clamp(scale, _smallest, _largest);
 	}
 
 	public override void Finish(EditHistory history)
