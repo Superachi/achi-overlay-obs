@@ -48,7 +48,8 @@ public partial class ChatWidget : BoxWidget
 		return [.. base.Properties(actions), actions.ChannelProperty()];
 	}
 
-	public override ConfigTab[] ConfigTabs(WidgetActions actions) => ChatDummyTabs.Create();
+	public override ConfigTab[] ConfigTabs(WidgetActions actions) =>
+		ChatDummyTabs.Create(() => AddMessage(ChatTestMessage.Create()));
 
 	// Text is never mirrored: flipping aligns it to the right instead.
 	protected override void ApplyFlip()

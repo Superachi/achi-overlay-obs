@@ -48,7 +48,8 @@ public static class ConfigPage
 			Control setting = PropertyRow.Create(property, resetSpace);
 			rows.AddChild(new PopInSlot(setting));
 
-			if (setting.GetChild(1) is TextArea area)
+			// The controls come last.
+			if (setting.GetChild(-1) is TextArea area)
 				onTextArea(area);
 		}
 	}

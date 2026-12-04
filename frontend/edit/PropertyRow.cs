@@ -2,6 +2,7 @@ using System;
 using Godot;
 
 // One setting: its name on a line of its own, above the controls that change it.
+// A button has no such line.
 public static class PropertyRow
 {
 	// resetSpace says whether a number without a reset button leaves its place empty.
@@ -9,6 +10,13 @@ public static class PropertyRow
 	public static Control Create(WidgetProperty property, bool resetSpace)
 	{
 		var setting = new VBoxContainer();
+		// A button carries its own name, and is only as wide as that.
+		if (property is ButtonProperty button)
+		{
+			setting.AddChild(CreateButton(button));
+			return setting;
+		}
+
 		// A long name wraps, so it never widens the list.
 		setting.AddChild(new Label
 		{
@@ -17,6 +25,17 @@ public static class PropertyRow
 		});
 		setting.AddChild(CreateControls(property, resetSpace));
 		return setting;
+	}
+
+	private static Button CreateButton(ButtonProperty property)
+	{
+		var button = new Button
+		{
+			Text = property.Label,
+			SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin,
+		};
+		button.Pressed += property.Press;
+		return button;
 	}
 
 	private static Control CreateControls(WidgetProperty property, bool resetSpace)

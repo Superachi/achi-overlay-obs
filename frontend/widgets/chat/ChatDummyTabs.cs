@@ -1,13 +1,15 @@
+using System;
 using System.Linq;
 
 // Placeholder tabs for the chat's config menu, until it has real options. The values
-// do nothing, are not saved and have no undo.
+// do nothing, are not saved and have no undo. The test message button is real.
 public static class ChatDummyTabs
 {
-	public static ConfigTab[] Create()
+	public static ConfigTab[] Create(Action sendTestMessage)
 	{
 		return [
 			new ConfigTab("Chat", [
+				new ConfigGroup(null, [new ButtonProperty("Send test message", sendTestMessage)]),
 				new ConfigGroup("Dummy source", [
 					Text("Dummy text", "hello") with { Multiline = true },
 					// Below the text box, to see it move along.
