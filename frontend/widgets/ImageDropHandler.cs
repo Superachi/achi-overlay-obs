@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 
 // Turns PNG and JPG files dropped onto the window into image widgets.
 // New widgets are added next to this node, under the same parent.
@@ -38,9 +39,27 @@ public partial class ImageDropHandler : Node
 		}
 	}
 
+	// Temporary (GIF iteration 1): shows that decoding works inside Godot.
+	private static void LogGif(string source)
+	{
+		GifAnimation gif = GifDecoder.Decode(source, out string error);
+
+		if (gif == null)
+			Log.Warning($"Could not decode \"{source}\": {error}.");
+		else
+			Log.Info($"GIF {gif.Width}x{gif.Height}, {gif.Frames.Length} frames, " +
+				$"durations in ms: {string.Join(", ", gif.Frames.Select(frame => frame.DurationMs))}");
+	}
+
 	private bool AddImage(string source, Vector2 position)
 	{
 		string extension = source.GetExtension().ToLowerInvariant();
+		if (extension == "gif")
+		{
+			LogGif(source);
+			return false;
+		}
+
 		Image image = extension is "png" or "jpg" or "jpeg" ? Image.LoadFromFile(source) : null;
 
 		if (image == null || image.IsEmpty())
