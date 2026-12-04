@@ -1,6 +1,6 @@
 # Spec: Edit Mode
 
-Status: iterations 1 to 5b done.
+Status: iterations 1 to 6 done.
 
 Arrange the widgets with the mouse. Builds on [Widget.md](Widget.md) and [TopBar.md](TopBar.md).
 

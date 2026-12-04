@@ -19,10 +19,7 @@ public partial class EditHistory : Node
 		if (from == to)
 			return;
 
-		_actions.CreateAction($"Move {widget.Name}");
-		_actions.AddDoProperty(widget, Control.PropertyName.Position, to);
-		_actions.AddUndoProperty(widget, Control.PropertyName.Position, from);
-		_actions.CommitAction();
+		Record($"Move {widget.Name}", widget, Control.PropertyName.Position, from, to);
 	}
 
 	public void Scale(OverlayWidget widget, float from, float to)
@@ -30,10 +27,8 @@ public partial class EditHistory : Node
 		if (from == to)
 			return;
 
-		_actions.CreateAction($"Scale {widget.Name}");
-		_actions.AddDoProperty(widget, Control.PropertyName.Scale, Vector2.One * to);
-		_actions.AddUndoProperty(widget, Control.PropertyName.Scale, Vector2.One * from);
-		_actions.CommitAction();
+		Record($"Scale {widget.Name}", widget, Control.PropertyName.Scale,
+			Vector2.One * from, Vector2.One * to);
 	}
 
 	public void Undo()
@@ -54,5 +49,20 @@ public partial class EditHistory : Node
 
 		_actions.Redo();
 		Log.Info($"redo: {_actions.GetCurrentActionName()}");
+	}
+
+	// Applies the change. The widget is saved then, and after each undo and redo.
+	private void Record(string name, OverlayWidget widget, StringName property,
+		Variant from, Variant to)
+	{
+		Callable save = Callable.From(() => LayoutLoader.SaveWidget(widget));
+
+		_actions.CreateAction(name);
+		// They run in the order added: set the value first, then save it.
+		_actions.AddDoProperty(widget, property, to);
+		_actions.AddDoMethod(save);
+		_actions.AddUndoProperty(widget, property, from);
+		_actions.AddUndoMethod(save);
+		_actions.CommitAction();
 	}
 }
