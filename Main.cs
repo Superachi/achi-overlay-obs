@@ -11,6 +11,9 @@ public partial class Main : Node
 		var chatSource = new AnonymousIrcChatSource();
 		AddChild(chatSource);
 
+		// Before loading, in case the last session ended without doing it.
+		LayoutCleanup.Run();
+
 		foreach (OverlayWidget widget in LayoutLoader.Load())
 		{
 			if (widget is ChatWidget chat)
@@ -33,6 +36,12 @@ public partial class Main : Node
 
 		chatSource.MessageReceived += message => Log.Info($"{message.Username}: {message.Text}");
 		chatSource.JoinChannel(config.Twitch.Channel);
+	}
+
+	// The end of the session: the window was closed or the game restarts.
+	public override void _ExitTree()
+	{
+		LayoutCleanup.Run();
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 // Creates the widgets listed in user://layout.cfg, one per section.
 public static class LayoutLoader
 {
-	private const string Path = "user://layout.cfg";
+	public const string Path = "user://layout.cfg";
 
 	// New kinds of widget are added here.
 	private static OverlayWidget Create(string type)
