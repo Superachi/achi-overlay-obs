@@ -1,7 +1,7 @@
 using Godot;
 
 // The title of the selected widget, in a tag above the top left of its outline.
-// A child of the SelectionBox, so it moves along and is hidden with it.
+// A child of the SelectionBox, so it moves along and goes with it.
 public partial class SelectionTag : Label
 {
 	public override void _Ready()

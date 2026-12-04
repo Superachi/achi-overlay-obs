@@ -6,10 +6,11 @@ using Godot;
 public partial class SelectionOutline : Control
 {
 	private const float Width = 2;
-	private const float Speed = 20;
+	private const float TraceSpeed = 20;
+	private const float RetractSpeed = 35;
 
 	// How much of its half each line has covered, from 0 to 1.
-	private readonly SmoothValue _traced = new(Speed);
+	private readonly SmoothValue _traced = new(TraceSpeed);
 
 	public override void _Ready()
 	{
@@ -21,12 +22,19 @@ public partial class SelectionOutline : Control
 	// Close enough for what follows to start, without waiting out the slow end.
 	public bool IsNearlyTraced => _traced.Current >= 0.95f;
 
-	// Starts over from nothing.
+	// Whether nothing is left after retracting.
+	public bool IsGone => _traced.Current == 0 && _traced.Target == 0;
+
 	public void Trace()
 	{
-		_traced.Jump(0);
 		_traced.Target = 1;
-		QueueRedraw();
+	}
+
+	// The lines go back to where they started, from wherever they got to.
+	public void Retract()
+	{
+		_traced.Speed = RetractSpeed;
+		_traced.Target = 0;
 	}
 
 	public override void _Process(double delta)

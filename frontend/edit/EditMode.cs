@@ -12,7 +12,7 @@ public partial class EditMode : CanvasLayer
 
 	// Covers the screen and gets the clicks the top bar and modals leave.
 	private readonly Control _catcher = new() { Visible = false };
-	private readonly SelectionBox _box = new();
+	private readonly Selection _box = new();
 	private readonly EditHistory _history = new();
 	private readonly KeyRepeat _repeat = new();
 	private readonly WidgetMenu _menu = new();
@@ -78,7 +78,7 @@ public partial class EditMode : CanvasLayer
 		_catcher.Visible = on;
 		EndDrag();
 		_menu.Close();
-		_box.Target = null;
+		_box.Clear();
 		Log.Info(on ? "edit mode on" : "edit mode off");
 	}
 

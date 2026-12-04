@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-// The outline around the selected widget, with its title, a handle to scale it and, for
+// The outline around a selected widget, with its title, a handle to scale it and, for
 // widgets that can resize, one on each edge.
 public partial class SelectionBox : Control
 {
@@ -14,31 +14,29 @@ public partial class SelectionBox : Control
 	private readonly Panel[] _edges = [NewHandle(), NewHandle(), NewHandle(), NewHandle()];
 	private readonly SelectionTag _tag = new();
 	private readonly SelectionOutline _outline = new();
-	private OverlayWidget _target;
 	// How the tag and the handles appear, once the outline is traced.
 	private Transition _tagPop;
 	private Transition _handlePop;
 	private Transition[] _edgePops;
 
-	// The widget to outline, or null for none.
-	public OverlayWidget Target
-	{
-		get => _target;
-		set
-		{
-			// Selecting the same widget again doesn't replay the animation.
-			if (value is not null && value != _target)
-				Restart();
+	// Godot needs a constructor without parameters.
+	public SelectionBox() { }
 
-			_target = value;
-		}
+	public SelectionBox(OverlayWidget target)
+	{
+		Target = target;
 	}
+
+	// The widget we outline.
+	public OverlayWidget Target { get; }
+
+	// Whether we are animating out, after which we free ourselves.
+	public bool IsEnding { get; private set; }
 
 	public override void _Ready()
 	{
 		// Clicks go through to what is behind us.
 		MouseFilter = MouseFilterEnum.Ignore;
-		Visible = false;
 
 		// Before the handles, so they are drawn on top of these.
 		AddChild(_outline);
@@ -52,31 +50,66 @@ public partial class SelectionBox : Control
 
 		_handlePop = PopOf(_handle);
 		_edgePops = Array.ConvertAll(_edges, PopOf);
+
+		Follow();
+		_outline.Trace();
 	}
 
 	// Every frame, so the box stays on the widget.
 	public override void _Process(double delta)
 	{
-		// A deleted widget can't stay selected.
-		if (Target?.Deleted == true)
-			Target = null;
+		if (!IsInstanceValid(Target))
+		{
+			IsEnding = true;
+			QueueFree();
+			return;
+		}
 
-		Visible = Target is not null;
-		if (Target is null)
+		// A deleted widget can't stay selected.
+		if (Target.Deleted)
+			End();
+
+		Follow();
+
+		if (!IsEnding)
+		{
+			if (_outline.IsNearlyTraced)
+				Pop();
+			return;
+		}
+
+		// The reverse of appearing: the lines go once the rest nearly has.
+		if (_tagPop.Shown <= 0.05f)
+			_outline.Retract();
+		if (_outline.IsGone && !_tag.Visible)
+			QueueFree();
+	}
+
+	// The tag and handles go first, then the outline.
+	public void End()
+	{
+		if (IsEnding)
 			return;
 
+		IsEnding = true;
+		foreach (Transition pop in (Transition[])[_tagPop, _handlePop, .. _edgePops])
+		{
+			pop.Style = TransitionStyle.PopOut;
+			pop.Hide();
+		}
+	}
+
+	private void Follow()
+	{
 		Rect2 bounds = Target.Bounds;
 		Position = bounds.Position;
 		Size = bounds.Size;
 		_tag.ShowAt(WidgetTitle.Of(Target.Name), bounds.Position);
-
-		if (_outline.IsNearlyTraced)
-			Pop();
 	}
 
 	public bool IsOnHandle(Vector2 point)
 	{
-		return Target is not null && HandleRect(Vector2.One).HasPoint(point);
+		return HandleRect(Vector2.One).HasPoint(point);
 	}
 
 	// The side whose handle is at that point, or zero for none.
@@ -90,16 +123,6 @@ public partial class SelectionBox : Control
 	}
 
 	private bool CanResizeTarget => Target is BoxWidget { CanResize: true };
-
-	// Traces the outline anew, with the rest gone until it has.
-	private void Restart()
-	{
-		_outline.Trace();
-		_tagPop.Snap(false);
-		_handlePop.Snap(false);
-		foreach (Transition pop in _edgePops)
-			pop.Snap(false);
-	}
 
 	// Asking again once they are there changes nothing.
 	private void Pop()

@@ -28,12 +28,16 @@ public partial class Transition : Node
 		set
 		{
 			_style = value;
+			_shown.Speed = value.Speed;
 			Apply(_shown.Current);
 		}
 	}
 
 	// Whether it is appearing or there, rather than going or gone.
 	public bool IsShowing => _shown.Target > 0;
+
+	// How far it is: 0 is gone, 1 is fully there.
+	public float Shown => _shown.Current;
 
 	// Where a sliding control ends up. Its owner sets this, not the position.
 	public Vector2 Rest
