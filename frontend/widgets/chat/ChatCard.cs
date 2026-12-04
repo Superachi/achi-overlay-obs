@@ -27,6 +27,7 @@ public partial class ChatCard : PanelContainer
 		AddChild(rows);
 
 		_name.Text = message.Username;
+		_name.AddThemeColorOverride("font_color", NameColor.For(message.Username, message.Color));
 		rows.AddChild(_name);
 
 		// Added as plain text: what viewers type must not be read as BBCode.
