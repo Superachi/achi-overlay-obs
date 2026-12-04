@@ -46,6 +46,19 @@ public partial class PopupList : PanelContainer
 		Scale = Vector2.One * Mathf.Lerp(StartScale, 1, open);
 	}
 
+	public override void _Notification(int what)
+	{
+		// Submenus are next to us, not inside, so they don't go with us by themselves.
+		if (what != NotificationPredelete)
+			return;
+
+		foreach (PopupList submenu in _submenus.Values)
+		{
+			if (IsInstanceValid(submenu))
+				submenu.QueueFree();
+		}
+	}
+
 	public void Open()
 	{
 		// Take the smallest size that fits the rows.

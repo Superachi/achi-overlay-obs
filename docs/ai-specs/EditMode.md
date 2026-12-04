@@ -1,6 +1,6 @@
 # Spec: Edit Mode
 
-Status: iterations 1 to 7 done.
+Status: iterations 1 to 8 done.
 
 Arrange the widgets with the mouse. Builds on [Widget.md](Widget.md) and [TopBar.md](TopBar.md).
 
@@ -109,6 +109,63 @@ delete ──> soft: hidden, deleted=true in layout.cfg ──(undo)──> back
 
 **Rule for later features:** anything that changes a widget goes through the history, never directly.
 
+## Right-click menu
+
+```
+Delete
+Duplicate
+Transform ›   Reset scale
+              Center on screen
+              Flip horizontally
+              Flip vertically
+Ordering  ›   Send to back
+              Send to front
+```
+
+| Option            | Does                                                      |
+|-------------------|-----------------------------------------------------------|
+| Delete            | Soft delete, see Edit history                             |
+| Duplicate         | Same widget and settings, new id, 30 px down and right, kept on screen, on top, selected |
+| Reset scale       | Scale 1.0; top-left corner stays                          |
+| Center on screen  | Middle of the widget to the middle of the screen          |
+| Flip              | See Flipping text; saved as `flip_h`, `flip_v`            |
+| Send to back      | Layer one below the lowest other widget                   |
+| Send to front     | Layer one above the highest other widget                  |
+
+Every option is one action in the history, and is saved.
+
+### Staying on screen
+
+One shared method on `OverlayWidget` gives the nearest allowed position, with at least
+20 px on screen. Dragging, `Center on screen`, `Duplicate` and any later repositioning
+use it, so none has its own check.
+
+```csharp
+public Vector2 KeepOnScreen(Vector2 position); // returns it, so history can record it
+```
+
+### Flipping text
+
+| Widget    | `Flip horizontally`                  | `Flip vertically` |
+|-----------|--------------------------------------|-------------------|
+| Image     | Mirrors the picture                  | Mirrors it        |
+| Chat, log | Text aligns right instead of left; never mirrored | Not offered |
+
+### Per widget kind
+
+```csharp
+// OverlayWidget: the default list
+public virtual MenuEntry[] Menu(WidgetActions actions) => actions.Defaults(this);
+
+// A subclass adds to it ...
+public override MenuEntry[] Menu(WidgetActions actions) => [.. base.Menu(actions), extra];
+// ... or replaces it
+public override MenuEntry[] Menu(WidgetActions actions) => [ownEntry];
+```
+
+`WidgetActions` (in `frontend/edit/`) holds what the options do, so every change goes
+through the history and a replaced list can still reuse single entries.
+
 ## Behaviour
 
 | Case                             | Result                                       |
@@ -144,18 +201,21 @@ OBS captures the window, so the box and menus show on stream.
 | 5b | Hold `Ctrl+Z` or `Ctrl+Y` to repeat              | One step, a pause, then a quick run until released |
 | 6 | Save after each change, undo and redo              | What is on screen survives a restart              |
 | 7 | Right-click opens a dropdown at the mouse          | Opens on a widget only; closes on a click elsewhere |
-| 8 | Layer options in that dropdown, recorded in history | Each one acts, can be undone and survives a restart |
-| 9 | Delete as a soft delete                            | Widget goes; `Ctrl+Z` brings it back              |
-| 10 | Hard delete at session start and end              | Section and image file are gone after a restart   |
+| 8 | Default list from the widget, with `Ordering`      | Both act, can be undone and survive a restart     |
+| 9 | `Transform`: reset scale and center; `KeepOnScreen`, also used by dragging | Same |
+| 10 | `Transform`: both flips                           | Images and GIFs mirror; chat and log text aligns right |
+| 11 | Delete as a soft delete                           | Widget goes; `Ctrl+Z` brings it back              |
+| 12 | Hard delete at session start and end              | Section and image file are gone after a restart   |
+| 13 | Duplicate                                         | Copy appears; can be undone; survives a restart   |
 
 ## Open questions
 
 | Question                           | Suggestion                                   | Iteration |
 |------------------------------------|----------------------------------------------|-----------|
-| Which right-click options?         | Bring to front, send to back, delete           | 8         |
-| Should dropping an image be undoable? | Yes, added after delete exists            | 8         |
-| Confirm before deleting?           | No, undo covers it                           | 8         |
-| How to get a deleted chat or log back after closing? | Add it again from the `View` menu, built later | 8 |
+| Duplicate chat and log too?        | Yes; a copied chat shows new messages        | 13        |
+| Should dropping an image be undoable? | Yes, added after delete exists            | 13        |
+| Confirm before deleting?           | No, undo covers it                           | 11        |
+| How to get a deleted chat or log back after closing? | Add it again from the `View` menu, built later | 12 |
 
 ## Not included
 

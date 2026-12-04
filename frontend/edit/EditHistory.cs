@@ -31,6 +31,14 @@ public partial class EditHistory : Node
 			Vector2.One * from, Vector2.One * to);
 	}
 
+	public void Layer(OverlayWidget widget, int from, int to)
+	{
+		if (from == to)
+			return;
+
+		Record($"Layer {widget.Name}", widget, CanvasItem.PropertyName.ZIndex, from, to);
+	}
+
 	public void Undo()
 	{
 		if (!_actions.HasUndo())

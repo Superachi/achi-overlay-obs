@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+// What the options in a widget's menu do. Every change goes through the history.
+public class WidgetActions
+{
+	private readonly EditHistory _history;
+	// All widgets on the overlay, asked each time, as they can come and go.
+	private readonly Func<IEnumerable<OverlayWidget>> _widgets;
+
+	public WidgetActions(EditHistory history, Func<IEnumerable<OverlayWidget>> widgets)
+	{
+		_history = history;
+		_widgets = widgets;
+	}
+
+	// The menu every widget gets, unless its class changes it.
+	public MenuEntry[] Defaults(OverlayWidget widget)
+	{
+		return [Ordering(widget)];
+	}
+
+	public MenuEntry Ordering(OverlayWidget widget)
+	{
+		return new MenuEntry("Ordering", Children: [
+			new MenuEntry("Send to back", () => SendToBack(widget)),
+			new MenuEntry("Send to front", () => SendToFront(widget)),
+		]);
+	}
+
+	// One layer below the lowest other widget, unless it is below all already.
+	public void SendToBack(OverlayWidget widget)
+	{
+		int[] others = OtherLayers(widget);
+		if (others.Length > 0 && widget.ZIndex >= others.Min())
+			SetLayer(widget, others.Min() - 1);
+	}
+
+	// One layer above the highest other widget, unless it is above all already.
+	public void SendToFront(OverlayWidget widget)
+	{
+		int[] others = OtherLayers(widget);
+		if (others.Length > 0 && widget.ZIndex <= others.Max())
+			SetLayer(widget, others.Max() + 1);
+	}
+
+	private int[] OtherLayers(OverlayWidget widget)
+	{
+		return _widgets().Where(other => other != widget).Select(other => other.ZIndex).ToArray();
+	}
+
+	private void SetLayer(OverlayWidget widget, int layer)
+	{
+		// The range Godot allows.
+		layer = (int)Math.Clamp(layer, RenderingServer.CanvasItemZMin, RenderingServer.CanvasItemZMax);
+		_history.Layer(widget, widget.ZIndex, layer);
+	}
+}

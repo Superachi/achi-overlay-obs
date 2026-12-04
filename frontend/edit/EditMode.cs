@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -15,8 +16,14 @@ public partial class EditMode : CanvasLayer
 	private readonly EditHistory _history = new();
 	private readonly KeyRepeat _repeat = new();
 	private readonly WidgetMenu _menu = new();
+	private readonly WidgetActions _actions;
 	// The drag in progress, or null.
 	private WidgetDrag _drag;
+
+	public EditMode()
+	{
+		_actions = new WidgetActions(_history, Widgets);
+	}
 
 	public bool IsOn => _catcher.Visible;
 
@@ -128,7 +135,7 @@ public partial class EditMode : CanvasLayer
 			return;
 
 		_box.Target = widget;
-		_menu.Open(widget, mouse);
+		_menu.Open(widget.Menu(_actions), mouse);
 	}
 
 	private void EndDrag()
@@ -137,13 +144,19 @@ public partial class EditMode : CanvasLayer
 		_drag = null;
 	}
 
+	private IEnumerable<OverlayWidget> Widgets()
+	{
+		return GetParent().GetChildren()
+			.OfType<OverlayWidget>()
+			.Where(widget => !widget.IsQueuedForDeletion());
+	}
+
 	// The widget drawn on top at that point: the highest layer, and among
 	// equals the one added last.
 	private OverlayWidget WidgetAt(Vector2 point)
 	{
-		return GetParent().GetChildren()
-			.OfType<OverlayWidget>()
-			.Where(widget => !widget.IsQueuedForDeletion() && widget.Bounds.HasPoint(point))
+		return Widgets()
+			.Where(widget => widget.Bounds.HasPoint(point))
 			.OrderBy(widget => widget.ZIndex)
 			.LastOrDefault();
 	}

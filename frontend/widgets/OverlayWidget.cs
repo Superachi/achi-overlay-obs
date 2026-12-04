@@ -11,6 +11,10 @@ public abstract partial class OverlayWidget : Control
 	// The area the widget covers on the screen, which can be clicked in edit mode.
 	public Rect2 Bounds => new(Position, Size * Scale);
 
+	// The right-click menu in edit mode. Subclasses can add to base.Menu(actions),
+	// or return a list of their own.
+	public virtual MenuEntry[] Menu(WidgetActions actions) => actions.Defaults(this);
+
 	// Values missing from the file keep what the widget already has.
 	public virtual void Load(ConfigFile file)
 	{

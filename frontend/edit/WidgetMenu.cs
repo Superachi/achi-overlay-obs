@@ -28,10 +28,10 @@ public partial class WidgetMenu : Node
 			Close();
 	}
 
-	public void Open(OverlayWidget widget, Vector2 mouse)
+	public void Open(MenuEntry[] entries, Vector2 mouse)
 	{
 		_list?.QueueFree();
-		_list = new PopupList(Entries(widget));
+		_list = new PopupList(entries);
 		var screen = GetParent<Control>();
 		screen.AddChild(_list);
 		_list.Open();
@@ -43,15 +43,5 @@ public partial class WidgetMenu : Node
 	public void Close()
 	{
 		_list?.Close();
-	}
-
-	// These only log until the next iteration.
-	private static MenuEntry[] Entries(OverlayWidget widget)
-	{
-		return
-		[
-			new MenuEntry("Bring to front", () => Log.Info($"bring {widget.Name} to front: not built yet")),
-			new MenuEntry("Send to back", () => Log.Info($"send {widget.Name} to back: not built yet")),
-		];
 	}
 }
