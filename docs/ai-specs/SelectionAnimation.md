@@ -67,7 +67,7 @@ that loses the selection.
 | `Selection`    | New: holds which widget is selected, and the boxes |
 | `SelectionBox` | One per selection: keeps its widget, and frees itself after the end animation |
 | `EditMode`     | Makes a new `SelectionBox` for each selection, and tells the old one to end |
-| New `SelectionOutline` | A child `Control` in `frontend/edit/`; draws both 2 px lines up to a `SmoothValue` progress from 0 to 1. Replaces the `SelectionBox` stylebox |
+| New `SelectionOutline` | A child `Control` in `frontend/edit/selection/`; draws both 2 px lines up to a `SmoothValue` progress from 0 to 1. Replaces the `SelectionBox` stylebox |
 | Outline colour | `Palette.Accent`, as now                                            |
 | Pop            | `Transition` on the tag and each handle, with a new style `TransitionStyle.PopIn` (from 0) |
 | Edge handles   | `Transition` sets visibility, so `SelectionBox` no longer sets `Visible` on them every frame |

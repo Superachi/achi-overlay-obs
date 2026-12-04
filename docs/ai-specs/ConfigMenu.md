@@ -82,7 +82,7 @@ ConfigMenu (PanelContainer, frosted)
 | `FloatingPanel`          | Base of `ConfigMenu`: title bar, drag, close, fade            |
 | `PropertyRow`            | New: the control for one `WidgetProperty`                     |
 | `ConfigTab`              | Record: a name, its `ConfigGroup`s (title and rows), a tooltip |
-| `ConfigMenu`             | New, in `frontend/edit/`; knows nothing about chat            |
+| `ConfigMenu`             | New, in `frontend/edit/config-menu/`; knows nothing about chat            |
 | `OverlayWidget`          | `ConfigTabs(actions)`: by default one page with `Properties`  |
 | `ConfigPage`             | Builds one page                                               |
 | `ChatWidget`             | Returns the tabs of `ChatTabs`                                |
