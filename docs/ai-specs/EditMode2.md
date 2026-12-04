@@ -77,6 +77,7 @@ Right-click > `Properties` opens a small panel next to the widget, so changes ar
 - The panel closes on `X`, when its widget is no longer selected, and when edit mode goes off.
 - The scale limits also apply to the drag handle.
 - Undo and redo update the shown values.
+- It fades and grows in and out, as the menus do.
 - A number with a default has a reset button beside it; scale resets to 1.
 - Width and height change the box, not the text size: chat text rewraps.
 

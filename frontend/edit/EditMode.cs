@@ -100,7 +100,7 @@ public partial class EditMode : CanvasLayer
 	private void ShowProperties(OverlayWidget widget)
 	{
 		if (IsInstanceValid(_properties))
-			_properties.QueueFree();
+			_properties.Close();
 
 		_box.Target = widget;
 		_properties = new PropertiesPanel(widget, widget.Properties(_actions),
