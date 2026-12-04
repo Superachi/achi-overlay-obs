@@ -15,6 +15,7 @@ public static class LayoutLoader
 			"clock" => new ClockWidget(),
 			"image" => new ImageWidget(),
 			"log" => new LogWidget(),
+			"sound_button" => new SoundButtonWidget(),
 			"space" => new SpaceWidget(),
 			_ => null
 		};

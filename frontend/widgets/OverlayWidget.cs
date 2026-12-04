@@ -28,6 +28,11 @@ public abstract partial class OverlayWidget : Control
 
 	protected OverlayWidget()
 	{
+		// Widgets let clicks through, unless a kind says otherwise. Disabled for
+		// everything drawn inside, so nothing there blocks a button underneath.
+		MouseFilter = MouseFilterEnum.Ignore;
+		Content.MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
+
 		AddChild(Content);
 		// Always as big as the widget, and grows from the middle.
 		Content.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -120,6 +125,9 @@ public abstract partial class OverlayWidget : Control
 		_appearance.Snap(false);
 		_appearance.Show();
 	}
+
+	// A click without a drag, in edit mode or not. Most kinds do nothing.
+	public virtual void Click() { }
 
 	// Shows the current FlipH and FlipV. Can be called before _Ready.
 	protected virtual void ApplyFlip() { }

@@ -15,6 +15,9 @@ public partial class Main : Node
 		var channel = new TwitchChannel(chatSource, config.Twitch.Channel);
 		AddChild(channel);
 
+		// Before the widgets that play through it.
+		AddChild(new Sounds());
+
 		// Every chat widget listens, also one that is added later as a copy.
 		ChildEnteredTree += node =>
 		{

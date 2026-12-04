@@ -129,7 +129,7 @@ public partial class EditMode : CanvasLayer
 			if (click.Pressed)
 				Press(click.GlobalPosition);
 			else
-				EndDrag();
+				Release();
 		}
 		else if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } right)
 		{
@@ -185,6 +185,13 @@ public partial class EditMode : CanvasLayer
 
 		_box.Target = widget;
 		_menu.Open(widget.Menu(_actions), mouse, FreeArea());
+	}
+
+	// The mouse button was let go, unlike a drag ended by leaving edit mode.
+	private void Release()
+	{
+		(_drag as MoveDrag)?.ClickIfNotMoved();
+		EndDrag();
 	}
 
 	private void EndDrag()

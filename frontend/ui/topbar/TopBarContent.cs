@@ -74,6 +74,7 @@ public static class TopBarContent
 				new MenuEntry("Clock", () => editMode.AddWidget("clock")),
 				new MenuEntry("Log", () => editMode.AddWidget("log")),
 				new MenuEntry("Image", () => ExplainImages(host)),
+				new MenuEntry("Sound button", () => editMode.AddWidget("sound_button")),
 				new MenuEntry("Game space", () => editMode.AddWidget("space")),
 			]));
 		add.Visible = false;
