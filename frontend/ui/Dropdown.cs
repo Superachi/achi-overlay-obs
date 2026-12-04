@@ -31,7 +31,7 @@ public partial class Dropdown : ActionButton
 			return;
 
 		// A click on our own button is left to OnPressed, which closes too.
-		if (!GetGlobalRect().HasPoint(click.Position) && !_list.GetGlobalRect().HasPoint(click.Position))
+		if (!GetGlobalRect().HasPoint(click.Position) && !_list.ContainsPoint(click.Position))
 			_list.Close();
 	}
 

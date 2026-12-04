@@ -1,6 +1,6 @@
 # Spec: UI Animation (Styling Part 2)
 
-Status: iteration 3 of 5 done.
+Status: iteration 4 of 5 done.
 
 Animate the top bar, buttons, dropdowns and tooltips. They should look close to [Styling.md](Styling.md) as it is now.
 

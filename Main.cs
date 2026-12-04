@@ -50,6 +50,9 @@ public partial class Main : Node
 				Icon: LoadIcon("pen-to-square"), Children: [
 				new MenuEntry("Say hi", () => Log.Info("hi from a submenu"),
 					Tooltip: "Logs a hi", Icon: LoadIcon("arrow-down")),
+					new MenuEntry("Even more", Children: [
+						new MenuEntry("Say hey", () => Log.Info("hey from two submenus deep")),
+					]),
 			]),
 		]));
 		var editMode = new ActionButton(new MenuEntry("Edit mode",
