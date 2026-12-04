@@ -28,7 +28,11 @@ public static class TopBarContent
 				add.SetShown(on);
 			});
 
-		return new TopBar(left: [view, edit, add], right: CreateWindowButtons(host));
+		// Deferred, so the whole bar is on screen when it is switched on.
+		if (EditModeNote.Take())
+			Callable.From(edit.SwitchOn).CallDeferred();
+
+		return new TopBar(left: [view, edit, add], right: CreateWindowButtons(host, editMode));
 	}
 
 	// Only shown in edit mode.
@@ -57,7 +61,7 @@ public static class TopBarContent
 		host.AddChild(modal);
 	}
 
-	private static Control[] CreateWindowButtons(Node host)
+	private static Control[] CreateWindowButtons(Node host, EditMode editMode)
 	{
 		var minimize = new ActionButton(new MenuEntry("", () => AskMinimize(host),
 			Tooltip: "Minimize", Icon: Icons.Load("window-minimize")));
@@ -75,12 +79,12 @@ public static class TopBarContent
 		if (!Rebuild.IsSupported)
 			return [about, back, minimize, close];
 
-		var restart = new ActionButton(new MenuEntry("Restart", () => AskRestart(host),
+		var restart = new ActionButton(new MenuEntry("Restart", () => AskRestart(host, editMode),
 			Tooltip: "Restart or rebuild the app", Icon: Icons.Load("rotate"), Style: Danger));
 		return [about, restart, back, minimize, close];
 	}
 
-	private static void AskRestart(Node host)
+	private static void AskRestart(Node host, EditMode editMode)
 	{
 		Modal modal = null;
 		var cancel = new ActionButton(new MenuEntry("Cancel", () => modal.Close()));
@@ -97,7 +101,8 @@ public static class TopBarContent
 		void Go(bool build)
 		{
 			modal.Close();
-			Rebuild.Start(host, build);
+			if (Rebuild.Start(host, build) && editMode.IsOn)
+				EditModeNote.Leave();
 		}
 	}
 

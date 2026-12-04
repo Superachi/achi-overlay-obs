@@ -11,7 +11,8 @@ public static class Rebuild
 	public static bool IsSupported => OperatingSystem.IsWindows();
 
 	// Without build, the last build is started again.
-	public static void Start(Node host, bool build)
+	// Returns false if the script could not be started, and we stay open.
+	public static bool Start(Node host, bool build)
 	{
 		List<string> arguments =
 		[
@@ -29,9 +30,10 @@ public static class Rebuild
 		if (OS.CreateProcess("powershell.exe", arguments.ToArray(), openConsole: true) == -1)
 		{
 			Log.Warning("Could not start the restart script");
-			return;
+			return false;
 		}
 
 		host.GetTree().Quit();
+		return true;
 	}
 }

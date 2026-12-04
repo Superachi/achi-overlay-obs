@@ -63,6 +63,12 @@ public partial class ToggleButton : ActionButton
 		ShowPulse();
 	}
 
+	// As if clicked, so onToggled is called too.
+	public void SwitchOn()
+	{
+		Button.ButtonPressed = true;
+	}
+
 	private Color Accent()
 	{
 		return Palette.Accent.Lightened(_pulse.Current * PulseStrength);
