@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://huhydxvggkam"
-path="res://.godot/imported/xmark.svg-767e604cc2530e16663705ed46b9e815.ctex"
+uid="uid://cctsyq64ln3j6"
+path="res://.godot/imported/eye.svg-edec67fe546f64e0037506149ea37671.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://frontend/ui/icons/xmark.svg"
-dest_files=["res://.godot/imported/xmark.svg-767e604cc2530e16663705ed46b9e815.ctex"]
+source_file="res://frontend/ui/theme/icons/eye.svg"
+dest_files=["res://.godot/imported/eye.svg-edec67fe546f64e0037506149ea37671.ctex"]
 
 [params]
 

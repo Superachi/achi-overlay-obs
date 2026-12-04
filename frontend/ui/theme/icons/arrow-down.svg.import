@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cctsyq64ln3j6"
-path="res://.godot/imported/eye.svg-9a5935042ff56514b531bcc55b8a4672.ctex"
+uid="uid://bglhqtt08h1yw"
+path="res://.godot/imported/arrow-down.svg-8be3c2276358a7231e1800d368f1ed2d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://frontend/ui/icons/eye.svg"
-dest_files=["res://.godot/imported/eye.svg-9a5935042ff56514b531bcc55b8a4672.ctex"]
+source_file="res://frontend/ui/theme/icons/arrow-down.svg"
+dest_files=["res://.godot/imported/arrow-down.svg-8be3c2276358a7231e1800d368f1ed2d.ctex"]
 
 [params]
 

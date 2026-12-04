@@ -40,7 +40,7 @@ public record MenuEntry(string Label, Action OnPressed = null, MenuEntry[] Child
 
 Buttons and menu entries are both given an `Action`. Menu items are not `ActionButton`s.
 
-Code in `frontend/ui/`.
+Code in `frontend/ui/`, grouped as in [UiFolders.md](UiFolders.md).
 
 ## Behaviour
 
@@ -113,7 +113,7 @@ button ──> DisplayServer.WindowGetNativeHandle ──> Windows SetWindowPos(
 | Packages  | None                                                           |
 | Focus     | Given to the desktop, so one taskbar click returns the overlay |
 | Platform  | Windows only; elsewhere the button is left out                 |
-| Code      | `frontend/ui/WindowOrder.cs`, the only place with the OS call  |
+| Code      | `frontend/ui/topbar/WindowOrder.cs`, the only place with the OS call  |
 | Return    | Click the overlay in the taskbar, or Alt+Tab                   |
 
 | # | Build        | Check                                                          |

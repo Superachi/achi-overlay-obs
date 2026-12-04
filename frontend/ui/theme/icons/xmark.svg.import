@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bglhqtt08h1yw"
-path="res://.godot/imported/arrow-down.svg-4247759b8ef8fd284a2a1dfc07aef7ef.ctex"
+uid="uid://huhydxvggkam"
+path="res://.godot/imported/xmark.svg-c72491071c4b293a115ddef0d4352138.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://frontend/ui/icons/arrow-down.svg"
-dest_files=["res://.godot/imported/arrow-down.svg-4247759b8ef8fd284a2a1dfc07aef7ef.ctex"]
+source_file="res://frontend/ui/theme/icons/xmark.svg"
+dest_files=["res://.godot/imported/xmark.svg-c72491071c4b293a115ddef0d4352138.ctex"]
 
 [params]
 

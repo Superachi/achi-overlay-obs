@@ -28,7 +28,7 @@ project/assembly_name="AchiOverlayOBS"
 
 [gui]
 
-theme/custom="res://frontend/ui/theme.tres"
+theme/custom="res://frontend/ui/theme/theme.tres"
 
 [physics]
 

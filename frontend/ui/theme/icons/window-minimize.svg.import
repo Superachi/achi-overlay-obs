@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bbx670ss0ejrv"
-path="res://.godot/imported/pen-to-square.svg-2858cf9335c21ea045cf139439e65bdc.ctex"
+uid="uid://dshcmpmkxbuqs"
+path="res://.godot/imported/window-minimize.svg-41d90259873caddca977131b6979301d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://frontend/ui/icons/pen-to-square.svg"
-dest_files=["res://.godot/imported/pen-to-square.svg-2858cf9335c21ea045cf139439e65bdc.ctex"]
+source_file="res://frontend/ui/theme/icons/window-minimize.svg"
+dest_files=["res://.godot/imported/window-minimize.svg-41d90259873caddca977131b6979301d.ctex"]
 
 [params]
 
