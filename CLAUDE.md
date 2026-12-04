@@ -19,6 +19,8 @@ When asked to start or stop the game, use these scripts, not Godot directly.
 | Start  | `.\scripts\run-game\start-game.ps1` | Builds first; stays attached, so run it in the background |
 | Stop   | `.\scripts\run-game\stop-game.ps1`  | Only closes a game started by the script    |
 
+If the game is already running, don't ask to restart it after a change: the user does that with the in-game rebuild and restart button.
+
 ## Godot
 
 - Refer to the official Godot docs: https://docs.godotengine.org/en/stable/
