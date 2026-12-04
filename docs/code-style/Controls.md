@@ -1,0 +1,61 @@
+# Controls
+
+The buttons and inputs that exist. Check here before specifying or building a
+control: reuse one, or extend it. A new one is added to this list.
+
+Controls are in `frontend/ui/controls/`, setting records in `frontend/edit/properties/`.
+
+## Buttons
+
+Never a plain Godot `Button`: ours animate and have our tooltips.
+
+| Type           | For                              | Notes                                          |
+|----------------|----------------------------------|------------------------------------------------|
+| `ActionButton` | Doing one thing                  | Shrinks on click; `SetShown` appears and disappears; `Text` can change |
+| `ToggleButton` | On or off, radio buttons, tabs   | Pulses while on; one `ButtonGroup` allows only one |
+| `Dropdown`     | A button that opens a menu       | Entries are `MenuEntry` children, at any depth |
+| `PopupList`    | The menu itself                  | Used by `Dropdown` and the right-click widget menu |
+
+All are described by a `MenuEntry`: text, action, children, tooltip, icon, style.
+
+| `Style`        | Look                                              |
+|----------------|---------------------------------------------------|
+| none           | Default                                           |
+| `DangerButton` | Red on hover: takes the overlay off the stream    |
+| `PopupListDangerRow` | The same for a menu line, such as `Delete`  |
+
+## Settings
+
+A widget describes its settings as records; `PropertyRow` makes the control.
+Changes go through the edit history (`WidgetActions`), so they can be undone.
+
+| Record                          | Control       | For                          | Reset  |
+|---------------------------------|---------------|------------------------------|--------|
+| `NumberProperty`                | `NumberField` | A number; with `Preview`, a slider | Optional |
+| `TextProperty`                  | `TextField`   | One line of text             | No     |
+| `TextProperty(Multiline: true)` | `TextArea`    | Several lines, resizable     | No     |
+| `ToggleProperty`                | `ToggleField` | On or off                    | Yes    |
+| `ChoiceProperty`                | `ChoiceField` | One of a few, all visible    | Yes    |
+| `ColorProperty`                 | `ColorField`  | A solid colour               | Yes    |
+| `FileProperty`                  | `FileField`   | A file dropped on it; optional `Play` | Yes |
+| `ButtonProperty`                | `ActionButton` | An action, nothing to undo  | No     |
+
+A new kind needs a record, a control, and a line in `PropertyRow`. A control with
+a reset button starts its row with `FieldStart.AddTo`.
+
+## Other pieces
+
+| Type           | For                                                        |
+|----------------|------------------------------------------------------------|
+| `Modal`        | A question that must be answered; `Modal.Confirm`          |
+| `Tooltip`      | `Tooltip.Attach(control, text)`                            |
+| `SmoothScroll` | A list that scrolls smoothly                               |
+| `ResizeGrip`   | Dragging a corner to resize                                |
+| `DropPoint`    | Where files were dropped on the window                     |
+
+Floating panels with settings: see [ConfigPanels.md](ConfigPanels.md).
+
+## Buttons as widgets
+
+As `SoundButtonWidget`: an `ActionButton` in the widget's `Content`, with
+`TakesMouse` true. In edit mode it is selected and moved, never pressed.

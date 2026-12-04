@@ -1,6 +1,6 @@
 # Spec: Audio and Sound Button
 
-Status: iterations 1 to 4 done.
+Status: all iterations done.
 
 A button widget that plays a sound file you drag into its config menu. It is the
 first user of a small, shared way to play sounds. Builds on [Widget.md](Widget.md)
@@ -131,7 +131,7 @@ removed. This covers deleted buttons and replaced sounds.
 | 2    | `Name`, `Volume` and `Play` in the config menu       | Changes, undo, survive a restart            |
 | 3    | File field with drag and drop, `FileStore`        | A dropped WAV or MP3 plays after a restart; dropping the same sound or image again adds no copy |
 | 4    | Cleanup of unused sounds                          | Replaced and deleted sounds are removed     |
-| ➡️ 5 | `docs/code-style/Controls.md` (see below)         | Every button and input type is listed       |
+| 5    | `docs/code-style/Controls.md` (see below)         | Every button and input type is listed       |
 
 ## Controls documentation
 
