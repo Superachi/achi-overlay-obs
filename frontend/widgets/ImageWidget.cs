@@ -4,17 +4,33 @@ using Godot;
 public partial class ImageWidget : OverlayWidget
 {
 	// The TextureRect or AnimatedSprite2D showing the file.
-	private Node _content;
+	private CanvasItem _content;
+	private readonly ImageBlur _blurEffect = new();
+	private float _blur;
 
 	protected override string Type => "image";
 
 	// File name inside the images folder, e.g. "kirby.png".
 	public string File { get; set; } = "";
 
+	// The most edit mode can set.
+	public const float MaxBlur = 64;
+
+	// In pixels of the file; 0 is sharp.
+	public float Blur
+	{
+		get => _blur;
+		set
+		{
+			_blur = Mathf.Clamp(value, 0, MaxBlur);
+			ApplyBlur();
+		}
+	}
+
 	public override void _Ready()
 	{
 		string path = ImageStore.Folder + File;
-		Node content = null;
+		CanvasItem content = null;
 		Vector2 size = Vector2.Zero;
 		if (FileAccess.FileExists(path))
 			content = ImageContent.Create(path, out size);
@@ -31,6 +47,12 @@ public partial class ImageWidget : OverlayWidget
 		Size = size;
 		_content = content;
 		ApplyFlip();
+		ApplyBlur();
+	}
+
+	public override WidgetProperty[] Properties(WidgetActions actions)
+	{
+		return [.. base.Properties(actions), actions.BlurProperty(this)];
 	}
 
 	// Mirrors the picture where it is.
@@ -46,11 +68,20 @@ public partial class ImageWidget : OverlayWidget
 	{
 		base.Load(file);
 		File = file.GetValue(Name, "file", File).AsString();
+		Blur = file.GetValue(Name, "blur", Blur).AsSingle();
 	}
 
 	public override void Save(ConfigFile file)
 	{
 		base.Save(file);
 		file.SetValue(Name, "file", File);
+		file.SetValue(Name, "blur", Blur);
+	}
+
+	// Loading comes before _Ready, when there is nothing to blur yet.
+	private void ApplyBlur()
+	{
+		if (_content is not null)
+			_blurEffect.Apply(_content, _blur);
 	}
 }

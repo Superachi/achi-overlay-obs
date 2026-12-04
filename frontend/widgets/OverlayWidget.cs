@@ -14,6 +14,8 @@ public abstract partial class OverlayWidget : Control
 	private bool _flipH;
 	private bool _flipV;
 	private bool _deleted;
+	private float _transparency;
+	private float _dim;
 	// Fades and grows or shrinks what is drawn. We animate Content, never the widget
 	// itself, whose scale and position are saved.
 	private readonly Transition _appearance;
@@ -46,6 +48,28 @@ public abstract partial class OverlayWidget : Control
 	{
 		get => _flipV;
 		set { _flipV = value; ApplyFlip(); }
+	}
+
+	// For both effects, 0 is unchanged. Transparency 1 is invisible.
+	public float Transparency
+	{
+		get => _transparency;
+		set
+		{
+			_transparency = Mathf.Clamp(value, 0, 1);
+			ApplyEffects();
+		}
+	}
+
+	// Dim 1 is pure black.
+	public float Dim
+	{
+		get => _dim;
+		set
+		{
+			_dim = Mathf.Clamp(value, 0, 1);
+			ApplyEffects();
+		}
 	}
 
 	// Soft delete: hidden and marked in the layout file, so it can still come back.
@@ -125,7 +149,17 @@ public abstract partial class OverlayWidget : Control
 
 		FlipH = file.GetValue(section, "flip_h", FlipH).AsBool();
 		FlipV = file.GetValue(section, "flip_v", FlipV).AsBool();
+		Transparency = file.GetValue(section, "transparency", Transparency).AsSingle();
+		Dim = file.GetValue(section, "dim", Dim).AsSingle();
 		Deleted = file.GetValue(section, "deleted", Deleted).AsBool();
+	}
+
+	// Modulate covers all children, and the fade works on Content, so the two
+	// don't overwrite each other.
+	private void ApplyEffects()
+	{
+		float light = 1 - _dim;
+		Modulate = new Color(light, light, light, 1 - _transparency);
 	}
 
 	// Writes this widget to the layout file.
@@ -145,6 +179,8 @@ public abstract partial class OverlayWidget : Control
 		file.SetValue(section, "layer", ZIndex);
 		file.SetValue(section, "flip_h", FlipH);
 		file.SetValue(section, "flip_v", FlipV);
+		file.SetValue(section, "transparency", Transparency);
+		file.SetValue(section, "dim", Dim);
 
 		// Only written while deleted, so the file stays tidy.
 		if (Deleted)

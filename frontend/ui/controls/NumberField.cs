@@ -7,7 +7,6 @@ using Godot;
 // It can have a slider, which previews while dragged and applies on release.
 public partial class NumberField : HBoxContainer
 {
-	private const float LabelWidth = 70;
 	private const float SliderWidth = 140;
 
 	private readonly SpinBox _box = new();
@@ -28,7 +27,7 @@ public partial class NumberField : HBoxContainer
 	public NumberField() { }
 
 	// get is asked for the value to show, set is given what was typed. With a
-	// reset value, a button next to the box sets that. Giving preview adds a
+	// reset value, a button before the label sets that. Giving preview adds a
 	// slider: preview shows a value without recording it.
 	public NumberField(string label, double min, double max, double step,
 		Func<double> get, Action<double, bool> set, double? reset = null,
@@ -43,14 +42,12 @@ public partial class NumberField : HBoxContainer
 		_box.SetValueNoSignal(get());
 		_box.ValueChanged += OnValueChanged;
 
-		AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(LabelWidth, 0) });
-		AddChild(_box);
-
 		if (reset is double value)
-		{
-			AddChild(new ActionButton(new MenuEntry("", () => set(value, false),
-				Tooltip: $"Reset to {value}", Icon: Icons.Load("rotate"))));
-		}
+			FieldStart.AddTo(this, label, () => set(value, false), $"Reset to {value}");
+		else
+			FieldStart.AddTo(this, label);
+
+		AddChild(_box);
 
 		if (preview is not null)
 			AddSlider();

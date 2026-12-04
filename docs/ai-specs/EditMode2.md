@@ -85,7 +85,8 @@ Chat also has a text row, `Channel`: see below.
 - The wheel over it changes the value by one step, 0.01 for scale; notches less than 0.8 s apart are one undo step.
 - Undo and redo update the shown values.
 - It fades and grows in and out, as the menus do.
-- A number with a default has a reset button beside it; scale resets to 1.
+- A number with a default has a reset button left of its name; scale resets to 1.
+- Boxes and sliders line up across rows.
 - Width and height change the box, not the text size: chat text rewraps.
 
 ### Channel

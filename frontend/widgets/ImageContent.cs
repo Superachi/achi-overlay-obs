@@ -3,7 +3,7 @@ using Godot;
 // Creates the node that draws an image file: still or animated.
 public static class ImageContent
 {
-	private static Node CreateAnimated(string path, out Vector2 size)
+	private static CanvasItem CreateAnimated(string path, out Vector2 size)
 	{
 		size = Vector2.Zero;
 		// SkiaSharp doesn't understand "user://" paths.
@@ -20,7 +20,7 @@ public static class ImageContent
 	}
 
 	// Returns null, after logging why, if the file can't be used.
-	public static Node Create(string path, out Vector2 size)
+	public static CanvasItem Create(string path, out Vector2 size)
 	{
 		size = Vector2.Zero;
 		string extension = path.GetExtension().ToLowerInvariant();
@@ -36,6 +36,6 @@ public static class ImageContent
 		}
 
 		size = image.GetSize();
-		return new TextureRect { Texture = ImageTexture.CreateFromImage(image) };
+		return new TextureRect { Texture = ImageBlur.CreateTexture(image) };
 	}
 }

@@ -64,6 +64,19 @@ public partial class EditHistory : Node
 		_actions.CommitAction();
 	}
 
+	// Any other number on a widget. Scrolled changes merge, as for the scale.
+	public void SetNumber(OverlayWidget widget, StringName property, float value, bool scrolled = false)
+	{
+		float old = widget.Get(property).AsSingle();
+		if (value == old)
+			return;
+
+		_actions.CreateAction($"{(scrolled ? "Scroll" : "Set")} {property} of {widget.Name}",
+			scrolled ? UndoRedo.MergeMode.Ends : UndoRedo.MergeMode.Disable);
+		Add(widget, new Change(property, old, value));
+		_actions.CommitAction();
+	}
+
 	public void FlipHorizontally(OverlayWidget widget)
 	{
 		Record($"Flip {widget.Name} horizontally", widget,

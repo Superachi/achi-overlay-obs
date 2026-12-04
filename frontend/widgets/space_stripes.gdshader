@@ -7,5 +7,6 @@ uniform float stripe_width = 24.0;
 void fragment() {
 	// FRAGCOORD is the pixel on screen, so scaling the widget doesn't stretch them.
 	bool on_stripe = mod(FRAGCOORD.x + FRAGCOORD.y, stripe_width * 2.0) < stripe_width;
-	COLOR = on_stripe ? stripe_color : vec4(0.0);
+	// The incoming COLOR carries the widget's Modulate, so it is multiplied in.
+	COLOR *= on_stripe ? stripe_color : vec4(0.0);
 }

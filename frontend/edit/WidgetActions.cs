@@ -84,7 +84,26 @@ public class WidgetActions
 			new NumberProperty("Scale", OverlayWidget.MinScale, OverlayWidget.MaxScale, 0.01,
 				() => widget.Scale.X, (value, scrolled) => _history.SetScale(widget, (float)value, scrolled), Reset: 1,
 				Preview: value => widget.Scale = Vector2.One * (float)value),
+			new NumberProperty("Transparency", 0, 1, 0.01,
+				() => widget.Transparency,
+				(value, scrolled) => _history.SetNumber(widget, OverlayWidget.PropertyName.Transparency,
+					(float)value, scrolled),
+				Reset: 0, Preview: value => widget.Transparency = (float)value),
+			new NumberProperty("Dim", 0, 1, 0.01,
+				() => widget.Dim,
+				(value, scrolled) => _history.SetNumber(widget, OverlayWidget.PropertyName.Dim,
+					(float)value, scrolled),
+				Reset: 0, Preview: value => widget.Dim = (float)value),
 		];
+	}
+
+	public NumberProperty BlurProperty(ImageWidget widget)
+	{
+		return new NumberProperty("Blur", 0, ImageWidget.MaxBlur, 1,
+			() => widget.Blur,
+			(value, scrolled) => _history.SetNumber(widget, ImageWidget.PropertyName.Blur,
+				(float)value, scrolled),
+			Reset: 0, Preview: value => widget.Blur = (float)value);
 	}
 
 	// Width and height, for widgets with a box of their own.

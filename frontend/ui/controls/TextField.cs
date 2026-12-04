@@ -5,7 +5,6 @@ using Godot;
 // it, Escape brings the old value back.
 public partial class TextField : HBoxContainer
 {
-	private const float LabelWidth = 70;
 	private const float BoxWidth = 180;
 
 	private readonly LineEdit _box = new() { CustomMinimumSize = new Vector2(BoxWidth, 0) };
@@ -22,7 +21,7 @@ public partial class TextField : HBoxContainer
 		_set = set;
 		_box.Text = get();
 
-		AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(LabelWidth, 0) });
+		FieldStart.AddTo(this, label);
 		AddChild(_box);
 	}
 
