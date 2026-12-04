@@ -12,6 +12,7 @@ public static class LayoutLoader
 		return type switch
 		{
 			"chat" => new ChatWidget(),
+			"clock" => new ClockWidget(),
 			"image" => new ImageWidget(),
 			"log" => new LogWidget(),
 			"space" => new SpaceWidget(),

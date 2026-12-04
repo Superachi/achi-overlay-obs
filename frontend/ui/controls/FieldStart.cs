@@ -5,7 +5,7 @@ using Godot;
 // the same width in every row, so the boxes and sliders after them line up.
 public static class FieldStart
 {
-	private const float LabelWidth = 115;
+	private const float LabelWidth = 135;
 
 	// Without a reset action, the button's place is left empty.
 	public static void AddTo(Control row, string label, Action reset = null, string tooltip = null)

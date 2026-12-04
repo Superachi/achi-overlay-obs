@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=26 format=3]
+[gd_resource type="Theme" load_steps=27 format=3]
 
 ; Dark look. The accent purple and the red are filled in by Palette.cs at the start,
 ; so styles here that use them have no colour. MenuButton takes the Button styles.
@@ -186,6 +186,13 @@ content_margin_bottom = 2.0
 [sub_resource type="StyleBoxFlat" id="space"]
 bg_color = Color(0, 0, 0, 0.3)
 
+[sub_resource type="StyleBoxFlat" id="clock"]
+bg_color = Color(0, 0, 0, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="input"]
 content_margin_left = 6.0
 content_margin_top = 2.0
@@ -218,6 +225,11 @@ Button/styles/hover = SubResource("hover")
 Button/styles/hover_pressed = SubResource("pressed")
 Button/styles/normal = SubResource("button")
 Button/styles/pressed = SubResource("pressed")
+ClockLabel/base_type = &"Label"
+ClockLabel/colors/font_color = Color(1, 1, 1, 1)
+ClockLabel/font_sizes/font_size = 48
+ClockPanel/base_type = &"Panel"
+ClockPanel/styles/panel = SubResource("clock")
 DangerButton/base_type = &"Button"
 DangerButton/styles/hover = SubResource("danger_hover")
 DangerButton/styles/hover_pressed = SubResource("danger_pressed")

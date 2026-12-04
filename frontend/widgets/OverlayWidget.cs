@@ -97,6 +97,9 @@ public abstract partial class OverlayWidget : Control
 	public virtual bool CanFlipHorizontally => true;
 	public virtual bool CanFlipVertically => true;
 
+	// Kinds with transparency settings of their own do without the general one.
+	public virtual bool HasTransparency => true;
+
 	// The area the widget covers on the screen, which can be clicked in edit mode.
 	public Rect2 Bounds => new(Position, Size * Scale);
 
@@ -149,7 +152,8 @@ public abstract partial class OverlayWidget : Control
 
 		FlipH = file.GetValue(section, "flip_h", FlipH).AsBool();
 		FlipV = file.GetValue(section, "flip_v", FlipV).AsBool();
-		Transparency = file.GetValue(section, "transparency", Transparency).AsSingle();
+		if (HasTransparency)
+			Transparency = file.GetValue(section, "transparency", Transparency).AsSingle();
 		Dim = file.GetValue(section, "dim", Dim).AsSingle();
 		Deleted = file.GetValue(section, "deleted", Deleted).AsBool();
 	}
@@ -179,7 +183,8 @@ public abstract partial class OverlayWidget : Control
 		file.SetValue(section, "layer", ZIndex);
 		file.SetValue(section, "flip_h", FlipH);
 		file.SetValue(section, "flip_v", FlipV);
-		file.SetValue(section, "transparency", Transparency);
+		if (HasTransparency)
+			file.SetValue(section, "transparency", Transparency);
 		file.SetValue(section, "dim", Dim);
 
 		// Only written while deleted, so the file stays tidy.

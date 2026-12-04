@@ -86,17 +86,39 @@ public class WidgetActions
 			new NumberProperty("Scale", OverlayWidget.MinScale, OverlayWidget.MaxScale, 0.01,
 				() => widget.Scale.X, (value, scrolled) => _history.SetScale(widget, (float)value, scrolled), Reset: 1,
 				Preview: value => widget.Scale = Vector2.One * (float)value),
-			new NumberProperty("Transparency", 0, 1, 0.01,
-				() => widget.Transparency,
-				(value, scrolled) => _history.SetNumber(widget, OverlayWidget.PropertyName.Transparency,
-					(float)value, scrolled),
-				Reset: 0, Preview: value => widget.Transparency = (float)value),
+			.. TransparencyProperties(widget),
 			new NumberProperty("Dim", 0, 1, 0.01,
 				() => widget.Dim,
 				(value, scrolled) => _history.SetNumber(widget, OverlayWidget.PropertyName.Dim,
 					(float)value, scrolled),
 				Reset: 0, Preview: value => widget.Dim = (float)value),
 		];
+	}
+
+	// One for the whole widget, or the kind's own.
+	private NumberProperty[] TransparencyProperties(OverlayWidget widget)
+	{
+		if (widget is ClockWidget clock)
+		{
+			return [
+				TransparencyProperty("Box transparency", clock, ClockWidget.PropertyName.BoxTransparency,
+					ClockWidget.DefaultBoxTransparency),
+				TransparencyProperty("Text transparency", clock, ClockWidget.PropertyName.TextTransparency),
+			];
+		}
+
+		return widget.HasTransparency
+			? [TransparencyProperty("Transparency", widget, OverlayWidget.PropertyName.Transparency)]
+			: [];
+	}
+
+	private NumberProperty TransparencyProperty(string label, OverlayWidget widget,
+		StringName property, float reset = 0)
+	{
+		return new NumberProperty(label, 0, 1, 0.01,
+			() => widget.Get(property).AsSingle(),
+			(value, scrolled) => _history.SetNumber(widget, property, (float)value, scrolled),
+			Reset: reset, Preview: value => widget.Set(property, (float)value));
 	}
 
 	public NumberProperty BlurProperty(ImageWidget widget)

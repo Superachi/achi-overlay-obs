@@ -41,6 +41,7 @@ public static class TopBarContent
 		var add = new Dropdown(new MenuEntry("Add widget", Tooltip: "Put a new widget on the overlay",
 			Children: [
 				new MenuEntry("Chat", () => editMode.AddWidget("chat")),
+				new MenuEntry("Clock", () => editMode.AddWidget("clock")),
 				new MenuEntry("Log", () => editMode.AddWidget("log")),
 				new MenuEntry("Image", () => ExplainImages(host)),
 				new MenuEntry("Game space", () => editMode.AddWidget("space")),
