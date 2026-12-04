@@ -20,6 +20,10 @@ public partial class TopBar : CanvasLayer
 	private bool _mouseInWindow;
 	private double _timeAway;
 
+	// As of the last frame. A click that closes a menu is handled after the menu
+	// has closed, so asking the dropdowns at that moment would be too late.
+	public bool IsMenuOpen { get; private set; }
+
 	// Godot needs a constructor without parameters.
 	public TopBar() { }
 
@@ -65,10 +69,12 @@ public partial class TopBar : CanvasLayer
 
 	public override void _Process(double delta)
 	{
+		IsMenuOpen = IsDropdownOpen();
+
 		// While a dropdown is open, the bar stays as it is.
 		if (Modal.IsOpen)
 			HideForModal();
-		else if (IsDropdownOpen())
+		else if (IsMenuOpen)
 			_timeAway = 0;
 		else
 			ChooseTarget(delta);

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 
@@ -13,6 +14,9 @@ public partial class EditMode : CanvasLayer
 	private readonly SelectionBox _box = new();
 
 	public bool IsOn => _catcher.Visible;
+
+	// While this returns true, clicks leave the selection alone.
+	public Func<bool> IsBlocked { get; set; } = () => false;
 
 	public override void _Ready()
 	{
@@ -34,6 +38,9 @@ public partial class EditMode : CanvasLayer
 	private void OnClick(InputEvent @event)
 	{
 		if (@event is not InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left } click)
+			return;
+
+		if (IsBlocked())
 			return;
 
 		// Empty space gives null, which selects nothing.

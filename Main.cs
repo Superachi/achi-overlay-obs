@@ -26,7 +26,10 @@ public partial class Main : Node
 
 		var editMode = new EditMode();
 		AddChild(editMode);
-		AddChild(TopBarContent.Create(this, editMode));
+		TopBar topBar = TopBarContent.Create(this, editMode);
+		AddChild(topBar);
+		// A click that closes a menu must not also select a widget.
+		editMode.IsBlocked = () => topBar.IsMenuOpen;
 
 		chatSource.MessageReceived += message => Log.Info($"{message.Username}: {message.Text}");
 		chatSource.JoinChannel(config.Twitch.Channel);
