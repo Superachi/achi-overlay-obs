@@ -49,6 +49,8 @@ public partial class PopInSlot : Control
 	{
 		_wait = null;
 		_appearance.Snap(false);
+		// Still laid out, only see-through: hidden text would not know its height.
+		_content.Visible = true;
 	}
 
 	public void PopIn(double delay)

@@ -15,24 +15,25 @@ public static class PopInSequence
 		foreach (PopInSlot slot in slots)
 			slot.Conceal();
 
-		// Deferred: only after layout do we know which are in view.
+		// Deferred: only after layout do we know where they are.
 		Callable.From(() => Start(list, slots)).CallDeferred();
 	}
 
-	// What is scrolled out of view is simply there.
+	// What is scrolled past, above the view, is simply there. Not what is below it:
+	// a menu that is still growing to its height would count nearly everything.
 	private static void Start(ScrollContainer list, PopInSlot[] slots)
 	{
 		if (!GodotObject.IsInstanceValid(list))
 			return;
 
-		Rect2 view = list.GetGlobalRect();
+		float top = list.GetGlobalRect().Position.Y;
 		int step = 0;
 		foreach (PopInSlot slot in slots)
 		{
-			if (view.Intersects(slot.GetGlobalRect()))
-				slot.PopIn(StepSeconds * Math.Min(step++, LastStep));
-			else
+			if (list.ScrollVertical > 0 && slot.GetGlobalRect().End.Y <= top)
 				slot.ShowAtOnce();
+			else
+				slot.PopIn(StepSeconds * Math.Min(step++, LastStep));
 		}
 	}
 }

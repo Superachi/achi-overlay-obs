@@ -19,10 +19,8 @@ public abstract partial class FloatingPanel : PanelContainer
 	// Godot needs a constructor without parameters.
 	protected FloatingPanel() { }
 
-	// The panel closes once stillWanted returns false. A large title is bigger and
-	// in the middle.
-	protected FloatingPanel(string title, Func<bool> stillWanted, Func<Rect2> freeArea,
-		bool largeTitle = false)
+	// The panel closes once stillWanted returns false.
+	protected FloatingPanel(string title, Func<bool> stillWanted, Func<Rect2> freeArea)
 	{
 		FreeArea = freeArea;
 		_stillWanted = stillWanted;
@@ -31,7 +29,7 @@ public abstract partial class FloatingPanel : PanelContainer
 		// Looks defined in theme.tres.
 		ThemeTypeVariation = "ModalPanel";
 
-		_header = CreateHeader(title, largeTitle);
+		_header = CreateHeader(title);
 		Rows.AddChild(_header);
 
 		var margin = new MarginContainer();
@@ -96,21 +94,19 @@ public abstract partial class FloatingPanel : PanelContainer
 		Position = Position.Clamp(free.Position, (free.End - Size).Max(free.Position)).Round();
 	}
 
-	// The title, and a close button on the right.
-	private HBoxContainer CreateHeader(string title, bool large)
+	// The title in the middle, and a close button on the right.
+	private HBoxContainer CreateHeader(string title)
 	{
 		var header = new HBoxContainer { MouseDefaultCursorShape = CursorShape.Move };
-		var label = new Label { Text = title, SizeFlagsHorizontal = SizeFlags.ExpandFill };
-
-		if (large)
+		// As wide as the close button, so the title is in the true middle.
+		header.AddChild(CreateSpacer());
+		header.AddChild(new Label
 		{
-			label.ThemeTypeVariation = "WindowTitle";
-			label.HorizontalAlignment = HorizontalAlignment.Center;
-			// As wide as the close button, so the title is in the true middle.
-			header.AddChild(CreateSpacer());
-		}
-
-		header.AddChild(label);
+			Text = title,
+			ThemeTypeVariation = "WindowTitle",
+			HorizontalAlignment = HorizontalAlignment.Center,
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+		});
 		header.AddChild(CreateCloseButton(Close));
 		return header;
 	}

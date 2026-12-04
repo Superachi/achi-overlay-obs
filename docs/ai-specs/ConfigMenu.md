@@ -2,10 +2,9 @@
 
 Status: agreed, except the open questions. Iterations 1 and 3 done.
 
-A larger menu for widgets with many options, with tabs and a scrolling list of
-options. Its background looks like frosted glass, an effect other things can use
-later. Function comes first. Chat is the first to use it, see
-[ChatWidget.md](ChatWidget.md).
+Every widget's properties menu, with tabs or a single page and a scrolling list of
+settings. Its background will look like frosted glass, an effect other things can use
+later. It replaced the small Properties panel. See also [ChatWidget.md](ChatWidget.md).
 
 ```
 │          Chat 1 - Properties        [X] │  title, centred: drag to move
@@ -35,43 +34,31 @@ later. Function comes first. Chat is the first to use it, see
 | Group        | Small, faded, italic title (`GroupTitle` in `theme.tres`), then its settings   |
 | Between groups | `HSeparator`                                                  |
 
-The Properties panel keeps name and controls on one line.
-
 ## Behaviour
 
 | Case               | Result                                                       |
 |--------------------|--------------------------------------------------------------|
-| Opened by          | `Properties` in the widget's menu; the icon tells which opens |
-| Which widgets      | Chat only; others keep the Properties panel                  |
+| One page only      | No tab buttons or their line: the settings follow the title  |
+| Opened by          | `Properties` in the widget's menu, with a `wrench` icon      |
+| Which widgets      | All; chat has tabs, the others one page                      |
 | Blocking           | No: no darkening, and widgets stay usable beside it          |
-| Opens at           | Middle of the screen, clear of the top bar                   |
-| Size               | Opens at 480 x 560; switching tabs never changes it          |
-| Resize             | Drag the bottom right corner (`ResizeGrip`): 480 x 560 at least; not remembered |
+| Opens at           | Beside the widget, or else at the mouse                      |
+| Size with tabs     | Opens at 480 x 560; switching tabs never changes it          |
+| Size, one page     | 340 wide, as high as its settings need                       |
+| Resize             | Drag the bottom right corner (`ResizeGrip`): not below 480 x 560 (one page: 340 x 160); not remembered |
 | Resize grips       | See-through white dots (`grip` icon) on the menu and on multiline text   |
 | Title              | `<widget> - Properties`, centred and bigger; drag to move    |
 | Closes             | `X`, Escape, selecting something else, leaving edit mode     |
 | Changes            | Seen at once; undo and redo as in the Properties panel       |
-| One at a time      | Opening it closes the Properties panel, and the reverse      |
+| One at a time      | Opening another closes the first                             |
 | Appear, disappear  | `Transition` with `TransitionStyle.Pop`                      |
 | Settings           | Pop in one after another, on opening and on selecting a tab (`PopInSequence`, `PopInSlot`) |
 | Stream             | OBS captures the window, so viewers can see it               |
 
-## Menu icon
-
-The line is always called `Properties`.
-
-| Opens            | Icon (Font Awesome) | Widgets    |
-|------------------|---------------------|------------|
-| Config menu      | `wrench`            | Chat       |
-| Properties panel | `gear` (a cog)      | All others |
-
-`gear` replaces today's `pen-to-square` on this line; `Edit mode` in the top bar keeps it.
-
 ## Mouse wheel
 
 In the config menu the wheel scrolls the list. It changes a number only after its box
-is clicked into. The Properties panel stays as it is.
-
+is clicked into. 
 The wheel glides the list instead of jumping, with `SmoothScroll` (a `ScrollContainer`
 with `SmoothValue`, in `frontend/ui/controls/`). Dragging the scrollbar is unchanged.
 
@@ -98,15 +85,15 @@ ConfigMenu (PanelContainer, frosted)
 
 | Piece                    | Job                                                           |
 |--------------------------|---------------------------------------------------------------|
-| `FloatingPanel`          | New base of `ConfigMenu` and `PropertiesPanel`: title bar, drag, close, fade |
+| `FloatingPanel`          | Base of `ConfigMenu`: title bar, drag, close, fade            |
 | `PropertyRow`            | New: the control for one `WidgetProperty`                     |
 | `ConfigTab`              | Record: a name, its `ConfigGroup`s (title and rows), a tooltip |
 | `ConfigMenu`             | New, in `frontend/edit/`; knows nothing about chat            |
-| `OverlayWidget`          | `ConfigTabs(actions)`: empty by default, meaning no menu      |
+| `OverlayWidget`          | `ConfigTabs(actions)`: by default one page with `Properties`  |
+| `ConfigPage`             | Builds one page                                               |
 | `ChatWidget`             | Returns the tabs above                                        |
 | `NumberField`, `TextField` | Reused; `NumberField` gets the wheel rule above               |
-| `WidgetActions`          | `PropertiesEntry` picks the icon and what opens               |
-| `icons/`                 | `wrench.svg` and `gear.svg`                                   |
+| `icons/`                 | `wrench.svg`                                                  |
 | `theme.tres`             | Looks for the scrollbar and frosted panel                     |
 
 Tab buttons are the top bar's `ToggleButton`, so they are spaced apart, animate and
@@ -147,8 +134,7 @@ sources are not part of it, so they are never blurred.
 
 | Question                                       | Suggestion                                        |
 |------------------------------------------------|---------------------------------------------------|
-| Move other widgets to this menu too?           | Later, if it works well                           |
-| Frost the Properties panel, modals and menus?  | Later                                             |
+| Frost modals and menus?                        | Later                                             |
 | Remember the position and the open tab?        | Until the game closes                             |
 
 ## Not included

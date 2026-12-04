@@ -1,22 +1,16 @@
 using System;
 using Godot;
 
-// What every field row starts with: the reset button, then the label. Both have
-// the same width in every row, so the boxes and sliders after them line up.
+// The reset button a number's row starts with.
 public static class FieldStart
 {
-	private const float LabelWidth = 135;
-
-	// Without a reset action, the button's place is left empty, unless resetSpace
-	// is false. Without a label, for rows named elsewhere, none is added.
-	public static void AddTo(Control row, string label, Action reset = null, string tooltip = null,
+	// Without a reset action, the button's place is left empty, so that the boxes
+	// of rows with and without one line up. resetSpace false leaves it out.
+	public static void AddTo(Control row, Action reset = null, string tooltip = null,
 		bool resetSpace = true)
 	{
 		if (reset is not null || resetSpace)
 			row.AddChild(CreateReset(reset, tooltip));
-
-		if (label is not null)
-			row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(LabelWidth, 0) });
 	}
 
 	private static ActionButton CreateReset(Action reset, string tooltip)

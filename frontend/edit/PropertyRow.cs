@@ -1,19 +1,12 @@
 using System;
 using Godot;
 
-// The control that shows and changes one property.
+// One setting: its name on a line of its own, above the controls that change it.
 public static class PropertyRow
 {
-	// The name, then the controls on the same line.
-	public static Control Create(WidgetProperty property)
-	{
-		return CreateControls(property, property.Label);
-	}
-
-	// The name on a line of its own, above the controls, for lists that scroll.
 	// resetSpace says whether a number without a reset button leaves its place empty.
 	// Text never does: it starts at the left edge, under its name.
-	public static Control CreateStacked(WidgetProperty property, bool resetSpace)
+	public static Control Create(WidgetProperty property, bool resetSpace)
 	{
 		var setting = new VBoxContainer();
 		// A long name wraps, so it never widens the list.
@@ -22,28 +15,18 @@ public static class PropertyRow
 			Text = property.Label,
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
 		});
-
-		Control controls = property is TextProperty { Multiline: true } area
-			? new TextArea(area.Get, area.Set)
-			: CreateControls(property, null, resetSpace && property is NumberProperty);
-		if (controls is NumberField field)
-			field.WheelNeedsFocus = true;
-		else if (controls is TextField text)
-			text.Stretch = true;
-
-		setting.AddChild(controls);
+		setting.AddChild(CreateControls(property, resetSpace));
 		return setting;
 	}
 
-	// Without a label, the row has no name of its own.
-	private static Control CreateControls(WidgetProperty property, string label,
-		bool resetSpace = true)
+	private static Control CreateControls(WidgetProperty property, bool resetSpace)
 	{
 		return property switch
 		{
-			NumberProperty number => new NumberField(label, number.Min, number.Max,
-				number.Step, number.Get, number.Set, number.Reset, number.Preview, resetSpace),
-			TextProperty text => new TextField(label, text.Get, text.Set, resetSpace),
+			NumberProperty number => new NumberField(number.Min, number.Max, number.Step,
+				number.Get, number.Set, number.Reset, number.Preview, resetSpace),
+			TextProperty { Multiline: true } area => new TextArea(area.Get, area.Set),
+			TextProperty text => new TextField(text.Get, text.Set),
 			_ => throw new ArgumentException($"No row for {property.GetType().Name}")
 		};
 	}

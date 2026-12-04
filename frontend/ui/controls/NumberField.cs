@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-// A label and a box to type a number in, kept between a minimum and a maximum.
+// A box to type a number in, kept between a minimum and a maximum.
 // Enter or clicking elsewhere applies it, Escape brings the old value back.
 // Built on Godot's SpinBox, which does the parsing and clamping.
 // It can have a slider, which previews while dragged and applies on release.
@@ -23,17 +23,13 @@ public partial class NumberField : HBoxContainer
 	// The value when the slider was grabbed.
 	private double _slideStart;
 
-	// Whether the wheel over the slider only changes the value after the box was
-	// clicked into, so that it can scroll a list otherwise.
-	public bool WheelNeedsFocus { get; set; }
-
 	// Godot needs a constructor without parameters.
 	public NumberField() { }
 
 	// get is asked for the value to show, set is given what was typed. With a
-	// reset value, a button before the label sets that. Giving preview adds a
+	// reset value, a button before the box sets that. Giving preview adds a
 	// slider: preview shows a value without recording it.
-	public NumberField(string label, double min, double max, double step,
+	public NumberField(double min, double max, double step,
 		Func<double> get, Action<double, bool> set, double? reset = null,
 		Action<double> preview = null, bool resetSpace = true)
 	{
@@ -47,9 +43,9 @@ public partial class NumberField : HBoxContainer
 		_box.ValueChanged += OnValueChanged;
 
 		if (reset is double value)
-			FieldStart.AddTo(this, label, () => set(value, false), $"Reset to {value}");
+			FieldStart.AddTo(this, () => set(value, false), $"Reset to {value}");
 		else
-			FieldStart.AddTo(this, label, resetSpace: resetSpace);
+			FieldStart.AddTo(this, resetSpace: resetSpace);
 
 		AddChild(_box);
 
@@ -119,8 +115,9 @@ public partial class NumberField : HBoxContainer
 		if (_sliding || @event is not InputEventMouseButton { Pressed: true } click)
 			return;
 
-		// Left alone, it goes on to the list.
-		if (WheelNeedsFocus && !Text.HasFocus())
+		// The wheel only changes the value after the box was clicked into. Left
+		// alone, it goes on to scroll the list.
+		if (!Text.HasFocus())
 			return;
 
 		double step;
