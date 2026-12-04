@@ -16,6 +16,8 @@ public static class Palette
 	{
 		Fill(theme, "Button", "hover", Accent);
 		Fill(theme, "Button", "pressed", AccentDark);
+		Fill(theme, "ColorPickerButton", "hover", Accent);
+		Fill(theme, "ColorPickerButton", "pressed", AccentDark);
 		Fill(theme, "DangerButton", "hover", Danger);
 		Fill(theme, "DangerButton", "pressed", DangerDark);
 		Fill(theme, "ToggleButton", "hover", Accent);

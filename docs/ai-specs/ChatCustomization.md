@@ -167,6 +167,7 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | `EditHistory`       | One method that undoes any chat setting                |
 
 - Typewriter uses `RichTextLabel.VisibleCharacters`.
+- Highlights have an on/off toggle, on by default; off keeps the words.
 - Highlights use `PushColor` and `AddText`, so viewers' text is still never BBCode.
 
 ## Iterations

@@ -48,6 +48,16 @@ public partial class ChatStyle : RefCounted
 	public bool TextBold { get; set; } = true;
 	public bool TextItalic { get; set; }
 
+	public static readonly Color DefaultTextColor = Colors.White;
+	public static readonly Color DefaultNameColor = Colors.White;
+
+	public Color TextColor { get; set; } = DefaultTextColor;
+	// From TextColor (0) to the colour of the sender's name (1).
+	public float TextNameMix { get; set; }
+	// NameColor for every name, instead of each user's own.
+	public bool OneNameColor { get; set; }
+	public Color NameColor { get; set; } = DefaultNameColor;
+
 	public const float MaxTypewriterSpeed = 100;
 	public const float MaxBobHeight = 20;
 	public const float MaxBobDelay = 0.5f;
@@ -68,6 +78,9 @@ public partial class ChatStyle : RefCounted
 	public static readonly Color DefaultHighlightColor = Color.FromHtml("#FFD54A");
 
 	// Words to colour in messages, separated by commas, and their colour.
+	// Switched off, the words are kept.
+	public bool HighlightsOn { get; set; } = true;
+	public string ActiveHighlightWords => HighlightsOn ? HighlightWords : "";
 	public string HighlightWords { get; set; } = "";
 	public Color HighlightColor { get; set; } = DefaultHighlightColor;
 
@@ -111,6 +124,10 @@ public partial class ChatStyle : RefCounted
 		TextSize = LoadFontSize(file, section, "text_size", TextSize);
 		TextBold = file.GetValue(section, "text_bold", TextBold).AsBool();
 		TextItalic = file.GetValue(section, "text_italic", TextItalic).AsBool();
+		TextColor = file.GetValue(section, "text_color", TextColor).AsColor();
+		TextNameMix = LoadFraction(file, section, "text_name_mix", TextNameMix);
+		OneNameColor = file.GetValue(section, "one_name_color", OneNameColor).AsBool();
+		NameColor = file.GetValue(section, "name_color", NameColor).AsColor();
 		float speed = file.GetValue(section, "typewriter_speed", TypewriterSpeed).AsSingle();
 		TypewriterSpeed = Mathf.Clamp(speed, 0, MaxTypewriterSpeed);
 		int untyped = file.GetValue(section, "typewriter_untyped", TypewriterUntyped).AsInt32();
@@ -121,6 +138,7 @@ public partial class ChatStyle : RefCounted
 		BobDelay = Mathf.Clamp(delay, 0, MaxBobDelay);
 		float hops = file.GetValue(section, "bob_speed", BobSpeed).AsSingle();
 		BobSpeed = Mathf.Clamp(hops, 1, MaxBobSpeed);
+		HighlightsOn = file.GetValue(section, "highlights_on", HighlightsOn).AsBool();
 		HighlightWords = file.GetValue(section, "highlight_words", HighlightWords).AsString();
 		HighlightColor = file.GetValue(section, "highlight_color", HighlightColor).AsColor();
 		BackgroundColor = file.GetValue(section, "background_color", BackgroundColor).AsColor();
@@ -148,11 +166,16 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "text_size", TextSize);
 		file.SetValue(section, "text_bold", TextBold);
 		file.SetValue(section, "text_italic", TextItalic);
+		file.SetValue(section, "text_color", TextColor);
+		file.SetValue(section, "text_name_mix", TextNameMix);
+		file.SetValue(section, "one_name_color", OneNameColor);
+		file.SetValue(section, "name_color", NameColor);
 		file.SetValue(section, "typewriter_speed", TypewriterSpeed);
 		file.SetValue(section, "typewriter_untyped", TypewriterUntyped);
 		file.SetValue(section, "bob_height", BobHeight);
 		file.SetValue(section, "bob_delay", BobDelay);
 		file.SetValue(section, "bob_speed", BobSpeed);
+		file.SetValue(section, "highlights_on", HighlightsOn);
 		file.SetValue(section, "highlight_words", HighlightWords);
 		file.SetValue(section, "highlight_color", HighlightColor);
 		file.SetValue(section, "background_color", BackgroundColor);

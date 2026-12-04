@@ -94,7 +94,8 @@ public partial class ChatText : RichTextLabel
 
 	private void AddHighlighted(string text)
 	{
-		foreach ((string piece, bool highlighted) in HighlightRules.Split(text, _style.HighlightWords))
+		string words = _style.ActiveHighlightWords;
+		foreach ((string piece, bool highlighted) in HighlightRules.Split(text, words))
 		{
 			if (highlighted)
 				PushColor(_style.HighlightColor);

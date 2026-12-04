@@ -46,7 +46,7 @@ public static class PropertyRow
 				number.Get, number.Set, number.Reset, number.Preview, resetSpace),
 			TextProperty { Multiline: true } area => new TextArea(area.Get, area.Set, area.Tooltip),
 			TextProperty text => new TextField(text.Get, text.Set, text.Tooltip),
-			ColorProperty color => new ColorField(color.Get, color.Set, color.Reset),
+			ColorProperty color => new ColorField(color.Get, color.Set, color.Preview, color.Reset),
 			ChoiceProperty choice => new ChoiceField(choice.Choices, choice.Get, choice.Set,
 				choice.Reset),
 			ToggleProperty toggle => new ToggleField(toggle.Get, toggle.Set, toggle.Reset),

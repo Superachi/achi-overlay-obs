@@ -60,6 +60,38 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+; The colour picker's button: a thin frame, so that its colour fills most of it.
+[sub_resource type="StyleBoxFlat" id="swatch"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+bg_color = Color(0.18, 0.18, 0.2, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="swatch_hover"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="swatch_pressed"]
+content_margin_left = 3.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="toggle"]
 content_margin_left = 8.0
 content_margin_top = 4.0
@@ -216,6 +248,19 @@ corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="modal"]
 bg_color = Color(0.14, 0.14, 0.16, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+; Popups of Godot's own, such as the colour picker's. Solid, so that its buttons
+; stand out.
+[sub_resource type="StyleBoxFlat" id="popup"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.1, 0.1, 0.115, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -379,6 +424,10 @@ ClockLabel/colors/font_color = Color(1, 1, 1, 1)
 ClockLabel/font_sizes/font_size = 48
 ClockPanel/base_type = &"Panel"
 ClockPanel/styles/panel = SubResource("clock")
+ColorPickerButton/styles/hover = SubResource("swatch_hover")
+ColorPickerButton/styles/hover_pressed = SubResource("swatch_pressed")
+ColorPickerButton/styles/normal = SubResource("swatch")
+ColorPickerButton/styles/pressed = SubResource("swatch_pressed")
 DangerButton/base_type = &"Button"
 DangerButton/styles/hover = SubResource("danger_hover")
 DangerButton/styles/hover_pressed = SubResource("danger_pressed")
@@ -402,6 +451,7 @@ LineEdit/styles/normal = SubResource("input")
 ModalPanel/base_type = &"PanelContainer"
 ModalPanel/styles/panel = SubResource("modal")
 PanelContainer/styles/panel = SubResource("bar")
+PopupPanel/styles/panel = SubResource("popup")
 PopupMenu/styles/hover = SubResource("menu_hover")
 PopupMenu/styles/panel = SubResource("menu")
 PopupListDangerRow/base_type = &"PopupListRow"

@@ -26,7 +26,8 @@ public partial class ChatCard : PanelContainer
 	// The settings as last shown.
 	private (Color Box, bool NameBeside, bool RoleIcon,
 		(int Size, bool Bold, bool Italic) Name, (int Size, bool Bold, bool Italic) Text,
-		bool NameCaps, (string Words, Color Color) Highlights) _shown;
+		bool NameCaps, (string Words, Color Color) Highlights,
+		(Color Text, float NameMix, bool OneName, Color Name) Colors) _shown;
 	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
@@ -80,22 +81,28 @@ public partial class ChatCard : PanelContainer
 	}
 
 	private (Color, bool, bool, (int, bool, bool), (int, bool, bool), bool,
-		(string, Color)) Wanted()
+		(string, Color), (Color, float, bool, Color)) Wanted()
 	{
 		var box = new Color(_style.CardColor, 1 - _style.CardTransparency);
 		return (box, _style.NameBeside, _style.RoleIcon,
 			(_style.NameSize, _style.NameBold, _style.NameItalic),
 			(_style.TextSize, _style.TextBold, _style.TextItalic), _style.NameCaps,
-			(_style.HighlightWords, _style.HighlightColor));
+			(_style.ActiveHighlightWords, _style.HighlightColor),
+			(_style.TextColor, _style.TextNameMix, _style.OneNameColor, _style.NameColor));
 	}
 
 	private void ShowStyle()
 	{
 		_shown = Wanted();
 		_box.BgColor = _shown.Box;
-		// The name's colour depends on the box, to stay readable.
-		Color nameColor = NameColor.For(_message.Username, _message.Color, _style.CardColor);
+		// A user's own colour depends on the box, to stay readable. One picked for
+		// all names is used as it is.
+		Color nameColor = _style.OneNameColor
+			? _style.NameColor
+			: NameColor.For(_message.Username, _message.Color, _style.CardColor);
 		_name.AddThemeColorOverride("font_color", nameColor);
+		_text.AddThemeColorOverride("default_color",
+			_style.TextColor.Lerp(nameColor, _style.TextNameMix));
 
 		Font nameFont = ChatFont.Create(_shown.Name.Bold, _shown.Name.Italic);
 		_name.AddThemeFontOverride("font", nameFont);

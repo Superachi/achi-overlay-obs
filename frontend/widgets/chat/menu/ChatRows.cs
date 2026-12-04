@@ -26,7 +26,8 @@ public static class ChatRows
 	{
 		ChatStyle style = widget.Style;
 		return new ColorProperty("Colour", () => style.Get(property).AsColor(),
-			value => actions.SetSetting(widget, style, property, value), reset);
+			value => actions.SetSetting(widget, style, property, value),
+			value => style.Set(property, value), reset);
 	}
 
 	public static ToggleProperty Toggle(ChatWidget widget, WidgetActions actions,
