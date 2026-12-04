@@ -2,18 +2,24 @@ using System;
 using System.Linq;
 using Godot;
 
-// A reset button, then a box that shows a file's name and takes one dropped on it,
-// and a play button for files that can be played.
-public partial class FileField : HBoxContainer
+// A zone that takes a dropped file and shows its name. Below it a small reset button,
+// a play button for files that can be played, and one to browse for a file.
+public partial class FileField : VBoxContainer
 {
 	private readonly FileProperty _property;
-	// Looks like a box to type in, but can't be typed in.
-	private readonly LineEdit _box = new()
+	private readonly DropZone _zone = new();
+	private readonly TextureRect _icon = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered };
+	// The file's name, or else what to do.
+	private readonly Label _text = new()
 	{
-		Editable = false,
-		SizeFlagsHorizontal = SizeFlags.ExpandFill,
-		MouseFilter = MouseFilterEnum.Pass,
+		HorizontalAlignment = HorizontalAlignment.Center,
+		// A long name wraps, so it never widens the menu.
+		AutowrapMode = TextServer.AutowrapMode.WordSmart,
 	};
+	// Null for files that can't be played.
+	private readonly ActionButton _play;
+	// What is shown now, or null before the first time.
+	private string _shown;
 
 	// Godot needs a constructor without parameters.
 	public FileField() { }
@@ -21,14 +27,33 @@ public partial class FileField : HBoxContainer
 	public FileField(FileProperty property)
 	{
 		_property = property;
-		string types = string.Join(" or ", property.Extensions.Select(e => e.ToUpperInvariant()));
-		_box.PlaceholderText = $"Drop {types} here";
-		_box.Text = property.Get();
 
-		FieldStart.AddTo(this, property.Reset, "Remove the file");
-		AddChild(_box);
+		AddChild(_zone);
+
+		var rows = new VBoxContainer();
+		rows.AddChild(_icon);
+		rows.AddChild(_text);
+		_zone.AddChild(rows);
+		_zone.Tinted = [_icon, _text];
+
+		var buttons = new HBoxContainer();
+		AddChild(buttons);
+		FieldStart.AddTo(buttons, property.Reset, "Remove the file");
 		if (property.Play is not null)
-			AddChild(new ActionButton(new MenuEntry("Play", property.Play)));
+		{
+			_play = new ActionButton(new MenuEntry("Play", property.Play,
+				Icon: Icons.Load("volume-high")))
+			{
+				SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			};
+			buttons.AddChild(_play);
+		}
+		buttons.AddChild(new ActionButton(new MenuEntry("Browse file", Browse))
+		{
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+		});
+
+		Show(property.Get());
 	}
 
 	public override void _EnterTree()
@@ -45,27 +70,70 @@ public partial class FileField : HBoxContainer
 	// Follows changes, such as a drop or an undo.
 	public override void _Process(double delta)
 	{
-		if (_box.Text != _property.Get())
-			_box.Text = _property.Get();
+		_zone.Hovered = !Modal.IsOpen && FileDrag.Files is [string first, ..] && Takes(first)
+			&& IsOnZone(DropPoint.In(this));
+
+		if (_shown != _property.Get())
+			Show(_property.Get());
+	}
+
+	private void Show(string file)
+	{
+		_shown = file;
+		_icon.Texture = Icons.Load(file == "" ? "upload" : "file");
+		_text.Text = file == "" ? _property.Prompt : file;
+		// Nothing to play without a file.
+		if (_play is not null)
+			_play.Disabled = file == "";
+	}
+
+	// The system's own file dialog, showing only the files we take.
+	private void Browse()
+	{
+		string types = string.Join(",", _property.Extensions.Select(e => $"*.{e}"));
+		var dialog = new FileDialog
+		{
+			UseNativeDialog = true,
+			Access = FileDialog.AccessEnum.Filesystem,
+			FileMode = FileDialog.FileModeEnum.OpenFile,
+			Filters = [types],
+			Title = _property.Label,
+		};
+		dialog.FileSelected += file =>
+		{
+			Import(file);
+			dialog.QueueFree();
+		};
+		dialog.Canceled += dialog.QueueFree;
+		// Our child, so closing the menu takes it along.
+		AddChild(dialog);
+		dialog.PopupCentered();
 	}
 
 	private void OnFilesDropped(string[] files)
 	{
-		if (Modal.IsOpen || files.Length == 0 || !IsUnder(DropPoint.In(this)))
-			return;
-
 		// Only the first of several.
-		string file = files[0];
-		if (_property.Extensions.Contains(file.GetExtension().ToLowerInvariant()))
+		if (!Modal.IsOpen && files.Length > 0 && IsOnZone(DropPoint.In(this)))
+			Import(files[0]);
+	}
+
+	private void Import(string file)
+	{
+		if (Takes(file))
 			_property.Import(file);
 		else
 			Log.Warning($"\"{file}\" is not a file for {_property.Label}.");
 	}
 
-	// Whether the point is on this row, and not on a part that is scrolled away.
-	private bool IsUnder(Vector2 point)
+	private bool Takes(string file)
 	{
-		if (!IsVisibleInTree() || !GetGlobalRect().HasPoint(point))
+		return _property.Extensions.Contains(file.GetExtension().ToLowerInvariant());
+	}
+
+	// Whether the point is on the zone, and not on a part that is scrolled away.
+	private bool IsOnZone(Vector2 point)
+	{
+		if (!_zone.IsVisibleInTree() || !_zone.GetGlobalRect().HasPoint(point))
 			return false;
 
 		for (Node node = GetParent(); node is Control parent; node = node.GetParent())

@@ -22,6 +22,12 @@ public partial class ActionButton : Control
 		set => _button.Text = value;
 	}
 
+	// Greyed out, and neither shrinks nor acts on a click.
+	public bool Disabled
+	{
+		set => _button.Disabled = value;
+	}
+
 	// For subclasses that change how the button behaves.
 	protected Button Button => _button;
 

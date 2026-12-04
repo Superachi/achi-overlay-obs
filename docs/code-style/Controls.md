@@ -11,7 +11,7 @@ Never a plain Godot `Button`: ours animate and have our tooltips.
 
 | Type           | For                              | Notes                                          |
 |----------------|----------------------------------|------------------------------------------------|
-| `ActionButton` | Doing one thing                  | Shrinks on click; `SetShown` appears and disappears; `Text` can change |
+| `ActionButton` | Doing one thing                  | Shrinks on click; `SetShown` appears and disappears; `Text` can change; `Disabled` greys it out |
 | `ToggleButton` | On or off, radio buttons, tabs   | Pulses while on; one `ButtonGroup` allows only one |
 | `Dropdown`     | A button that opens a menu       | Entries are `MenuEntry` children, at any depth |
 | `PopupList`    | The menu itself                  | Used by `Dropdown` and the right-click widget menu |
@@ -37,8 +37,12 @@ Changes go through the edit history (`WidgetActions`), so they can be undone.
 | `ToggleProperty`                | `ToggleField` | On or off                    | Yes    |
 | `ChoiceProperty`                | `ChoiceField` | One of a few, all visible    | Yes    |
 | `ColorProperty`                 | `ColorField`  | A solid colour               | Yes    |
-| `FileProperty`                  | `FileField`   | A file dropped on it; optional `Play` | Yes |
+| `FileProperty`                  | `FileField`   | A file, dropped or browsed for; optional `Play` | Yes |
+| `SoundProperty`                 | `FileField`   | A sound: WAV or MP3, with `Play` | Yes |
 | `ButtonProperty`                | `ActionButton` | An action, nothing to undo  | No     |
+
+For a sound setting, use `SoundProperty`. Save its file under the key `sound` in
+`layout.cfg`, or extend `LayoutCleanup`: otherwise the sound is removed as unused.
 
 A new kind needs a record, a control, and a line in `PropertyRow`. A control with
 a reset button starts its row with `FieldStart.AddTo`.
@@ -51,6 +55,8 @@ a reset button starts its row with `FieldStart.AddTo`.
 | `Tooltip`      | `Tooltip.Attach(control, text)`                            |
 | `SmoothScroll` | A list that scrolls smoothly                               |
 | `ResizeGrip`   | Dragging a corner to resize                                |
+| `DropZone`     | A dashed area for dropped files; edges move in while `Hovered`   |
+| `FileDrag`     | Which files are being dragged over the window (Windows)    |
 | `DropPoint`    | Where files were dropped on the window                     |
 
 Floating panels with settings: see [ConfigPanels.md](ConfigPanels.md).

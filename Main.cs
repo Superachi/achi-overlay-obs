@@ -18,6 +18,9 @@ public partial class Main : Node
 		// Before the widgets that play through it.
 		AddChild(new Sounds());
 
+		// Tells drop zones what is being dragged over them.
+		AddChild(new FileDrag());
+
 		// Every chat widget listens, also one that is added later as a copy.
 		ChildEnteredTree += node =>
 		{

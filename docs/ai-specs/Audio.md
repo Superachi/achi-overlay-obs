@@ -33,7 +33,7 @@ The icon is Font Awesome's `volume-high`, not an emoji.
 Name
 [ airhorn                    ]
 Sound
-↻ [ airhorn.mp3 — drop WAV or MP3 here ]  [Play]
+↻ [ drop zone, see below ]
 Volume
 ↻ [ 1.00 ]  ──────●
 ```
@@ -48,7 +48,7 @@ Volume
 
 ## File field (new kind of setting)
 
-`FileProperty` (label, accepted extensions, get, set), shown by `FileField`.
+`FileProperty` (label, accepted extensions, get, set, prompt), shown by `FileField`.
 
 | Case                        | Result                                      |
 |-----------------------------|---------------------------------------------|
@@ -62,7 +62,36 @@ Volume
 | Reset                       | No sound                                    |
 | Undo, redo                  | As other settings; the copies stay on disk  |
 
-Dropping is the only way to set it: no file dialog.
+A file is set by dropping it or with `Browse file`, see below.
+
+## Drop zone (replaces the box)
+
+```
+Sound
+   ┌┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┐
+   ┆    [upload/file]    ┆    upload and "Drag a sound here",
+   ┆  Drag a sound here  ┆    or file and the file's name,
+   └┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┘    in the outline's grey
+   [↻][ 🔊 Play ][ Browse file ]    Play is disabled without a sound
+```
+
+`SoundProperty` is the whole setting (accepted types, import, `Play`), for any menu.
+
+| Topic       | Choice                                                            |
+|-------------|-------------------------------------------------------------------|
+| Outline     | Dashed, drawn with `DrawDashedLine`: style boxes can't be dashed   |
+| Drop        | Anywhere in the zone, as before                                   |
+| Browse file | `ActionButton`; opens Godot's `FileDialog` as the Windows dialog, filtered to WAV and MP3 |
+| Chosen file | Imported exactly as a dropped one                                 |
+| Long name   | Wraps; the menu never widens                                      |
+| Tooltip     | None: the instruction is in the zone                              |
+| Hovering a WAV or MP3 | The zone's edges move in; outline, icon and text fade to the accent purple. Back on drop or leave. Other files: no change |
+| Icons       | Font Awesome `upload` and `file`                                  |
+
+### Seeing the drag (Windows only)
+
+Godot only reports the drop. `FileDrag` (in `frontend/ui/drag-drop/`) registers its
+own Windows drop target in front of Godot's and passes every call on to it.
 
 ## Storing files
 
@@ -132,6 +161,7 @@ removed. This covers deleted buttons and replaced sounds.
 | 3    | File field with drag and drop, `FileStore`        | A dropped WAV or MP3 plays after a restart; dropping the same sound or image again adds no copy |
 | 4    | Cleanup of unused sounds                          | Replaced and deleted sounds are removed     |
 | 5    | `docs/code-style/Controls.md` (see below)         | Every button and input type is listed       |
+| 6    | Drop zone with `Browse file` and hover effect     | Drop and browse both import; the name shows; hovering squeezes; image drops still work |
 
 ## Controls documentation
 

@@ -58,10 +58,9 @@ public partial class SoundButtonWidget : OverlayWidget
 		return [
 			new TextProperty("Name", () => Title,
 				text => actions.SetSetting(this, this, PropertyName.Title, text.Trim())),
-			new FileProperty("Sound", ["wav", "mp3"], () => SoundFile,
-				source => ImportSound(source, actions),
-				() => actions.SetSetting(this, this, PropertyName.SoundFile, ""),
-				PlaySound),
+			new SoundProperty("Sound", () => SoundFile,
+				file => actions.SetSetting(this, this, PropertyName.SoundFile, file),
+				() => Volume),
 			new NumberProperty("Volume", 0, 1, 0.01, () => Volume,
 				(value, scrolled) => actions.SetSetting(this, this, PropertyName.Volume,
 					(float)value, scrolled),
@@ -88,20 +87,6 @@ public partial class SoundButtonWidget : OverlayWidget
 		file.SetValue(section, "name", Title);
 		file.SetValue(section, "sound", SoundFile);
 		file.SetValue(section, "volume", Volume);
-	}
-
-	// A file that can't be played is not copied, and the old sound stays.
-	private void ImportSound(string source, WidgetActions actions)
-	{
-		if (Sounds.Load(source) is null)
-		{
-			Log.Warning($"\"{source}\" is not a readable WAV or MP3.");
-			return;
-		}
-
-		string fileName = FileStore.CopyIn(source, Sounds.Folder);
-		if (fileName is not null)
-			actions.SetSetting(this, this, PropertyName.SoundFile, fileName);
 	}
 
 	private void PlaySound()
