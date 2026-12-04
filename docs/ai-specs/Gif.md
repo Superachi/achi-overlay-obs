@@ -1,6 +1,6 @@
 # Spec: GIF Support
 
-Status: iteration 1 of 3 done.
+Status: both iterations done.
 
 Drop a GIF onto the overlay and it plays, looping. Builds on [ImageWidget.md](ImageWidget.md).
 
@@ -16,24 +16,25 @@ Godot has no built-in GIF loading, so we use a NuGet package.
 ## Shape
 
 ```
-file ──> SKCodec ──> frames + durations ──> sprite sheet ──> SpritePlayer (Achi.Godot.Art)
+file ──> SKCodec ──> frames + durations ──> SpriteFrames ──> AnimatedSprite2D
 ```
 
-| Piece         | Job                                                              |
-|---------------|------------------------------------------------------------------|
-| `GifDecoder`  | SkiaSharp lives only here: file to full frames and durations     |
-| `GifSheet`    | Packs the frames into one grid texture                           |
-| `ImageWidget` | Plays GIFs with `SpritePlayer`; same widget type as still images |
+| Piece         | Job                                                          |
+|---------------|--------------------------------------------------------------|
+| `GifDecoder`  | SkiaSharp lives only here: file to full frames and durations |
+| `GifSprite`   | Builds an `AnimatedSprite2D` from the decoded frames         |
+| `ImageWidget` | Shows stills or GIFs; same widget type for both              |
 
 Code in `frontend/gif/`.
 
-## Playback: `Achi.Godot.Art`
+## Playback: built into Godot
 
-| To resolve first | Detail |
-|---|---|
-| Multi-row sheets | `CalculateSpriteSheetCell` applies `%=` before computing the row, so playback never leaves row one. Fix in the library |
-| How to reference | NuGet package from the local feed (suggested) or project reference |
-| Dependencies     | Brings GodotSharp 4.5.1 (project is 4.6.2), GodotSharpEditor, Newtonsoft.Json; check an export |
+| Setting             | Value                                           |
+|---------------------|-------------------------------------------------|
+| One texture per frame | No sprite sheet needed                        |
+| Animation speed     | 1 fps, so each frame duration is in seconds     |
+
+`Achi.Godot.Art` is not used: the built-in node covers it with one dependency less.
 
 ## Behaviour
 
@@ -43,16 +44,13 @@ Code in `frontend/gif/`.
 | Frame delay under 20 ms    | 100 ms, as browsers do         |
 | One-frame GIF              | Shown as a still image         |
 | Broken or unsupported file | Warning logged, ignored        |
-| Over 200 MB decoded, or sheet too large for a texture | Warning logged, ignored |
+| Over 200 MB decoded        | Warning logged, ignored        |
 
 Size, position, layer, copying and saving work as for PNG and JPG.
 
 ## Iterations
 
-| # | Build                                  | Check                                         |
-|---|----------------------------------------|-----------------------------------------------|
-| 1 | Add SkiaSharp, `GifDecoder`            | Logs frame count and durations **inside Godot** |
-| 2 | Fix rows in the library, reference it  | Project builds; a two-row sheet plays fully   |
-| 3 | `GifSheet`, playback, drop             | A dropped GIF animates and survives a restart |
-
-Iteration 1 comes first because native binaries loading in Godot is the biggest unknown.
+| # | Build                          | Check                                         |
+|---|--------------------------------|-----------------------------------------------|
+| 1 | Add SkiaSharp, `GifDecoder`    | Logs frame count and durations inside Godot   |
+| 2 | `GifSprite`, playback, drop    | A dropped GIF animates and survives a restart |

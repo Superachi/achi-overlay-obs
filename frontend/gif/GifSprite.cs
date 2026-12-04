@@ -1,0 +1,25 @@
+using Godot;
+
+// Turns a decoded GIF into Godot's built-in animated sprite.
+public static class GifSprite
+{
+	private const string Animation = "default";
+
+	// The sprite starts playing, and loops, once it's in the scene tree.
+	public static AnimatedSprite2D Create(GifAnimation gif)
+	{
+		var frames = new SpriteFrames();
+		// At 1 frame per second, a frame's duration is its time in seconds.
+		frames.SetAnimationSpeed(Animation, 1);
+		frames.SetAnimationLoop(Animation, true);
+
+		foreach (GifFrame frame in gif.Frames)
+		{
+			Image image = Image.CreateFromData(gif.Width, gif.Height, false, Image.Format.Rgba8, frame.Rgba);
+			frames.AddFrame(Animation, ImageTexture.CreateFromImage(image), frame.DurationMs / 1000f);
+		}
+
+		// Not centered, so the top-left corner is at the widget's position.
+		return new AnimatedSprite2D { SpriteFrames = frames, Centered = false, Autoplay = Animation };
+	}
+}

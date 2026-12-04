@@ -1,6 +1,6 @@
 using Godot;
 
-// Shows a PNG or JPG from user://images/.
+// Shows a PNG, JPG or GIF from user://images/.
 public partial class ImageWidget : OverlayWidget
 {
 	protected override string Type => "image";
@@ -11,9 +11,12 @@ public partial class ImageWidget : OverlayWidget
 	public override void _Ready()
 	{
 		string path = ImageStore.Folder + File;
-		Image image = FileAccess.FileExists(path) ? Image.LoadFromFile(path) : null;
+		Node content = null;
+		Vector2 size = Vector2.Zero;
+		if (FileAccess.FileExists(path))
+			content = ImageContent.Create(path, out size);
 
-		if (image == null || image.IsEmpty())
+		if (content == null)
 		{
 			// Only the node goes away. The section stays in the layout file.
 			Log.Warning($"[{Name}] could not load image \"{path}\".");
@@ -21,9 +24,8 @@ public partial class ImageWidget : OverlayWidget
 			return;
 		}
 
-		var picture = new TextureRect { Texture = ImageTexture.CreateFromImage(image) };
-		AddChild(picture);
-		Size = image.GetSize();
+		AddChild(content);
+		Size = size;
 	}
 
 	public override void Load(ConfigFile file)

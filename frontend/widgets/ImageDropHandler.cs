@@ -1,8 +1,7 @@
 using Godot;
 using System;
-using System.Linq;
 
-// Turns PNG and JPG files dropped onto the window into image widgets.
+// Turns PNG, JPG and GIF files dropped onto the window into image widgets.
 // New widgets are added next to this node, under the same parent.
 public partial class ImageDropHandler : Node
 {
@@ -39,34 +38,14 @@ public partial class ImageDropHandler : Node
 		}
 	}
 
-	// Temporary (GIF iteration 1): shows that decoding works inside Godot.
-	private static void LogGif(string source)
-	{
-		GifAnimation gif = GifDecoder.Decode(source, out string error);
-
-		if (gif == null)
-			Log.Warning($"Could not decode \"{source}\": {error}.");
-		else
-			Log.Info($"GIF {gif.Width}x{gif.Height}, {gif.Frames.Length} frames, " +
-				$"durations in ms: {string.Join(", ", gif.Frames.Select(frame => frame.DurationMs))}");
-	}
-
 	private bool AddImage(string source, Vector2 position)
 	{
-		string extension = source.GetExtension().ToLowerInvariant();
-		if (extension == "gif")
-		{
-			LogGif(source);
+		// Loading it first means broken files are never copied.
+		Node content = ImageContent.Create(source, out Vector2 size);
+		if (content == null)
 			return false;
-		}
 
-		Image image = extension is "png" or "jpg" or "jpeg" ? Image.LoadFromFile(source) : null;
-
-		if (image == null || image.IsEmpty())
-		{
-			Log.Warning($"Ignored \"{source}\": not a readable PNG or JPG.");
-			return false;
-		}
+		content.Free(); // The widget creates its own.
 
 		string fileName = ImageStore.CopyIn(source);
 		if (fileName == null)
@@ -74,7 +53,7 @@ public partial class ImageDropHandler : Node
 
 		// Shrink images that are larger than the canvas. Never enlarge.
 		Vector2 canvas = GetViewport().GetVisibleRect().Size;
-		float scale = Math.Min(1, Math.Min(canvas.X / image.GetWidth(), canvas.Y / image.GetHeight()));
+		float scale = Math.Min(1, Math.Min(canvas.X / size.X, canvas.Y / size.Y));
 
 		var widget = new ImageWidget
 		{
