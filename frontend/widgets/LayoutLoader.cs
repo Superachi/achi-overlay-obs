@@ -49,6 +49,7 @@ public static class LayoutLoader
 		return type switch
 		{
 			"chat" => new ChatWidget(),
+			"image" => new ImageWidget(),
 			_ => null
 		};
 	}
