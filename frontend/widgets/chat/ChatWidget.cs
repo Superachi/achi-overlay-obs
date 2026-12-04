@@ -3,10 +3,9 @@ using Godot;
 // Shows chat messages in a box, newest at the bottom edge.
 public partial class ChatWidget : BoxWidget
 {
-	// Behind the messages, as big as the widget. White, so that dim shows.
+	// Behind the messages, as big as the widget.
 	private readonly ColorRect _background = new()
 	{
-		Color = Colors.White,
 		MouseFilter = MouseFilterEnum.Ignore
 	};
 
@@ -67,6 +66,7 @@ public partial class ChatWidget : BoxWidget
 	// On the box only, so the messages keep their own looks.
 	private void ShowBackground()
 	{
+		_background.Color = Style.BackgroundColor;
 		float light = 1 - Style.BackgroundDim;
 		_background.SelfModulate = new Color(light, light, light, 1 - Style.BackgroundTransparency);
 	}
@@ -87,7 +87,7 @@ public partial class ChatWidget : BoxWidget
 
 	private void AddMessage(ChatMessage message)
 	{
-		_list.AddChild(new ChatEntry(message) { AlignRight = FlipH });
+		_list.AddChild(new ChatEntry(message, Style) { AlignRight = FlipH });
 		_justAdded = true;
 	}
 

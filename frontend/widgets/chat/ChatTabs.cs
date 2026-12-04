@@ -7,8 +7,8 @@ public static class ChatTabs
 	{
 		return [
 			new ConfigTab("Panel", Panel(widget, actions), "The chat as a whole"),
-			// These two get their settings in later steps of the spec.
-			new ConfigTab("Message card", [], "The box around each message"),
+			new ConfigTab("Message card", Card(widget, actions), "The box around each message"),
+			// Gets its settings in later steps of the spec.
 			new ConfigTab("Message content", [], "What is in the box"),
 			new ConfigTab("All", All(widget, actions), "Everything in this widget together"),
 		];
@@ -21,11 +21,32 @@ public static class ChatTabs
 			new ConfigGroup(null, [actions.ChannelProperty()]),
 			new ConfigGroup("Flow", [MaxMessages(widget, actions)]),
 			new ConfigGroup("Background", [
-				Background(widget, actions, "Transparency",
+				Colour(widget, actions, ChatStyle.PropertyName.BackgroundColor,
+					ChatStyle.DefaultBackgroundColor),
+				Fraction(widget, actions, "Transparency",
 					ChatStyle.PropertyName.BackgroundTransparency, reset: 1),
-				Background(widget, actions, "Dim", ChatStyle.PropertyName.BackgroundDim, reset: 0),
+				Fraction(widget, actions, "Dim", ChatStyle.PropertyName.BackgroundDim, reset: 0),
 			]),
 		];
+	}
+
+	private static ConfigGroup[] Card(ChatWidget widget, WidgetActions actions)
+	{
+		return [
+			new ConfigGroup(null, [
+				Colour(widget, actions, ChatStyle.PropertyName.CardColor, ChatStyle.DefaultCardColor),
+				Fraction(widget, actions, "Transparency", ChatStyle.PropertyName.CardTransparency,
+					ChatStyle.DefaultCardTransparency),
+			]),
+		];
+	}
+
+	private static ColorProperty Colour(ChatWidget widget, WidgetActions actions,
+		StringName property, Color reset)
+	{
+		ChatStyle style = widget.Style;
+		return new ColorProperty("Colour", () => style.Get(property).AsColor(),
+			value => actions.SetSetting(widget, style, property, value), reset);
 	}
 
 	private static ConfigGroup[] All(ChatWidget widget, WidgetActions actions)
@@ -39,8 +60,8 @@ public static class ChatTabs
 		];
 	}
 
-	// A number from 0 to 1 about the box behind the messages.
-	private static NumberProperty Background(ChatWidget widget, WidgetActions actions,
+	// A number from 0 to 1, such as a transparency.
+	private static NumberProperty Fraction(ChatWidget widget, WidgetActions actions,
 		string label, StringName property, float reset)
 	{
 		ChatStyle style = widget.Style;

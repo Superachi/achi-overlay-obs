@@ -1,6 +1,6 @@
 # Spec: Chat Customization
 
-Status: iterations 1 and 2 done. Open questions remain.
+Status: iterations 1 to 3 done. Open questions remain.
 
 Make chat highly customizable: how messages enter and leave, how their text looks and
 moves, how long they stay, and a background behind them all. Builds on
@@ -83,6 +83,19 @@ Above                      Beside
 | Highlight match   | Whole words, any capitals; message text only               |
 | Bad highlight line | Skipped, with a warning in the log                        |
 
+### Fonts
+
+Two groups with the same rows, `Name font` and `Message font`, set separately.
+
+| Setting | Values  | Name default | Message default |
+|---------|---------|--------------|-----------------|
+| Size    | 8 to 72 | 14           | 20              |
+| Bold    | On, off | On           | On              |
+| Italic  | On, off | Off          | Off             |
+
+- Cards on screen update too, and wrap and resize to fit.
+- Bold and italic are made from the default font with `FontVariation`, built into Godot.
+
 ### Flow
 
 | Setting      | Values                  | Default | Note                                 |
@@ -109,7 +122,7 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 |-----------------|----------------------------------------------------------------------|
 | Panel           | Test message, channel, flow (max messages, scrolling), background (colour, transparency, dim) |
 | Message card    | Colour and transparency, time-to-live, enter, leave                  |
-| Message content | Name placement, role icon, typewriter, bobbing, highlights           |
+| Message content | Name placement, role icon, name font, message font, typewriter, bobbing, highlights |
 | All             | The whole widget: size (scale, width, height), effects (transparency, dim) |
 
 | New row kind | Control                                            |
@@ -128,6 +141,7 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | `ChatCardMotion`    | Enter and leave, on the `ChatCard`                     |
 | `ChatEntry`         | Time-to-live, smooth scrolling, frees itself once gone |
 | `ChatText`          | Name placement, highlights, typewriter                 |
+| `ChatFont`          | Builds a font from bold and italic                     |
 | `BobEffect`         | A `RichTextEffect`, built into Godot                   |
 | `HighlightRules`    | Reads the highlight lines and finds the words          |
 | `EditHistory`       | One method that undoes any chat setting                |
@@ -141,13 +155,14 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 |------|-------|-------|
 | 1    | Button row and `Send test message`, in the current menu | Each press adds one; long ones wrap; all roles appear |
 | 2    | `ChatStyle`, real tabs with the existing rows; white background with transparency and dim | Saved, duplicated, undone; button at the top of `Panel` |
-| ➡️ 3 | Other new row kinds; card and background colours (and card transparency) | Hex and transparency; names readable |
-| 4    | Name placement, role icon on/off | Both layouts; wraps and flips |
-| 5    | Enter animation | Each part alone and together |
-| 6    | Time-to-live and leave animation | Leaves on time and when full |
-| 7    | Smooth scrolling | No jumps, also with many messages |
-| 8    | Typewriter and bobbing | Alone and together |
-| 9    | Highlights | Matching words coloured |
+| 3    | Colour row; card and background colours (and card transparency) | Hex and transparency; names readable |
+| ➡️ 4 | Choice and on/off rows; name placement, role icon on/off | Both layouts; wraps and flips |
+| 5    | Name and message font: size, bold, italic | Each alone; both separately; long messages wrap |
+| 6    | Enter animation | Each part alone and together |
+| 7    | Time-to-live and leave animation | Leaves on time and when full |
+| 8    | Smooth scrolling | No jumps, also with many messages |
+| 9    | Typewriter and bobbing | Alone and together |
+| 10   | Highlights | Matching words coloured |
 
 ## Open questions
 
@@ -164,5 +179,5 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 ## Not included
 
 - Emotes, deletions and bans
-- Choosing fonts and text sizes
+- Choosing other typefaces
 - Settings per role or per user

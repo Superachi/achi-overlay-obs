@@ -9,9 +9,9 @@ public partial class ChatEntry : Control
 	// Godot needs a constructor without parameters.
 	public ChatEntry() { }
 
-	public ChatEntry(ChatMessage message)
+	public ChatEntry(ChatMessage message, ChatStyle style)
 	{
-		_card = new ChatCard(message);
+		_card = new ChatCard(message, style);
 		AddChild(_card);
 		_card.MinimumSizeChanged += FitCard;
 		Resized += FitCard;
