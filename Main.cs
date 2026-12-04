@@ -48,6 +48,10 @@ public partial class Main : Node
 		var minimize = new ActionButton("_", () => GetWindow().Mode = Window.ModeEnum.Minimized);
 		var close = new ActionButton("X", () => GetTree().Quit());
 
-		return new TopBar(left: [view, editMode], right: [minimize, close]);
+		Control[] windowButtons = [minimize, close];
+		if (WindowOrder.IsSupported)
+			windowButtons = [new ActionButton("↓", WindowOrder.SendToBack), .. windowButtons];
+
+		return new TopBar(left: [view, editMode], right: windowButtons);
 	}
 }

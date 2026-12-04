@@ -96,3 +96,26 @@ Status: done.
 | 5 | `_` and `X` on the right | `X` closes; `_` minimises and restoring is fullscreen again |
 
 OBS may show a frozen or empty picture while the window is minimised.
+
+## Addition: send to back
+
+Status: done.
+
+A `↓` button, left of `_`, puts the overlay behind all other windows without minimising it, so OBS keeps getting a live picture.
+
+```
+button ──> DisplayServer.WindowGetNativeHandle ──> Windows SetWindowPos(HWND_BOTTOM)
+```
+
+| Topic     | Choice                                                         |
+|-----------|----------------------------------------------------------------|
+| API       | Godot has no "send to back", so we call `user32.dll` ourselves |
+| Packages  | None                                                           |
+| Focus     | Given to the desktop, so one taskbar click returns the overlay |
+| Platform  | Windows only; elsewhere the button is left out                 |
+| Code      | `frontend/ui/WindowOrder.cs`, the only place with the OS call  |
+| Return    | Click the overlay in the taskbar, or Alt+Tab                   |
+
+| # | Build        | Check                                                          |
+|---|--------------|----------------------------------------------------------------|
+| 6 | `↓` button   | Window goes behind others; OBS stays live; one taskbar click brings it back |
