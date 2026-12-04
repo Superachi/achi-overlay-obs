@@ -1,0 +1,77 @@
+using Godot;
+
+// A box in the middle of a darkened screen, to be dealt with first.
+public partial class Modal : CanvasLayer
+{
+	// Above the top bar (1), below tooltips (100).
+	private const int ModalLayer = 50;
+	private const float Width = 480;
+	private const int Padding = 12;
+
+	// Looks defined in theme.tres.
+	private readonly PanelContainer _box = new()
+	{
+		ThemeTypeVariation = "ModalPanel",
+		CustomMinimumSize = new Vector2(Width, 0),
+	};
+
+	// Godot needs a constructor without parameters.
+	public Modal() { }
+
+	public Modal(string title, string message)
+	{
+		Layer = ModalLayer;
+
+		// A ColorRect catches clicks, so nothing below it gets them.
+		var darken = new ColorRect { Color = new Color(0, 0, 0, 0.6f) };
+		AddChild(darken);
+		darken.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+
+		var rows = new VBoxContainer();
+		rows.AddThemeConstantOverride("separation", Padding);
+		rows.AddChild(CreateHeader(title));
+		rows.AddChild(new HSeparator());
+		rows.AddChild(new Label { Text = message, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+
+		var margin = new MarginContainer();
+		foreach (string side in new[] { "left", "top", "right", "bottom" })
+			margin.AddThemeConstantOverride($"margin_{side}", Padding);
+
+		margin.AddChild(rows);
+		_box.AddChild(margin);
+		AddChild(_box);
+	}
+
+	public override void _Process(double delta)
+	{
+		// Fit the content and stay centred. A CenterContainer would
+		// undo the scaling we animate later.
+		_box.ResetSize();
+		_box.Position = ((GetViewport().GetVisibleRect().Size - _box.Size) / 2).Round();
+	}
+
+	public override void _Input(InputEvent @event)
+	{
+		// Escape, by Godot's built-in action.
+		if (!@event.IsActionPressed("ui_cancel"))
+			return;
+
+		GetViewport().SetInputAsHandled();
+		Close();
+	}
+
+	public void Close()
+	{
+		QueueFree();
+	}
+
+	// The title on the left, a close button on the right.
+	private HBoxContainer CreateHeader(string title)
+	{
+		var header = new HBoxContainer();
+		header.AddChild(new Label { Text = title, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill });
+		header.AddChild(new ActionButton(new MenuEntry("", Close,
+			Tooltip: "Close", Icon: Icons.Load("xmark"))));
+		return header;
+	}
+}

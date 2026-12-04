@@ -6,20 +6,22 @@ public static class TopBarContent
 	// The host is any node in the game, used to reach the window.
 	public static TopBar Create(Node host)
 	{
-		var view = new Dropdown(new MenuEntry("View", Tooltip: "View options", Icon: LoadIcon("eye"), Children: [
+		var view = new Dropdown(new MenuEntry("View", Tooltip: "View options", Icon: Icons.Load("eye"), Children: [
 			new MenuEntry("Say hello", () => Log.Info("hello from the menu"),
-				Tooltip: "Logs a hello", Icon: LoadIcon("eye")),
-			new MenuEntry("More", Tooltip: "Further options", Icon: LoadIcon("pen-to-square"), Children: [
+				Tooltip: "Logs a hello", Icon: Icons.Load("eye")),
+			new MenuEntry("More", Tooltip: "Further options", Icon: Icons.Load("pen-to-square"), Children: [
 				new MenuEntry("Say hi", () => Log.Info("hi from a submenu"),
-					Tooltip: "Logs a hi", Icon: LoadIcon("arrow-down")),
+					Tooltip: "Logs a hi", Icon: Icons.Load("arrow-down")),
 				new MenuEntry("Even more", Children: [
 					new MenuEntry("Say hey", () => Log.Info("hey from two submenus deep")),
 				]),
 			]),
+			new MenuEntry("Show modal", () => host.AddChild(new Modal("Test modal",
+				"This is a test message, long enough that it has to wrap onto a second line."))),
 		]));
 		var editMode = new ActionButton(new MenuEntry("Edit mode",
 			() => Log.Info("edit mode clicked"), Tooltip: "Arrange the overlay",
-			Icon: LoadIcon("pen-to-square")));
+			Icon: Icons.Load("pen-to-square")));
 
 		return new TopBar(left: [view, editMode], right: CreateWindowButtons(host));
 	}
@@ -28,20 +30,15 @@ public static class TopBarContent
 	{
 		var minimize = new ActionButton(new MenuEntry("",
 			() => host.GetWindow().Mode = Window.ModeEnum.Minimized,
-			Tooltip: "Minimize", Icon: LoadIcon("window-minimize")));
+			Tooltip: "Minimize", Icon: Icons.Load("window-minimize")));
 		var close = new ActionButton(new MenuEntry("",
-			() => host.GetTree().Quit(), Tooltip: "Close the overlay", Icon: LoadIcon("xmark")));
+			() => host.GetTree().Quit(), Tooltip: "Close the overlay", Icon: Icons.Load("xmark")));
 
 		if (!WindowOrder.IsSupported)
 			return [minimize, close];
 
 		var back = new ActionButton(new MenuEntry("", WindowOrder.SendToBack,
-			Tooltip: "Send behind other windows", Icon: LoadIcon("arrow-down")));
+			Tooltip: "Send behind other windows", Icon: Icons.Load("arrow-down")));
 		return [back, minimize, close];
-	}
-
-	private static Texture2D LoadIcon(string name)
-	{
-		return GD.Load<Texture2D>($"res://frontend/ui/theme/icons/{name}.svg");
 	}
 }
