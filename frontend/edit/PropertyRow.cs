@@ -11,7 +11,8 @@ public static class PropertyRow
 	}
 
 	// The name on a line of its own, above the controls, for lists that scroll.
-	// resetSpace says whether a row without a reset button leaves its place empty.
+	// resetSpace says whether a number without a reset button leaves its place empty.
+	// Text never does: it starts at the left edge, under its name.
 	public static Control CreateStacked(WidgetProperty property, bool resetSpace)
 	{
 		var setting = new VBoxContainer();
@@ -22,9 +23,13 @@ public static class PropertyRow
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
 		});
 
-		Control controls = CreateControls(property, null, resetSpace);
+		Control controls = property is TextProperty { Multiline: true } area
+			? new TextArea(area.Get, area.Set)
+			: CreateControls(property, null, resetSpace && property is NumberProperty);
 		if (controls is NumberField field)
 			field.WheelNeedsFocus = true;
+		else if (controls is TextField text)
+			text.Stretch = true;
 
 		setting.AddChild(controls);
 		return setting;

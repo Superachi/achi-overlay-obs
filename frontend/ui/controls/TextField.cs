@@ -11,6 +11,12 @@ public partial class TextField : HBoxContainer
 	private readonly Func<string> _get;
 	private readonly Action<string> _set;
 
+	// Makes the box as wide as the row leaves room for.
+	public bool Stretch
+	{
+		set => _box.SizeFlagsHorizontal = value ? SizeFlags.ExpandFill : SizeFlags.Fill;
+	}
+
 	// Godot needs a constructor without parameters.
 	public TextField() { }
 

@@ -19,8 +19,10 @@ public abstract partial class FloatingPanel : PanelContainer
 	// Godot needs a constructor without parameters.
 	protected FloatingPanel() { }
 
-	// The panel closes once stillWanted returns false.
-	protected FloatingPanel(string title, Func<bool> stillWanted, Func<Rect2> freeArea)
+	// The panel closes once stillWanted returns false. A large title is bigger and
+	// in the middle.
+	protected FloatingPanel(string title, Func<bool> stillWanted, Func<Rect2> freeArea,
+		bool largeTitle = false)
 	{
 		FreeArea = freeArea;
 		_stillWanted = stillWanted;
@@ -29,7 +31,7 @@ public abstract partial class FloatingPanel : PanelContainer
 		// Looks defined in theme.tres.
 		ThemeTypeVariation = "ModalPanel";
 
-		_header = CreateHeader(title);
+		_header = CreateHeader(title, largeTitle);
 		Rows.AddChild(_header);
 
 		var margin = new MarginContainer();
@@ -94,13 +96,37 @@ public abstract partial class FloatingPanel : PanelContainer
 		Position = Position.Clamp(free.Position, (free.End - Size).Max(free.Position)).Round();
 	}
 
-	// The title on the left, a close button on the right.
-	private HBoxContainer CreateHeader(string title)
+	// The title, and a close button on the right.
+	private HBoxContainer CreateHeader(string title, bool large)
 	{
 		var header = new HBoxContainer { MouseDefaultCursorShape = CursorShape.Move };
-		header.AddChild(new Label { Text = title, SizeFlagsHorizontal = SizeFlags.ExpandFill });
-		header.AddChild(new ActionButton(new MenuEntry("", Close,
-			Tooltip: "Close", Icon: Icons.Load("xmark"))));
+		var label = new Label { Text = title, SizeFlagsHorizontal = SizeFlags.ExpandFill };
+
+		if (large)
+		{
+			label.ThemeTypeVariation = "WindowTitle";
+			label.HorizontalAlignment = HorizontalAlignment.Center;
+			// As wide as the close button, so the title is in the true middle.
+			header.AddChild(CreateSpacer());
+		}
+
+		header.AddChild(label);
+		header.AddChild(CreateCloseButton(Close));
 		return header;
+	}
+
+	private static ActionButton CreateCloseButton(Action close)
+	{
+		return new ActionButton(new MenuEntry("", close,
+			Tooltip: close is null ? null : "Close", Icon: Icons.Load("xmark")));
+	}
+
+	// An unseen and unclickable close button.
+	private static ActionButton CreateSpacer()
+	{
+		ActionButton spacer = CreateCloseButton(null);
+		spacer.Modulate = Colors.Transparent;
+		spacer.MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
+		return spacer;
 	}
 }

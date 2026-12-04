@@ -8,7 +8,11 @@ public static class ChatDummyTabs
 	{
 		return [
 			new ConfigTab("Chat", [
-				new ConfigGroup("Dummy source", [Text("Dummy text", "hello")]),
+				new ConfigGroup("Dummy source", [
+					Text("Dummy text", "hello") with { Multiline = true },
+					// Below the text box, to see it move along.
+					Number("Dummy below"),
+				]),
 			], "What chat shows"),
 			// Enough rows to need scrolling.
 			new ConfigTab("Layout", [

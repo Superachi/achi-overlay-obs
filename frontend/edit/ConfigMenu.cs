@@ -6,7 +6,7 @@ using Godot;
 // It does not block: widgets stay usable beside it.
 public partial class ConfigMenu : FloatingPanel
 {
-	// Fixed, so it doesn't jump between tabs.
+	// The size it opens with, and the smallest. Never changed by switching tabs.
 	private static readonly Vector2 MenuSize = new(480, 560);
 	// Between settings, which are two lines each.
 	private const int SettingGap = 12;
@@ -16,11 +16,16 @@ public partial class ConfigMenu : FloatingPanel
 
 	public ConfigMenu(OverlayWidget widget, ConfigTab[] tabs, Func<bool> stillWanted,
 		Func<Rect2> freeArea)
-		: base(WidgetTitle.Of(widget.Name), stillWanted, freeArea)
+		: base($"{WidgetTitle.Of(widget.Name)} - Properties", stillWanted, freeArea, largeTitle: true)
 	{
 		CustomMinimumSize = MenuSize;
 
+		Rows.AddChild(new HSeparator());
 		AddTabs(tabs);
+		// Ends the list, and its scrollbar, above the grip.
+		Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, Padding / 2) });
+		// Last, so it is on top in its corner.
+		AddChild(new ResizeGrip(ResizeTo));
 	}
 
 	// Escape that nothing else wanted, such as a box being typed in.
@@ -39,6 +44,18 @@ public partial class ConfigMenu : FloatingPanel
 		Position = (FreeArea().GetCenter() - MenuSize / 2).Round();
 		KeepInFreeArea();
 		PivotOffset = MenuSize / 2;
+	}
+
+	// Moves the bottom right corner, within the free part of the screen.
+	private void ResizeTo(Vector2 corner)
+	{
+		Vector2 largest = (FreeArea().End - Position).Max(MenuSize);
+		Vector2 size = (corner - Position).Clamp(MenuSize, largest).Round();
+
+		// The minimum too, or the container would not keep it.
+		CustomMinimumSize = size;
+		Size = size;
+		PivotOffset = size / 2;
 	}
 
 	// A row of buttons as in the top bar, a line, and below it the page of the
@@ -67,19 +84,53 @@ public partial class ConfigMenu : FloatingPanel
 		}
 	}
 
+	// Keeps the rows clear of the scrollbar, only while there is one.
+	private static MarginContainer PadFromScrollBar(Control rows, ScrollBar bar)
+	{
+		var padded = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		padded.AddChild(rows);
+
+		void Apply() => padded.AddThemeConstantOverride("margin_right", bar.Visible ? Padding : 0);
+		bar.VisibilityChanged += Apply;
+		Apply();
+		return padded;
+	}
+
+	// While a text box is dragged larger than the menu, the menu grows with it, and
+	// back again, but never below the size it had when the drag started.
+	private void GrowWith(TextArea area)
+	{
+		Vector2 start = default;
+		// What the menu needs right of and below the box.
+		Vector2 margin = default;
+
+		area.DragStarted += () =>
+		{
+			start = Size;
+			margin = new Vector2(Position.X + Size.X - area.BoxRect.End.X, Padding);
+		};
+		area.CornerDragged += corner => ResizeTo(Position + start.Max(corner + margin - Position));
+	}
+
 	// A faded title, then each setting with its name above its controls.
-	private static void AddGroup(VBoxContainer rows, ConfigGroup group)
+	private void AddGroup(VBoxContainer rows, ConfigGroup group)
 	{
 		rows.AddChild(new Label { Text = group.Title, ThemeTypeVariation = "GroupTitle" });
 
-		// Without any reset button, the boxes start at the left edge.
+		// Without any reset button, the number boxes start at the left edge.
 		bool resetSpace = group.Properties.Any(property => property is NumberProperty { Reset: not null });
 		foreach (WidgetProperty property in group.Properties)
-			rows.AddChild(PropertyRow.CreateStacked(property, resetSpace));
+		{
+			Control setting = PropertyRow.CreateStacked(property, resetSpace);
+			rows.AddChild(setting);
+
+			if (setting.GetChild(1) is TextArea area)
+				GrowWith(area);
+		}
 	}
 
 	// Hidden until its button is switched on.
-	private static SmoothScroll CreatePage(ConfigTab tab)
+	private SmoothScroll CreatePage(ConfigTab tab)
 	{
 		var rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		rows.AddThemeConstantOverride("separation", SettingGap);
@@ -97,7 +148,7 @@ public partial class ConfigMenu : FloatingPanel
 			SizeFlagsVertical = SizeFlags.ExpandFill,
 			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
 		};
-		page.AddChild(rows);
+		page.AddChild(PadFromScrollBar(rows, page.GetVScrollBar()));
 		return page;
 	}
 }
