@@ -1,6 +1,6 @@
 # Spec: Rebuild Button
 
-Status: draft, not agreed.
+Status: both steps built; button and OBS check by hand pending.
 
 A button in the overlay that closes the game, rebuilds it and starts it again.
 
@@ -28,6 +28,7 @@ button ──> confirm ──> start restart-game.ps1 ──> game quits
 | Build fails               | The previous build is started (`-NoBuild`); errors stay in the console |
 | Game was started by hand  | Works too, as the script is given the process ID           |
 | Not on Windows            | No button                                                  |
+| Script fails              | The console stays open until Enter                         |
 
 ## Things to know
 

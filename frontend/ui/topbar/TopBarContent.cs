@@ -36,7 +36,20 @@ public static class TopBarContent
 
 		var back = new ActionButton(new MenuEntry("", WindowOrder.SendToBack,
 			Tooltip: "Send behind other windows", Icon: Icons.Load("arrow-down")));
-		return [back, minimize, close];
+		if (!Rebuild.IsSupported)
+			return [back, minimize, close];
+
+		var rebuild = new ActionButton(new MenuEntry("", () => AskRebuild(host),
+			Tooltip: "Rebuild and restart", Icon: Icons.Load("rotate")));
+		return [rebuild, back, minimize, close];
+	}
+
+	private static void AskRebuild(Node host)
+	{
+		host.AddChild(Modal.Confirm("Rebuild the overlay",
+			"The overlay will disappear from your stream while it rebuilds. " +
+			"OBS may need the window picked up again.",
+			"Rebuild", () => Rebuild.Start(host)));
 	}
 
 	private static void AskMinimize(Node host)
