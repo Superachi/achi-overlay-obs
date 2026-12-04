@@ -75,8 +75,9 @@ public class WidgetActions
 
 	public MenuEntry PropertiesEntry(OverlayWidget widget)
 	{
-		return new MenuEntry("Properties", () => _showProperties(widget),
-			Icon: Icons.Load("pen-to-square"));
+		// A wrench for the config menu, a cog for the small panel.
+		string icon = widget.ConfigTabs(this).Length > 0 ? "wrench" : "gear";
+		return new MenuEntry("Properties", () => _showProperties(widget), Icon: Icons.Load(icon));
 	}
 
 	// The numbers every widget has in its Properties panel.

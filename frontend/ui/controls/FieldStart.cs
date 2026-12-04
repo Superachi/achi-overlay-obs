@@ -7,8 +7,18 @@ public static class FieldStart
 {
 	private const float LabelWidth = 135;
 
-	// Without a reset action, the button's place is left empty.
-	public static void AddTo(Control row, string label, Action reset = null, string tooltip = null)
+	// Without a reset action, the button's place is left empty, unless resetSpace
+	// is false: then the row starts with the label.
+	public static void AddTo(Control row, string label, Action reset = null, string tooltip = null,
+		bool resetSpace = true)
+	{
+		if (reset is not null || resetSpace)
+			row.AddChild(CreateReset(reset, tooltip));
+
+		row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(LabelWidth, 0) });
+	}
+
+	private static ActionButton CreateReset(Action reset, string tooltip)
 	{
 		var button = new ActionButton(new MenuEntry("", reset,
 			Tooltip: tooltip, Icon: Icons.Load("rotate")));
@@ -20,7 +30,6 @@ public static class FieldStart
 			button.MouseBehaviorRecursive = Control.MouseBehaviorRecursiveEnum.Disabled;
 		}
 
-		row.AddChild(button);
-		row.AddChild(new Label { Text = label, CustomMinimumSize = new Vector2(LabelWidth, 0) });
+		return button;
 	}
 }

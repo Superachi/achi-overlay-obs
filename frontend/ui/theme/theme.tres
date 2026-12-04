@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=27 format=3]
+[gd_resource type="Theme" load_steps=28 format=3]
 
 ; Dark look. The accent purple and the red are filled in by Palette.cs at the start,
 ; so styles here that use them have no colour. MenuButton takes the Button styles.
@@ -82,6 +82,17 @@ corner_radius_bottom_left = 4
 content_margin_left = 8.0
 content_margin_top = 4.0
 content_margin_right = 26.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.115, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="tab_on"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
 content_margin_bottom = 4.0
 bg_color = Color(0.1, 0.1, 0.115, 1)
 corner_radius_top_left = 4
@@ -266,6 +277,11 @@ SpacePanel/styles/panel = SubResource("space")
 SpacePanel/colors/stripe = Color(1, 1, 1, 0.08)
 SpaceLabel/base_type = &"Label"
 SpaceLabel/font_sizes/font_size = 32
+TabButton/base_type = &"ToggleButton"
+TabButton/styles/hover = SubResource("hover")
+TabButton/styles/hover_pressed = SubResource("tab_on")
+TabButton/styles/normal = SubResource("button")
+TabButton/styles/pressed = SubResource("tab_on")
 ToggleButton/base_type = &"Button"
 ToggleButton/colors/dot = Color(1, 1, 1, 1)
 ToggleButton/styles/hover = SubResource("toggle_hover")

@@ -15,13 +15,13 @@ public partial class TextField : HBoxContainer
 	public TextField() { }
 
 	// get is asked for the text to show, set is given what was typed.
-	public TextField(string label, Func<string> get, Action<string> set)
+	public TextField(string label, Func<string> get, Action<string> set, bool resetSpace = true)
 	{
 		_get = get;
 		_set = set;
 		_box.Text = get();
 
-		FieldStart.AddTo(this, label);
+		FieldStart.AddTo(this, label, resetSpace: resetSpace);
 		AddChild(_box);
 	}
 

@@ -3,12 +3,15 @@ using Godot;
 
 // A button that switches on and off, usable like a radio button. While on its text,
 // icon, dot and outline are in the accent colour, gently pulsing; while off the dot
-// is an empty ring.
+// is an empty ring. Without the dot it serves as a tab.
 // To allow only one of several to be on, give their Button the same ButtonGroup.
 public partial class ToggleButton : ActionButton
 {
 	// Looks defined in theme.tres, with room on the right for the dot.
 	private const string Style = "ToggleButton";
+	// The same without that room.
+	private const string NoDotStyle = "TabButton";
+	private readonly bool _hasDot = true;
 	private const float DotRadius = 5;
 	// From the right edge of the button to the middle of the dot.
 	private const float DotInset = 13;
@@ -25,13 +28,20 @@ public partial class ToggleButton : ActionButton
 	// Our own copy, as we change its colour.
 	private StyleBoxFlat _outline;
 
+	// Buttons sharing a group switch each other off.
+	public ButtonGroup Group
+	{
+		set => Button.ButtonGroup = value;
+	}
+
 	// Godot needs a constructor without parameters.
 	public ToggleButton() { }
 
 	// onToggled gets true when switched on, false when switched off.
-	public ToggleButton(MenuEntry entry, Action<bool> onToggled) : base(entry)
+	public ToggleButton(MenuEntry entry, Action<bool> onToggled, bool hasDot = true) : base(entry)
 	{
-		Button.ThemeTypeVariation = Style;
+		_hasDot = hasDot;
+		Button.ThemeTypeVariation = hasDot ? Style : NoDotStyle;
 		Button.ToggleMode = true;
 		Button.AddChild(_marks);
 		_marks.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -92,12 +102,15 @@ public partial class ToggleButton : ActionButton
 		Color color = on ? Accent() : _marks.GetThemeColor("dot", Style);
 		var middle = new Vector2(_marks.Size.X - DotInset, _marks.Size.Y / 2);
 
-		_marks.DrawArc(middle, DotRadius, 0, Mathf.Tau, 24, color, 1.5f, true);
+		if (_hasDot)
+			_marks.DrawArc(middle, DotRadius, 0, Mathf.Tau, 24, color, 1.5f, true);
 
 		if (!on)
 			return;
 
-		_marks.DrawCircle(middle, DotRadius - 2.5f, color, antialiased: true);
+		if (_hasDot)
+			_marks.DrawCircle(middle, DotRadius - 2.5f, color, antialiased: true);
+
 		_outline.BorderColor = color;
 		_marks.DrawStyleBox(_outline, new Rect2(Vector2.Zero, _marks.Size));
 	}

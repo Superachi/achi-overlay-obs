@@ -19,7 +19,8 @@ public partial class EditMode : CanvasLayer
 	private readonly WidgetActions _actions;
 	// The drag in progress, or null.
 	private WidgetDrag _drag;
-	private PropertiesPanel _properties;
+	// The Properties panel or config menu that is open.
+	private FloatingPanel _properties;
 
 	// Godot needs a constructor without parameters.
 	public EditMode() { }
@@ -109,9 +110,19 @@ public partial class EditMode : CanvasLayer
 			_properties.Close();
 
 		_box.Target = widget;
-		_properties = new PropertiesPanel(widget, widget.Properties(_actions),
-			() => _box.Target == widget, FreeArea);
+		_properties = CreatePanel(widget);
 		_catcher.AddChild(_properties);
+	}
+
+	// The config menu for kinds with tabs, or else the small panel.
+	private FloatingPanel CreatePanel(OverlayWidget widget)
+	{
+		bool StillWanted() => _box.Target == widget;
+		ConfigTab[] tabs = widget.ConfigTabs(_actions);
+
+		return tabs.Length > 0
+			? new ConfigMenu(widget, tabs, StillWanted, FreeArea)
+			: new PropertiesPanel(widget, widget.Properties(_actions), StillWanted, FreeArea);
 	}
 
 	private bool CanUseHistory()

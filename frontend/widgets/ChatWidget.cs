@@ -47,6 +47,8 @@ public partial class ChatWidget : BoxWidget
 		return [.. base.Properties(actions), actions.ChannelProperty()];
 	}
 
+	public override ConfigTab[] ConfigTabs(WidgetActions actions) => ChatDummyTabs.Create();
+
 	// Messages already there wrap at the new width.
 	protected override void OnResized()
 	{
