@@ -2,8 +2,8 @@ using System;
 using System.Linq;
 using Godot;
 
-// A reset button, then our toggle buttons as radio buttons, one per choice: two side by
-// side, more stacked, with the reset button as high as the list.
+// A reset button, then our toggle buttons as radio buttons, one per choice, side by
+// side. What doesn't fit goes on a next line, with the reset button as high as them all.
 public partial class ChoiceField : HBoxContainer
 {
 	private readonly ToggleButton[] _buttons;
@@ -17,7 +17,7 @@ public partial class ChoiceField : HBoxContainer
 		_get = get;
 		FieldStart.AddTo(this, () => set(reset), $"Reset to {choices[reset]}");
 
-		var list = new BoxContainer { Vertical = choices.Length > 2 };
+		var list = new HFlowContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		AddChild(list);
 
 		// Only one of the group can be on.
