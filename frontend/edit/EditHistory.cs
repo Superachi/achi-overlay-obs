@@ -139,6 +139,18 @@ public partial class EditHistory : Node
 			new Change(Control.PropertyName.Position, fromPosition, position));
 	}
 
+	// Not a widget's value, and it saves itself.
+	public void SetChannel(TwitchChannel channel, string name)
+	{
+		if (name == channel.Current)
+			return;
+
+		_actions.CreateAction($"Set channel to \"{name}\"");
+		_actions.AddDoProperty(channel, TwitchChannel.PropertyName.Current, name);
+		_actions.AddUndoProperty(channel, TwitchChannel.PropertyName.Current, channel.Current);
+		_actions.CommitAction();
+	}
+
 	public void Undo()
 	{
 		if (!_actions.HasUndo())

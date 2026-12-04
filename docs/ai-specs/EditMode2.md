@@ -1,6 +1,6 @@
 # Spec: Edit Mode, Part 2
 
-Status: iterations 1 to 8b done.
+Status: iterations 1 to 9 done.
 
 Adding widgets and typing exact values. Builds on [EditMode.md](EditMode.md).
 
@@ -72,6 +72,8 @@ Right-click > `Properties` opens a small panel next to the widget, so changes ar
 | Width   | Chat, log, space | 50   | 1920 | No     |
 | Height  | Chat, log, space | 50   | 1080 | No     |
 
+Chat also has a text row, `Channel`: see below.
+
 - Each widget kind supplies its rows, as it does its menu.
 - Every change goes through the edit history and is saved.
 - The panel closes on `X`, when its widget is no longer selected, and when edit mode goes off.
@@ -82,6 +84,17 @@ Right-click > `Properties` opens a small panel next to the widget, so changes ar
 - It fades and grows in and out, as the menus do.
 - A number with a default has a reset button beside it; scale resets to 1.
 - Width and height change the box, not the text size: chat text rewraps.
+
+### Channel
+
+| Topic    | Choice                                                                   |
+|----------|--------------------------------------------------------------------------|
+| Scope    | One for the whole overlay: every chat widget shows and changes the same  |
+| Saved in | `user://config.cfg`, `[twitch] channel`                                  |
+| Input    | `#` and capitals are accepted and removed; empty means no channel        |
+| Invalid  | Not letters, digits or `_`, or over 25: old value back, with a warning   |
+| Applying | Switches at once, without restart; messages already shown stay           |
+| History  | One undo step; undo switches back                                        |
 
 ### Game space
 
@@ -156,14 +169,13 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 | 7  | Optional slider, on for scale                 | Live; one undo per drag                        |
 | 8  | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |
 | 8b | Handles on the edges of chat, log and space | Dragging resizes; one undo per drag |
-| ➡️ 9 | `TextField`                                   | See open questions                             |
-| 10 | Fade and grow or shrink                       | Every add and remove animates, undo included   |
+| 9  | `TextField`                                   | Changing the channel switches chat; undo works |
+| ➡️ 10 | Fade and grow or shrink                       | Every add and remove animates, undo included   |
 
 ## Open questions
 
 | Question                                     | Suggestion                                        | Iteration |
 |----------------------------------------------|---------------------------------------------------|-----------|
-| What first uses `TextField`?                 | Twitch channel, in chat's `Properties`            | 9         |
 | `Add widget` hidden or greyed out when off?  | Hidden                                            | 3         |
 | More than one chat or log?                   | Allowed, as `Duplicate` already does              | 3         |
 
@@ -177,3 +189,5 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 | Selecting several widgets         |                                                       |
 | Undo and redo buttons             | Hotkeys only for now                                  |
 | Crop images by their edges        | Hides part of the picture, without stretching it      |
+| Hide widgets                      | Without deleting them                                 |
+| List of the active widgets        | Drag to reorder; group; hide and show                 |

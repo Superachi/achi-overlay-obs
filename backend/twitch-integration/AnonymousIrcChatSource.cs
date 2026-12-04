@@ -77,6 +77,11 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 		_socket.SendText($"NICK {Nickname}");
 		_loggedIn = true;
 
+		SendJoin();
+	}
+
+	private void SendJoin()
+	{
 		if (_channel == "")
 			Log.Warning("No Twitch channel set in user://config.cfg.");
 		else
@@ -111,14 +116,27 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 			Log.Info(line);
 	}
 
+	// Can be called again to switch to another channel.
 	public void JoinChannel(string channel)
 	{
+		string previous = _channel;
 		// IRC channel names are lowercase and get their "#" when joining.
 		_channel = channel.Trim().TrimStart('#').ToLowerInvariant();
 		_stayConnected = true;
 		_reconnectTimer.Cancel();
 
-		Connect();
+		WebSocketPeer.State state = _socket.GetReadyState();
+
+		// A connection that is opening or closing picks up the new name when it logs in.
+		if (state == WebSocketPeer.State.Closed)
+			Connect();
+		else if (state == WebSocketPeer.State.Open && _loggedIn)
+		{
+			if (previous != "")
+				_socket.SendText($"PART #{previous}");
+
+			SendJoin();
+		}
 	}
 
 	public void Leave()

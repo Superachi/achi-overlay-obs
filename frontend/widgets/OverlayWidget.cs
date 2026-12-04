@@ -71,7 +71,7 @@ public abstract partial class OverlayWidget : Control
 	public virtual MenuEntry[] Menu(WidgetActions actions) => actions.Defaults(this);
 
 	// The rows of the Properties panel. Subclasses add to them as they do to Menu.
-	public virtual NumberProperty[] Properties(WidgetActions actions) => actions.DefaultProperties(this);
+	public virtual WidgetProperty[] Properties(WidgetActions actions) => actions.DefaultProperties(this);
 
 	// Values missing from the file keep what the widget already has.
 	public virtual void Load(ConfigFile file)

@@ -6,4 +6,4 @@ using System;
 // it gets a slider. Set is told when a change is part of a run of scrolling.
 public record NumberProperty(string Label, double Min, double Max, double Step,
 	Func<double> Get, Action<double, bool> Set, double? Reset = null,
-	Action<double> Preview = null);
+	Action<double> Preview = null) : WidgetProperty(Label);

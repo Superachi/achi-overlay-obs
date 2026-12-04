@@ -42,7 +42,7 @@ public abstract partial class BoxWidget : OverlayWidget
 	// For what doesn't follow the size by itself. Can be called before _Ready.
 	protected virtual void OnResized() { }
 
-	public override NumberProperty[] Properties(WidgetActions actions)
+	public override WidgetProperty[] Properties(WidgetActions actions)
 	{
 		return [.. base.Properties(actions), .. actions.SizeProperties(this)];
 	}

@@ -10,6 +10,8 @@ public partial class Main : Node
 
 		var chatSource = new AnonymousIrcChatSource();
 		AddChild(chatSource);
+		var channel = new TwitchChannel(chatSource, config.Twitch.Channel);
+		AddChild(channel);
 
 		// Every chat widget listens, also one that is added later as a copy.
 		ChildEnteredTree += node =>
@@ -26,7 +28,7 @@ public partial class Main : Node
 			AddChild(widget);
 		}
 
-		var editMode = new EditMode();
+		var editMode = new EditMode(channel);
 
 		// After the saved widgets, so dropped images join them.
 		AddChild(new ImageDropHandler(editMode));
@@ -38,7 +40,7 @@ public partial class Main : Node
 		topBar.KeepShown = () => editMode.IsOn;
 
 		chatSource.MessageReceived += message => Log.Info($"{message.Username}: {message.Text}");
-		chatSource.JoinChannel(config.Twitch.Channel);
+		channel.Join();
 	}
 
 	// The end of the session: the window was closed or the game restarts.

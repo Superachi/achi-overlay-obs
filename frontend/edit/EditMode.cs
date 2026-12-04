@@ -21,9 +21,12 @@ public partial class EditMode : CanvasLayer
 	private WidgetDrag _drag;
 	private PropertiesPanel _properties;
 
-	public EditMode()
+	// Godot needs a constructor without parameters.
+	public EditMode() { }
+
+	public EditMode(TwitchChannel channel)
 	{
-		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties);
+		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel);
 	}
 
 	public bool IsOn => _catcher.Visible;

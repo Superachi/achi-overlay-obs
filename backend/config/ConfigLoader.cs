@@ -27,4 +27,20 @@ public static class ConfigLoader
 		config.Twitch.Channel = file.GetValue("twitch", "channel", config.Twitch.Channel).AsString();
 		return config;
 	}
+
+	// Changes only the channel, keeping the other values in the file.
+	public static void SaveChannel(string channel)
+	{
+		var file = new ConfigFile();
+		Error error = file.Load(Path);
+
+		if (error is Error.Ok or Error.FileNotFound)
+		{
+			file.SetValue("twitch", "channel", channel);
+			error = file.Save(Path);
+		}
+
+		if (error != Error.Ok)
+			Log.Error($"Could not save the channel to {Path}: {error}");
+	}
 }

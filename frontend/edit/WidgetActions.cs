@@ -15,14 +15,16 @@ public class WidgetActions
 	// Puts a new widget on the overlay and selects it.
 	private readonly Action<OverlayWidget> _add;
 	private readonly Action<OverlayWidget> _showProperties;
+	private readonly TwitchChannel _channel;
 
 	public WidgetActions(EditHistory history, Func<IEnumerable<OverlayWidget>> widgets,
-		Action<OverlayWidget> add, Action<OverlayWidget> showProperties)
+		Action<OverlayWidget> add, Action<OverlayWidget> showProperties, TwitchChannel channel)
 	{
 		_history = history;
 		_widgets = widgets;
 		_add = add;
 		_showProperties = showProperties;
+		_channel = channel;
 	}
 
 	// The menu every widget gets, unless its class changes it.
@@ -98,6 +100,19 @@ public class WidgetActions
 				(value, _) => _history.Resize(widget, new Vector2(widget.Width, (float)value)),
 				Reset: widget.DefaultSize.Y),
 		];
+	}
+
+	// The same for every chat widget, as there is one connection.
+	public TextProperty ChannelProperty()
+	{
+		return new TextProperty("Channel", () => _channel.Current, text =>
+		{
+			string name = TwitchChannel.Normalize(text);
+			if (name is null)
+				Log.Warning($"\"{text}\" is not a Twitch channel name.");
+			else
+				_history.SetChannel(_channel, name);
+		});
 	}
 
 	public MenuEntry Transform(OverlayWidget widget)

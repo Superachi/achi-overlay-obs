@@ -21,7 +21,7 @@ public partial class PropertiesPanel : PanelContainer
 	public PropertiesPanel() { }
 
 	// The panel closes once stillWanted returns false.
-	public PropertiesPanel(OverlayWidget widget, NumberProperty[] properties, Func<bool> stillWanted)
+	public PropertiesPanel(OverlayWidget widget, WidgetProperty[] properties, Func<bool> stillWanted)
 	{
 		_widget = widget;
 		_stillWanted = stillWanted;
@@ -34,11 +34,8 @@ public partial class PropertiesPanel : PanelContainer
 		var rows = new VBoxContainer();
 		rows.AddChild(CreateHeader(widget.Name));
 
-		foreach (NumberProperty property in properties)
-		{
-			rows.AddChild(new NumberField(property.Label, property.Min, property.Max,
-				property.Step, property.Get, property.Set, property.Reset, property.Preview));
-		}
+		foreach (WidgetProperty property in properties)
+			rows.AddChild(CreateRow(property));
 
 		var margin = new MarginContainer();
 		foreach (string side in new[] { "left", "top", "right", "bottom" })
@@ -85,6 +82,17 @@ public partial class PropertiesPanel : PanelContainer
 		_open.Target = 0;
 		// Clicks go to what is behind it while it fades.
 		MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
+	}
+
+	private static Control CreateRow(WidgetProperty property)
+	{
+		return property switch
+		{
+			NumberProperty number => new NumberField(number.Label, number.Min, number.Max,
+				number.Step, number.Get, number.Set, number.Reset, number.Preview),
+			TextProperty text => new TextField(text.Label, text.Get, text.Set),
+			_ => throw new ArgumentException($"No row for {property.GetType().Name}")
+		};
 	}
 
 	// The widget's name on the left, a close button on the right.

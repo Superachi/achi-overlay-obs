@@ -41,6 +41,12 @@ public partial class ChatWidget : BoxWidget
 			RemoveOldest();
 	}
 
+	// Width and the rest, then the channel.
+	public override WidgetProperty[] Properties(WidgetActions actions)
+	{
+		return [.. base.Properties(actions), actions.ChannelProperty()];
+	}
+
 	// Messages already there wrap at the new width.
 	protected override void OnResized()
 	{
