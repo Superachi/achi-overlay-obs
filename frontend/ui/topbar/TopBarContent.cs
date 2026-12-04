@@ -89,7 +89,8 @@ public static class TopBarContent
 
 		modal = new Modal("Restart the overlay",
 			"The overlay will disappear from your stream. " +
-			"Rebuild is only needed after code or asset changes.",
+			"Rebuild is only needed after code or asset changes.\n\n" +
+			LastBuild.Describe(),
 			cancel, restart, rebuild);
 		host.AddChild(modal);
 
