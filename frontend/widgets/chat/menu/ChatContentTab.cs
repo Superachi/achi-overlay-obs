@@ -44,6 +44,14 @@ public static class ChatContentTab
 					ChatStyle.PropertyName.BobDelay, 0, ChatStyle.MaxBobDelay, 0.01,
 					ChatStyle.DefaultBobDelay),
 			]),
+			new ConfigGroup("Highlights", [
+				new TextProperty("Words", () => style.HighlightWords,
+					words => actions.SetSetting(widget, style, ChatStyle.PropertyName.HighlightWords,
+						words),
+					Multiline: true, Tooltip: "Separate words with commas, such as: hello, gg, good game"),
+				ChatRows.Colour(widget, actions, ChatStyle.PropertyName.HighlightColor,
+					ChatStyle.DefaultHighlightColor),
+			]),
 		];
 	}
 

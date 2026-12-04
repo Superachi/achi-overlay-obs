@@ -65,6 +65,12 @@ public partial class ChatStyle : RefCounted
 	// A higher speed makes each hop shorter: at 1 it takes a second.
 	public float BobSpeed { get; set; } = DefaultBobSpeed;
 
+	public static readonly Color DefaultHighlightColor = Color.FromHtml("#FFD54A");
+
+	// Words to colour in messages, separated by commas, and their colour.
+	public string HighlightWords { get; set; } = "";
+	public Color HighlightColor { get; set; } = DefaultHighlightColor;
+
 	// The box behind the messages, which these two leave alone. Transparency 1,
 	// the default, is invisible. Dim 1 turns it black.
 	public Color BackgroundColor { get; set; } = DefaultBackgroundColor;
@@ -115,6 +121,8 @@ public partial class ChatStyle : RefCounted
 		BobDelay = Mathf.Clamp(delay, 0, MaxBobDelay);
 		float hops = file.GetValue(section, "bob_speed", BobSpeed).AsSingle();
 		BobSpeed = Mathf.Clamp(hops, 1, MaxBobSpeed);
+		HighlightWords = file.GetValue(section, "highlight_words", HighlightWords).AsString();
+		HighlightColor = file.GetValue(section, "highlight_color", HighlightColor).AsColor();
 		BackgroundColor = file.GetValue(section, "background_color", BackgroundColor).AsColor();
 		BackgroundTransparency = LoadFraction(file, section, "background_transparency",
 			BackgroundTransparency);
@@ -145,6 +153,8 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "bob_height", BobHeight);
 		file.SetValue(section, "bob_delay", BobDelay);
 		file.SetValue(section, "bob_speed", BobSpeed);
+		file.SetValue(section, "highlight_words", HighlightWords);
+		file.SetValue(section, "highlight_color", HighlightColor);
 		file.SetValue(section, "background_color", BackgroundColor);
 		file.SetValue(section, "background_transparency", BackgroundTransparency);
 		file.SetValue(section, "background_dim", BackgroundDim);

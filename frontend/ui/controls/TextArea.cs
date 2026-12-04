@@ -28,13 +28,14 @@ public partial class TextArea : HBoxContainer
 	public TextArea() { }
 
 	// get is asked for the text to show, set is given what was typed.
-	public TextArea(Func<string> get, Action<string> set)
+	public TextArea(Func<string> get, Action<string> set, string tooltip = null)
 	{
 		_get = get;
 		_set = set;
 		_box.Text = get();
 
 		AddChild(_box);
+		Tooltip.Attach(_box, tooltip);
 
 		var grip = new ResizeGrip(ResizeTo, () => DragStarted?.Invoke());
 		_box.AddChild(grip);

@@ -13,13 +13,14 @@ public partial class TextField : HBoxContainer
 	public TextField() { }
 
 	// get is asked for the text to show, set is given what was typed.
-	public TextField(Func<string> get, Action<string> set)
+	public TextField(Func<string> get, Action<string> set, string tooltip = null)
 	{
 		_get = get;
 		_set = set;
 		_box.Text = get();
 
 		AddChild(_box);
+		Tooltip.Attach(_box, tooltip);
 	}
 
 	public override void _Ready()

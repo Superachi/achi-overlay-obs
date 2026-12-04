@@ -5,6 +5,8 @@ using Godot;
 public partial class ChatText : RichTextLabel
 {
 	// Letters a second, or 0 to show them all at once. As when the message arrived.
+	// Read as it is now, for the highlights.
+	private readonly ChatStyle _style;
 	private readonly float _typeSpeed;
 	private readonly Untyped _untyped;
 	// Null unless letters not yet typed show as made-up ones.
@@ -27,6 +29,7 @@ public partial class ChatText : RichTextLabel
 		// Laid out whole from the start, so typing doesn't change the height.
 		VisibleCharactersBehavior = TextServer.VisibleCharactersBehavior.CharsAfterShaping;
 
+		_style = style;
 		_typeSpeed = style.TypewriterSpeed;
 		_untyped = (Untyped)style.TypewriterUntyped;
 		if (style.BobHeight > 0)
@@ -79,7 +82,7 @@ public partial class ChatText : RichTextLabel
 			PushCustomfx(_decode, []);
 		}
 
-		AddText(text);
+		AddHighlighted(text);
 		if (_decode is not null)
 			Pop();
 		if (_bob is not null)
@@ -87,6 +90,19 @@ public partial class ChatText : RichTextLabel
 
 		// At once, so the whole text never shows first.
 		Type();
+	}
+
+	private void AddHighlighted(string text)
+	{
+		foreach ((string piece, bool highlighted) in HighlightRules.Split(text, _style.HighlightWords))
+		{
+			if (highlighted)
+				PushColor(_style.HighlightColor);
+
+			AddText(piece);
+			if (highlighted)
+				Pop();
+		}
 	}
 
 	// Shows as much of the message as has been typed by now. -1 is everything.

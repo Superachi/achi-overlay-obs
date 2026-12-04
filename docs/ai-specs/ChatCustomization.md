@@ -1,6 +1,6 @@
 # Spec: Chat Customization
 
-Status: iterations 1 to 9 done. Open questions remain.
+Status: built.
 
 Make chat highly customizable: how messages enter and leave, how their text looks and
 moves, how long they stay, and a background behind them all. Builds on
@@ -76,7 +76,8 @@ Name colours stay readable against the chosen colour, not the fixed one as now.
 | Bob height       | 0 (off) to 20 px               | 0       |
 | Bob speed        | 1 to 20; a hop takes 1 / speed seconds | 4 |
 | Bob delay        | 0 to 0.5 s between letters     | 0.04 s  |
-| Highlights       | One `word #RRGGBB` per line    | Empty   |
+| Highlight words  | Separated by commas or new lines, in a resizable box with a tooltip saying so | Empty |
+| Highlight colour | Hex, for all words             | `#FFD54A` |
 
 ```
 Above                      Beside
@@ -94,8 +95,7 @@ Above                      Beside
 | Changed settings  | Apply from the next message                                |
 | Decoding          | Random or binary: all text shows, made-up letters turn real at typewriter speed; needs a speed above 0 |
 | Card height       | Full from the start; typing does not resize it             |
-| Highlight match   | Whole words, any capitals; message text only               |
-| Bad highlight line | Skipped, with a warning in the log                        |
+| Highlight match   | Whole words or phrases, any capitals; message text only    |
 
 ### Fonts
 
@@ -163,7 +163,7 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | `ChatText`          | Name placement, highlights, typewriter                 |
 | `ChatFont`          | Builds a font from bold and italic                     |
 | `BobEffect`         | A `RichTextEffect`, built into Godot                   |
-| `HighlightRules`    | Reads the highlight lines and finds the words          |
+| `HighlightRules`    | Finds the highlight words in a message                 |
 | `EditHistory`       | One method that undoes any chat setting                |
 
 - Typewriter uses `RichTextLabel.VisibleCharacters`.
@@ -182,7 +182,7 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | 7    | Time-to-live and leave animation | Leaves on time and when full |
 | 8    | Smooth scrolling | No jumps, also with many messages |
 | 9    | Typewriter and bobbing | Alone and together |
-| ➡️ 10 | Highlights | Matching words coloured |
+| 10   | Highlights | Matching words coloured |
 
 ## Open questions
 
@@ -193,7 +193,6 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | Speed, or duration in seconds?                    | Speed, as you wrote and as `SmoothValue` works |
 | Bobbing and typewriter for the name too?          | Message text only                            |
 | Where is the role icon with the name beside?      | Top right, as now                            |
-| Highlight whole words, or also parts of words?    | Whole words                                  |
 | Presets to switch a whole style at once?          | Later                                        |
 
 ## Not included

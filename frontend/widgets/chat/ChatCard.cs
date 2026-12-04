@@ -26,7 +26,7 @@ public partial class ChatCard : PanelContainer
 	// The settings as last shown.
 	private (Color Box, bool NameBeside, bool RoleIcon,
 		(int Size, bool Bold, bool Italic) Name, (int Size, bool Bold, bool Italic) Text,
-		bool NameCaps) _shown;
+		bool NameCaps, (string Words, Color Color) Highlights) _shown;
 	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
@@ -79,12 +79,14 @@ public partial class ChatCard : PanelContainer
 			ShowStyle();
 	}
 
-	private (Color, bool, bool, (int, bool, bool), (int, bool, bool), bool) Wanted()
+	private (Color, bool, bool, (int, bool, bool), (int, bool, bool), bool,
+		(string, Color)) Wanted()
 	{
 		var box = new Color(_style.CardColor, 1 - _style.CardTransparency);
 		return (box, _style.NameBeside, _style.RoleIcon,
 			(_style.NameSize, _style.NameBold, _style.NameItalic),
-			(_style.TextSize, _style.TextBold, _style.TextItalic), _style.NameCaps);
+			(_style.TextSize, _style.TextBold, _style.TextItalic), _style.NameCaps,
+			(_style.HighlightWords, _style.HighlightColor));
 	}
 
 	private void ShowStyle()
