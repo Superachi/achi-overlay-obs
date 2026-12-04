@@ -127,7 +127,7 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 
 | New row kind | Control                                            |
 |--------------|----------------------------------------------------|
-| Choice       | Reset, then our `ToggleButton`s as radio buttons, stacked, with the dot on the left |
+| Choice       | Reset, then our `ToggleButton`s as radio buttons, dot on the left: two side by side, more stacked |
 | On/off       | Reset, then Godot's `CheckBox`: `On` pulses purple, `Off` is grey; animated as `ToggleButton` |
 | Colour       | Text box for hex, with a swatch; a picker later    |
 | Button       | Godot's `Button`, for the test message             |
