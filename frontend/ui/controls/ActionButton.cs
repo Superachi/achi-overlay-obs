@@ -1,8 +1,10 @@
 using Godot;
 
-// A button with an action plugged into it, which shrinks while clicked.
+// A button with an action plugged into it, which shrinks while clicked and can
+// appear and disappear with SetShown.
 // This outer control keeps its place in the layout, because containers reset
-// the scale of their children. Only the button inside it scales.
+// the scale of their children. Only what is inside it scales: a frame for
+// appearing, and the button in that for clicks.
 public partial class ActionButton : Control
 {
 	private const float PressedScale = 0.9f;
@@ -11,6 +13,8 @@ public partial class ActionButton : Control
 	private readonly Button _button = new();
 	private readonly SmoothValue _scale = new(ShrinkSpeed, 1);
 	private bool _held;
+	private readonly Control _frame = new() { MouseFilter = MouseFilterEnum.Ignore };
+	private readonly Transition _appearance;
 
 	// For subclasses that change how the button behaves.
 	protected Button Button => _button;
@@ -20,6 +24,13 @@ public partial class ActionButton : Control
 
 	public ActionButton(MenuEntry entry)
 	{
+		// Grows from the middle. Subscribed here, before the frame first gets a size.
+		_frame.Resized += () => _frame.PivotOffset = _frame.Size / 2;
+		_appearance = Transition.Attach(_frame, TransitionStyle.Pop);
+		_appearance.Snap(true);
+		// Only then do we give up our place in the layout.
+		_appearance.Hidden += () => Visible = false;
+
 		_button.Text = entry.Label;
 		Tooltip.Attach(_button, entry.Tooltip);
 		_button.Icon = entry.Icon;
@@ -38,7 +49,9 @@ public partial class ActionButton : Control
 	public override void _Ready()
 	{
 		_button.MinimumSizeChanged += UpdateMinimumSize;
-		AddChild(_button);
+		AddChild(_frame);
+		_frame.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		_frame.AddChild(_button);
 		_button.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		UpdateMinimumSize();
 	}
@@ -60,6 +73,24 @@ public partial class ActionButton : Control
 		// Scale around the middle.
 		_button.PivotOffset = _button.Size / 2;
 		_button.Scale = Vector2.One * scale;
+	}
+
+	// Fades and grows in, or shrinks out. Set Visible instead to do it at once.
+	public void SetShown(bool shown)
+	{
+		if (shown)
+		{
+			// Starting from gone, unless we are turning around midway.
+			if (!Visible)
+				_appearance.Snap(false);
+
+			Visible = true;
+			_appearance.Show();
+		}
+		else if (Visible)
+		{
+			_appearance.Hide();
+		}
 	}
 
 	// For subclasses that do something of their own on a click.

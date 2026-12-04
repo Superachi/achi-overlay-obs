@@ -25,7 +25,7 @@ public static class TopBarContent
 			Icon: Icons.Load("pen-to-square")), on =>
 			{
 				editMode.Set(on);
-				add.Visible = on;
+				add.SetShown(on);
 			});
 
 		return new TopBar(left: [view, edit, add], right: CreateWindowButtons(host));
