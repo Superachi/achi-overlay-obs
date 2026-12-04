@@ -28,6 +28,25 @@ public partial class ConfigMenu : FloatingPanel
 		AddChild(new ResizeGrip(ResizeTo));
 	}
 
+	// The open tab's settings pop in along with the menu.
+	public override void _Ready()
+	{
+		base._Ready();
+
+		foreach (SmoothScroll page in Rows.GetChildren().OfType<SmoothScroll>())
+		{
+			if (page.Visible)
+				PopInSequence.Play(page);
+
+			// From now on, each time its tab is selected.
+			page.VisibilityChanged += () =>
+			{
+				if (page.Visible)
+					PopInSequence.Play(page);
+			};
+		}
+	}
+
 	// Escape that nothing else wanted, such as a box being typed in.
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
@@ -115,14 +134,15 @@ public partial class ConfigMenu : FloatingPanel
 	// A faded title, then each setting with its name above its controls.
 	private void AddGroup(VBoxContainer rows, ConfigGroup group)
 	{
-		rows.AddChild(new Label { Text = group.Title, ThemeTypeVariation = "GroupTitle" });
+		var title = new Label { Text = group.Title, ThemeTypeVariation = "GroupTitle" };
+		rows.AddChild(new PopInSlot(title));
 
 		// Without any reset button, the number boxes start at the left edge.
 		bool resetSpace = group.Properties.Any(property => property is NumberProperty { Reset: not null });
 		foreach (WidgetProperty property in group.Properties)
 		{
 			Control setting = PropertyRow.CreateStacked(property, resetSpace);
-			rows.AddChild(setting);
+			rows.AddChild(new PopInSlot(setting));
 
 			if (setting.GetChild(1) is TextArea area)
 				GrowWith(area);

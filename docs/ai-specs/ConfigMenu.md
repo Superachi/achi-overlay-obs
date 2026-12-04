@@ -53,6 +53,7 @@ The Properties panel keeps name and controls on one line.
 | Changes            | Seen at once; undo and redo as in the Properties panel       |
 | One at a time      | Opening it closes the Properties panel, and the reverse      |
 | Appear, disappear  | `Transition` with `TransitionStyle.Pop`                      |
+| Settings           | Pop in one after another, on opening and on selecting a tab (`PopInSequence`, `PopInSlot`) |
 | Stream             | OBS captures the window, so viewers can see it               |
 
 ## Menu icon
