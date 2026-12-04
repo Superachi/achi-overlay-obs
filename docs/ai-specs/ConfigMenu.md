@@ -1,6 +1,6 @@
 # Spec: Config Menu and Frosted Glass
 
-Status: agreed, except the open questions. Iterations 1, 3 and 4 done.
+Status: agreed, except the open questions. All iterations done.
 
 Every widget's properties menu, with tabs or a single page and a scrolling list of
 settings. Its background looks like frosted glass, an effect other things can use
@@ -64,13 +64,7 @@ with `SmoothValue`, in `frontend/ui/controls/`). Dragging the scrollbar is uncha
 
 ## Tabs for chat
 
-Dummy rows for now (`ChatDummyTabs`); the real ones below come in iteration 2.
-
-| Tab     | Rows                  |
-|---------|-----------------------|
-| Chat    | Channel               |
-| Layout  | Scale, Width, Height  |
-| Effects | Transparency, Dim     |
+See [ChatCustomization.md](ChatCustomization.md).
 
 ## Structure
 
@@ -91,7 +85,7 @@ ConfigMenu (PanelContainer, frosted)
 | `ConfigMenu`             | New, in `frontend/edit/`; knows nothing about chat            |
 | `OverlayWidget`          | `ConfigTabs(actions)`: by default one page with `Properties`  |
 | `ConfigPage`             | Builds one page                                               |
-| `ChatWidget`             | Returns the tabs above                                        |
+| `ChatWidget`             | Returns the tabs of `ChatTabs`                                |
 | `NumberField`, `TextField` | Reused; `NumberField` gets the wheel rule above               |
 | `icons/`                 | `wrench.svg`                                                  |
 | `theme.tres`             | Looks for the scrollbar and frosted panel                     |
@@ -127,7 +121,7 @@ sources are not part of it, so they are never blurred.
 | #    | Build                                              | Check                                          |
 |------|----------------------------------------------------|------------------------------------------------|
 | 1    | `ConfigMenu` with title, drag, close, tabs with dummy rows; the two icons | Opens from the chat's menu; all ways of closing; right icon per widget |
-| ➡️ 2 | Real rows instead of the dummies                   | Changes, undo, reset, channel                  |
+| 2    | Real rows instead of the dummies                   | Changes, undo, reset, channel                  |
 | 3    | Smooth scrolling and the mouse wheel (built early) | On the dummy rows; no value changes by accident |
 | 4    | Frosted glass                                      | Blurs widgets behind it, also while moving and fading |
 

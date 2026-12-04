@@ -82,21 +82,35 @@ public class WidgetActions
 	// The numbers every widget has in its Properties panel.
 	public NumberProperty[] DefaultProperties(OverlayWidget widget)
 	{
-		return [
-			new NumberProperty("Scale", OverlayWidget.MinScale, OverlayWidget.MaxScale, 0.01,
-				() => widget.Scale.X, (value, scrolled) => _history.SetScale(widget, (float)value, scrolled), Reset: 1,
-				Preview: value => widget.Scale = Vector2.One * (float)value),
-			.. TransparencyProperties(widget),
-			new NumberProperty("Dim", 0, 1, 0.01,
-				() => widget.Dim,
-				(value, scrolled) => _history.SetNumber(widget, OverlayWidget.PropertyName.Dim,
-					(float)value, scrolled),
-				Reset: 0, Preview: value => widget.Dim = (float)value),
-		];
+		return [ScaleProperty(widget), .. TransparencyProperties(widget), DimProperty(widget)];
+	}
+
+	public NumberProperty ScaleProperty(OverlayWidget widget)
+	{
+		return new NumberProperty("Scale", OverlayWidget.MinScale, OverlayWidget.MaxScale, 0.01,
+			() => widget.Scale.X,
+			(value, scrolled) => _history.SetScale(widget, (float)value, scrolled),
+			Reset: 1, Preview: value => widget.Scale = Vector2.One * (float)value);
+	}
+
+	public NumberProperty DimProperty(OverlayWidget widget)
+	{
+		return new NumberProperty("Dim", 0, 1, 0.01,
+			() => widget.Dim,
+			(value, scrolled) => _history.SetNumber(widget, OverlayWidget.PropertyName.Dim,
+				(float)value, scrolled),
+			Reset: 0, Preview: value => widget.Dim = (float)value);
+	}
+
+	// For a setting a widget keeps in an object of its own.
+	public void SetSetting(OverlayWidget widget, GodotObject settings, StringName property,
+		Variant value, bool scrolled = false)
+	{
+		_history.SetSetting(widget, settings, property, value, scrolled);
 	}
 
 	// One for the whole widget, or the kind's own.
-	private NumberProperty[] TransparencyProperties(OverlayWidget widget)
+	public NumberProperty[] TransparencyProperties(OverlayWidget widget)
 	{
 		if (widget is ClockWidget clock)
 		{

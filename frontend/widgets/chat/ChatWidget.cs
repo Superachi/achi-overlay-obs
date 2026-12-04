@@ -3,6 +3,13 @@ using Godot;
 // Shows chat messages in a box, newest at the bottom edge.
 public partial class ChatWidget : BoxWidget
 {
+	// Behind the messages, as big as the widget. White, so that dim shows.
+	private readonly ColorRect _background = new()
+	{
+		Color = Colors.White,
+		MouseFilter = MouseFilterEnum.Ignore
+	};
+
 	// A container stacks its children, so we don't position messages ourselves.
 	private readonly VBoxContainer _list = new() { ThemeTypeVariation = "ChatList" };
 
@@ -12,7 +19,7 @@ public partial class ChatWidget : BoxWidget
 	protected override string Type => "chat";
 
 	// Width is where text wraps. Beyond Height the oldest messages are removed.
-	public int MaxMessages { get; set; } = 20;
+	public ChatStyle Style { get; } = new();
 
 	// Text upside down would be unreadable.
 	public override bool CanFlipVertically => false;
@@ -26,6 +33,10 @@ public partial class ChatWidget : BoxWidget
 
 	public override void _Ready()
 	{
+		Content.AddChild(_background);
+		_background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		ShowBackground();
+
 		Content.AddChild(_list);
 		// Pinned to the bottom edge, so the list grows upward.
 		_list.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
@@ -36,26 +47,28 @@ public partial class ChatWidget : BoxWidget
 	public override void _Process(double delta)
 	{
 		// The newest message always stays, even if it's too tall by itself.
-		while (_list.GetChildCount() > 1 && (_list.GetChildCount() > MaxMessages || IsTooTall()))
+		while (_list.GetChildCount() > 1 && (_list.GetChildCount() > Style.MaxMessages || IsTooTall()))
 			RemoveOldest();
 
 		_justAdded = false;
+		// Every frame, so previews, undo and redo are seen.
+		ShowBackground();
 	}
 
-	// Width and the rest, then the channel.
-	public override WidgetProperty[] Properties(WidgetActions actions)
-	{
-		return [.. base.Properties(actions), actions.ChannelProperty()];
-	}
-
-	public override ConfigTab[] ConfigTabs(WidgetActions actions) =>
-		ChatDummyTabs.Create(() => AddMessage(ChatTestMessage.Create()));
+	public override ConfigTab[] ConfigTabs(WidgetActions actions) => ChatTabs.Create(this, actions);
 
 	// Text is never mirrored: flipping aligns it to the right instead.
 	protected override void ApplyFlip()
 	{
 		foreach (Node child in _list.GetChildren())
 			((ChatEntry)child).AlignRight = FlipH;
+	}
+
+	// On the box only, so the messages keep their own looks.
+	private void ShowBackground()
+	{
+		float light = 1 - Style.BackgroundDim;
+		_background.SelfModulate = new Color(light, light, light, 1 - Style.BackgroundTransparency);
 	}
 
 	private bool IsTooTall()
@@ -82,16 +95,20 @@ public partial class ChatWidget : BoxWidget
 	{
 		base.Load(file);
 
-		string section = Name;
-		MaxMessages = file.GetValue(section, "max_messages", MaxMessages).AsInt32();
+		Style.Load(file, Name);
 	}
 
 	public override void Save(ConfigFile file)
 	{
 		base.Save(file);
 
-		string section = Name;
-		file.SetValue(section, "max_messages", MaxMessages);
+		Style.Save(file, Name);
+	}
+
+	// A made-up message, for this widget only.
+	public void SendTestMessage()
+	{
+		AddMessage(ChatTestMessage.Create());
 	}
 
 	public void Listen(IChatSource source)

@@ -77,6 +77,24 @@ public partial class EditHistory : Node
 		_actions.CommitAction();
 	}
 
+	// A value in an object of a widget's own settings, saved along with the widget.
+	// The value has to be of the property's type. Scrolled changes merge.
+	public void SetSetting(OverlayWidget widget, GodotObject settings, StringName property,
+		Variant value, bool scrolled = false)
+	{
+		Variant old = settings.Get(property);
+		if (value.Obj.Equals(old.Obj))
+			return;
+
+		_actions.CreateAction($"{(scrolled ? "Scroll" : "Set")} {property} of {WidgetTitle.Of(widget.Name)}",
+			scrolled ? UndoRedo.MergeMode.Ends : UndoRedo.MergeMode.Disable);
+		_actions.AddDoProperty(settings, property, value);
+		_actions.AddUndoProperty(settings, property, old);
+		// With no changes of its own, this only adds the saving.
+		Add(widget);
+		_actions.CommitAction();
+	}
+
 	public void FlipHorizontally(OverlayWidget widget)
 	{
 		Record($"Flip {WidgetTitle.Of(widget.Name)} horizontally", widget,

@@ -1,11 +1,10 @@
 # Spec: Chat Customization
 
-Status: iteration 1 done. Open questions remain.
+Status: iterations 1 and 2 done. Open questions remain.
 
 Make chat highly customizable: how messages enter and leave, how their text looks and
 moves, how long they stay, and a background behind them all. Builds on
-[ChatWidget.md](ChatWidget.md) and [ConfigMenu.md](ConfigMenu.md); its real chat tabs
-replace the dummy ones (`ChatDummyTabs`).
+[ChatWidget.md](ChatWidget.md) and [ConfigMenu.md](ConfigMenu.md).
 
 ```
             enter                  stay                    leave
@@ -96,20 +95,22 @@ A card that leaves for lack of room plays the leave animation too.
 
 ### Chat background
 
-One box behind all cards, as big as the widget.
+One box behind all cards, as big as the widget. Its settings leave the cards alone.
 
 | Setting      | Values | Default       |
 |--------------|--------|---------------|
-| Colour       | Hex    | `#000000`     |
+| Colour       | Hex    | `#FFFFFF`     |
 | Transparency | 0 to 1 | 1 (invisible) |
+| Dim          | 0 to 1 | 0             |
 
 ## Config menu
 
 | Tab             | Groups, in order                                                     |
 |-----------------|----------------------------------------------------------------------|
-| Panel           | Test message, channel, size (scale, width, height), flow (max messages, scrolling), background, effects (transparency, dim) |
+| Panel           | Test message, channel, flow (max messages, scrolling), background (colour, transparency, dim) |
 | Message card    | Colour and transparency, time-to-live, enter, leave                  |
 | Message content | Name placement, role icon, typewriter, bobbing, highlights           |
+| All             | The whole widget: size (scale, width, height), effects (transparency, dim) |
 
 | New row kind | Control                                            |
 |--------------|----------------------------------------------------|
@@ -139,8 +140,8 @@ One box behind all cards, as big as the widget.
 | #    | Build | Check |
 |------|-------|-------|
 | 1    | Button row and `Send test message`, in the current menu | Each press adds one; long ones wrap; all roles appear |
-| ➡️ 2 | `ChatStyle`, real tabs with the existing rows | Saved, duplicated, undone; button at the top of `Panel` |
-| 3    | Other new row kinds; card and background colours | Hex and transparency; names readable |
+| 2    | `ChatStyle`, real tabs with the existing rows; white background with transparency and dim | Saved, duplicated, undone; button at the top of `Panel` |
+| ➡️ 3 | Other new row kinds; card and background colours (and card transparency) | Hex and transparency; names readable |
 | 4    | Name placement, role icon on/off | Both layouts; wraps and flips |
 | 5    | Enter animation | Each part alone and together |
 | 6    | Time-to-live and leave animation | Leaves on time and when full |
