@@ -1,0 +1,39 @@
+using Godot;
+
+// Rows for the chat's settings which more than one place uses.
+public static class ChatRows
+{
+	// With a slider, so only for what is safe to preview.
+	public static NumberProperty Number(ChatWidget widget, WidgetActions actions,
+		GodotObject settings, string label, StringName property, double min, double max,
+		double step, float reset)
+	{
+		return new NumberProperty(label, min, max, step,
+			() => settings.Get(property).AsSingle(),
+			(value, scrolled) => actions.SetSetting(widget, settings, property, (float)value, scrolled),
+			Reset: reset, Preview: value => settings.Set(property, (float)value));
+	}
+
+	// A number from 0 to 1, such as a transparency.
+	public static NumberProperty Fraction(ChatWidget widget, WidgetActions actions,
+		string label, StringName property, float reset)
+	{
+		return Number(widget, actions, widget.Style, label, property, 0, 1, 0.01, reset);
+	}
+
+	public static ColorProperty Colour(ChatWidget widget, WidgetActions actions,
+		StringName property, Color reset)
+	{
+		ChatStyle style = widget.Style;
+		return new ColorProperty("Colour", () => style.Get(property).AsColor(),
+			value => actions.SetSetting(widget, style, property, value), reset);
+	}
+
+	public static ToggleProperty Toggle(ChatWidget widget, WidgetActions actions,
+		string label, StringName property, bool reset)
+	{
+		ChatStyle style = widget.Style;
+		return new ToggleProperty(label, () => style.Get(property).AsBool(),
+			on => actions.SetSetting(widget, style, property, on), reset);
+	}
+}

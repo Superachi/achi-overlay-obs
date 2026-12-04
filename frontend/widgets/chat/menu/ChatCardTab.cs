@@ -1,0 +1,33 @@
+// The box around each message: its looks, and how it comes and goes.
+public static class ChatCardTab
+{
+	public static ConfigGroup[] Create(ChatWidget widget, WidgetActions actions)
+	{
+		return [
+			new ConfigGroup(null, [
+				ChatRows.Colour(widget, actions, ChatStyle.PropertyName.CardColor,
+					ChatStyle.DefaultCardColor),
+				ChatRows.Fraction(widget, actions, "Transparency", ChatStyle.PropertyName.CardTransparency,
+					ChatStyle.DefaultCardTransparency),
+			]),
+			new ConfigGroup("Time to live", [
+				TimeToLive(widget, actions),
+			]),
+			new ConfigGroup("Enter",
+				ChatMotionRows.Create(widget, actions, widget.Style.Enter, "Slide from")),
+			new ConfigGroup("Leave",
+				ChatMotionRows.Create(widget, actions, widget.Style.Leave, "Slide to")),
+		];
+	}
+
+	// No slider: previewing a short time would remove messages for good.
+	private static NumberProperty TimeToLive(ChatWidget widget, WidgetActions actions)
+	{
+		ChatStyle style = widget.Style;
+		return new NumberProperty("Seconds (0 is forever)", 0, ChatStyle.MaxTimeToLive, 1,
+			() => style.TimeToLive,
+			(value, scrolled) => actions.SetSetting(widget, style, ChatStyle.PropertyName.TimeToLive,
+				(float)value, scrolled),
+			Reset: 0);
+	}
+}
