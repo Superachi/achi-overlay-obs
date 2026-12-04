@@ -10,6 +10,15 @@
 
 - When writing code, check `docs/code-style/` for a relevant doc and follow it.
 
+## Running the game
+
+When asked to start or stop the game, use these scripts, not Godot directly.
+
+| Action | Script                              | Note                                        |
+|--------|-------------------------------------|---------------------------------------------|
+| Start  | `.\scripts\run-game\start-game.ps1` | Builds first; stays attached, so run it in the background |
+| Stop   | `.\scripts\run-game\stop-game.ps1`  | Only closes a game started by the script    |
+
 ## Godot
 
 - Refer to the official Godot docs: https://docs.godotengine.org/en/stable/
