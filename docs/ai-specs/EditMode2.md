@@ -134,7 +134,7 @@ Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the me
 | 4  | `Image` entry with its modal                  | Explains; closes on `OK`                       |
 | 5  | `SpaceWidget` and `Game space` entry          | Lines up with the game capture in OBS          |
 | 5b | Stripes and label on the game space           | Size and ratio follow while scaling            |
-| 6  | `NumberField`, in a `Properties` panel for scale | Typing scales; limits hold                  |
+| ➡️ 6 | `NumberField`, in a `Properties` panel for scale | Typing scales; limits hold                  |
 | 7  | Optional slider, on for scale                 | Live; one undo per drag                        |
 | 8  | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |
 | 9  | `TextField`                                   | See open questions                             |
