@@ -1,6 +1,6 @@
 # Spec: Widget Titles
 
-Status: iterations 1 and 2 done, 3 to be built.
+Status: all 3 iterations done.
 
 Show a widget's id, such as `chat_1`, as a readable title: `Chat 1`.
 A selected widget also shows it in a tag.
@@ -68,7 +68,7 @@ The look is a `SelectionTag` entry in `theme.tres`, coloured by `Palette`.
 |------|------------------------------------------|-----------------------------------------|
 | 1    | `WidgetTitle`, used by the panel header  | Header reads "Chat 1", "Image 2"        |
 | 2    | Selection tag                            | Follows move, scale and resize; stays readable at screen edges |
-| ➡️ 3 | Used by the selection, undo and redo logs | Log widget shows the titles            |
+| 3    | Used by the selection, undo and redo logs | Log widget shows the titles            |
 
 ## Open questions
 

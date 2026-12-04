@@ -23,7 +23,7 @@ public partial class EditHistory : Node
 		if (from == to)
 			return;
 
-		Record($"Move {widget.Name}", widget,
+		Record($"Move {WidgetTitle.Of(widget.Name)}", widget,
 			new Change(Control.PropertyName.Position, from, to));
 	}
 
@@ -32,7 +32,7 @@ public partial class EditHistory : Node
 		if (from == to)
 			return;
 
-		Record($"Scale {widget.Name}", widget,
+		Record($"Scale {WidgetTitle.Of(widget.Name)}", widget,
 			new Change(Control.PropertyName.Scale, Vector2.One * from, Vector2.One * to));
 	}
 
@@ -41,7 +41,7 @@ public partial class EditHistory : Node
 		if (from == to)
 			return;
 
-		Record($"Layer {widget.Name}", widget,
+		Record($"Layer {WidgetTitle.Of(widget.Name)}", widget,
 			new Change(CanvasItem.PropertyName.ZIndex, from, to));
 	}
 
@@ -56,7 +56,7 @@ public partial class EditHistory : Node
 		// Godot merges an action into the one before if both have the same name and
 		// are less than 0.8 s apart. It keeps the first old and the last new values.
 		// Its own name, so a scroll never swallows another kind of change.
-		_actions.CreateAction($"{(scrolled ? "Scroll scale" : "Scale")} {widget.Name}",
+		_actions.CreateAction($"{(scrolled ? "Scroll scale" : "Scale")} {WidgetTitle.Of(widget.Name)}",
 			scrolled ? UndoRedo.MergeMode.Ends : UndoRedo.MergeMode.Disable);
 		Add(widget,
 			new Change(Control.PropertyName.Scale, widget.Scale, Vector2.One * scale),
@@ -71,7 +71,7 @@ public partial class EditHistory : Node
 		if (value == old)
 			return;
 
-		_actions.CreateAction($"{(scrolled ? "Scroll" : "Set")} {property} of {widget.Name}",
+		_actions.CreateAction($"{(scrolled ? "Scroll" : "Set")} {property} of {WidgetTitle.Of(widget.Name)}",
 			scrolled ? UndoRedo.MergeMode.Ends : UndoRedo.MergeMode.Disable);
 		Add(widget, new Change(property, old, value));
 		_actions.CommitAction();
@@ -79,38 +79,38 @@ public partial class EditHistory : Node
 
 	public void FlipHorizontally(OverlayWidget widget)
 	{
-		Record($"Flip {widget.Name} horizontally", widget,
+		Record($"Flip {WidgetTitle.Of(widget.Name)} horizontally", widget,
 			new Change(OverlayWidget.PropertyName.FlipH, widget.FlipH, !widget.FlipH));
 	}
 
 	public void FlipVertically(OverlayWidget widget)
 	{
-		Record($"Flip {widget.Name} vertically", widget,
+		Record($"Flip {WidgetTitle.Of(widget.Name)} vertically", widget,
 			new Change(OverlayWidget.PropertyName.FlipV, widget.FlipV, !widget.FlipV));
 	}
 
 	public void Delete(OverlayWidget widget)
 	{
-		Record($"Delete {widget.Name}", widget,
+		Record($"Delete {WidgetTitle.Of(widget.Name)}", widget,
 			new Change(OverlayWidget.PropertyName.Deleted, false, true));
 	}
 
 	// All images from one drop are one action.
 	public void Drop(IReadOnlyList<OverlayWidget> widgets)
 	{
-		string what = widgets.Count == 1 ? widgets[0].Name : $"{widgets.Count} images";
+		string what = widgets.Count == 1 ? WidgetTitle.Of(widgets[0].Name) : $"{widgets.Count} images";
 
 		Show($"Drop {what}", widgets);
 	}
 
 	public void AddNew(OverlayWidget widget)
 	{
-		Show($"Add {widget.Name}", [widget]);
+		Show($"Add {WidgetTitle.Of(widget.Name)}", [widget]);
 	}
 
 	public void Duplicate(OverlayWidget original, OverlayWidget copy)
 	{
-		Show($"Duplicate {original.Name} as {copy.Name}", [copy]);
+		Show($"Duplicate {WidgetTitle.Of(original.Name)} as {WidgetTitle.Of(copy.Name)}", [copy]);
 	}
 
 	// For new widgets, which are on screen already: undo soft deletes them,
@@ -149,7 +149,7 @@ public partial class EditHistory : Node
 	private void RecordResize(BoxWidget widget, Vector2 fromSize, Vector2 fromPosition,
 		Vector2 size, Vector2 position)
 	{
-		Record($"Resize {widget.Name}", widget,
+		Record($"Resize {WidgetTitle.Of(widget.Name)}", widget,
 			new Change(BoxWidget.PropertyName.Width, fromSize.X, size.X),
 			new Change(BoxWidget.PropertyName.Height, fromSize.Y, size.Y),
 			new Change(Control.PropertyName.Position, fromPosition, position));

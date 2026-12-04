@@ -159,7 +159,7 @@ public partial class EditMode : CanvasLayer
 		if (widget is not null)
 			_drag = new MoveDrag(widget, mouse);
 
-		Log.Info(widget is null ? "nothing selected" : $"selected {widget.Name}");
+		Log.Info(widget is null ? "nothing selected" : $"selected {WidgetTitle.Of(widget.Name)}");
 	}
 
 	// The drag for the selection handle at that point, or null if there is none.
