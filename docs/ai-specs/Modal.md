@@ -1,6 +1,6 @@
 # Spec: Modal Pop-up
 
-Status: iteration 2 of 5 done.
+Status: iteration 3 of 5 done.
 
 A box in the middle of the screen that must be dealt with first. The rest of the screen darkens and stops reacting.
 

@@ -8,6 +8,9 @@ public partial class Modal : CanvasLayer
 	private const float Width = 480;
 	private const int Padding = 12;
 
+	// The modal on screen. Only one at a time.
+	private static Modal _current;
+
 	// Looks defined in theme.tres.
 	private readonly PanelContainer _box = new()
 	{
@@ -45,6 +48,28 @@ public partial class Modal : CanvasLayer
 		AddChild(_box);
 	}
 
+	// Other parts of the overlay stop reacting while this is true.
+	public static bool IsOpen => _current is not null;
+
+	public override void _EnterTree()
+	{
+		if (_current is null)
+		{
+			_current = this;
+			return;
+		}
+
+		// A second one is not opened.
+		Visible = false;
+		QueueFree();
+	}
+
+	public override void _ExitTree()
+	{
+		if (_current == this)
+			_current = null;
+	}
+
 	public override void _Process(double delta)
 	{
 		// Fit the content and stay centred. A CenterContainer would
@@ -56,7 +81,7 @@ public partial class Modal : CanvasLayer
 	public override void _Input(InputEvent @event)
 	{
 		// Escape, by Godot's built-in action.
-		if (!@event.IsActionPressed("ui_cancel"))
+		if (_current != this || !@event.IsActionPressed("ui_cancel"))
 			return;
 
 		GetViewport().SetInputAsHandled();

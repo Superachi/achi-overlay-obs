@@ -63,7 +63,9 @@ public partial class TopBar : CanvasLayer
 	public override void _Process(double delta)
 	{
 		// While a dropdown is open, the bar stays as it is.
-		if (IsDropdownOpen())
+		if (Modal.IsOpen)
+			HideForModal();
+		else if (IsDropdownOpen())
 			_timeAway = 0;
 		else
 			ChooseTarget(delta);
@@ -99,6 +101,15 @@ public partial class TopBar : CanvasLayer
 
 		_panel.Visible = shown > 0;
 		_panel.Position = new Vector2(0, Mathf.Lerp(-_panel.Size.Y, 0, shown));
+	}
+
+	// At once, without the usual delay.
+	private void HideForModal()
+	{
+		foreach (Dropdown dropdown in _row.GetChildren().OfType<Dropdown>())
+			dropdown.CloseList();
+
+		_shown.Target = 0;
 	}
 
 	private bool IsDropdownOpen()

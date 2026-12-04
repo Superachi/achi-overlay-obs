@@ -18,6 +18,11 @@ public partial class Dropdown : ActionButton
 
 	public bool IsOpen => _list.IsOpen;
 
+	public void CloseList()
+	{
+		_list.Close();
+	}
+
 	public override void _Ready()
 	{
 		base._Ready();

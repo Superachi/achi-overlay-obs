@@ -29,6 +29,9 @@ public partial class ImageDropHandler : Node
 
 	private void OnFilesDropped(string[] files)
 	{
+		if (Modal.IsOpen)
+			return;
+
 		Vector2 position = DropPosition();
 
 		foreach (string source in files)
