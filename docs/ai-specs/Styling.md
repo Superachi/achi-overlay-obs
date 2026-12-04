@@ -1,6 +1,6 @@
 # Spec: UI Styling and Icons
 
-Status: iteration 2 of 3 done.
+Status: all 3 iterations done.
 
 Give the top bar, menus and tooltips one look, and add icons. Builds on [TopBar.md](TopBar.md) and [Tooltip.md](Tooltip.md).
 

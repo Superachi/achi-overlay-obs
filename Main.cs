@@ -45,10 +45,11 @@ public partial class Main : Node
 	{
 		var view = new Dropdown(new MenuEntry("View", Tooltip: "View options", Icon: LoadIcon("eye"), Children: [
 			new MenuEntry("Say hello", () => Log.Info("hello from the menu"),
-				Tooltip: "Logs a hello"),
-			new MenuEntry("More", Tooltip: "Further options", Children: [
+				Tooltip: "Logs a hello", Icon: LoadIcon("eye")),
+			new MenuEntry("More", Tooltip: "Further options",
+				Icon: LoadIcon("pen-to-square"), Children: [
 				new MenuEntry("Say hi", () => Log.Info("hi from a submenu"),
-					Tooltip: "Logs a hi"),
+					Tooltip: "Logs a hi", Icon: LoadIcon("arrow-down")),
 			]),
 		]));
 		var editMode = new ActionButton(new MenuEntry("Edit mode",

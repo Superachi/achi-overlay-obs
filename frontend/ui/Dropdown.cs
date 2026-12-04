@@ -36,6 +36,7 @@ public partial class Dropdown : MenuButton
 
 			// Items are added in order, so the id is also the item's index.
 			menu.SetItemTooltip(id, entry.Tooltip ?? "");
+			menu.SetItemIcon(id, entry.Icon);
 		}
 
 		menu.IdPressed += id => entries[id].OnPressed?.Invoke();
