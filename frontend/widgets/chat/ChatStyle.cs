@@ -23,6 +23,8 @@ public partial class ChatStyle : RefCounted
 
 	// Seconds a message stays, or 0 for as long as there is room.
 	public float TimeToLive { get; set; }
+	// Older cards glide to their new place instead of being there at once.
+	public bool SmoothScrolling { get; set; }
 	public ChatMotion Enter { get; } = new();
 	public ChatMotion Leave { get; } = new();
 
@@ -71,6 +73,7 @@ public partial class ChatStyle : RefCounted
 		CardTransparency = LoadFraction(file, section, "card_transparency", CardTransparency);
 		float lifetime = file.GetValue(section, "time_to_live", TimeToLive).AsSingle();
 		TimeToLive = Mathf.Clamp(lifetime, 0, MaxTimeToLive);
+		SmoothScrolling = file.GetValue(section, "smooth_scrolling", SmoothScrolling).AsBool();
 		Enter.Load(file, section, "enter");
 		Leave.Load(file, section, "leave");
 		NameBeside = file.GetValue(section, "name_beside", NameBeside).AsBool();
@@ -94,6 +97,7 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "card_color", CardColor);
 		file.SetValue(section, "card_transparency", CardTransparency);
 		file.SetValue(section, "time_to_live", TimeToLive);
+		file.SetValue(section, "smooth_scrolling", SmoothScrolling);
 		Enter.Save(file, section, "enter");
 		Leave.Save(file, section, "leave");
 		file.SetValue(section, "name_beside", NameBeside);

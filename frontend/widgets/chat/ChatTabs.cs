@@ -28,7 +28,7 @@ public static class ChatTabs
 	{
 		return [
 			new ConfigGroup(null, [actions.ChannelProperty()]),
-			new ConfigGroup("Flow", [MaxMessages(widget, actions)]),
+			new ConfigGroup("Flow", [MaxMessages(widget, actions), Scrolling(widget, actions)]),
 			new ConfigGroup("Background", [
 				Colour(widget, actions, ChatStyle.PropertyName.BackgroundColor,
 					ChatStyle.DefaultBackgroundColor),
@@ -139,6 +139,15 @@ public static class ChatTabs
 		string label, StringName property, float reset)
 	{
 		return Number(widget, actions, widget.Style, label, property, 0, 1, 0.01, reset);
+	}
+
+	private static ChoiceProperty Scrolling(ChatWidget widget, WidgetActions actions)
+	{
+		ChatStyle style = widget.Style;
+		return new ChoiceProperty("Scrolling", ["Instant", "Smooth"],
+			() => style.SmoothScrolling ? 1 : 0,
+			choice => actions.SetSetting(widget, style, ChatStyle.PropertyName.SmoothScrolling,
+				choice == 1), Reset: 0);
 	}
 
 	// No slider, for the same reason as max messages below.

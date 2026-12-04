@@ -1,6 +1,6 @@
 # Spec: Chat Customization
 
-Status: iterations 1 to 7 done. Open questions remain.
+Status: iterations 1 to 8 done. Open questions remain.
 
 Make chat highly customizable: how messages enter and leave, how their text looks and
 moves, how long they stay, and a background behind them all. Builds on
@@ -174,8 +174,8 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | 5    | Name and message font: size, bold, italic | Each alone; both separately; long messages wrap |
 | 6    | Enter animation | Each part alone and together |
 | 7    | Time-to-live and leave animation | Leaves on time and when full |
-| ➡️ 8 | Smooth scrolling | No jumps, also with many messages |
-| 9    | Typewriter and bobbing | Alone and together |
+| 8    | Smooth scrolling | No jumps, also with many messages |
+| ➡️ 9 | Typewriter and bobbing | Alone and together |
 | 10   | Highlights | Matching words coloured |
 
 ## Open questions

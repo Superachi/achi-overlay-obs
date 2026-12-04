@@ -66,6 +66,7 @@ public partial class ChatWidget : BoxWidget
 		// Pinned to the bottom edge, so the list grows upward.
 		_list.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
 		_list.GrowVertical = GrowDirection.Begin;
+		_list.SortChildren += FollowLayout;
 	}
 
 	// Checked every frame, because a message's height is only known after layout.
@@ -102,6 +103,16 @@ public partial class ChatWidget : BoxWidget
 		_background.Color = Style.BackgroundColor;
 		float light = 1 - Style.BackgroundDim;
 		_background.SelfModulate = new Color(light, light, light, 1 - Style.BackgroundTransparency);
+	}
+
+	// For smooth scrolling.
+	private void FollowLayout()
+	{
+		foreach (ChatEntry entry in _list.GetChildren().Cast<ChatEntry>())
+		{
+			if (entry.Visible)
+				entry.Follow(_list.Position.Y + entry.Position.Y + entry.Size.Y - Content.Size.Y);
+		}
 	}
 
 	// Cards that are leaving no longer count, though they are still in the list.

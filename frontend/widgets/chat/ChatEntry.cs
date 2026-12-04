@@ -5,6 +5,15 @@ using Godot;
 // card has left.
 public partial class ChatEntry : Control
 {
+	private const float ScrollSpeed = 15;
+
+	// Holds the card away from its place while it glides there. The card's own position
+	// is for entering and leaving.
+	private readonly Control _holder = new() { MouseFilter = MouseFilterEnum.Ignore };
+	// How far below or above its place the card still is.
+	private readonly SmoothValue _scroll = new(ScrollSpeed);
+	// Where the place was, or null before the first layout.
+	private float? _bottom;
 	private readonly ChatCard _card;
 	private readonly ChatCardMotion _motion;
 	// Read as it is now, so a change reaches messages already on screen.
@@ -20,7 +29,8 @@ public partial class ChatEntry : Control
 		_card = new ChatCard(message, style);
 		_motion = new ChatCardMotion(style);
 		_card.AddChild(_motion);
-		AddChild(_card);
+		AddChild(_holder);
+		_holder.AddChild(_card);
 		_card.MinimumSizeChanged += FitCard;
 		Resized += FitCard;
 	}
@@ -39,12 +49,31 @@ public partial class ChatEntry : Control
 		// Counted from when the message arrived. 0 is forever.
 		if (_style.TimeToLive > 0 && _age >= _style.TimeToLive)
 			Leave();
+
+		ShowScroll(_scroll.Update(delta));
 	}
 
 	// As tall as the card. The width is whatever the list gives.
 	public override Vector2 _GetMinimumSize()
 	{
 		return new Vector2(0, _card?.GetCombinedMinimumSize().Y ?? 0);
+	}
+
+	// Told after every layout where this entry's bottom edge is, measured from the bottom
+	// of the chat. That edge only moves when messages below it come or go.
+	public void Follow(float bottom)
+	{
+		// Several layouts in one frame add up, so passing ones cancel out.
+		// A new message is simply in its place while its first layout settles.
+		if (_style.SmoothScrolling && _age > 0 && _bottom is float old)
+			_scroll.Jump(_scroll.Current + old - bottom);
+		else
+			_scroll.Jump(0);
+
+		_scroll.Target = 0;
+		_bottom = bottom;
+		// At once, so the card is never drawn in the new place first.
+		ShowScroll(_scroll.Current);
 	}
 
 	public void Leave()
@@ -59,6 +88,11 @@ public partial class ChatEntry : Control
 			Visible = false;
 			QueueFree();
 		});
+	}
+
+	private void ShowScroll(float offset)
+	{
+		_holder.Position = new Vector2(0, offset);
 	}
 
 	// A control grows to its minimum size by itself, but doesn't shrink back.
