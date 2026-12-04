@@ -1,0 +1,19 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			"name": "Start game",
+			"type": "node-terminal",
+			"request": "launch",
+			"command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-game/start-game.ps1",
+			"cwd": "${workspaceFolder}"
+		},
+		{
+			"name": "Start game (detailed, collisions)",
+			"type": "node-terminal",
+			"request": "launch",
+			"command": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/run-game/start-game.ps1 -Detailed -DebugCollisions",
+			"cwd": "${workspaceFolder}"
+		}
+	]
+}
