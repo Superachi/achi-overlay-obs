@@ -24,6 +24,8 @@ public partial class ChatText : RichTextLabel
 	{
 		ThemeTypeVariation = "ChatText";
 		FitContent = true;
+		// Or an outline is cut off at the edges.
+		ClipContents = false;
 		ScrollActive = false;
 		SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		// Laid out whole from the start, so typing doesn't change the height.
@@ -67,7 +69,12 @@ public partial class ChatText : RichTextLabel
 		{
 			PushFont(nameFont, nameSize);
 			PushColor(nameColor);
+			// Its own, as the label's outline is the message's. 0 is none.
+			PushOutlineSize(_style.NameOutline.Shown);
+			PushOutlineColor(ChatOutline.Color);
 			AddText(name);
+			Pop();
+			Pop();
 			Pop();
 			Pop();
 			AddText(" ");

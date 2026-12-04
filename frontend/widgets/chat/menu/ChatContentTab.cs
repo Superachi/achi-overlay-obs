@@ -26,6 +26,7 @@ public static class ChatContentTab
 					ChatStyle.PropertyName.OneNameColor, reset: false),
 				ChatRows.Colour(widget, actions, ChatStyle.PropertyName.NameColor,
 					ChatStyle.DefaultNameColor),
+				.. Outline(widget, actions, style.NameOutline),
 			]),
 			new ConfigGroup("Message font", [
 				.. Fonts(widget, actions, ChatStyle.PropertyName.TextSize,
@@ -35,6 +36,7 @@ public static class ChatContentTab
 					ChatStyle.DefaultTextColor),
 				ChatRows.Fraction(widget, actions, "Match name colour",
 					ChatStyle.PropertyName.TextNameMix, 0),
+				.. Outline(widget, actions, style.TextOutline),
 			]),
 			new ConfigGroup("Typewriter", [
 				ChatRows.Number(widget, actions, style, "Letters a second (0 is off)",
@@ -64,6 +66,19 @@ public static class ChatContentTab
 				ChatRows.Colour(widget, actions, ChatStyle.PropertyName.HighlightColor,
 					ChatStyle.DefaultHighlightColor),
 			]),
+		];
+	}
+
+	private static WidgetProperty[] Outline(ChatWidget widget, WidgetActions actions,
+		ChatOutline outline)
+	{
+		return [
+			new ToggleProperty("Outline", () => outline.On,
+				on => actions.SetSetting(widget, outline, ChatOutline.PropertyName.On, on),
+				Reset: false),
+			ChatRows.Number(widget, actions, outline, "Outline thickness",
+				ChatOutline.PropertyName.Size, ChatOutline.MinSize, ChatOutline.MaxSize, 1,
+				ChatOutline.DefaultSize),
 		];
 	}
 

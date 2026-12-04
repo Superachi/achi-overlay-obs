@@ -27,7 +27,8 @@ public partial class ChatCard : PanelContainer
 	private (Color Box, bool NameBeside, bool RoleIcon,
 		(int Size, bool Bold, bool Italic) Name, (int Size, bool Bold, bool Italic) Text,
 		bool NameCaps, (string Words, Color Color) Highlights,
-		(Color Text, float NameMix, bool OneName, Color Name) Colors) _shown;
+		(Color Text, float NameMix, bool OneName, Color Name) Colors,
+		(int Name, int Text) Outlines) _shown;
 	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
@@ -81,14 +82,15 @@ public partial class ChatCard : PanelContainer
 	}
 
 	private (Color, bool, bool, (int, bool, bool), (int, bool, bool), bool,
-		(string, Color), (Color, float, bool, Color)) Wanted()
+		(string, Color), (Color, float, bool, Color), (int, int)) Wanted()
 	{
 		var box = new Color(_style.CardColor, 1 - _style.CardTransparency);
 		return (box, _style.NameBeside, _style.RoleIcon,
 			(_style.NameSize, _style.NameBold, _style.NameItalic),
 			(_style.TextSize, _style.TextBold, _style.TextItalic), _style.NameCaps,
 			(_style.ActiveHighlightWords, _style.HighlightColor),
-			(_style.TextColor, _style.TextNameMix, _style.OneNameColor, _style.NameColor));
+			(_style.TextColor, _style.TextNameMix, _style.OneNameColor, _style.NameColor),
+			(_style.NameOutline.Shown, _style.TextOutline.Shown));
 	}
 
 	private void ShowStyle()
@@ -110,6 +112,9 @@ public partial class ChatCard : PanelContainer
 		_text.AddThemeFontOverride("normal_font", ChatFont.Create(_shown.Text.Bold, _shown.Text.Italic));
 		_text.AddThemeFontSizeOverride("normal_font_size", _shown.Text.Size);
 
+		ShowOutline(_name, _shown.Outlines.Name);
+		ShowOutline(_text, _shown.Outlines.Text);
+
 		_name.Uppercase = _shown.NameCaps;
 		string name = _shown.NameCaps ? _message.Username.ToUpper() : _message.Username;
 
@@ -121,6 +126,13 @@ public partial class ChatCard : PanelContainer
 
 		_icon.Visible = _shown.RoleIcon && _message.Role != ChatRole.None;
 		PlaceIcon();
+	}
+
+	// Label and RichTextLabel call these theme properties the same.
+	private static void ShowOutline(Control label, int size)
+	{
+		label.AddThemeConstantOverride("outline_size", size);
+		label.AddThemeColorOverride("font_outline_color", ChatOutline.Color);
 	}
 
 	// In the row that holds the name, at its end, or its start when aligned right.

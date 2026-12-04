@@ -48,6 +48,9 @@ public partial class ChatStyle : RefCounted
 	public bool TextBold { get; set; } = true;
 	public bool TextItalic { get; set; }
 
+	public ChatOutline NameOutline { get; } = new();
+	public ChatOutline TextOutline { get; } = new();
+
 	public static readonly Color DefaultTextColor = Colors.White;
 	public static readonly Color DefaultNameColor = Colors.White;
 
@@ -124,6 +127,8 @@ public partial class ChatStyle : RefCounted
 		TextSize = LoadFontSize(file, section, "text_size", TextSize);
 		TextBold = file.GetValue(section, "text_bold", TextBold).AsBool();
 		TextItalic = file.GetValue(section, "text_italic", TextItalic).AsBool();
+		NameOutline.Load(file, section, "name");
+		TextOutline.Load(file, section, "text");
 		TextColor = file.GetValue(section, "text_color", TextColor).AsColor();
 		TextNameMix = LoadFraction(file, section, "text_name_mix", TextNameMix);
 		OneNameColor = file.GetValue(section, "one_name_color", OneNameColor).AsBool();
@@ -166,6 +171,8 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "text_size", TextSize);
 		file.SetValue(section, "text_bold", TextBold);
 		file.SetValue(section, "text_italic", TextItalic);
+		NameOutline.Save(file, section, "name");
+		TextOutline.Save(file, section, "text");
 		file.SetValue(section, "text_color", TextColor);
 		file.SetValue(section, "text_name_mix", TextNameMix);
 		file.SetValue(section, "one_name_color", OneNameColor);
