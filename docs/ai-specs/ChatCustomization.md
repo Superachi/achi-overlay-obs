@@ -1,6 +1,6 @@
 # Spec: Chat Customization
 
-Status: iterations 1 to 4 done. Open questions remain.
+Status: iterations 1 to 5 done. Open questions remain.
 
 Make chat highly customizable: how messages enter and leave, how their text looks and
 moves, how long they stay, and a background behind them all. Builds on
@@ -93,6 +93,7 @@ Two groups with the same rows, `Name font` and `Message font`, set separately.
 | Bold    | On, off | On           | On              |
 | Italic  | On, off | Off          | Off             |
 
+- `Name font` also has `Capitals`: `All caps` (default) or `Original`, as the user writes it.
 - Cards on screen update too, and wrap and resize to fit.
 - Bold and italic are made from the default font with `FontVariation`, built into Godot.
 
@@ -127,7 +128,7 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 
 | New row kind | Control                                            |
 |--------------|----------------------------------------------------|
-| Choice       | Reset, then our `ToggleButton`s as radio buttons, dot on the left: two side by side, more stacked |
+| Choice       | Reset, then our `ToggleButton`s as radio buttons, dot on the left: side by side, wrapping to the next line |
 | On/off       | Reset, then Godot's `CheckBox`: `On` pulses purple, `Off` is grey; animated as `ToggleButton` |
 | Colour       | Text box for hex, with a swatch; a picker later    |
 | Button       | Godot's `Button`, for the test message             |
@@ -157,8 +158,8 @@ One box behind all cards, as big as the widget. Its settings leave the cards alo
 | 2    | `ChatStyle`, real tabs with the existing rows; white background with transparency and dim | Saved, duplicated, undone; button at the top of `Panel` |
 | 3    | Colour row; card and background colours (and card transparency) | Hex and transparency; names readable |
 | 4    | Choice row; name position, role icon on/off | Both layouts; wraps and flips |
-| ➡️ 5 | Name and message font: size, bold, italic | Each alone; both separately; long messages wrap |
-| 6    | Enter animation | Each part alone and together |
+| 5    | Name and message font: size, bold, italic | Each alone; both separately; long messages wrap |
+| ➡️ 6 | Enter animation | Each part alone and together |
 | 7    | Time-to-live and leave animation | Leaves on time and when full |
 | 8    | Smooth scrolling | No jumps, also with many messages |
 | 9    | Typewriter and bobbing | Alone and together |

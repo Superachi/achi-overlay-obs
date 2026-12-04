@@ -23,6 +23,20 @@ public partial class ChatStyle : RefCounted
 	public bool NameBeside { get; set; }
 	public bool RoleIcon { get; set; } = true;
 
+	public const int MinFontSize = 8;
+	public const int MaxFontSize = 72;
+	public const int DefaultNameSize = 14;
+	public const int DefaultTextSize = 20;
+
+	public int NameSize { get; set; } = DefaultNameSize;
+	public bool NameBold { get; set; } = true;
+	public bool NameItalic { get; set; }
+	// All capitals, or else as the user writes it.
+	public bool NameCaps { get; set; } = true;
+	public int TextSize { get; set; } = DefaultTextSize;
+	public bool TextBold { get; set; } = true;
+	public bool TextItalic { get; set; }
+
 	// The box behind the messages, which these two leave alone. Transparency 1,
 	// the default, is invisible. Dim 1 turns it black.
 	public Color BackgroundColor { get; set; } = DefaultBackgroundColor;
@@ -35,6 +49,11 @@ public partial class ChatStyle : RefCounted
 		return Mathf.Clamp(file.GetValue(section, key, fallback).AsSingle(), 0, 1);
 	}
 
+	private static int LoadFontSize(ConfigFile file, string section, string key, int fallback)
+	{
+		return Mathf.Clamp(file.GetValue(section, key, fallback).AsInt32(), MinFontSize, MaxFontSize);
+	}
+
 	// Values missing from the file keep what is already here.
 	public void Load(ConfigFile file, string section)
 	{
@@ -45,6 +64,13 @@ public partial class ChatStyle : RefCounted
 		CardTransparency = LoadFraction(file, section, "card_transparency", CardTransparency);
 		NameBeside = file.GetValue(section, "name_beside", NameBeside).AsBool();
 		RoleIcon = file.GetValue(section, "role_icon", RoleIcon).AsBool();
+		NameSize = LoadFontSize(file, section, "name_size", NameSize);
+		NameBold = file.GetValue(section, "name_bold", NameBold).AsBool();
+		NameItalic = file.GetValue(section, "name_italic", NameItalic).AsBool();
+		NameCaps = file.GetValue(section, "name_caps", NameCaps).AsBool();
+		TextSize = LoadFontSize(file, section, "text_size", TextSize);
+		TextBold = file.GetValue(section, "text_bold", TextBold).AsBool();
+		TextItalic = file.GetValue(section, "text_italic", TextItalic).AsBool();
 		BackgroundColor = file.GetValue(section, "background_color", BackgroundColor).AsColor();
 		BackgroundTransparency = LoadFraction(file, section, "background_transparency",
 			BackgroundTransparency);
@@ -58,6 +84,13 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "card_transparency", CardTransparency);
 		file.SetValue(section, "name_beside", NameBeside);
 		file.SetValue(section, "role_icon", RoleIcon);
+		file.SetValue(section, "name_size", NameSize);
+		file.SetValue(section, "name_bold", NameBold);
+		file.SetValue(section, "name_italic", NameItalic);
+		file.SetValue(section, "name_caps", NameCaps);
+		file.SetValue(section, "text_size", TextSize);
+		file.SetValue(section, "text_bold", TextBold);
+		file.SetValue(section, "text_italic", TextItalic);
 		file.SetValue(section, "background_color", BackgroundColor);
 		file.SetValue(section, "background_transparency", BackgroundTransparency);
 		file.SetValue(section, "background_dim", BackgroundDim);

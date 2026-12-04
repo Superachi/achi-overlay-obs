@@ -14,7 +14,6 @@ public partial class ChatCard : PanelContainer
 		ThemeTypeVariation = "ChatName",
 		// Fills the row, which keeps the icon against the edge.
 		SizeFlagsHorizontal = SizeFlags.ExpandFill,
-		Uppercase = true,
 		// A long name is cut off instead of making the box wider than the widget.
 		TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis
 	};
@@ -25,7 +24,9 @@ public partial class ChatCard : PanelContainer
 	// The theme's box, copied so that this card can colour it.
 	private StyleBoxFlat _box;
 	// The settings as last shown.
-	private (Color Box, bool NameBeside, bool RoleIcon) _shown;
+	private (Color Box, bool NameBeside, bool RoleIcon,
+		(int Size, bool Bold, bool Italic) Name, (int Size, bool Bold, bool Italic) Text,
+		bool NameCaps) _shown;
 	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
@@ -77,10 +78,12 @@ public partial class ChatCard : PanelContainer
 			ShowStyle();
 	}
 
-	private (Color Box, bool NameBeside, bool RoleIcon) Wanted()
+	private (Color, bool, bool, (int, bool, bool), (int, bool, bool), bool) Wanted()
 	{
 		var box = new Color(_style.CardColor, 1 - _style.CardTransparency);
-		return (box, _style.NameBeside, _style.RoleIcon);
+		return (box, _style.NameBeside, _style.RoleIcon,
+			(_style.NameSize, _style.NameBold, _style.NameItalic),
+			(_style.TextSize, _style.TextBold, _style.TextItalic), _style.NameCaps);
 	}
 
 	private void ShowStyle()
@@ -91,8 +94,20 @@ public partial class ChatCard : PanelContainer
 		Color nameColor = NameColor.For(_message.Username, _message.Color, _style.CardColor);
 		_name.AddThemeColorOverride("font_color", nameColor);
 
+		Font nameFont = ChatFont.Create(_shown.Name.Bold, _shown.Name.Italic);
+		_name.AddThemeFontOverride("font", nameFont);
+		_name.AddThemeFontSizeOverride("font_size", _shown.Name.Size);
+		_text.AddThemeFontOverride("normal_font", ChatFont.Create(_shown.Text.Bold, _shown.Text.Italic));
+		_text.AddThemeFontSizeOverride("normal_font_size", _shown.Text.Size);
+
+		_name.Uppercase = _shown.NameCaps;
+		string name = _shown.NameCaps ? _message.Username.ToUpper() : _message.Username;
+
 		_header.Visible = !_shown.NameBeside;
-		_text.ShowMessage(_message.Text, _shown.NameBeside ? _message.Username : null, nameColor);
+		if (_shown.NameBeside)
+			_text.ShowMessage(_message.Text, name, nameColor, nameFont, _shown.Name.Size);
+		else
+			_text.ShowMessage(_message.Text);
 
 		_icon.Visible = _shown.RoleIcon && _message.Role != ChatRole.None;
 		PlaceIcon();
