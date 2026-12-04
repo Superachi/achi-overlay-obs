@@ -10,6 +10,7 @@ public partial class ActionButton : Button
 	{
 		Text = entry.Label;
 		TooltipText = entry.Tooltip ?? "";
+		Icon = entry.Icon;
 
 		if (entry.OnPressed is not null)
 			Pressed += entry.OnPressed;

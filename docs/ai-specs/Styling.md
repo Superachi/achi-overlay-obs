@@ -1,6 +1,6 @@
 # Spec: UI Styling and Icons
 
-Status: iteration 1 of 3 done.
+Status: iteration 2 of 3 done.
 
 Give the top bar, menus and tooltips one look, and add icons. Builds on [TopBar.md](TopBar.md) and [Tooltip.md](Tooltip.md).
 
@@ -27,7 +27,7 @@ theme.tres ──> project setting gui/theme/custom ──> bar, menus, tooltips
 | Files    | Only the icons we use, in `frontend/ui/icons/`                 |
 | Licence  | CC BY 4.0: licence file and credit kept next to the icons      |
 | Colour   | White fill, as the files render black otherwise                |
-| Size     | About 16 px, set with the SVG import scale                     |
+| Size     | 16 px high, set with `width` and `height` in the SVG                     |
 | Code     | `MenuEntry` gets `Icon`; the element showing it applies it     |
 
 | Item        | Icon              | Text kept |

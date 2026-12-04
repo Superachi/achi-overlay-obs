@@ -10,6 +10,7 @@ public partial class Dropdown : MenuButton
 	{
 		Text = entry.Label;
 		TooltipText = entry.Tooltip ?? "";
+		Icon = entry.Icon;
 		// MenuButton is flat by default. This makes it look like our other buttons.
 		Flat = false;
 		Fill(GetPopup(), entry.Children ?? []);
