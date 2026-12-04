@@ -25,12 +25,16 @@ public partial class Dropdown : MenuButton
 			if (entry.Children is null)
 			{
 				menu.AddItem(entry.Label, id);
-				continue;
+			}
+			else
+			{
+				var submenu = new PopupMenu();
+				Fill(submenu, entry.Children);
+				menu.AddSubmenuNodeItem(entry.Label, submenu, id);
 			}
 
-			var submenu = new PopupMenu();
-			Fill(submenu, entry.Children);
-			menu.AddSubmenuNodeItem(entry.Label, submenu, id);
+			// Items are added in order, so the id is also the item's index.
+			menu.SetItemTooltip(id, entry.Tooltip ?? "");
 		}
 
 		menu.IdPressed += id => entries[id].OnPressed?.Invoke();

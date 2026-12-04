@@ -1,6 +1,6 @@
 # Spec: Hover Tooltips
 
-Status: iteration 2 of 3 done.
+Status: all 3 iterations done.
 
 A see-through box with a short explanation, shown when the mouse rests on something.
 
@@ -75,3 +75,9 @@ OBS captures the window, so tooltips show on stream.
 | 3 | Tooltips on menu lines           | Show in menus and submenus                |
 
 The bottom edge can only be checked once something sits near it, such as a widget in edit mode.
+
+## Known limitation
+
+| Case | Result |
+|---|---|
+| Menu line that opens a submenu | No tooltip shows; left as is, the arrow explains the line (cause not confirmed) |

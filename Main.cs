@@ -39,9 +39,11 @@ public partial class Main : Node
 	private TopBar CreateTopBar()
 	{
 		var view = new Dropdown(new MenuEntry("View", Tooltip: "View options", Children: [
-			new MenuEntry("Say hello", () => Log.Info("hello from the menu")),
-			new MenuEntry("More", Children: [
-				new MenuEntry("Say hi", () => Log.Info("hi from a submenu")),
+			new MenuEntry("Say hello", () => Log.Info("hello from the menu"),
+				Tooltip: "Logs a hello"),
+			new MenuEntry("More", Tooltip: "Further options", Children: [
+				new MenuEntry("Say hi", () => Log.Info("hi from a submenu"),
+					Tooltip: "Logs a hi"),
 			]),
 		]));
 		var editMode = new ActionButton(new MenuEntry("Edit mode",
