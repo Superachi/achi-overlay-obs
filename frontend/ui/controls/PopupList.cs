@@ -6,11 +6,7 @@ using Godot;
 // An entry with children opens another PopupList next to it, at any depth.
 public partial class PopupList : PanelContainer
 {
-	private const float StartScale = 0.8f;
-	private const float AnimationSpeed = 20;
-
-	// 0 is closed, 1 is fully open.
-	private readonly SmoothValue _open = new(AnimationSpeed);
+	private readonly Transition _transition;
 	// Submenus are made the first time their row is hovered.
 	private readonly Dictionary<Button, PopupList> _submenus = [];
 	private PopupList _openSubmenu;
@@ -22,7 +18,7 @@ public partial class PopupList : PanelContainer
 	{
 		// Looks defined in theme.tres.
 		ThemeTypeVariation = "PopupListPanel";
-		Visible = false;
+		_transition = Transition.Attach(this, TransitionStyle.Pop);
 
 		var rows = new VBoxContainer();
 		rows.AddThemeConstantOverride("separation", 0);
@@ -35,16 +31,7 @@ public partial class PopupList : PanelContainer
 	// Raised when a row here or in a submenu was chosen.
 	public event Action Chosen;
 
-	public bool IsOpen => _open.Target > 0;
-
-	public override void _Process(double delta)
-	{
-		float open = _open.Update(delta);
-
-		Visible = open > 0;
-		Modulate = new Color(1, 1, 1, open);
-		Scale = Vector2.One * Mathf.Lerp(StartScale, 1, open);
-	}
+	public bool IsOpen => _transition.IsShowing;
 
 	public override void _Notification(int what)
 	{
@@ -63,15 +50,12 @@ public partial class PopupList : PanelContainer
 	{
 		// Take the smallest size that fits the rows.
 		ResetSize();
-		_open.Target = 1;
-		MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Inherited;
+		_transition.Show();
 	}
 
 	public void Close()
 	{
-		_open.Target = 0;
-		// Still visible while it fades, but clicks go to what is behind it.
-		MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
+		_transition.Hide();
 		CloseSubmenu();
 	}
 

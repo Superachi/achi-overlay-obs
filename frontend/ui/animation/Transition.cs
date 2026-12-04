@@ -21,6 +21,9 @@ public partial class Transition : Node
 		_shown = new SmoothValue(style.Speed);
 	}
 
+	// Whether it is appearing or there, rather than going or gone.
+	public bool IsShowing => _shown.Target > 0;
+
 	// Raised each time it has fully disappeared, when the owner may free the control.
 	public event Action Hidden;
 
@@ -30,6 +33,7 @@ public partial class Transition : Node
 		var transition = new Transition(target, style);
 		target.AddChild(transition);
 		transition.Apply(0);
+		target.Visible = false;
 		// Nothing to animate until asked.
 		transition.SetProcess(false);
 		return transition;

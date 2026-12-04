@@ -6,8 +6,6 @@ public partial class Tooltip : CanvasLayer
 {
 	private const double Delay = 0.5;
 	private const float CursorOffset = 10;
-	private const float StartScale = 0.8f;
-	private const float AnimationSpeed = 20;
 	private const int AboveEverything = 100;
 
 	// Looks defined in theme.tres. It must not catch the mouse.
@@ -15,9 +13,8 @@ public partial class Tooltip : CanvasLayer
 	{
 		ThemeTypeVariation = "HoverTooltip",
 		MouseFilter = Control.MouseFilterEnum.Ignore,
-		Visible = false,
 	};
-	private readonly SmoothValue _shown = new(AnimationSpeed);
+	private readonly Transition _transition;
 	private Control _target;
 	private bool _hovered;
 	private double _waited;
@@ -30,6 +27,7 @@ public partial class Tooltip : CanvasLayer
 		Layer = AboveEverything;
 		_panel.AddChild(new Label { Text = text });
 		AddChild(_panel);
+		_transition = Transition.Attach(_panel, TransitionStyle.Pop);
 	}
 
 	public override void _Ready()
@@ -51,19 +49,13 @@ public partial class Tooltip : CanvasLayer
 		if (!_target.IsVisibleInTree())
 			Dismiss();
 
-		if (_hovered && _shown.Target == 0)
+		if (_hovered && !_transition.IsShowing)
 		{
 			_waited += delta;
 
 			if (_waited >= Delay)
 				Appear();
 		}
-
-		float shown = _shown.Update(delta);
-
-		_panel.Visible = shown > 0;
-		_panel.Modulate = new Color(1, 1, 1, shown);
-		_panel.Scale = Vector2.One * Mathf.Lerp(StartScale, 1, shown);
 	}
 
 	// Gives a control a tooltip. No text means no tooltip.
@@ -89,13 +81,13 @@ public partial class Tooltip : CanvasLayer
 			fitsBelow ? mouse.Y + CursorOffset : mouse.Y - CursorOffset - size.Y);
 		// Grow out of the corner nearest the cursor.
 		_panel.PivotOffset = new Vector2(fitsRight ? 0 : size.X, fitsBelow ? 0 : size.Y);
-		_shown.Target = 1;
+		_transition.Show();
 	}
 
 	private void Dismiss()
 	{
 		_hovered = false;
 		_waited = 0;
-		_shown.Target = 0;
+		_transition.Hide();
 	}
 }

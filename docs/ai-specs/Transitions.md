@@ -1,6 +1,6 @@
 # Spec: One Place for Transitions
 
-Status: iteration 1 done.
+Status: iterations 1 and 2 done.
 
 Put the appear and disappear animation in one class. Builds on [Animation.md](Animation.md).
 A refactor: nothing should look different.
@@ -63,8 +63,8 @@ show or hide. For a slide, the owner tells the transition the resting position.
 | #    | Build                                       | Check                                 |
 |------|---------------------------------------------|---------------------------------------|
 | 1    | `Transition`, used by `PropertiesPanel`     | Looks as before                       |
-| ➡️ 2 | `PopupList` and `Tooltip`                   | Menus, submenus, tooltips as before   |
-| 3    | Slide: `Modal`                              | Slides and fades as before            |
+| 2    | `PopupList` and `Tooltip`                   | Menus, submenus, tooltips as before   |
+| ➡️ 3 | Slide: `Modal`                              | Slides and fades as before            |
 | 4    | `TopBar`                                    | Glides as before; reversing is smooth |
 
 ## Widgets later
