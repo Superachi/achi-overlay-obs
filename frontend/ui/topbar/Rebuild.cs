@@ -1,16 +1,19 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
-// Closes the game and has restart-game.ps1 build and start it again. Windows only.
+// Closes the game and has restart-game.ps1 start it again, rebuilt or not.
+// Windows only.
 public static class Rebuild
 {
 	private const string Script = "res://scripts/run-game/restart-game.ps1";
 
 	public static bool IsSupported => OperatingSystem.IsWindows();
 
-	public static void Start(Node host)
+	// Without build, the last build is started again.
+	public static void Start(Node host, bool build)
 	{
-		string[] arguments =
+		List<string> arguments =
 		[
 			"-NoProfile",
 			"-File", ProjectSettings.GlobalizePath(Script),
@@ -19,10 +22,13 @@ public static class Rebuild
 			"-PauseOnFailure",
 		];
 
+		if (!build)
+			arguments.Add("-NoBuild");
+
 		// Its own console window, and it keeps running after we quit.
-		if (OS.CreateProcess("powershell.exe", arguments, openConsole: true) == -1)
+		if (OS.CreateProcess("powershell.exe", arguments.ToArray(), openConsole: true) == -1)
 		{
-			Log.Warning("Could not start the rebuild script");
+			Log.Warning("Could not start the restart script");
 			return;
 		}
 

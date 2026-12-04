@@ -41,17 +41,29 @@ public static class TopBarContent
 		if (!Rebuild.IsSupported)
 			return [back, minimize, close];
 
-		var rebuild = new ActionButton(new MenuEntry("", () => AskRebuild(host),
-			Tooltip: "Rebuild and restart", Icon: Icons.Load("rotate"), Style: Danger));
-		return [rebuild, back, minimize, close];
+		var restart = new ActionButton(new MenuEntry("", () => AskRestart(host),
+			Tooltip: "Restart or rebuild", Icon: Icons.Load("rotate"), Style: Danger));
+		return [restart, back, minimize, close];
 	}
 
-	private static void AskRebuild(Node host)
+	private static void AskRestart(Node host)
 	{
-		host.AddChild(Modal.Confirm("Rebuild the overlay",
-			"The overlay will disappear from your stream while it rebuilds. " +
-			"OBS may need the window picked up again.",
-			"Rebuild", () => Rebuild.Start(host), Danger));
+		Modal modal = null;
+		var cancel = new ActionButton(new MenuEntry("Cancel", () => modal.Close()));
+		var restart = new ActionButton(new MenuEntry("Restart", () => Go(false), Style: Danger));
+		var rebuild = new ActionButton(new MenuEntry("Rebuild", () => Go(true), Style: Danger));
+
+		modal = new Modal("Restart the overlay",
+			"The overlay will disappear from your stream. " +
+			"Rebuild is only needed after code or asset changes.",
+			cancel, restart, rebuild);
+		host.AddChild(modal);
+
+		void Go(bool build)
+		{
+			modal.Close();
+			Rebuild.Start(host, build);
+		}
 	}
 
 	private static void AskMinimize(Node host)

@@ -1,6 +1,6 @@
 # Spec: Restart Button
 
-Status: draft, not started.
+Status: both iterations done.
 
 Restart without rebuilding, for changes to `config.cfg` or `layout.cfg`. Builds on [Rebuild.md](Rebuild.md).
 
