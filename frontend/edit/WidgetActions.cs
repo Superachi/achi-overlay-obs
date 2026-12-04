@@ -24,10 +24,25 @@ public class WidgetActions
 
 	public MenuEntry Transform(OverlayWidget widget)
 	{
-		return new MenuEntry("Transform", Children: [
+		List<MenuEntry> options = [
 			new MenuEntry("Reset scale", () => ResetScale(widget)),
 			new MenuEntry("Center on screen", () => Center(widget)),
-		]);
+			new MenuEntry("Flip horizontally", () => FlipHorizontally(widget)),
+		];
+		if (widget.CanFlipVertically)
+			options.Add(new MenuEntry("Flip vertically", () => FlipVertically(widget)));
+
+		return new MenuEntry("Transform", Children: options.ToArray());
+	}
+
+	public void FlipHorizontally(OverlayWidget widget)
+	{
+		_history.FlipHorizontally(widget);
+	}
+
+	public void FlipVertically(OverlayWidget widget)
+	{
+		_history.FlipVertically(widget);
 	}
 
 	public void ResetScale(OverlayWidget widget)

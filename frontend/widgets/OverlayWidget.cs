@@ -8,8 +8,27 @@ public abstract partial class OverlayWidget : Control
 	// How much of a widget has to stay on the screen, whatever repositions it.
 	public const float MinVisible = 20;
 
+	private bool _flipH;
+	private bool _flipV;
+
 	// Written to the layout file, so we know which class to create when loading.
 	protected abstract string Type { get; }
+
+	// What flipping looks like is up to each kind, in ApplyFlip.
+	public bool FlipH
+	{
+		get => _flipH;
+		set { _flipH = value; ApplyFlip(); }
+	}
+
+	public bool FlipV
+	{
+		get => _flipV;
+		set { _flipV = value; ApplyFlip(); }
+	}
+
+	// Kinds that can't be flipped upside down leave the option out of their menu.
+	public virtual bool CanFlipVertically => true;
 
 	// The area the widget covers on the screen, which can be clicked in edit mode.
 	public Rect2 Bounds => new(Position, Size * Scale);
@@ -24,6 +43,9 @@ public abstract partial class OverlayWidget : Control
 
 		return position.Clamp(lowest, highest);
 	}
+
+	// Shows the current FlipH and FlipV. Can be called before _Ready.
+	protected virtual void ApplyFlip() { }
 
 	// The right-click menu in edit mode. Subclasses can add to base.Menu(actions),
 	// or return a list of their own.
@@ -40,6 +62,9 @@ public abstract partial class OverlayWidget : Control
 		// One number, so a widget can't be stretched out of proportion.
 		float scale = file.GetValue(section, "scale", Scale.X).AsSingle();
 		Scale = new Vector2(scale, scale);
+
+		FlipH = file.GetValue(section, "flip_h", FlipH).AsBool();
+		FlipV = file.GetValue(section, "flip_v", FlipV).AsBool();
 	}
 
 	// Puts the values into the file object. The caller writes it to disk.
@@ -51,5 +76,7 @@ public abstract partial class OverlayWidget : Control
 		file.SetValue(section, "position", Position);
 		file.SetValue(section, "scale", Scale.X);
 		file.SetValue(section, "layer", ZIndex);
+		file.SetValue(section, "flip_h", FlipH);
+		file.SetValue(section, "flip_v", FlipV);
 	}
 }

@@ -17,6 +17,9 @@ public partial class ChatWidget : OverlayWidget
 	public float Height { get; set; } = 310;
 	public int MaxMessages { get; set; } = 20;
 
+	// Text upside down would be unreadable.
+	public override bool CanFlipVertically => false;
+
 	// Where chat goes unless the layout file says otherwise.
 	public ChatWidget()
 	{
@@ -43,6 +46,13 @@ public partial class ChatWidget : OverlayWidget
 			RemoveOldest();
 	}
 
+	// Text is never mirrored: flipping aligns it to the right instead.
+	protected override void ApplyFlip()
+	{
+		foreach (Node child in _list.GetChildren())
+			((ChatMessageVisual)child).AlignRight = FlipH;
+	}
+
 	// Chat text comes from viewers, so it must not be read as BBCode.
 	// "[lb]" is the BBCode for a literal "[".
 	private static string EscapeBbcode(string text)
@@ -67,6 +77,7 @@ public partial class ChatWidget : OverlayWidget
 	{
 		var visual = _visualScene.Instantiate<ChatMessageVisual>();
 		visual.MaxWidth = Width;
+		visual.AlignRight = FlipH;
 		visual.SetMessage($"[b]{EscapeBbcode(message.Username)}[/b]: {EscapeBbcode(message.Text)}");
 		_list.AddChild(visual);
 	}

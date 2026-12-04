@@ -5,6 +5,17 @@ public partial class ChatMessageVisual : MarginContainer
 {
 	private string _message = "";
 	private RichTextLabel _label;
+	private bool _alignRight;
+
+	public bool AlignRight
+	{
+		get => _alignRight;
+		set
+		{
+			_alignRight = value;
+			ApplyAlignment();
+		}
+	}
 
 	// The string shown by the label. BBCode tags are supported.
 	[Export(PropertyHint.MultilineText)]
@@ -35,11 +46,18 @@ public partial class ChatMessageVisual : MarginContainer
 			Text = _message
 		};
 		AddChild(_label);
+		ApplyAlignment();
 	}
 
 	// Called every frame. 'delta' is the elapsed time since the previous frame.
 	public override void _Process(double delta)
 	{
+	}
+
+	private void ApplyAlignment()
+	{
+		if (_label != null)
+			_label.HorizontalAlignment = _alignRight ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 	}
 
 	// Sets the string shown by the label. Safe to call before the node is in the tree.

@@ -56,6 +56,18 @@ public partial class EditHistory : Node
 			new Change(Control.PropertyName.Position, widget.Position, position));
 	}
 
+	public void FlipHorizontally(OverlayWidget widget)
+	{
+		Record($"Flip {widget.Name} horizontally", widget,
+			new Change(OverlayWidget.PropertyName.FlipH, widget.FlipH, !widget.FlipH));
+	}
+
+	public void FlipVertically(OverlayWidget widget)
+	{
+		Record($"Flip {widget.Name} vertically", widget,
+			new Change(OverlayWidget.PropertyName.FlipV, widget.FlipV, !widget.FlipV));
+	}
+
 	public void Undo()
 	{
 		if (!_actions.HasUndo())

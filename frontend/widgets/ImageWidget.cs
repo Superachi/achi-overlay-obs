@@ -3,6 +3,9 @@ using Godot;
 // Shows a PNG, JPG or GIF from user://images/.
 public partial class ImageWidget : OverlayWidget
 {
+	// The TextureRect or AnimatedSprite2D showing the file.
+	private Node _content;
+
 	protected override string Type => "image";
 
 	// File name inside the images folder, e.g. "kirby.png".
@@ -26,6 +29,17 @@ public partial class ImageWidget : OverlayWidget
 
 		AddChild(content);
 		Size = size;
+		_content = content;
+		ApplyFlip();
+	}
+
+	// Mirrors the picture where it is.
+	protected override void ApplyFlip()
+	{
+		if (_content is TextureRect still)
+			(still.FlipH, still.FlipV) = (FlipH, FlipV);
+		else if (_content is AnimatedSprite2D animated)
+			(animated.FlipH, animated.FlipV) = (FlipH, FlipV);
 	}
 
 	public override void Load(ConfigFile file)

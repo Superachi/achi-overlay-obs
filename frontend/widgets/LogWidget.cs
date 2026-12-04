@@ -17,6 +17,8 @@ public partial class LogWidget : OverlayWidget
 	public float Width { get; set; } = 700;
 	public float Height { get; set; } = 250;
 
+	public override bool CanFlipVertically => false;
+
 	public LogWidget()
 	{
 		Position = new Vector2(30, 60);
@@ -46,6 +48,12 @@ public partial class LogWidget : OverlayWidget
 	{
 		// Log outlives this node, so unsubscribe.
 		Log.Added -= Add;
+	}
+
+	// Text is never mirrored: flipping aligns it to the right instead.
+	protected override void ApplyFlip()
+	{
+		_text.HorizontalAlignment = FlipH ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 	}
 
 	// AddText never reads BBCode, which matters: lines can contain viewers' chat.
