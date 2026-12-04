@@ -13,6 +13,7 @@ public partial class EditMode : CanvasLayer
 	private readonly Control _catcher = new() { Visible = false };
 	private readonly SelectionBox _box = new();
 	private readonly EditHistory _history = new();
+	private readonly KeyRepeat _repeat = new();
 	// The drag in progress, or null.
 	private WidgetDrag _drag;
 
@@ -30,21 +31,23 @@ public partial class EditMode : CanvasLayer
 		_catcher.GuiInput += OnMouse;
 		_catcher.AddChild(_box);
 		AddChild(_history);
+		AddChild(_repeat);
+		_repeat.CanRepeat = CanUseHistory;
 	}
 
-	// Ctrl+Z and Ctrl+Y.
+	// Ctrl+Z and Ctrl+Y, once or held down.
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
-		if (!IsOn || _drag is not null || Modal.IsOpen)
+		if (!CanUseHistory())
 			return;
 
 		if (@event is not InputEventKey { Pressed: true, Echo: false, CtrlPressed: true } key)
 			return;
 
 		if (key.Keycode == Key.Z)
-			_history.Undo();
+			_repeat.Start(Key.Z, _history.Undo);
 		else if (key.Keycode == Key.Y)
-			_history.Redo();
+			_repeat.Start(Key.Y, _history.Redo);
 		else
 			return;
 
@@ -57,6 +60,11 @@ public partial class EditMode : CanvasLayer
 		EndDrag();
 		_box.Target = null;
 		Log.Info(on ? "edit mode on" : "edit mode off");
+	}
+
+	private bool CanUseHistory()
+	{
+		return IsOn && _drag is null && !Modal.IsOpen;
 	}
 
 	// The catcher keeps getting these while the button is held, wherever the mouse is.

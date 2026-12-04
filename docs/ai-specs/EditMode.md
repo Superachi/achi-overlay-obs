@@ -1,6 +1,6 @@
 # Spec: Edit Mode
 
-Status: iterations 1 to 5 done.
+Status: iterations 1 to 5b done.
 
 Arrange the widgets with the mouse. Builds on [Widget.md](Widget.md) and [TopBar.md](TopBar.md).
 
@@ -71,6 +71,24 @@ Ctrl+Y ──> redo ──> save
 | Restart                        | History is empty                                 |
 | Deleted widget                 | Gone from the screen, kept until the game closes |
 
+### Holding the keys
+
+```
+press ──> 1 step ── wait 0.4 s ──> step ─ 0.08 s ─> step ─ 0.08 s ─> ... until released
+```
+
+| Case                                   | Result                                      |
+|----------------------------------------|---------------------------------------------|
+| Short press                            | One step, as now                            |
+| `Ctrl`, `Z` or `Y` released            | Repeating stops                             |
+| Other key of the pair pressed          | Switches to that one, with a new first wait |
+| Drag, modal, edit mode off, focus lost | Repeating stops                             |
+| Nothing left                           | Nothing happens                             |
+
+- Our own timing, in a small `KeyRepeat` class, rather than the keyboard's repeat,
+  so it is the same on every PC and can be tuned.
+- Both times are constants in that class.
+
 ### Deleting: soft, then hard
 
 ```
@@ -121,6 +139,7 @@ OBS captures the window, so the box and menus show on stream.
 | 3 | Drag inside the box to move                        | Widget and box follow the mouse                   |
 | 4 | History for moves, with `Ctrl+Z` and `Ctrl+Y`      | Several moves undo and redo in order              |
 | 5 | Corner handle to scale, recorded in history        | Grows and shrinks in proportion; can be undone    |
+| 5b | Hold `Ctrl+Z` or `Ctrl+Y` to repeat              | One step, a pause, then a quick run until released |
 | 6 | Save after each change, undo and redo              | What is on screen survives a restart              |
 | 7 | Right-click opens a dropdown at the mouse          | Opens on a widget only; closes on a click elsewhere |
 | 8 | Layer options in that dropdown, recorded in history | Each one acts, can be undone and survives a restart |
