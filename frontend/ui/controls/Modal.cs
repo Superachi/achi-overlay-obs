@@ -4,7 +4,7 @@ using Godot;
 // A box in the middle of a darkened screen, to be dealt with first.
 public partial class Modal : CanvasLayer
 {
-	// Above the top bar (1), below tooltips (100).
+	// Above the top bar (2), below tooltips (100).
 	private const int ModalLayer = 50;
 	private const float Width = 480;
 	private const int Padding = 12;

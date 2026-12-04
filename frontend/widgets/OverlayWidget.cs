@@ -8,6 +8,9 @@ public abstract partial class OverlayWidget : Control
 	// Written to the layout file, so we know which class to create when loading.
 	protected abstract string Type { get; }
 
+	// The area the widget covers on the screen, which can be clicked in edit mode.
+	public Rect2 Bounds => new(Position, Size * Scale);
+
 	// Values missing from the file keep what the widget already has.
 	public virtual void Load(ConfigFile file)
 	{

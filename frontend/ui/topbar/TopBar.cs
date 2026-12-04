@@ -4,6 +4,8 @@ using Godot;
 // A row of buttons and dropdowns that shows while the mouse is at the top.
 public partial class TopBar : CanvasLayer
 {
+	// Above the edit mode (1), below modals (50).
+	private const int BarLayer = 2;
 	private const float ShowZone = 40;
 	private const int Padding = 8;
 	private const float GlideSpeed = 15;
@@ -41,6 +43,7 @@ public partial class TopBar : CanvasLayer
 			margin.AddThemeConstantOverride($"margin_{side}", Padding);
 
 		_row.AddThemeConstantOverride("separation", Padding);
+		Layer = BarLayer;
 		margin.AddChild(_row);
 		_panel.AddChild(margin);
 		AddChild(_panel);
