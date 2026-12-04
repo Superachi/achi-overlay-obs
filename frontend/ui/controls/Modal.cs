@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 // A box in the middle of a darkened screen, to be dealt with first.
@@ -59,6 +60,21 @@ public partial class Modal : CanvasLayer
 
 	// Other parts of the overlay stop reacting while this is true.
 	public static bool IsOpen => _current is not null;
+
+	// A question with Cancel and a button that goes ahead.
+	public static Modal Confirm(string title, string message, string confirmLabel, Action onConfirm)
+	{
+		Modal modal = null;
+		var cancel = new ActionButton(new MenuEntry("Cancel", () => modal.Close()));
+		var confirm = new ActionButton(new MenuEntry(confirmLabel, () =>
+		{
+			modal.Close();
+			onConfirm();
+		}));
+
+		modal = new Modal(title, message, cancel, confirm);
+		return modal;
+	}
 
 	public override void _EnterTree()
 	{

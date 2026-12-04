@@ -1,6 +1,6 @@
 # Spec: Modal Pop-up
 
-Status: iteration 4 of 5 done.
+Status: all 5 iterations done.
 
 A box in the middle of the screen that must be dealt with first. The rest of the screen darkens and stops reacting.
 
@@ -61,9 +61,20 @@ OBS captures the window, so the modal and the darkening show on stream.
 | 2 | Bottom row                                   | Buttons act; a dropdown opens properly |
 | 3 | Disable the top bar and image drops          | Neither reacts while open            |
 | 4 | Animation                                    | Slides and fades both ways           |
-| 5 | Confirm before closing the overlay (proposal) | `X` in the top bar asks first       |
+| 5 | Confirm before closing and minimizing        | Both buttons ask first; Cancel does nothing |
 
 ## Not included
 
 - Dragging or resizing the modal
 - Text input fields
+
+## Confirmations
+
+`Modal.Confirm(title, message, confirmLabel, onConfirm)` gives Cancel plus a button that goes ahead.
+
+| Button | Warns that                                          |
+|--------|-----------------------------------------------------|
+| `X`    | The overlay disappears from the stream              |
+| `_`    | OBS may show a frozen or empty picture              |
+
+Closing the window another way (Alt+F4, `stop-game.ps1`) does not ask.

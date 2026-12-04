@@ -16,7 +16,6 @@ public static class TopBarContent
 					new MenuEntry("Say hey", () => Log.Info("hey from two submenus deep")),
 				]),
 			]),
-			new MenuEntry("Show modal", () => ShowTestModal(host)),
 		]));
 		var editMode = new ActionButton(new MenuEntry("Edit mode",
 			() => Log.Info("edit mode clicked"), Tooltip: "Arrange the overlay",
@@ -25,29 +24,12 @@ public static class TopBarContent
 		return new TopBar(left: [view, editMode], right: CreateWindowButtons(host));
 	}
 
-	// Temporary: tries out the modal and its bottom row.
-	private static void ShowTestModal(Node host)
-	{
-		Modal modal = null;
-		var options = new Dropdown(new MenuEntry("Options", Children: [
-			new MenuEntry("First", () => Log.Info("first option")),
-			new MenuEntry("Second", () => Log.Info("second option")),
-		]));
-		var ok = new ActionButton(new MenuEntry("OK", () => modal.Close()));
-
-		modal = new Modal("Test modal",
-			"This is a test message, long enough that it has to wrap onto a second line.",
-			options, ok);
-		host.AddChild(modal);
-	}
-
 	private static Control[] CreateWindowButtons(Node host)
 	{
-		var minimize = new ActionButton(new MenuEntry("",
-			() => host.GetWindow().Mode = Window.ModeEnum.Minimized,
+		var minimize = new ActionButton(new MenuEntry("", () => AskMinimize(host),
 			Tooltip: "Minimize", Icon: Icons.Load("window-minimize")));
-		var close = new ActionButton(new MenuEntry("",
-			() => host.GetTree().Quit(), Tooltip: "Close the overlay", Icon: Icons.Load("xmark")));
+		var close = new ActionButton(new MenuEntry("", () => AskClose(host),
+			Tooltip: "Close the overlay", Icon: Icons.Load("xmark")));
 
 		if (!WindowOrder.IsSupported)
 			return [minimize, close];
@@ -55,5 +37,19 @@ public static class TopBarContent
 		var back = new ActionButton(new MenuEntry("", WindowOrder.SendToBack,
 			Tooltip: "Send behind other windows", Icon: Icons.Load("arrow-down")));
 		return [back, minimize, close];
+	}
+
+	private static void AskMinimize(Node host)
+	{
+		host.AddChild(Modal.Confirm("Minimize the overlay",
+			"OBS may show a frozen or empty picture while the overlay is minimized.",
+			"Minimize", () => host.GetWindow().Mode = Window.ModeEnum.Minimized));
+	}
+
+	private static void AskClose(Node host)
+	{
+		host.AddChild(Modal.Confirm("Close the overlay",
+			"The overlay will disappear from your stream.",
+			"Close", () => host.GetTree().Quit()));
 	}
 }
