@@ -64,11 +64,14 @@ public partial class PopupList : PanelContainer
 		// Take the smallest size that fits the rows.
 		ResetSize();
 		_open.Target = 1;
+		MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Inherited;
 	}
 
 	public void Close()
 	{
 		_open.Target = 0;
+		// Still visible while it fades, but clicks go to what is behind it.
+		MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
 		CloseSubmenu();
 	}
 
