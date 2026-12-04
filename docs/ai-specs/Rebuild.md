@@ -1,6 +1,6 @@
 # Spec: Rebuild Button
 
-Status: both steps built; button and OBS check by hand pending.
+Status: done, with one OBS limitation (see Things to know).
 
 A button in the overlay that closes the game, rebuilds it and starts it again.
 
@@ -32,7 +32,9 @@ button ──> confirm ──> start restart-game.ps1 ──> game quits
 
 ## Things to know
 
-- OBS loses the picture during the rebuild, and may need the window picked up again.
+- OBS loses the picture during the rebuild, and picks the window up again by itself.
+- Limitation: with the Godot editor open, OBS seems to switch to the editor during the rebuild and stay there. Reselect the overlay in OBS by hand, or close the editor first.
+- The OBS Window Capture source needs Capture Method `Windows 10 (1903 and up)`.
 - Logs move to the new console, not the terminal or VS Code that started the game.
 
 ## Iterations
