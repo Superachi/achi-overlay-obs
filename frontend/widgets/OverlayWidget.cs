@@ -55,6 +55,13 @@ public abstract partial class OverlayWidget : Control
 	// Shows the current FlipH and FlipV. Can be called before _Ready.
 	protected virtual void ApplyFlip() { }
 
+	// Where the middle of the widget is in the middle of the screen, in whole pixels.
+	public Vector2 CenteredPosition()
+	{
+		Vector2 centered = (GetViewportRect().Size - Bounds.Size) / 2;
+		return KeepOnScreen(centered).Round();
+	}
+
 	// The right-click menu in edit mode. Subclasses can add to base.Menu(actions),
 	// or return a list of their own.
 	public virtual MenuEntry[] Menu(WidgetActions actions) => actions.Defaults(this);

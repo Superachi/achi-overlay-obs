@@ -1,7 +1,9 @@
+using System;
 using System.Linq;
 using Godot;
 
-// A row of buttons and dropdowns that shows while the mouse is at the top.
+// A row of buttons and dropdowns that shows while the mouse is at the top,
+// or for as long as KeepShown says so.
 public partial class TopBar : CanvasLayer
 {
 	// Above the edit mode (1), below modals (50).
@@ -23,6 +25,9 @@ public partial class TopBar : CanvasLayer
 	// As of the last frame. A click that closes a menu is handled after the menu
 	// has closed, so asking the dropdowns at that moment would be too late.
 	public bool IsMenuOpen { get; private set; }
+
+	// While this returns true, the bar stays, wherever the mouse is.
+	public Func<bool> KeepShown { get; set; } = () => false;
 
 	// Godot needs a constructor without parameters.
 	public TopBar() { }
@@ -74,6 +79,8 @@ public partial class TopBar : CanvasLayer
 		// While a dropdown is open, the bar stays as it is.
 		if (Modal.IsOpen)
 			HideForModal();
+		else if (KeepShown())
+			StayOpen();
 		else if (IsMenuOpen)
 			_timeAway = 0;
 		else
@@ -110,6 +117,12 @@ public partial class TopBar : CanvasLayer
 
 		_panel.Visible = shown > 0;
 		_panel.Position = new Vector2(0, Mathf.Lerp(-_panel.Size.Y, 0, shown));
+	}
+
+	private void StayOpen()
+	{
+		_shown.Target = 1;
+		_timeAway = 0;
 	}
 
 	// At once, without the usual delay.

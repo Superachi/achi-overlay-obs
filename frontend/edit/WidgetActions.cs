@@ -84,11 +84,9 @@ public class WidgetActions
 		_history.ResetScale(widget);
 	}
 
-	// The middle of the widget goes to the middle of the screen.
 	public void Center(OverlayWidget widget)
 	{
-		Vector2 middle = (widget.GetViewportRect().Size - widget.Bounds.Size) / 2;
-		_history.Move(widget, widget.Position, widget.KeepOnScreen(middle).Round());
+		_history.Move(widget, widget.Position, widget.CenteredPosition());
 	}
 
 	public MenuEntry Ordering(OverlayWidget widget)

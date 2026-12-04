@@ -1,0 +1,142 @@
+# Spec: Edit Mode, Part 2
+
+Status: iterations 1 and 2 done.
+
+Adding widgets and typing exact values. Builds on [EditMode.md](EditMode.md).
+
+## Menus
+
+```
+┌────────────────────────────────────────────────────┐
+│ [View ▾] [Edit mode] [Add widget ▾]    [↻][↓][_][X]│  stays while edit mode is on
+└──────────────────────┬─────────────┐───────────────┘
+                       │ Chat        │
+                       │ Log         │
+                       │ Image       │  explains drag and drop
+                       │ Game space  │
+                       └─────────────┘
+```
+
+| Case                    | Result                                                          |
+|-------------------------|-----------------------------------------------------------------|
+| Edit mode on            | Top bar stays; `Add widget` shows                               |
+| Edit mode off           | Top bar hides as before; `Add widget` is gone                   |
+| Modal open              | Top bar hides, as now                                           |
+| Add chat, log or space  | New widget in the screen centre, on top, selected; one undoable action |
+| Add `Image`             | Modal: drag PNG, JPG or GIF files onto the overlay. Button: `OK` |
+| Widget under the bar    | Can't be clicked there; drag it by a part below the bar         |
+
+**Screen centre:** one method on `OverlayWidget` returns the centred, whole-pixel position.
+Adding and `Center on screen` both use it.
+
+```csharp
+public Vector2 CenteredPosition(); // returns it, so history can record it
+```
+
+## Input fields
+
+Built on Godot's own controls, styled in `theme.tres`. Code in `frontend/ui/controls/`.
+
+| Element       | Built on                   | Given                                         |
+|---------------|----------------------------|-----------------------------------------------|
+| `NumberField` | `SpinBox`                  | Label, value, min, max, step, action          |
+| its slider    | `HSlider`, optional        | Shares the field's range (`Range.Share`)      |
+| `TextField`   | `LineEdit`                 | Label, value, action                          |
+
+| Case                         | Result                                      |
+|------------------------------|---------------------------------------------|
+| `Enter` or clicking away     | Value applied                               |
+| `Escape`                     | Old value back                              |
+| Number outside min and max   | Clamped                                     |
+| Not a number                 | Old value back                              |
+| Dragging the slider          | Live preview; one action on release         |
+| Typing in a field            | `Ctrl+Z` undoes text, not the edit history  |
+
+## Widgets
+
+### Properties panel
+
+Right-click > `Properties` opens a small panel next to the widget, so changes are visible live.
+
+```
+┌ chat ───────────────── [X] ┐
+│ Scale   [ 1.00 ]  ──●───── │
+│ Width   [  395 ]           │
+│ Height  [  310 ]           │
+└────────────────────────────┘
+```
+
+| Setting | Widgets          | Min  | Max  | Slider |
+|---------|------------------|------|------|--------|
+| Scale   | All              | 0.2  | 10   | Yes    |
+| Width   | Chat, log, space | 50   | 1920 | No     |
+| Height  | Chat, log, space | 50   | 1080 | No     |
+
+- Each widget kind supplies its rows, as it does its menu.
+- Every change goes through the edit history and is saved.
+- The panel closes on `X`, on selecting another widget, and when edit mode goes off.
+- Undo and redo update the shown values.
+- Width and height change the box, not the text size: chat text rewraps.
+
+### Game space
+
+A see-through black box marking where the OBS game capture goes.
+
+| Topic    | Choice                                              |
+|----------|-----------------------------------------------------|
+| Type     | `space`, class `SpaceWidget`                        |
+| Colour   | Black at 50 %, in `theme.tres`                      |
+| Default  | 1465 x 830, from [Overlay.md](Overlay.md)           |
+| Behaves  | Like any widget: move, scale, order, delete, copy   |
+| Flips    | None                                                |
+| On stream | Visible wherever OBS sources don't cover it        |
+
+## Appearing and disappearing
+
+Widgets fade and grow in, and fade and shrink out, using `SmoothValue` as the menus do.
+
+| Case                                        | Animation          |
+|---------------------------------------------|--------------------|
+| Added, duplicated or dropped                | Grows in           |
+| Deleted                                     | Shrinks out        |
+| Undo or redo of any of these                | The matching one   |
+| Start of the game                           | None               |
+| While shrinking out                         | Can't be clicked   |
+
+- Grows and shrinks around the widget's middle.
+- Only the look changes: the saved position and scale are never touched.
+
+## Iterations
+
+| #  | Build                                         | Check                                          |
+|----|-----------------------------------------------|------------------------------------------------|
+| 1  | Top bar stays while edit mode is on           | Stays and hides with the toggle                |
+| 2  | `CenteredPosition`, used by `Center on screen` | Centring works as before                      |
+| 3  | `Add widget` with chat and log                | Appear centred; undo and restart work          |
+| 4  | `Image` entry with its modal                  | Explains; closes on `OK`                       |
+| 5  | `SpaceWidget` and `Game space` entry          | Lines up with the game capture in OBS          |
+| 6  | `NumberField`, in a `Properties` panel for scale | Typing scales; limits hold                  |
+| 7  | Optional slider, on for scale                 | Live; one undo per drag                        |
+| 8  | Width and height for chat, log and space      | Box resizes; text rewraps; survives restart    |
+| 9  | `TextField`                                   | See open questions                             |
+| 10 | Fade and grow or shrink                       | Every add and remove animates, undo included   |
+
+## Open questions
+
+| Question                                     | Suggestion                                        | Iteration |
+|----------------------------------------------|---------------------------------------------------|-----------|
+| Is a panel the right place for the fields?   | Yes; a modal would darken what you are adjusting  | 6         |
+| Do the 0.2 to 10 limits apply to the handle too? | Yes, replacing the 20 px smallest side        | 6         |
+| What first uses `TextField`?                 | Twitch channel, in chat's `Properties`            | 9         |
+| `Add widget` hidden or greyed out when off?  | Hidden                                            | 3         |
+| More than one chat or log?                   | Allowed, as `Duplicate` already does              | 3         |
+
+## For later
+
+| Item                              | Note                                                  |
+|-----------------------------------|-------------------------------------------------------|
+| `Show log` toggle                 | Step 4 of [LogWidget.md](LogWidget.md)                |
+| Pop-up when a drop is refused     | Only a log warning for now                            |
+| Handles on the other corners      | A large widget's only handle can be off screen        |
+| Selecting several widgets         |                                                       |
+| Undo and redo buttons             | Hotkeys only for now                                  |
