@@ -22,8 +22,8 @@ The icon is Font Awesome's `volume-high`, not an emoji.
 | Label          | The `Name` setting; if empty, the sound's file name without extension |
 | Size           | Fits the icon and label; `Scale` as for every widget     |
 | Look           | The top bar's `ActionButton`: same style, shrinks on click |
-| Click          | Plays the sound, with edit mode on or off; in edit mode it also selects |
-| Click and drag in edit mode | Moves it and does not play                  |
+| Click          | Plays the sound, only with edit mode off                 |
+| In edit mode   | Selected and moved as any widget; never plays or animates |
 | No sound set   | Shows `No sound`; a click does nothing                   |
 | On stream      | Viewers see it, as every widget                          |
 
@@ -127,7 +127,7 @@ removed. This covers deleted buttons and replaced sounds.
 
 | #    | Build                                             | Check                                       |
 |------|---------------------------------------------------|---------------------------------------------|
-| 1    | `Sounds`, button widget, sound set by hand in `layout.cfg` | Click plays; rapid clicks overlap; drag doesn't play; OBS captures it |
+| 1    | `Sounds`, button widget, sound set by hand in `layout.cfg` | Click plays; rapid clicks overlap; edit mode doesn't play; OBS captures it |
 | 2    | `Name`, `Volume` and `Play` in the config menu       | Changes, undo, survive a restart            |
 | 3    | File field with drag and drop, `FileStore`        | A dropped WAV or MP3 plays after a restart; dropping the same sound or image again adds no copy |
 | ➡️ 4 | Cleanup of unused sounds                          | Replaced and deleted sounds are removed     |
@@ -162,5 +162,4 @@ The line in `CLAUDE.md` about checking the docs covers pointing specs to it.
 
 | Question                                  | Suggestion                          |
 |-------------------------------------------|-------------------------------------|
-| Play on click outside edit mode too?      | Yes, that is what a button is for   |
 | Events.md also has a `button` widget      | Later, merge: a click raises an event and the sound becomes optional |

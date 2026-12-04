@@ -138,9 +138,6 @@ public abstract partial class OverlayWidget : Control
 		_appearance.Show();
 	}
 
-	// A click without a drag, in edit mode or not. Most kinds do nothing.
-	public virtual void Click() { }
-
 	// Shows the current FlipH and FlipV. Can be called before _Ready.
 	protected virtual void ApplyFlip() { }
 

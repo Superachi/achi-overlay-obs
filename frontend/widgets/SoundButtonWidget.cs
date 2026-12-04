@@ -52,12 +52,6 @@ public partial class SoundButtonWidget : OverlayWidget
 		FitButton();
 	}
 
-	// Edit mode covers the button, so a click there is passed on to it.
-	public override void Click()
-	{
-		_button.Press();
-	}
-
 	// Its own settings first, then those every widget has.
 	public override WidgetProperty[] Properties(WidgetActions actions)
 	{

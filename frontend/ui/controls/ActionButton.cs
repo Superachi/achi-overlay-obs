@@ -83,14 +83,6 @@ public partial class ActionButton : Control
 		_button.Scale = Vector2.One * scale;
 	}
 
-	// As a click: it shrinks and runs its action. For clicks the button can't get.
-	public void Press()
-	{
-		_button.EmitSignal(BaseButton.SignalName.ButtonDown);
-		_button.EmitSignal(BaseButton.SignalName.ButtonUp);
-		_button.EmitSignal(BaseButton.SignalName.Pressed);
-	}
-
 	// Fades and grows in, or shrinks out. Set Visible instead to do it at once.
 	public void SetShown(bool shown)
 	{
