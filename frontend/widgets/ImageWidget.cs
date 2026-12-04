@@ -3,8 +3,6 @@ using Godot;
 // Shows a PNG or JPG from user://images/.
 public partial class ImageWidget : OverlayWidget
 {
-	private const string Folder = "user://images/";
-
 	protected override string Type => "image";
 
 	// File name inside the images folder, e.g. "kirby.png".
@@ -12,7 +10,7 @@ public partial class ImageWidget : OverlayWidget
 
 	public override void _Ready()
 	{
-		string path = Folder + File;
+		string path = ImageStore.Folder + File;
 		Image image = FileAccess.FileExists(path) ? Image.LoadFromFile(path) : null;
 
 		if (image == null || image.IsEmpty())

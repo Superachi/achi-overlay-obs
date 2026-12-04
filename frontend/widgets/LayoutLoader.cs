@@ -6,6 +6,31 @@ public static class LayoutLoader
 {
 	private const string Path = "user://layout.cfg";
 
+	// New kinds of widget are added here.
+	private static OverlayWidget Create(string type)
+	{
+		return type switch
+		{
+			"chat" => new ChatWidget(),
+			"image" => new ImageWidget(),
+			_ => null
+		};
+	}
+
+	// Used on first run: writes a layout with only the chat.
+	private static List<OverlayWidget> CreateDefault()
+	{
+		var chat = new ChatWidget { Name = "chat" };
+		var file = new ConfigFile();
+		chat.Save(file);
+
+		Error error = file.Save(Path);
+		if (error != Error.Ok)
+			Log.Error($"Could not create {Path}: {error}");
+
+		return new List<OverlayWidget> { chat };
+	}
+
 	// The widgets still need to be added to the scene tree.
 	public static List<OverlayWidget> Load()
 	{
@@ -43,28 +68,33 @@ public static class LayoutLoader
 		return widgets;
 	}
 
-	// New kinds of widget are added here.
-	private static OverlayWidget Create(string type)
+	// The first free id such as "image_1", counting skipped sections as taken.
+	public static string NextId(string prefix)
 	{
-		return type switch
-		{
-			"chat" => new ChatWidget(),
-			"image" => new ImageWidget(),
-			_ => null
-		};
+		var file = new ConfigFile();
+		file.Load(Path);
+
+		int number = 1;
+		while (file.HasSection($"{prefix}_{number}"))
+			number++;
+
+		return $"{prefix}_{number}";
 	}
 
-	// Used on first run: writes a layout with only the chat.
-	private static List<OverlayWidget> CreateDefault()
+	// Adds or updates one widget's section, keeping the others.
+	public static void SaveWidget(OverlayWidget widget)
 	{
-		var chat = new ChatWidget { Name = "chat" };
 		var file = new ConfigFile();
-		chat.Save(file);
+		Error error = file.Load(Path);
 
-		Error error = file.Save(Path);
+		// Don't overwrite a file we couldn't read.
+		if (error == Error.Ok || error == Error.FileNotFound)
+		{
+			widget.Save(file);
+			error = file.Save(Path);
+		}
+
 		if (error != Error.Ok)
-			Log.Error($"Could not create {Path}: {error}");
-
-		return new List<OverlayWidget> { chat };
+			Log.Error($"Could not save [{widget.Name}] to {Path}: {error}");
 	}
 }

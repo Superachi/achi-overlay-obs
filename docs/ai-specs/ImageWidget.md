@@ -1,6 +1,6 @@
 # Spec: Image Widget
 
-Status: iteration 1 of 2 done.
+Status: both iterations done.
 
 Drag a PNG or JPG onto the overlay window and it appears there. Builds on [Widget.md](Widget.md).
 
