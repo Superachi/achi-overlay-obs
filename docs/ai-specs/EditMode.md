@@ -1,6 +1,6 @@
 # Spec: Edit Mode
 
-Status: iterations 1 to 6 done.
+Status: iterations 1 to 7 done.
 
 Arrange the widgets with the mouse. Builds on [Widget.md](Widget.md) and [TopBar.md](TopBar.md).
 
@@ -125,6 +125,8 @@ delete ──> soft: hidden, deleted=true in layout.cfg ──(undo)──> back
 | Move near a screen edge          | At least 20 px stays on the screen           |
 | Mouse released after a change    | Widget saved to `layout.cfg`                 |
 | Click without moving             | Nothing saved                                |
+| Right-click a widget             | It is selected and its menu opens at the mouse |
+| Click outside that menu          | Closes it, and does nothing else             |
 | Top bar, menu or modal in use    | Clicks don't reach widgets                   |
 | Image dropped during edit mode   | Added as usual, and selectable               |
 

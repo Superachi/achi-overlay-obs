@@ -14,6 +14,7 @@ public partial class EditMode : CanvasLayer
 	private readonly SelectionBox _box = new();
 	private readonly EditHistory _history = new();
 	private readonly KeyRepeat _repeat = new();
+	private readonly WidgetMenu _menu = new();
 	// The drag in progress, or null.
 	private WidgetDrag _drag;
 
@@ -33,6 +34,7 @@ public partial class EditMode : CanvasLayer
 		AddChild(_history);
 		AddChild(_repeat);
 		_repeat.CanRepeat = CanUseHistory;
+		_catcher.AddChild(_menu);
 	}
 
 	// Ctrl+Z and Ctrl+Y, once or held down.
@@ -43,6 +45,9 @@ public partial class EditMode : CanvasLayer
 
 		if (@event is not InputEventKey { Pressed: true, Echo: false, CtrlPressed: true } key)
 			return;
+
+		// The widget may be about to change under its menu.
+		_menu.Close();
 
 		if (key.Keycode == Key.Z)
 			_repeat.Start(Key.Z, _history.Undo);
@@ -58,6 +63,7 @@ public partial class EditMode : CanvasLayer
 	{
 		_catcher.Visible = on;
 		EndDrag();
+		_menu.Close();
 		_box.Target = null;
 		Log.Info(on ? "edit mode on" : "edit mode off");
 	}
@@ -77,6 +83,10 @@ public partial class EditMode : CanvasLayer
 			else
 				EndDrag();
 		}
+		else if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Right, Pressed: true } right)
+		{
+			OpenMenu(right.GlobalPosition);
+		}
 		else if (@event is InputEventMouseMotion motion)
 		{
 			_drag?.Update(motion.GlobalPosition);
@@ -87,7 +97,8 @@ public partial class EditMode : CanvasLayer
 	// which can then be dragged.
 	private void Press(Vector2 mouse)
 	{
-		if (IsBlocked())
+		// A click that closes the widget menu does nothing else.
+		if (IsBlocked() || _menu.ClosedByClick)
 			return;
 
 		// Before the widgets, so another widget can't cover the handle.
@@ -104,6 +115,20 @@ public partial class EditMode : CanvasLayer
 			_drag = new MoveDrag(widget, mouse, _catcher.Size);
 
 		Log.Info(widget is null ? "nothing selected" : $"selected {widget.Name}");
+	}
+
+	// Selects the right-clicked widget and shows its options.
+	private void OpenMenu(Vector2 mouse)
+	{
+		if (IsBlocked() || _drag is not null)
+			return;
+
+		OverlayWidget widget = WidgetAt(mouse);
+		if (widget is null)
+			return;
+
+		_box.Target = widget;
+		_menu.Open(widget, mouse);
 	}
 
 	private void EndDrag()
