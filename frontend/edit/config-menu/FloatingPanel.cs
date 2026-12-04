@@ -96,6 +96,17 @@ public abstract partial class FloatingPanel : PanelContainer
 		Position = Position.Clamp(free.Position, (free.End - Size).Max(free.Position)).Round();
 	}
 
+	// Makes us as high as what is around the page plus all of its content, as far
+	// as the screen allows. Call every frame: heights are only known after layout.
+	protected void FitHeight(SmoothScroll page, Vector2 smallest)
+	{
+		float content = page.GetChild<Control>(0).GetCombinedMinimumSize().Y;
+		float height = Mathf.Min(Size.Y - page.Size.Y + content, FreeArea().Size.Y);
+
+		CustomMinimumSize = new Vector2(smallest.X, Mathf.Max(height, smallest.Y));
+		Size = CustomMinimumSize;
+	}
+
 	// Adds a button left of the close button. While it is on, the replacement is
 	// shown in the title's place. onSwapped is told after each change.
 	protected ToggleButton AddTitleSwap(MenuEntry entry, Control replacement, Action<bool> onSwapped)

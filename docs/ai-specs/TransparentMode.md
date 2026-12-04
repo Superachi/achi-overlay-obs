@@ -1,6 +1,6 @@
 # Spec: Transparent Mode
 
-Status: agreed. Iteration 1 done.
+Status: iterations 1 and 2 done.
 
 A toggle that makes the overlay's background transparent, so OBS can place it
 **above** the gameplay. Based on the test in [FrontWindow.md](FrontWindow.md).
@@ -11,13 +11,42 @@ OBS sources, top to bottom          OBS sources, top to bottom
 └── Overlay       normal, as now    └── Game capture
 ```
 
+## Background panel
+
+The `Background` button opens a floating panel, replacing the dropdown's four choices.
+
+```
+┌ ⚙ Background ───────────────────── ✕ ┐
+│ Transparent          [ on ]          │
+│ Grid size          ↻ [ 40  ] ──●──── │
+│ Grid transparency  ↻ [ 0.50 ] ──●─── │
+└──────────────────────────────────────┘
+```
+
+| Setting | Range | Step | Default | Note |
+|---------|-------|------|---------|------|
+| Transparent | on, off | | off | Off is the normal background |
+| Grid size | 10 to 200 | 1 | 40 | Side of one square, in pixels at 1920x1080 |
+| Grid transparency | 0 to 1 | 0.01 | 0.5 | 0 is solid, 1 is no grid, as elsewhere |
+| Grid color 1 | any colour | | #B3B3B3 | Every other square |
+| Grid color 2 | any colour | | #4D4D4D | The squares in between |
+
+A button, `Match color 2 to color 1`, copies the first into the second.
+
+| Case | Result |
+|------|--------|
+| Button clicked while open | Panel closes |
+| Edit mode off | Panel works too |
+| Dragging a slider | Shows the result right away |
+| Transparent off | No grid; its two values are kept |
+| Undo | Not covered: these are not widget changes |
+| Panel and grid on stream | Visible: OBS captures what is drawn |
+
 ## Behaviour
 
 | Case | Result |
 |------|--------|
-| Where the toggle is | Top bar, right of `Edit mode`: `Transparent` |
-| On | Only widgets and UI are drawn; the rest shows what is behind |
-| Off | As now |
+| Where it is | Top bar, right of `Edit mode` |
 | After restart or rebuild | Remembered |
 | Clicks on empty areas | Still reach the overlay, not what is behind |
 | Using another program | Tab to it; OBS still captures the overlay |
@@ -29,8 +58,10 @@ OBS sources, top to bottom          OBS sources, top to bottom
 |-------|-----|
 | Project: `window/per_pixel_transparency/allowed` | On. Allows it; changes nothing by itself |
 | `GetWindow().Transparent` and `TransparentBg` | Switched while running, so no relaunch |
-| `user://config.cfg`, `[window] transparent` | Remembers it, through `ConfigLoader` |
-| `TopBarContent` | The button, a `ToggleButton` |
+| `user://config.cfg`, `[window]`: the settings | Remembers it, through `ConfigLoader` |
+| `TopBarContent` | The button |
+| A `FloatingPanel` with `ToggleField` and `NumberField` | The panel, from the existing parts |
+| A grid node on a canvas layer below the widgets | Draws the checkerboard |
 
 Embedded subwindows stay on, so popups work as now.
 
@@ -57,7 +88,8 @@ The test used a second, borderless window. Iteration 1 checks the main window.
 | #    | Build | Check |
 |------|-------|-------|
 | 1    | Project setting and toggle, not yet saved | Switches both ways; OBS shows the game through; menus, modals and tooltips look right |
-| ➡️ 2 | Save it in the config | Survives restart and rebuild; OBS picks the window up |
+| 2    | Panel and grid | Each setting works; grid stays behind widgets; OBS as expected |
+| ➡️ 3 | Save the settings in the config | Survives restart and rebuild; OBS picks the window up |
 
 ## Later, each with its own spec
 

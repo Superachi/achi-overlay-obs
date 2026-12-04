@@ -86,7 +86,7 @@ public partial class ConfigMenu : FloatingPanel
 	{
 		// Every frame, as heights are only known after layout.
 		if (_fitted is not null)
-			FitHeight();
+			FitHeight(_fitted, _smallest);
 
 		base._Process(delta);
 	}
@@ -134,16 +134,6 @@ public partial class ConfigMenu : FloatingPanel
 		KeepInFreeArea();
 		// Grow out of the corner nearest what we belong to.
 		PivotOffset = new Vector2(!fitsRight && fitsLeft ? size.X : 0, 0);
-	}
-
-	// What is around the page, plus all of its content, as far as the screen allows.
-	private void FitHeight()
-	{
-		float content = _fitted.GetChild<Control>(0).GetCombinedMinimumSize().Y;
-		float height = Mathf.Min(Size.Y - _fitted.Size.Y + content, FreeArea().Size.Y);
-
-		CustomMinimumSize = new Vector2(_smallest.X, Mathf.Max(height, _smallest.Y));
-		Size = CustomMinimumSize;
 	}
 
 	// Moves the bottom right corner, within the free part of the screen.

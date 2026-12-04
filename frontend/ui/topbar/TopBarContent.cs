@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 // What is in the top bar. Some entries only log until their features exist.
@@ -28,22 +29,39 @@ public static class TopBarContent
 				add.SetShown(on);
 			});
 
-		var transparent = new ToggleButton(new MenuEntry("Transparent",
-			Tooltip: "Show what is behind the overlay"), on => SetTransparent(host, on));
+		// The bar doesn't exist yet when the button that needs it is made.
+		TopBar bar = null;
+		ActionButton background = CreateBackgroundButton(host, () => bar.FreeArea);
 
 		// Deferred, so the whole bar is on screen when it is switched on.
 		if (EditModeNote.Take())
 			Callable.From(edit.SwitchOn).CallDeferred();
 
-		return new TopBar(left: [view, edit, transparent, add], right: CreateWindowButtons(host, editMode));
+		bar = new TopBar(left: [view, edit, background, add], right: CreateWindowButtons(host, editMode));
+		return bar;
 	}
 
-	// Only the background: widgets and UI are still drawn.
-	private static void SetTransparent(Node host, bool on)
+	// Opens the background's panel, or closes it.
+	private static ActionButton CreateBackgroundButton(Node host, Func<Rect2> freeArea)
 	{
-		Window window = host.GetWindow();
-		window.Transparent = on;
-		window.TransparentBg = on;
+		var background = new Background();
+		host.AddChild(background);
+		// With the top bar, so above what edit mode draws.
+		var layer = new CanvasLayer { Layer = 2 };
+		host.AddChild(layer);
+		BackgroundPanel panel = null;
+
+		return new ActionButton(new MenuEntry("Background", () =>
+		{
+			if (GodotObject.IsInstanceValid(panel))
+			{
+				panel.Close();
+				return;
+			}
+
+			panel = new BackgroundPanel(background, freeArea);
+			layer.AddChild(panel);
+		}, Tooltip: "What is behind the widgets"));
 	}
 
 	// Only shown in edit mode.

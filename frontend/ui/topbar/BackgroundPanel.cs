@@ -1,0 +1,86 @@
+using System;
+using Godot;
+
+// The settings of the Background, in a floating panel like a widget's Properties.
+// They are not widget changes, so they are not in the edit history.
+public partial class BackgroundPanel : FloatingPanel
+{
+	// As a widget's single page: as high as its settings need.
+	private static readonly Vector2 SmallestSize = new(340, 160);
+
+	private readonly ConfigPage _page;
+
+	// Godot needs a constructor without parameters.
+	public BackgroundPanel() { }
+
+	public BackgroundPanel(Background background, Func<Rect2> freeArea)
+		: base("Background", () => true, freeArea)
+	{
+		// Its colour's alpha is how strongly the glass is tinted.
+		ThemeTypeVariation = "FrostedPanel";
+		CustomMinimumSize = SmallestSize;
+		Rows.AddChild(new HSeparator());
+
+		var tab = new ConfigTab("Background", [new ConfigGroup(null, Settings(background))]);
+		// There is no text area among them to be told about.
+		_page = new ConfigPage(tab, _ => { }) { Visible = true };
+		Rows.AddChild(_page);
+		// Space below the list, as in a widget's menu.
+		Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, Padding / 2) });
+	}
+
+	public override void _Ready()
+	{
+		base._Ready();
+		Frost.Apply(this);
+		PopInSequence.Play(_page);
+	}
+
+	public override void _Process(double delta)
+	{
+		FitHeight(_page, SmallestSize);
+		base._Process(delta);
+	}
+
+	// Escape that nothing else wanted, such as a box being typed in.
+	public override void _UnhandledKeyInput(InputEvent @event)
+	{
+		if (!@event.IsActionPressed("ui_cancel"))
+			return;
+
+		GetViewport().SetInputAsHandled();
+		Close();
+	}
+
+	// Top left of the free area, below the top bar and its button.
+	protected override void Place()
+	{
+		Position = FreeArea().Position + new Vector2(Padding, Padding);
+	}
+
+	private static WidgetProperty[] Settings(Background background)
+	{
+		return [
+			new ToggleProperty("Transparent",
+				() => background.Transparent, on => background.Transparent = on, false),
+			new NumberProperty("Grid size", 10, 200, 1,
+				() => background.GridSize,
+				(value, _) => background.GridSize = (int)value,
+				Background.DefaultGridSize,
+				value => background.GridSize = (int)value),
+			new NumberProperty("Grid transparency", 0, 1, 0.01,
+				() => background.GridTransparency,
+				(value, _) => background.GridTransparency = (float)value,
+				Background.DefaultGridTransparency,
+				value => background.GridTransparency = (float)value),
+			new ColorProperty("Grid color 1",
+				() => background.GridColor1, color => background.GridColor1 = color,
+				color => background.GridColor1 = color, Checkerboard.DefaultColor1),
+			new ColorProperty("Grid color 2",
+				() => background.GridColor2, color => background.GridColor2 = color,
+				color => background.GridColor2 = color, Checkerboard.DefaultColor2),
+			new ButtonProperty("Match color 2 to color 1",
+				() => background.GridColor2 = background.GridColor1),
+		];
+	}
+}
