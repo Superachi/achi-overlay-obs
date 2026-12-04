@@ -73,8 +73,6 @@ public partial class PopupList : PanelContainer
 			ThemeTypeVariation = "PopupListRow",
 			Text = hasSubmenu ? $"{entry.Label}   ›" : entry.Label,
 			Icon = entry.Icon,
-			// A tooltip on a submenu row would cover the submenu.
-			TooltipText = hasSubmenu ? "" : entry.Tooltip ?? "",
 			Alignment = HorizontalAlignment.Left,
 		};
 
@@ -86,6 +84,8 @@ public partial class PopupList : PanelContainer
 		{
 			row.MouseEntered += CloseSubmenu;
 			row.Pressed += () => Choose(entry.OnPressed);
+			// Not on submenu rows: it would cover the submenu.
+			Tooltip.Attach(row, entry.Tooltip);
 		}
 
 		return row;

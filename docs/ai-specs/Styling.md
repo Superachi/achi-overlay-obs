@@ -18,7 +18,7 @@ theme.tres ──> project setting gui/theme/custom ──> bar, menus, tooltips
 | Colours   | Dark as now, plus one accent for hover and pressed                |
 | Accent    | `#9146FF` (Twitch purple), a proposal                             |
 | Font size | 16, as now                                                        |
-| Tooltips  | Stay see-through                                                  |
+| Tooltips  | Solid, near black |
 
 ## Icons: Font Awesome Free, as SVG
 

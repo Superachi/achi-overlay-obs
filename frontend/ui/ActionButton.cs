@@ -18,7 +18,7 @@ public partial class ActionButton : Control
 	public ActionButton(MenuEntry entry)
 	{
 		_button.Text = entry.Label;
-		_button.TooltipText = entry.Tooltip ?? "";
+		Tooltip.Attach(_button, entry.Tooltip);
 		_button.Icon = entry.Icon;
 		_button.ButtonDown += OnButtonDown;
 		_button.ButtonUp += OnButtonUp;

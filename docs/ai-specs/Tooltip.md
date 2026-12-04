@@ -1,8 +1,8 @@
 # Spec: Hover Tooltips
 
-Status: all 3 iterations done.
+Status: all 3 iterations done. Godot's built-in tooltip is since replaced by our own, see [Animation.md](Animation.md).
 
-A see-through box with a short explanation, shown when the mouse rests on something.
+A small box with a short explanation, shown when the mouse rests on something.
 
 ## Built into Godot
 
@@ -31,7 +31,7 @@ If the edge behaviour is not good enough, we then decide how to place it ourselv
 
 ## Look
 
-Godot's default tooltip is already see-through, so we leave it. Changes to its look belong to [Styling.md](Styling.md).
+The box is a solid colour. Changes to its look belong to [Styling.md](Styling.md).
 
 ## Texts
 
