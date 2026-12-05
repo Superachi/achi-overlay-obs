@@ -163,6 +163,7 @@ duration and an optional sound.
 | Containers | Don't animate one that grows with its content: move a plain `Control` around it, or its size sticks |
 | Sounds | Saved as `enter_sound`, `exit_sound`: `LayoutCleanup` keeps any `*_sound` key   |
 | Turn around | Playing the other way mid-motion continues from where it is              |
+| Unlike motions | Turning around jumps if the two differ: `LeaveFromHere(exit)` leaves from the current look instead, as chat cards do |
 
 ### Curves for other things
 

@@ -6,16 +6,15 @@ using Godot;
 public class LetterEffectSet
 {
 	private readonly TextAnimation _animation;
-	private readonly LetterEffect[] _effects = [];
+	// None until the first Push with an effect on: most text never moves, and a chat
+	// has many labels.
+	private LetterEffect[] _effects = [];
+	private double _age;
 
 	// Without an animation the set does nothing.
 	public LetterEffectSet(TextAnimation animation)
 	{
 		_animation = animation;
-		if (animation != null)
-			_effects = [new HopEffect(animation), new WiggleEffect(animation),
-				new BulgeEffect(animation), new ShakeEffect(animation),
-				new WobbleEffect(animation), new ColourShiftEffect(animation)];
 	}
 
 	// Whether any effect is on.
@@ -29,6 +28,7 @@ public class LetterEffectSet
 	{
 		set
 		{
+			_age = value;
 			foreach (LetterEffect effect in _effects)
 				effect.Age = value;
 		}
@@ -37,8 +37,20 @@ public class LetterEffectSet
 	// Back to the start, from the first letter.
 	public void Restart()
 	{
+		_age = 0;
 		foreach (LetterEffect effect in _effects)
 			effect.Restart();
+	}
+
+	private LetterEffect[] Create()
+	{
+		LetterEffect[] effects = [new HopEffect(_animation), new WiggleEffect(_animation),
+			new BulgeEffect(_animation), new ShakeEffect(_animation),
+			new WobbleEffect(_animation), new ColourShiftEffect(_animation)];
+		foreach (LetterEffect effect in effects)
+			effect.Age = _age;
+
+		return effects;
 	}
 
 	// count is the letters in the longest stretch pushed. End each Push with a Pop.
@@ -46,6 +58,9 @@ public class LetterEffectSet
 	{
 		if (!Any)
 			return;
+
+		if (_effects.Length == 0)
+			_effects = Create();
 
 		foreach (LetterEffect effect in _effects)
 		{

@@ -31,7 +31,7 @@ public partial class ChatCardMotion : Node
 	}
 
 	// Calls gone when the card has left, which is at once with nothing to see of it.
-	// Mid-entering, it turns around from where it is.
+	// Mid-entering, it leaves from where it is.
 	public void Leave(Action gone)
 	{
 		if (!_style.Leave.HasEffect)
@@ -41,7 +41,7 @@ public partial class ChatCardMotion : Node
 		}
 
 		_gone = gone;
-		_player.Play(_style.Leave, false);
+		_player.LeaveFromHere(_style.Leave);
 	}
 
 	private void OnFinished(bool entered)

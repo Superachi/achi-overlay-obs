@@ -22,9 +22,6 @@ public partial class ChatCard : PanelContainer
 	private (Color Box, bool NameBeside, bool RoleIcon, int NameText, int MessageText,
 		bool NameCaps, (string Words, Color Color) Highlights,
 		(float NameMix, bool OneName) Colors, (bool, bool, bool, bool) Letters, int Emotes) _shown;
-	// Only to ask what is on: the name and the text have their own to move with.
-	private readonly LetterEffectSet _nameLetters;
-	private readonly LetterEffectSet _wordLetters;
 	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
@@ -35,8 +32,6 @@ public partial class ChatCard : PanelContainer
 		_message = message;
 		_style = style;
 		_text = new ChatText(style, lettersTyped);
-		_nameLetters = new LetterEffectSet(style.NameLetters);
-		_wordLetters = new LetterEffectSet(style.WordLetters);
 		// Fills the row, which keeps the icon against the edge.
 		_name = new ChatName(style) { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		ThemeTypeVariation = "ChatPanel";
@@ -89,7 +84,8 @@ public partial class ChatCard : PanelContainer
 			_style.NameText.Signature(), _style.MessageText.Signature(), _style.NameCaps,
 			(_style.ActiveHighlightWords, _style.HighlightColor),
 			(_style.TextNameMix, _style.OneNameColor), 
-			(_nameLetters.Any, _nameLetters.Smooth, _wordLetters.Any, _wordLetters.Smooth),
+			(_style.NameLetters.Any, _style.NameLetters.Smooth,
+				_style.WordLetters.Any, _style.WordLetters.Smooth),
 			// A picture that arrives takes its word's place.
 			Emotes().Count(emote => EmoteCache.Get(emote) is not null));
 	}
@@ -114,7 +110,7 @@ public partial class ChatCard : PanelContainer
 		_header.Visible = !_shown.NameBeside;
 		if (_shown.NameBeside)
 			_text.ShowMessage(_message.Text, Emotes(), name, nameText.Faded(nameColor),
-				nameText.CreateFont(_nameLetters.Smooth),
+				nameText.CreateFont(_style.NameLetters.Any && _style.NameLetters.Smooth),
 				nameText.Size);
 		else
 			_text.ShowMessage(_message.Text, Emotes());
