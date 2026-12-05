@@ -79,6 +79,9 @@ public static class LayoutCleanup
 		// Every key a widget saves a sound under.
 		HashSet<string> used = Used(file, "sound");
 		used.UnionWith(Used(file, "letter_sound"));
+		// Motion: see Motion.
+		used.UnionWith(Used(file, "enter_sound"));
+		used.UnionWith(Used(file, "exit_sound"));
 		foreach (string sound in DirAccess.GetFilesAt(Sounds.Folder))
 		{
 			if (!used.Contains(sound))
