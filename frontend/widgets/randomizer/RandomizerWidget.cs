@@ -67,6 +67,7 @@ public partial class RandomizerWidget : BoxWidget
 	{
 		_box = new Surface(_boxStyle);
 		_spin = new FlipStyle(Style);
+		_spin.WordShown += PlayTick;
 		_hint = new CenteredText(Style);
 		_winner = new CenteredText(WinnerStyle, Letters);
 		// Still until a spin settles, also after a restart.
@@ -143,6 +144,7 @@ public partial class RandomizerWidget : BoxWidget
 		_target = null;
 		ShowWords();
 		StartHighlight();
+		PlayResult();
 		SaveToState();
 	}
 

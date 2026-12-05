@@ -46,9 +46,7 @@ public partial class ChatSound : RefCounted
 	// A message's typewriter got from one number of letters to another.
 	public void PlayForLetters(int from, int to)
 	{
-		// The first letter from "from" on that has a sound, counting from 0.
-		int next = (from + LetterEvery - 1) / LetterEvery * LetterEvery;
-		if (next < to)
+		if (Every.Reached(from, to, LetterEvery))
 			Sounds.Play(Letter);
 	}
 
