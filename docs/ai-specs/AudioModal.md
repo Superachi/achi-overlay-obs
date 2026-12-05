@@ -1,6 +1,6 @@
 # Spec: Audio Modal
 
-Status: iterations 1 to 3 done.
+Status: iterations 1 to 4 done.
 
 A modal for tweaking one sound, so audio settings don't crowd the properties menu.
 Used by every sound setting. Builds on [Audio.md](Audio.md), [Modal.md](Modal.md)
@@ -145,8 +145,8 @@ The audio system comes first: no UI for a setting until it can be played.
 | 1    | Audio system: `SoundSettings` with all settings, loaded and saved; `Sounds` plays them through `AudioStreamPolyphonic`. No new UI | Values set by hand in `layout.cfg` are heard: pitch, both ranges, max at once. Existing sounds and volumes behave as before |
 | 2    | `Configure` opens the modal with the file field and `Volume`; volume sliders leave the menu | One `Ctrl+Z` undoes a whole visit; `Cancel` reverts; drop works |
 | 3    | `Pitch` and `Max at once` in the modal                       | Heard with `Play`; survive a restart        |
-| ➡️ 4 | `RangeField`, `Random pitch` and `Random volume` in the modal | Handles and boxes agree; equal ends don't vary |
-| 5    | Dedicated `Sounds` bus                                       | Sounds are as loud as before; muting the bus silences them all |
+| 4    | `RangeField`, `Random pitch` and `Random volume` in the modal | Handles and boxes agree; equal ends don't vary |
+| ➡️ 5 | Dedicated `Sounds` bus                                       | Sounds are as loud as before; muting the bus silences them all |
 
 ## Not included
 

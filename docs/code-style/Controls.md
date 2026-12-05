@@ -32,6 +32,7 @@ Changes go through the edit history (`WidgetActions`), so they can be undone.
 | Record                          | Control       | For                          | Reset  |
 |---------------------------------|---------------|------------------------------|--------|
 | `NumberProperty`                | `NumberField` | A number; with `Preview`, a slider | Optional |
+| `RangeProperty`                 | `RangeField`  | A lowest and highest number: two boxes and a `RangeSlider` | Yes |
 | `TextProperty`                  | `TextField`   | One line of text             | No     |
 | `TextProperty(Multiline: true)` | `TextArea`    | Several lines, resizable     | No     |
 | `ToggleProperty`                | `ToggleField` | On or off                    | Yes    |
@@ -56,6 +57,7 @@ a reset button starts its row with `FieldStart.AddTo`.
 | `Tooltip`      | `Tooltip.Attach(control, text)`                            |
 | `SmoothScroll` | A list that scrolls smoothly                               |
 | `ResizeGrip`   | Dragging a corner to resize                                |
+| `RangeSlider`  | A slider with two handles, looking like an `HSlider`       |
 | `DropZone`     | A dashed area for dropped files; edges move in while `Hovered`   |
 | `FileDrag`     | Which files are being dragged over the window (Windows)    |
 | `DropPoint`    | Where files were dropped on the window                     |

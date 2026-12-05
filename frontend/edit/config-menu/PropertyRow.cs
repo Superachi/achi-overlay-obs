@@ -41,6 +41,7 @@ public static class PropertyRow
 		{
 			NumberProperty number => new NumberField(number.Min, number.Max, number.Step,
 				number.Get, number.Set, number.Reset, number.Preview, resetSpace),
+			RangeProperty range => new RangeField(range),
 			TextProperty { Multiline: true } area => new TextArea(area.Get, area.Set, area.Tooltip),
 			TextProperty text => new TextField(text.Get, text.Set, text.Tooltip),
 			FileProperty file => new FileField(file),
