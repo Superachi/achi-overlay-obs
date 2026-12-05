@@ -55,6 +55,8 @@ git switch --no-track -c feature/<feature-name> origin/main
 
 `<feature-name>` is short, lowercase and hyphenated.
 
+While implementing a spec, commit and push the feature branch without asking. Don't end a turn with uncommitted changes.
+
 No pull requests: this is a solo project. When the user approves closing a spec's issue, commit on its branch, merge it into `main` locally and push `main`.
 
 ## Code review
@@ -75,6 +77,11 @@ Report a one-line verdict, then this table, ordered by severity, then what was c
 ## Code style
 
 - When writing code, check `docs/code-style/` for a relevant doc and follow it.
+
+## Shell commands
+
+- Edit files with the Edit and Write tools, not with scripts run in the shell.
+- Never run a command that waits for input, such as a bare `cat`. Add `< /dev/null` when unsure.
 
 ## Running the game
 
