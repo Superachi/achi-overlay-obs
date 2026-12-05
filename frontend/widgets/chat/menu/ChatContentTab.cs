@@ -50,6 +50,11 @@ public static class ChatContentTab
 					ChatStyle.PropertyName.TextNameMix, 0),
 				.. Outline(widget, actions, style.TextOutline),
 			]),
+			new ConfigGroup("Emotes", [
+				ChatRows.Toggle(widget, actions, "Emotes as pictures",
+					"Shows Twitch emotes such as Kappa as pictures. Off shows them as words.",
+					ChatStyle.PropertyName.Emotes, reset: true),
+			]),
 			new ConfigGroup("Typewriter", [
 				ChatRows.Number(widget, actions, style, "Letters a second (0 is off)",
 					"Types messages out letter by letter, at this speed.",

@@ -78,6 +78,9 @@ public partial class ChatStyle : RefCounted
 	// A higher speed makes each hop shorter: at 1 it takes a second.
 	public float BobSpeed { get; set; } = DefaultBobSpeed;
 
+	// Emotes as pictures instead of words.
+	public bool Emotes { get; set; } = true;
+
 	public static readonly Color DefaultHighlightColor = Color.FromHtml("#FFD54A");
 
 	// Words to colour in messages, separated by commas, and their colour.
@@ -143,6 +146,7 @@ public partial class ChatStyle : RefCounted
 		BobDelay = Mathf.Clamp(delay, 0, MaxBobDelay);
 		float hops = file.GetValue(section, "bob_speed", BobSpeed).AsSingle();
 		BobSpeed = Mathf.Clamp(hops, 1, MaxBobSpeed);
+		Emotes = file.GetValue(section, "emotes", Emotes).AsBool();
 		HighlightsOn = file.GetValue(section, "highlights_on", HighlightsOn).AsBool();
 		HighlightWords = file.GetValue(section, "highlight_words", HighlightWords).AsString();
 		HighlightColor = file.GetValue(section, "highlight_color", HighlightColor).AsColor();
@@ -182,6 +186,7 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "bob_height", BobHeight);
 		file.SetValue(section, "bob_delay", BobDelay);
 		file.SetValue(section, "bob_speed", BobSpeed);
+		file.SetValue(section, "emotes", Emotes);
 		file.SetValue(section, "highlights_on", HighlightsOn);
 		file.SetValue(section, "highlight_words", HighlightWords);
 		file.SetValue(section, "highlight_color", HighlightColor);

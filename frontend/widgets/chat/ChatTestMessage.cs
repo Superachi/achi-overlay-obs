@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -17,13 +18,50 @@ public static class ChatTestMessage
 		"how", "are", "you", "that", "was", "close", "again", "please", "wow", "nice",
 	];
 
-	public static ChatMessage Create()
+	// Twitch's own, for trying emotes. The last one is animated.
+	private static readonly (string Word, string Id)[] Emotes = [
+		("Kappa", "25"), ("LUL", "425618"), ("PogChamp", "305954156"),
+		("DinoDance", "emotesv2_dcd06b30a5c24f6eb871e8f5edbd44f7"),
+	];
+
+	// One word in this many is an emote.
+	private const int EmoteOdds = 8;
+
+	// With the given text, or else a made-up one.
+	public static ChatMessage Create(string typed = null)
+	{
+		string text = typed ?? MakeText();
+		return new ChatMessage(Pick(Names), text, RandomColor(),
+			Pick(Enum.GetValues<ChatRole>()), FindEmotes(text));
+	}
+
+	private static string MakeText()
 	{
 		// Short messages as often as long ones that wrap.
 		int length = Random.Shared.Next(1, MaxWords + 1);
-		string text = string.Join(" ", Enumerable.Range(0, length).Select(_ => Pick(Words)));
+		return string.Join(" ", Enumerable.Range(0, length).Select(_ =>
+			Random.Shared.Next(EmoteOdds) == 0 ? Pick(Emotes).Word : Pick(Words)));
+	}
 
-		return new ChatMessage(Pick(Names), text, RandomColor(), Pick(Enum.GetValues<ChatRole>()));
+	// Twitch says where the emotes are; here the words above are looked for.
+	private static List<EmoteRange> FindEmotes(string text)
+	{
+		var found = new List<EmoteRange>();
+		// Where the next word starts, in Unicode characters.
+		int start = 0;
+		foreach (string word in text.Split(' '))
+		{
+			int length = word.EnumerateRunes().Count();
+			foreach ((string emote, string id) in Emotes)
+			{
+				if (word == emote)
+					found.Add(TwitchEmotes.Create(id, start, length));
+			}
+
+			start += length + 1;
+		}
+
+		return found;
 	}
 
 	// Sometimes empty, as for a user who never picked a colour.

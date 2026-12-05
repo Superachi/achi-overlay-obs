@@ -303,6 +303,31 @@ sheet a key ending in `_sprite`.
 
 Try it: `Add widget` > `Test` > `Sprite test`.
 
+## Emotes (`frontend/emotes/`)
+
+Pictures inside text, such as Twitch emotes (issue #27).
+
+| Piece          | Job                                                                       |
+|----------------|---------------------------------------------------------------------------|
+| `EmoteRange`   | Where an emote is in a text, and its download (`backend/`); `Split` cuts the text |
+| `TwitchEmotes` | Makes ranges for Twitch (`backend/`)                                      |
+| `EmoteCache`   | `Get(range)`: the picture, or null while it downloads. Keeps `user://emotes/` |
+| `EmotePicture` | One shared texture; `Animate()` every frame while shown                   |
+| `EmoteLetter`  | The picture as one letter of a `RichTextLabel`: can move or stand in as a letter |
+
+| Step | Do                                                                                |
+|------|-----------------------------------------------------------------------------------|
+| 1    | Split the text with `EmoteRange.Split`; show the word while `Get` gives null      |
+| 2    | Add the picture with `AddImage(new EmoteLetter(picture) { ... }, width, height)`  |
+| 3    | Every frame: `Animate()`, and `QueueRedraw()` after changing `Offset` or `Standing` |
+| 4    | Show the text again once `Get` gives the picture                                  |
+
+| Good to know | Detail |
+|--------------|--------|
+| Text effects | Don't move or change images; `EmoteLetter` does that. Typewriter hiding does work |
+| Another provider | Make `EmoteRange`s with its own key prefix; nothing else changes |
+| Reference | `ChatText.Emotes.cs` |
+
 ## Test widgets
 
 | Rule | Detail |

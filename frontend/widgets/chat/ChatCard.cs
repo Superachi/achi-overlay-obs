@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 // Draws one message: a box with the name and role icon above the text, or the name
@@ -29,7 +31,7 @@ public partial class ChatCard : PanelContainer
 		(int Size, bool Bold, bool Italic) Name, (int Size, bool Bold, bool Italic) Text,
 		bool NameCaps, (string Words, Color Color) Highlights,
 		(Color Text, float NameMix, bool OneName, Color Name) Colors,
-		(int Name, int Text) Outlines) _shown;
+		(int Name, int Text) Outlines, int Emotes) _shown;
 	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
@@ -83,7 +85,7 @@ public partial class ChatCard : PanelContainer
 	}
 
 	private (Color, bool, bool, (int, bool, bool), (int, bool, bool), bool,
-		(string, Color), (Color, float, bool, Color), (int, int)) Wanted()
+		(string, Color), (Color, float, bool, Color), (int, int), int) Wanted()
 	{
 		var box = new Color(_style.CardColor, 1 - _style.CardTransparency);
 		return (box, _style.NameBeside, _style.RoleIcon,
@@ -91,7 +93,9 @@ public partial class ChatCard : PanelContainer
 			(_style.TextSize, _style.TextBold, _style.TextItalic), _style.NameCaps,
 			(_style.ActiveHighlightWords, _style.HighlightColor),
 			(_style.TextColor, _style.TextNameMix, _style.OneNameColor, _style.NameColor),
-			(_style.NameOutline.Shown, _style.TextOutline.Shown));
+			(_style.NameOutline.Shown, _style.TextOutline.Shown),
+			// A picture that arrives takes its word's place.
+			Emotes().Count(emote => EmoteCache.Get(emote) is not null));
 	}
 
 	private void ShowStyle()
@@ -121,12 +125,18 @@ public partial class ChatCard : PanelContainer
 
 		_header.Visible = !_shown.NameBeside;
 		if (_shown.NameBeside)
-			_text.ShowMessage(_message.Text, name, nameColor, nameFont, _shown.Name.Size);
+			_text.ShowMessage(_message.Text, Emotes(), name, nameColor, nameFont, _shown.Name.Size);
 		else
-			_text.ShowMessage(_message.Text);
+			_text.ShowMessage(_message.Text, Emotes());
 
 		_icon.Visible = _shown.RoleIcon && _message.Role != ChatRole.None;
 		PlaceIcon();
+	}
+
+	// The emotes to show as pictures.
+	private IReadOnlyList<EmoteRange> Emotes()
+	{
+		return _style.Emotes ? _message.Emotes : [];
 	}
 
 	// Label and RichTextLabel call these theme properties the same.

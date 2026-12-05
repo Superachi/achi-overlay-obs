@@ -1,0 +1,71 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+// The emotes in a message's text, shown as pictures (issue #27).
+public partial class ChatText
+{
+	// The pictures now in the text, and which letter of the message each one is.
+	private readonly List<(EmoteLetter Letter, int Index)> _emotes = new();
+	// Whether an emote was last drawn away from how it belongs.
+	private bool _emotesMoved;
+
+	// Stands for a picture in the message as shown: Unicode's "object" character. A char,
+	// so that its ToString gives that one character.
+	public const char Picture = '￼';
+
+	// The message cut into text and pictures. A picture's Text is not used.
+	private List<(string Text, EmotePicture Picture)> Parts(string text,
+		IReadOnlyList<EmoteRange> emotes)
+	{
+		_emotes.Clear();
+		var parts = new List<(string Text, EmotePicture Picture)>();
+		foreach ((string piece, EmoteRange emote) in EmoteRange.Split(text, emotes))
+		{
+			EmotePicture picture = emote is null ? null : EmoteCache.Get(emote);
+			parts.Add((piece, picture));
+		}
+
+		return parts;
+	}
+
+	// As tall as a line of the text. Only call from ShowMessage, in the order of the text.
+	private void AddEmote(EmotePicture picture)
+	{
+		Font font = GetThemeFont("normal_font");
+		int size = GetThemeFontSize("normal_font_size");
+		int height = Mathf.RoundToInt(font.GetHeight(size));
+		var letter = new EmoteLetter(picture)
+		{
+			Font = font,
+			FontSize = size,
+			Color = GetThemeColor("default_color"),
+			OutlineSize = GetThemeConstant("outline_size"),
+			OutlineColor = GetThemeColor("font_outline_color"),
+		};
+
+		// Its place in the message, as the effects count it.
+		int index = GetTotalCharacterCount() - _start;
+		_emotes.Add((letter, index));
+		AddImage(letter, Mathf.RoundToInt(height * picture.Aspect), height);
+	}
+
+	// Moves the emotes on: their animation, and what the effects do to them.
+	private void ShowEmotes()
+	{
+		bool moved = false;
+		foreach ((EmoteLetter letter, int index) in _emotes)
+		{
+			letter.Animate();
+			letter.Offset = _bob?.OffsetOf(index) ?? Vector2.Zero;
+			letter.Standing = _decode is not null && _decode.IsMadeUp(index)
+				? _decode.MadeUp(index) : '\0';
+			moved |= letter.Offset != Vector2.Zero || letter.Standing != '\0';
+		}
+
+		// Also the once after, to draw them back in place.
+		if (moved || _emotesMoved)
+			QueueRedraw();
+		_emotesMoved = moved;
+	}
+}

@@ -15,13 +15,18 @@ public partial class BobEffect : RichTextEffect
 
 	public override bool _ProcessCustomFX(CharFXTransform charFX)
 	{
-		double since = Age - charFX.RelativeIndex * Delay;
-		if (since > 0 && since < HopSeconds)
-		{
-			float up = Height * (float)Mathf.Sin(Mathf.Pi * since / HopSeconds);
-			charFX.Offset = new Vector2(0, -up);
-		}
-
+		charFX.Offset = OffsetOf((int)charFX.RelativeIndex);
 		return true;
+	}
+
+	// Where the letter at this place is now, from where it belongs.
+	public Vector2 OffsetOf(int index)
+	{
+		double since = Age - index * Delay;
+		if (since <= 0 || since >= HopSeconds)
+			return Vector2.Zero;
+
+		float up = Height * (float)Mathf.Sin(Mathf.Pi * since / HopSeconds);
+		return new Vector2(0, -up);
 	}
 }

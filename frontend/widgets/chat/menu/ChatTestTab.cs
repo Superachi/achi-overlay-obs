@@ -1,4 +1,4 @@
-// Made-up messages, to try the looks.
+// Made-up and typed messages, to try the looks.
 public static class ChatTestTab
 {
 	public static ConfigGroup[] Create(ChatWidget widget)
@@ -10,6 +10,17 @@ public static class ChatTestTab
 					Tooltip = "Adds a made-up message, to see how your chat looks.",
 				},
 				AutoTest(widget),
+			]),
+			new ConfigGroup("Your own message", [
+				new TextProperty("Message", () => widget.TypedTestText,
+					text => widget.TypedTestText = text)
+				{
+					Tooltip = "What to send. Kappa, LUL, PogChamp and DinoDance show as emotes.",
+				},
+				new ButtonProperty("Send typed message", widget.SendTypedTestMessage)
+				{
+					Tooltip = "Adds your message from a made-up viewer, in this chat only.",
+				},
 			]),
 		];
 	}
