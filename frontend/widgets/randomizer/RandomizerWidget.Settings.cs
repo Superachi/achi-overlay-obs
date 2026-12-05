@@ -13,6 +13,7 @@ public partial class RandomizerWidget
 				"How the words look"),
 			BoxTab(actions),
 			WinnerTab(actions),
+			MotionTab(actions),
 			AudioTab(actions),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))],
 				"The box itself"),
@@ -38,6 +39,7 @@ public partial class RandomizerWidget
 		_boxStyle.Load(file, section, "box");
 		LoadWinner(file, section);
 		LoadAudio(file, section);
+		LoadMotion(file, section);
 	}
 
 	public override void Save(ConfigFile file)
@@ -54,6 +56,7 @@ public partial class RandomizerWidget
 		_boxStyle.Save(file, section, "box");
 		SaveWinner(file, section);
 		SaveAudio(file, section);
+		SaveMotion(file, section);
 	}
 
 	// The same as a click outside edit mode.

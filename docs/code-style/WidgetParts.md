@@ -127,6 +127,12 @@ duration and an optional sound.
 | 4    | `player.Snap(true/false)` to jump to shown or gone                                   |
 | 5    | Put `MotionRows.Create(widget, actions, motion, "Slide from")` in a `ConfigTab`      |
 
+| Also | Detail |
+|------|--------|
+| Own timing | `player.Play(motion, entering, seconds)` |
+| No sound rows | `MotionRows.Create(..., withSound: false)` |
+| No effect set | `motion.HasEffect` is false: `Snap` instead, or a leaving control lingers |
+
 | Rule  | Detail                                                                        |
 |-------|-------------------------------------------------------------------------------|
 | Target | Animate `Content` or a child, never the widget: its position and scale are saved |
@@ -219,6 +225,7 @@ Rules:
 | `RandomizerPool`   | Which words are still in, and the last winner (state)           |
 | `SpinStyle`        | Base of how a spin looks                                        |
 | `FlipStyle`        | One word at a time, slowing down                                |
+| `MovingText`       | A centred text that enters and leaves with a `Motion`           |
 
 ### Add a spin style
 
@@ -230,7 +237,7 @@ Rules:
 | 4    | Call `ShowedWord(number, reveal)` per word, `reveal` for the winner                   |
 | 5    | With the second style: a `Style` setting in `RandomizerWidget`, saved as `style`, falling back to `flip` |
 
-The widget picks the winner, so every style has the same odds. It shows the style only while spinning.
+The widget picks the winner, so every style has the same odds. It shows the winner itself, on top of the style, which stays shown: at the reveal, clear the way.
 
 ## Every X (`frontend/audio/Every.cs`)
 

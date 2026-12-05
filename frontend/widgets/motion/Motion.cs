@@ -42,6 +42,10 @@ public partial class Motion : RefCounted
 	// Played when this motion starts. Cleanup only keeps sounds under keys it knows.
 	public SoundSettings Sound { get; }
 
+	// Whether anything is to be seen of it. Without, there is nothing to wait for.
+	public bool HasEffect => Fade || Size != (int)SizeEffect.None
+		|| SlideFrom != (int)SlideSide.None;
+
 	// Values missing from the file keep what is already here.
 	public void Load(ConfigFile file, string section)
 	{

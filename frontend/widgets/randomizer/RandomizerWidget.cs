@@ -20,7 +20,7 @@ public partial class RandomizerWidget : BoxWidget
 	private readonly SpinStyle _spin;
 	// Shown before the first spin and without words.
 	private readonly CenteredText _hint;
-	private readonly CenteredText _winner;
+	private readonly MovingText _winner;
 	private float _duration = DefaultDuration;
 	private float _startRate = DefaultStartRate;
 	// The word being spun towards, or null while not spinning.
@@ -66,10 +66,10 @@ public partial class RandomizerWidget : BoxWidget
 	public RandomizerWidget() : base(600, 200)
 	{
 		_box = new Surface(_boxStyle);
-		_spin = new FlipStyle(Style);
+		_spin = new FlipStyle(Style, WordEnter, WordExit);
 		_spin.WordShown += PlayTick;
 		_hint = new CenteredText(Style);
-		_winner = new CenteredText(WinnerStyle, Letters);
+		_winner = new MovingText(WinnerStyle, Letters);
 		// Still until a spin settles, also after a restart.
 		StopHighlight();
 	}
@@ -143,6 +143,7 @@ public partial class RandomizerWidget : BoxWidget
 		_pool.Won(_target, RemoveWinner);
 		_target = null;
 		ShowWords();
+		_winner.Enter(WinnerEnter);
 		StartHighlight();
 		PlayResult();
 		SaveToState();
@@ -154,7 +155,8 @@ public partial class RandomizerWidget : BoxWidget
 		SaveToState();
 	}
 
-	// One of the three at a time: the spin, a hint or the last winner.
+	// The spin, a hint or the last winner. The spin stays under a new winner, for its
+	// last word to leave.
 	private void ShowWords()
 	{
 		bool spinning = _target != null;
@@ -162,7 +164,10 @@ public partial class RandomizerWidget : BoxWidget
 		bool hint = !spinning && (empty || _pool.Winner == "");
 
 		_box.Visible = ShowBox;
-		_spin.Visible = spinning;
+		_spin.Visible = !hint;
+		_spin.ClipContents = ClipWords;
+		// Not once it is there, or the letter animations would be cut off.
+		_winner.ClipContents = ClipWords && _winner.IsMoving;
 		_hint.Visible = hint;
 		_winner.Visible = !spinning && !hint;
 		_hint.Value = empty ? "Add words in Properties" : "Click to spin";

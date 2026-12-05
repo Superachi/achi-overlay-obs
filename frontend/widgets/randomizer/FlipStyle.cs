@@ -6,7 +6,11 @@ using Godot;
 // One word at a time in the same place, each staying longer than the one before.
 public partial class FlipStyle : SpinStyle
 {
-	private readonly CenteredText _text;
+	// Two, so one word can leave while the next comes in.
+	private MovingText _text;
+	private MovingText _other;
+	private readonly Motion _enter;
+	private readonly Motion _exit;
 	// The words of this spin in order; the last is the winner.
 	private string[] _sequence = [];
 	private double _time;
@@ -14,14 +18,15 @@ public partial class FlipStyle : SpinStyle
 	private int _next;
 
 	// Godot needs a constructor without parameters.
-	public FlipStyle() : this(new TextStyle()) { }
+	public FlipStyle() : this(new TextStyle(), new Motion(), new Motion()) { }
 
-	public FlipStyle(TextStyle style)
+	public FlipStyle(TextStyle style, Motion enter, Motion exit)
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
-		_text = new CenteredText(style);
-		AddChild(_text);
-		_text.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		_enter = enter;
+		_exit = exit;
+		_text = AddText(style);
+		_other = AddText(style);
 	}
 
 	public override void Start(IReadOnlyList<string> words, string winner, float duration,
@@ -38,6 +43,8 @@ public partial class FlipStyle : SpinStyle
 		_duration = duration;
 		_time = 0;
 		_next = 0;
+		_text.Clear();
+		_other.Clear();
 		ShowDue();
 	}
 
@@ -46,6 +53,14 @@ public partial class FlipStyle : SpinStyle
 		_time += delta;
 		ShowDue();
 		return _next >= _sequence.Length;
+	}
+
+	private MovingText AddText(TextStyle style)
+	{
+		var text = new MovingText(style);
+		AddChild(text);
+		text.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		return text;
 	}
 
 	private static string Other(IReadOnlyList<string> words, string than)
@@ -61,13 +76,31 @@ public partial class FlipStyle : SpinStyle
 		return _duration * (1 - Math.Sqrt(1 - (double)step / last));
 	}
 
+	// The word shown leaves as the next comes in, both within the time that one stays.
+	private void ShowNext()
+	{
+		float stays = (float)(TimeOf(_next + 1) - TimeOf(_next));
+		if (_next > 0)
+			_text.Leave(_exit, stays);
+
+		(_text, _other) = (_other, _text);
+		_text.Value = _sequence[_next];
+		_text.Enter(_enter, stays);
+	}
+
 	// A long frame may pass several words; each is still counted.
 	private void ShowDue()
 	{
 		while (_next < _sequence.Length && _time >= TimeOf(_next))
 		{
-			_text.Value = _sequence[_next];
-			ShowedWord(_next, _next == _sequence.Length - 1);
+			bool reveal = _next == _sequence.Length - 1;
+			if (reveal)
+				// The widget shows the winner; we only see the last word out.
+				_text.Leave(_exit);
+			else
+				ShowNext();
+
+			ShowedWord(_next, reveal);
 			_next++;
 		}
 	}

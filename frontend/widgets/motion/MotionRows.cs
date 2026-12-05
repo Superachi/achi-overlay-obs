@@ -7,10 +7,12 @@ public static class MotionRows
 {
 	// Name is "enter" or "exit" in a tooltip's words, e.g. "comes in" / "goes away".
 	public static WidgetProperty[] Create(OverlayWidget widget, WidgetActions actions,
-		Motion motion, string sideLabel)
+		Motion motion, string sideLabel, bool withSound = true)
 	{
-		WidgetProperty[] sound = SoundRows.Create(motion.Sound, (property, value, scrolled) =>
-			actions.SetSetting(widget, motion.Sound, property, value, scrolled));
+		WidgetProperty[] sound = withSound
+			? SoundRows.Create(motion.Sound, (property, value, scrolled) =>
+				actions.SetSetting(widget, motion.Sound, property, value, scrolled))
+			: [];
 
 		return [
 			Number(widget, actions, motion, "Duration", "How many seconds the motion takes.",
