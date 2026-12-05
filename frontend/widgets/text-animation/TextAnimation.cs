@@ -57,6 +57,8 @@ public partial class TextAnimation : RefCounted
 	public float ShakeStrength { get; set; } = DefaultShakeStrength;
 	// Jumps a second.
 	public float ShakeSpeed { get; set; } = DefaultShakeSpeed;
+	// Letters ease towards each new spot instead of jumping there.
+	public bool ShakeFollow { get; set; }
 
 	public bool Wobble { get; set; }
 	// In pixels.
@@ -103,6 +105,7 @@ public partial class TextAnimation : RefCounted
 		Shake = file.GetValue(section, "shake", Shake).AsBool();
 		ShakeStrength = Number(file, section, "shake_strength", ShakeStrength, 0, MaxDistance);
 		ShakeSpeed = Number(file, section, "shake_speed", ShakeSpeed, 1, MaxJumps);
+		ShakeFollow = file.GetValue(section, "shake_follow", ShakeFollow).AsBool();
 
 		Wobble = file.GetValue(section, "wobble", Wobble).AsBool();
 		WobbleRadius = Number(file, section, "wobble_radius", WobbleRadius, 0, MaxDistance);
@@ -135,6 +138,7 @@ public partial class TextAnimation : RefCounted
 		file.SetValue(section, "shake", Shake);
 		file.SetValue(section, "shake_strength", ShakeStrength);
 		file.SetValue(section, "shake_speed", ShakeSpeed);
+		file.SetValue(section, "shake_follow", ShakeFollow);
 
 		file.SetValue(section, "wobble", Wobble);
 		file.SetValue(section, "wobble_radius", WobbleRadius);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 // Base of the looping letter animations. An effect keeps its own time, as BobEffect does,
@@ -5,6 +6,9 @@ using Godot;
 // frame, so changes show at once.
 public abstract partial class LetterEffect : RichTextEffect
 {
+	// Where each following letter is, and the Age it got there.
+	private readonly Dictionary<int, (Vector2 Spot, double Age)> _followed = new();
+
 	// Seconds since the label appeared. Set by the label.
 	public double Age { get; set; }
 	// How many letters the text has. Set by the label.
@@ -33,6 +37,23 @@ public abstract partial class LetterEffect : RichTextEffect
 		var turn = new Transform2D(angle, Vector2.One * scale, 0, Vector2.Zero);
 		turn.Origin = middle - turn * middle;
 		charFX.Transform *= turn;
+	}
+
+	// For soft follow: moves the letter part of the way to the target, `rate` setting how
+	// eagerly, the same at any frame rate. A new one starts from its place. The outline
+	// pass gets the same spot, as no time has passed since the letter's own.
+	protected Vector2 Follow(int index, Vector2 target, double rate)
+	{
+		(Vector2 spot, double age) = _followed.GetValueOrDefault(index, (Vector2.Zero, Age));
+		spot = spot.Lerp(target, (float)(1 - Mathf.Exp(-rate * (Age - age))));
+		_followed[index] = (spot, Age);
+		return spot;
+	}
+
+	// So that following starts afresh the next time.
+	protected void ForgetFollowed()
+	{
+		_followed.Clear();
 	}
 
 	// A swing from -1 to 1 and back, for the letter at `index`: each one lags `delay` seconds

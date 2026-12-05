@@ -92,6 +92,9 @@ public static partial class TextAnimationRows
 				Number(widget, actions, animation, "Speed", "How many jumps a second.",
 					TextAnimation.PropertyName.ShakeSpeed, 1, TextAnimation.MaxJumps, 1,
 					TextAnimation.DefaultShakeSpeed),
+				Switch(widget, actions, animation, "Soft follow",
+					"Letters ease towards each new spot instead of jumping. A gentler shake.",
+					TextAnimation.PropertyName.ShakeFollow),
 			]),
 			new ConfigGroup("Wobble", [
 				Switch(widget, actions, animation, "Wobble",

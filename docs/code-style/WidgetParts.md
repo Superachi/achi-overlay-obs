@@ -153,6 +153,7 @@ Rules:
 
 - Add to `Offset` and `Transform`, never replace: effects combine.
 - `CharFXTransform.Outline` tells the outline pass apart, for colours.
+- To ease towards a position instead of setting it, use `LetterEffect.Follow` (soft follow).
 - Time comes from `Age`, which the label owns, so new text doesn't restart effects.
 - Keep `ClipContents` off on the label, or hops are cut off.
 - Underline and strikethrough don't move with the letters.
