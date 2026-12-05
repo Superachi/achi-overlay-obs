@@ -1,7 +1,7 @@
 using System;
 using Godot;
 
-// What is in the top bar. Some entries only log until their features exist.
+// What is in the top bar.
 public static class TopBarContent
 {
 	// Red on hover, for actions that take the overlay off the stream. See theme.tres.
@@ -10,17 +10,7 @@ public static class TopBarContent
 	// The host is any node in the game, used to reach the window.
 	public static TopBar Create(Node host, EditMode editMode, AppConfig config)
 	{
-		var view = new Dropdown(new MenuEntry("View", Tooltip: "View options", Icon: Icons.Load("eye"), Children: [
-			new MenuEntry("Say hello", () => Log.Info("hello from the menu"),
-				Tooltip: "Logs a hello", Icon: Icons.Load("eye")),
-			new MenuEntry("More", Tooltip: "Further options", Icon: Icons.Load("pen-to-square"), Children: [
-				new MenuEntry("Say hi", () => Log.Info("hi from a submenu"),
-					Tooltip: "Logs a hi", Icon: Icons.Load("arrow-down")),
-				new MenuEntry("Even more", Children: [
-					new MenuEntry("Say hey", () => Log.Info("hey from two submenus deep")),
-				]),
-			]),
-		]));
+		Dropdown debug = CreateDebugMenu();
 		ToggleButton list = LayerListToggle.Create(host, editMode, config);
 		var edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
 			Icon: Icons.Load("pen-to-square")), on =>
@@ -38,8 +28,28 @@ public static class TopBarContent
 		if (EditModeNote.Take())
 			Callable.From(edit.SwitchOn).CallDeferred();
 
-		bar = new TopBar(left: [view, background, edit, list], right: CreateWindowButtons(host, editMode));
+		bar = new TopBar(left: [debug, background, edit, list], right: CreateWindowButtons(host, editMode));
 		return bar;
+	}
+
+	// Tools for developing the overlay. More are added as entries here.
+	private static Dropdown CreateDebugMenu()
+	{
+		return new Dropdown(new MenuEntry("Debug", Tooltip: "Developer tools",
+			Icon: Icons.Load("bug"), Children: [
+				new MenuEntry("Open game files", OpenGameFiles,
+					Tooltip: "Show the folder with the saved layout, settings and files",
+					Icon: Icons.Load("file")),
+			]));
+	}
+
+	// The user:// folder, in the system's file manager.
+	private static void OpenGameFiles()
+	{
+		string folder = ProjectSettings.GlobalizePath("user://");
+		Error error = OS.ShellShowInFileManager(folder);
+		if (error != Error.Ok)
+			Log.Error($"Could not open {folder}: {error}");
 	}
 
 	// Opens the background's panel, or closes it.
