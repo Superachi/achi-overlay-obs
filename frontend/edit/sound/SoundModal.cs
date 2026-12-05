@@ -42,6 +42,12 @@ public static class SoundModal
 			new NumberProperty("Volume", 0, 1, 0.01, () => sound.Volume,
 				(value, _) => sound.Volume = (float)value,
 				Reset: 1, Preview: value => sound.Volume = (float)value),
+			new NumberProperty("Pitch", SoundSettings.MinPitch, SoundSettings.MaxPitch, 0.01, () => sound.Pitch,
+				(value, _) => sound.Pitch = (float)value,
+				Reset: 1, Preview: value => sound.Pitch = (float)value),
+			new NumberProperty("Max at once", 1, 16, 1, () => sound.MaxVoices,
+				(value, _) => sound.MaxVoices = (int)value,
+				Reset: 4, Preview: value => sound.MaxVoices = (int)value),
 		];
 	}
 
