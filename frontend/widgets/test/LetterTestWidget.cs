@@ -4,7 +4,6 @@ using Godot;
 public partial class LetterTestWidget : BoxWidget
 {
 	public const string DefaultText = "Hello, chat!";
-	private const int FontSize = 56;
 
 	private readonly StyledLabel _label;
 	private string _sampleText = DefaultText;
@@ -15,24 +14,28 @@ public partial class LetterTestWidget : BoxWidget
 	public override bool CanFlipHorizontally => false;
 	public override bool CanFlipVertically => false;
 
+	// The text has its own.
+	public override bool HasTransparency => false;
+
 	public TextAnimation Letters { get; } = new();
 
 	public string SampleText
 	{
 		get => _sampleText;
-		set { _sampleText = value; _label.SetLabelText(value); }
+		set { _sampleText = value; _label.Value = value; }
 	}
 
 	public LetterTestWidget() : base(600, 150)
 	{
-		_label = new StyledLabel(Letters);
-		_label.AddThemeFontSizeOverride("normal_font_size", FontSize);
-		_label.AddThemeColorOverride("default_color", Colors.White);
 		// An outline, as it is drawn apart from the letter, so rotation and scale show if
 		// the two stay together.
-		_label.AddThemeConstantOverride("outline_size", 8);
-		_label.AddThemeColorOverride("font_outline_color", Colors.Black);
-		_label.SetLabelText(_sampleText);
+		var style = new TextStyle(56) { Outline = true, OutlineThickness = 8 };
+		_label = new StyledLabel(style, Letters)
+		{
+			Value = _sampleText,
+			FitContent = true,
+			HorizontalAlignment = HorizontalAlignment.Center,
+		};
 	}
 
 	public override void _Ready()

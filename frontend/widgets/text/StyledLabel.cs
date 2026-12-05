@@ -1,0 +1,93 @@
+using Godot;
+
+// Plain text in a TextStyle. Follows the style as it changes, also by undo and redo.
+// The text is added as it is, never read as BBCode. Given a TextAnimation, its letters
+// are animated; switching an effect on or off needs no new text.
+public partial class StyledLabel : RichTextLabel
+{
+	private readonly TextStyle _style;
+	private readonly TextLines[] _lines;
+	private readonly LetterEffect[] _effects = [];
+	private double _age;
+	private string _value = "";
+	// What the label was last built for.
+	private int _shown;
+	private bool _built;
+
+	// Godot needs a constructor without parameters.
+	public StyledLabel() : this(new TextStyle()) { }
+
+	public StyledLabel(TextStyle style, TextAnimation animation = null)
+	{
+		if (animation != null)
+			_effects = [new HopEffect(animation), new WiggleEffect(animation),
+				new BulgeEffect(animation)];
+
+		_style = style;
+		BbcodeEnabled = false;
+		ScrollActive = false;
+		// Or an outline is cut off at the edges.
+		ClipContents = false;
+		MouseFilter = MouseFilterEnum.Ignore;
+
+		_lines = [new TextLines(this, style, true), new TextLines(this, style, false)];
+		foreach (TextLines lines in _lines)
+			AddChild(lines);
+		// The lines follow whatever redraws the text, such as another width or alignment.
+		Draw += RedrawLines;
+	}
+
+	// The text shown.
+	public string Value
+	{
+		get => _value;
+		set
+		{
+			_value = value ?? "";
+			Rebuild();
+		}
+	}
+
+	public override void _Ready()
+	{
+		Rebuild();
+	}
+
+	public override void _Process(double delta)
+	{
+		_age += delta;
+		foreach (LetterEffect effect in _effects)
+			effect.Age = _age;
+
+		// Only the style: a new Value rebuilds by itself.
+		if (!_built || _style.Signature() != _shown)
+			Rebuild();
+	}
+
+	private void Rebuild()
+	{
+		_shown = _style.Signature();
+		_built = true;
+
+		_style.Apply(this);
+		Clear();
+		foreach (LetterEffect effect in _effects)
+		{
+			effect.FontSize = _style.Size;
+			effect.Count = _value.Length;
+			PushCustomfx(effect, []);
+		}
+
+		AddText(_value);
+		foreach (LetterEffect effect in _effects)
+			Pop();
+
+		RedrawLines();
+	}
+
+	private void RedrawLines()
+	{
+		foreach (TextLines lines in _lines)
+			lines.QueueRedraw();
+	}
+}
