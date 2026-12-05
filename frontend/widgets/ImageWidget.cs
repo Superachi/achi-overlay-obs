@@ -9,6 +9,7 @@ public partial class ImageWidget : OverlayWidget
 	private CanvasItem _content;
 	private readonly ImageBlur _blurEffect = new();
 	private float _blur;
+	private bool _pixelated;
 
 	protected override string Type => "image";
 
@@ -25,7 +26,18 @@ public partial class ImageWidget : OverlayWidget
 		set
 		{
 			_blur = Mathf.Clamp(value, 0, MaxBlur);
-			ApplyBlur();
+			ApplyLook();
+		}
+	}
+
+	// Hard-edged pixels when scaled, instead of smoothed ones.
+	public bool Pixelated
+	{
+		get => _pixelated;
+		set
+		{
+			_pixelated = value;
+			ApplyLook();
 		}
 	}
 
@@ -49,12 +61,18 @@ public partial class ImageWidget : OverlayWidget
 		Size = size;
 		_content = content;
 		ApplyFlip();
-		ApplyBlur();
+		ApplyLook();
 	}
 
 	public override WidgetProperty[] Properties(WidgetActions actions)
 	{
-		return [.. base.Properties(actions), actions.BlurProperty(this)];
+		var filtering = new ChoiceProperty("Filtering", ["Smooth", "Pixelated"], () => Pixelated ? 1 : 0,
+			choice => actions.SetSetting(this, this, PropertyName.Pixelated, choice == 1), Reset: 0)
+		{
+			Tooltip = "How it looks when scaled. Pixelated keeps pixel art sharp, unless blurred.",
+		};
+
+		return [.. base.Properties(actions), filtering, actions.BlurProperty(this)];
 	}
 
 	// Mirrors the picture where it is.
@@ -71,6 +89,7 @@ public partial class ImageWidget : OverlayWidget
 		base.Load(file);
 		File = file.GetValue(Name, "file", File).AsString();
 		Blur = file.GetValue(Name, "blur", Blur).AsSingle();
+		Pixelated = file.GetValue(Name, "pixelated", Pixelated).AsBool();
 	}
 
 	public override void Save(ConfigFile file)
@@ -78,12 +97,18 @@ public partial class ImageWidget : OverlayWidget
 		base.Save(file);
 		file.SetValue(Name, "file", File);
 		file.SetValue(Name, "blur", Blur);
+		file.SetValue(Name, "pixelated", Pixelated);
 	}
 
-	// Loading comes before _Ready, when there is nothing to blur yet.
-	private void ApplyBlur()
+	// Blur and filtering together, as both set the texture filter: a blur wins.
+	// Loading comes before _Ready, when there is nothing to apply them to yet.
+	private void ApplyLook()
 	{
-		if (_content is not null)
-			_blurEffect.Apply(_content, _blur);
+		if (_content is null)
+			return;
+
+		_blurEffect.Apply(_content, _blur);
+		if (_pixelated && _blur == 0)
+			_content.TextureFilter = TextureFilterEnum.Nearest;
 	}
 }

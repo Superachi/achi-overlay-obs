@@ -105,6 +105,7 @@ public static class TopBarContent
 					new MenuEntry("Files test", () => editMode.AddWidget("test_files")),
 					new MenuEntry("Letter animation test", () => editMode.AddWidget("test_letters")),
 					new MenuEntry("Motion test", () => editMode.AddWidget("test_motion")),
+					new MenuEntry("Sprite test", () => editMode.AddWidget("test_sprite")),
 					new MenuEntry("Surface test", () => editMode.AddWidget("test_surface")),
 					new MenuEntry("Text test", () => editMode.AddWidget("test_text")),
 				]),
