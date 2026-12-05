@@ -168,7 +168,8 @@ public partial class RandomizerWidget : BoxWidget
 
 		_box.Visible = ShowBox;
 		_spin.Visible = spinning;
-		_spin.ClipContents = ClipWords;
+		// Only what moves needs cutting off: long words show whole otherwise.
+		_spin.ClipContents = ClipWords && (WordEnter.HasEffect || WordExit.HasEffect);
 		// Not once it is there, or the letter animations would be cut off.
 		_winner.ClipContents = ClipWords && _winner.IsMoving;
 		_hint.Visible = hint;

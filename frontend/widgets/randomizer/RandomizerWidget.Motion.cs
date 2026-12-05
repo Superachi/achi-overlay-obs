@@ -29,8 +29,8 @@ public partial class RandomizerWidget
 				new ToggleProperty("Cut off at the box", () => ClipWords,
 					on => actions.SetSetting(this, this, PropertyName.ClipWords, on), true)
 				{
-					Tooltip = "Hides what moves outside the widget's box. The winner is only cut off " +
-						"while it comes in.",
+					Tooltip = "Hides what moves outside the widget's box, when a motion is set. The " +
+						"winner is only cut off while it comes in.",
 				},
 			]),
 			Group("Word enter", WordEnter, "Slide from"),
