@@ -3,6 +3,7 @@ using Godot;
 // Plain text in a TextStyle. Follows the style as it changes, also by undo and redo.
 // The text is added as it is, never read as BBCode. Given a TextAnimation, its letters
 // are animated; switching an effect on or off needs no new text.
+// With every effect off it is drawn as a plain one.
 public partial class StyledLabel : RichTextLabel
 {
 	private readonly TextStyle _style;
@@ -14,6 +15,9 @@ public partial class StyledLabel : RichTextLabel
 	// What the label was last built for.
 	private int _shown;
 	private bool _built;
+
+	private bool Animated => _animation?.Any ?? false;
+	private bool Smooth => Animated && _animation.Smooth;
 
 	// Godot needs a constructor without parameters.
 	public StyledLabel() : this(new TextStyle()) { }
@@ -67,10 +71,8 @@ public partial class StyledLabel : RichTextLabel
 			Rebuild();
 	}
 
-	private bool Smooth => _animation?.Smooth ?? false;
-
 	// Changes whenever the label must be built again.
-	private int Look() => System.HashCode.Combine(_style.Signature(), Smooth);
+	private int Look() => System.HashCode.Combine(_style.Signature(), Animated, Smooth);
 
 	private void Rebuild()
 	{
@@ -79,7 +81,8 @@ public partial class StyledLabel : RichTextLabel
 
 		_style.Apply(this, smooth: Smooth);
 		Clear();
-		foreach (LetterEffect effect in _effects)
+		LetterEffect[] effects = Animated ? _effects : [];
+		foreach (LetterEffect effect in effects)
 		{
 			effect.FontSize = _style.Size;
 			effect.Count = _value.Length;
@@ -87,7 +90,7 @@ public partial class StyledLabel : RichTextLabel
 		}
 
 		AddText(_value);
-		foreach (LetterEffect effect in _effects)
+		foreach (LetterEffect effect in effects)
 			Pop();
 
 		RedrawLines();
