@@ -7,8 +7,10 @@ public static class Fonts
 	public const string Folder = "user://fonts/";
 	public static readonly string[] Extensions = ["ttf", "otf", "woff", "woff2"];
 
-	// Null for a file that couldn't be read, so it is only warned about once.
+	// Only fonts that could be read, so a failed one is tried again.
 	private static readonly Dictionary<string, Font> Cache = new();
+	// So a failed one is only warned about once.
+	private static readonly HashSet<string> Warned = new();
 
 	// Null if the path is not a readable font.
 	public static Font Load(string path)
@@ -33,9 +35,10 @@ public static class Fonts
 		if (!Cache.TryGetValue(fileName, out Font font))
 		{
 			font = Load(Folder + fileName);
-			if (font is null)
+			if (font is not null)
+				Cache[fileName] = font;
+			else if (Warned.Add(fileName))
 				Log.Warning($"Could not read the font \"{fileName}\". Using the default font.");
-			Cache[fileName] = font;
 		}
 
 		return font;
