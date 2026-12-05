@@ -9,6 +9,8 @@ public partial class TextLines : Node2D
 	// The thickness as a part of the text size.
 	private const float Thickness = 1f / 14;
 	private const float BoldFactor = 1.5f;
+	// How far Godot's outline sticks out around a letter, per step of its outline_size.
+	private const float OutlineReach = 1f / 4;
 
 	private readonly RichTextLabel _label;
 	private readonly TextStyle _style;
@@ -58,7 +60,7 @@ public partial class TextLines : Node2D
 	{
 		var rect = new Rect2(0, Mathf.Round(y - thickness / 2), width, thickness);
 		if (_outline)
-			DrawRect(rect.Grow(_style.OutlineThickness / 2f), _style.OutlineColour);
+			DrawRect(rect.Grow(_style.OutlineThickness * OutlineReach), _style.OutlineColour);
 		else
 			DrawRect(rect, _style.Colour);
 	}
