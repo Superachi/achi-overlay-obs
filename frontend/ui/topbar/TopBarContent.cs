@@ -34,7 +34,7 @@ public static class TopBarContent
 		// The bar doesn't exist yet when the button that needs it is made.
 		TopBar bar = null;
 		ActionButton background = CreateBackgroundButton(host, editMode.Panels, config.Background,
-			() => bar.FreeArea);
+			editMode.PanelArea);
 
 		// Deferred, so the whole bar is on screen when it is switched on.
 		if (EditModeNote.Take())

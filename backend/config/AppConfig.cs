@@ -5,4 +5,5 @@ public class AppConfig
 	public TopBarConfig TopBar { get; } = new();
 	public BackgroundConfig Background { get; } = new();
 	public EditConfig Edit { get; } = new();
+	public LayerListConfig LayerList { get; } = new();
 }

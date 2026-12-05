@@ -17,7 +17,7 @@ public partial class TopBar : CanvasLayer
 
 	private readonly PanelContainer _panel = new();
 	private readonly HBoxContainer _row = new();
-	private readonly TopBarDrag _drag = new();
+	private readonly EdgeDrag _drag = new(sideways: false);
 	// Glides the panel in from beyond its edge of the screen.
 	private Transition _glide;
 	private TransitionStyle _style;

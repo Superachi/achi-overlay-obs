@@ -22,6 +22,12 @@ public partial class ActionButton : Control
 		set => _button.Text = value;
 	}
 
+	// For a button whose icon changes after it is made.
+	public Texture2D Icon
+	{
+		set => _button.Icon = value;
+	}
+
 	// Greyed out, and neither shrinks nor acts on a click.
 	public bool Disabled
 	{
@@ -68,6 +74,13 @@ public partial class ActionButton : Control
 		_frame.AddChild(_button);
 		_button.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		UpdateMinimumSize();
+	}
+
+	public override void _Notification(int what)
+	{
+		// A drag and drop takes the release, so we would stay shrunk.
+		if (what == NotificationDragEnd)
+			_held = false;
 	}
 
 	// A plain Control does not take the size of its children by itself.

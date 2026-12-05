@@ -19,6 +19,7 @@ public static class ConfigLoader
 			file.SetValue("topbar", "edge", config.TopBar.Edge);
 			SetBackground(file, config.Background);
 			file.SetValue("edit", "show_bounds", config.Edit.ShowBounds);
+			file.SetValue("layer_list", "edge", config.LayerList.Edge);
 			error = file.Save(Path);
 		}
 
@@ -33,6 +34,8 @@ public static class ConfigLoader
 		LoadBackground(file, config.Background);
 		config.Edit.ShowBounds =
 			file.GetValue("edit", "show_bounds", config.Edit.ShowBounds).AsBool();
+		config.LayerList.Edge =
+			file.GetValue("layer_list", "edge", config.LayerList.Edge).AsString();
 		return config;
 	}
 
@@ -44,6 +47,11 @@ public static class ConfigLoader
 	public static void SaveTopBarEdge(string edge)
 	{
 		Save(file => file.SetValue("topbar", "edge", edge), "[topbar] edge");
+	}
+
+	public static void SaveLayerListEdge(string edge)
+	{
+		Save(file => file.SetValue("layer_list", "edge", edge), "[layer_list] edge");
 	}
 
 	public static void SaveShowBounds(bool show)

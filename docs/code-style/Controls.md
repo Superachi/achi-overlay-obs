@@ -11,7 +11,7 @@ Never a plain Godot `Button`: ours animate and have our tooltips.
 
 | Type           | For                              | Notes                                          |
 |----------------|----------------------------------|------------------------------------------------|
-| `ActionButton` | Doing one thing                  | Shrinks on click; `SetShown` appears and disappears; `Text` can change; `Disabled` greys it out |
+| `ActionButton` | Doing one thing                  | Shrinks on click; `SetShown` appears and disappears; `Text` and `Icon` can change; `Disabled` greys it out |
 | `ToggleButton` | On or off, radio buttons, tabs   | Pulses while on; one `ButtonGroup` allows only one |
 | `Dropdown`     | A button that opens a menu       | Entries are `MenuEntry` children, at any depth |
 | `PopupList`    | The menu itself                  | Used by `Dropdown` and the right-click widget menu |
@@ -92,6 +92,7 @@ a reset button starts its row with `FieldStart.AddTo`.
 | `Tooltip`      | `Tooltip.Attach(control, text)`                            |
 | `SmoothScroll` | A list that scrolls smoothly                               |
 | `ResizeGrip`   | Dragging a corner to resize                                |
+| `EdgeDrag`     | Dragging something to the other screen edge (top bar, widget list) |
 | `RangeSlider`  | A slider with two handles, looking like an `HSlider`       |
 | `DropZone`     | A dashed area for dropped files; edges move in while `Hovered`   |
 | `FileDrag`     | Which files are being dragged over the window (Windows)    |

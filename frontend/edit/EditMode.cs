@@ -20,6 +20,7 @@ public partial class EditMode : CanvasLayer
 	private readonly KeyRepeat _repeat = new();
 	private readonly WidgetMenu _menu = new();
 	private readonly WidgetActions _actions;
+	private readonly LayerList _layers;
 	// The drag in progress, or null.
 	private WidgetDrag _drag;
 	// The open config menu, if any.
@@ -30,8 +31,15 @@ public partial class EditMode : CanvasLayer
 
 	public EditMode(TwitchChannel channel)
 	{
-		_bounds = new BoundsOutlines(Widgets) { Visible = false };
+		_bounds = new BoundsOutlines(() => Widgets().Where(widget => !widget.IsHidden)) { Visible = false };
 		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel);
+		_layers = new LayerList(InRenderOrder, _box, _history, ShowMenu) { FreeArea = () => FreeArea() };
+	}
+
+	// Whether the widget list is on the left, to be set before we are in the tree.
+	public bool ListAtLeft
+	{
+		set => _layers.AtLeft = value;
 	}
 
 	public bool IsOn => _catcher.Visible;
@@ -53,6 +61,12 @@ public partial class EditMode : CanvasLayer
 	// Where on the screen our own panels may go, such as clear of the top bar.
 	public Func<Rect2> FreeArea { get; set; }
 
+	// The same, also clear of the widget list while that is there.
+	public Rect2 PanelArea() => IsOn ? _layers.LeftOver(FreeArea()) : FreeArea();
+
+	// Whether the widget list is at that point of the screen.
+	public bool ListCovers(Vector2 point) => IsOn && _layers.GetGlobalRect().HasPoint(point);
+
 	public override void _Ready()
 	{
 		Layer = EditLayer;
@@ -68,6 +82,8 @@ public partial class EditMode : CanvasLayer
 		AddChild(_history);
 		AddChild(_repeat);
 		_repeat.CanRepeat = CanUseHistory;
+		// Over the widgets and the selection, under panels opened later.
+		_panels.AddChild(_layers);
 		// Its list is added next to it, so over the panels.
 		_panels.AddChild(_menu);
 	}
@@ -100,6 +116,7 @@ public partial class EditMode : CanvasLayer
 		EndDrag();
 		_menu.Close();
 		_box.Clear();
+		_layers.SetShown(on);
 		Log.Info(on ? "edit mode on" : "edit mode off");
 	}
 
@@ -131,7 +148,7 @@ public partial class EditMode : CanvasLayer
 
 		_box.Target = widget;
 		_properties = new ConfigMenu(widget, widget.ConfigTabs(_actions),
-			() => _box.Target == widget, FreeArea);
+			() => _box.Target == widget, PanelArea);
 		_panels.AddChild(_properties);
 	}
 
@@ -175,7 +192,7 @@ public partial class EditMode : CanvasLayer
 			return;
 
 		// Empty space gives null, which selects nothing.
-		OverlayWidget widget = WidgetAt(mouse);
+		OverlayWidget widget = Under(mouse);
 		_box.Target = widget;
 		if (widget is not null)
 			_drag = new MoveDrag(widget, mouse);
@@ -199,12 +216,16 @@ public partial class EditMode : CanvasLayer
 		if (IsBlocked() || _drag is not null)
 			return;
 
-		OverlayWidget widget = WidgetAt(mouse);
-		if (widget is null)
-			return;
+		OverlayWidget widget = Under(mouse);
+		if (widget is not null)
+			ShowMenu(widget, mouse);
+	}
 
+	// Selects the widget and shows its options at the mouse.
+	private void ShowMenu(OverlayWidget widget, Vector2 mouse)
+	{
 		_box.Target = widget;
-		_menu.Open(widget.Menu(_actions), mouse, FreeArea());
+		_menu.Open(widget.Menu(_actions), mouse, PanelArea());
 	}
 
 	private void EndDrag()
@@ -220,13 +241,21 @@ public partial class EditMode : CanvasLayer
 			.Where(widget => !widget.IsQueuedForDeletion() && !widget.Deleted);
 	}
 
-	// The widget drawn on top at that point: the highest layer, and among
-	// equals the one added last.
-	private OverlayWidget WidgetAt(Vector2 point)
+	// Back to front: by layer, and among equals in the order added.
+	private IEnumerable<OverlayWidget> InRenderOrder()
 	{
-		return Widgets()
-			.Where(widget => widget.Bounds.HasPoint(point))
-			.OrderBy(widget => widget.ZIndex)
-			.LastOrDefault();
+		return Widgets().OrderBy(widget => widget.ZIndex);
+	}
+
+	// What a click at that point is for: the widget drawn on top there, or else the
+	// selected one if it is hidden, so it can still be placed.
+	private OverlayWidget Under(Vector2 point)
+	{
+		OverlayWidget drawn = InRenderOrder()
+			.LastOrDefault(widget => !widget.IsHidden && widget.Bounds.HasPoint(point));
+		if (drawn is not null)
+			return drawn;
+
+		return _box.Target is { IsHidden: true } hidden && hidden.Bounds.HasPoint(point) ? hidden : null;
 	}
 }

@@ -56,6 +56,8 @@ public class WidgetActions
 		OverlayWidget copy = LayoutLoader.Copy(widget);
 		copy.Position = widget.KeepOnScreen(widget.Position + Vector2.One * CopyOffset).Round();
 		copy.ZIndex = TopLayer();
+		// Also when the original is hidden, or nothing would seem to happen.
+		copy.IsHidden = false;
 
 		_add(copy);
 		_history.Duplicate(widget, copy);

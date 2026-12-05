@@ -15,6 +15,8 @@ public partial class ChatWidget : BoxWidget
 
 	// A message added this frame is not laid out yet.
 	private bool _justAdded;
+	// False after a frame we were not drawn, whose heights can't be trusted.
+	private bool _laidOut = true;
 
 	// Sends test messages while TestInterval is above 0.
 	private readonly Timer _testTimer = new();
@@ -84,6 +86,7 @@ public partial class ChatWidget : BoxWidget
 		}
 
 		_justAdded = false;
+		_laidOut = Content.IsVisibleInTree();
 		// Every frame, so previews, undo and redo are seen.
 		ShowBackground();
 	}
@@ -145,7 +148,8 @@ public partial class ChatWidget : BoxWidget
 	private bool IsTooTall()
 	{
 		// Before layout the new text wraps after every letter, which is far too tall.
-		if (_justAdded)
+		// Nothing is laid out while we are not drawn, and until the frame after.
+		if (_justAdded || !_laidOut)
 			return false;
 
 		// Added up here, as the list's own height includes the ones leaving.
@@ -169,15 +173,15 @@ public partial class ChatWidget : BoxWidget
 		_list.AddChild(added);
 		_justAdded = true;
 
-		// A deleted chat is only hidden, and has to be silent.
-		if (!Deleted)
+		// A deleted or hidden chat has to be silent.
+		if (IsDrawn)
 			Sound.PlayForMessage();
 	}
 
 	// Only the newest message is heard, so that several typing at once don't overlap.
 	private void PlayLetterSounds(ChatEntry entry, int from, int to)
 	{
-		if (!Deleted && _list.GetChild(-1) == entry)
+		if (IsDrawn && _list.GetChild(-1) == entry)
 			Sound.PlayForLetters(from, to);
 	}
 
