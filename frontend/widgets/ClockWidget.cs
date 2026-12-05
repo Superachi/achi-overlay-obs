@@ -17,7 +17,8 @@ public partial class ClockWidget : OverlayWidget
 	private float _boxTransparency;
 	private float _textTransparency;
 
-	protected override string Type => "clock";
+	public const string TypeId = "clock";
+	protected override string Type => TypeId;
 
 	// Mirrored time would be unreadable.
 	public override bool CanFlipHorizontally => false;

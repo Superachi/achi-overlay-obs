@@ -6,7 +6,8 @@ public partial class SurfaceTestWidget : BoxWidget
 {
 	private readonly SurfaceStyle _style = new();
 
-	protected override string Type => "test_surface";
+	public const string TypeId = "test_surface";
+	protected override string Type => TypeId;
 
 	public SurfaceTestWidget() : base(400, 200) { }
 

@@ -12,7 +12,8 @@ public partial class LogWidget : BoxWidget
 		MouseFilter = MouseFilterEnum.Ignore
 	};
 
-	protected override string Type => "log";
+	public const string TypeId = "log";
+	protected override string Type => TypeId;
 
 	public override bool CanFlipVertically => false;
 

@@ -11,7 +11,8 @@ public partial class FlashRandomizerWidget : RandomizerWidget
 	public bool ClipWords { get; set; } = true;
 
 	// The name from before there were more kinds, so saved layouts load.
-	protected override string Type => "randomizer";
+	public const string TypeId = "randomizer";
+	protected override string Type => TypeId;
 
 	public FlashRandomizerWidget() : base(600, 200) { }
 

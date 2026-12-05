@@ -11,21 +11,21 @@ public static class LayoutLoader
 	{
 		return type switch
 		{
-			"chat" => new ChatWidget(),
-			"clock" => new ClockWidget(),
-			"image" => new ImageWidget(),
-			"log" => new LogWidget(),
-			"randomizer" => new FlashRandomizerWidget(),
-			"reel_randomizer" => new ReelRandomizerWidget(),
-			"sound_button" => new SoundButtonWidget(),
-			"space" => new SpaceWidget(),
-			"test_files" => new FilesTestWidget(),
-			"test_surface" => new SurfaceTestWidget(),
-			"test_text" => new TextTestWidget(),
-			"test_motion" => new MotionTestWidget(),
-			"test_letters" => new LetterTestWidget(),
-			"test_sprite" => new SpriteTestWidget(),
-			"test_state" => new StateTestWidget(),
+			ChatWidget.TypeId => new ChatWidget(),
+			ClockWidget.TypeId => new ClockWidget(),
+			ImageWidget.TypeId => new ImageWidget(),
+			LogWidget.TypeId => new LogWidget(),
+			FlashRandomizerWidget.TypeId => new FlashRandomizerWidget(),
+			ReelRandomizerWidget.TypeId => new ReelRandomizerWidget(),
+			SoundButtonWidget.TypeId => new SoundButtonWidget(),
+			SpaceWidget.TypeId => new SpaceWidget(),
+			FilesTestWidget.TypeId => new FilesTestWidget(),
+			SurfaceTestWidget.TypeId => new SurfaceTestWidget(),
+			TextTestWidget.TypeId => new TextTestWidget(),
+			MotionTestWidget.TypeId => new MotionTestWidget(),
+			LetterTestWidget.TypeId => new LetterTestWidget(),
+			SpriteTestWidget.TypeId => new SpriteTestWidget(),
+			StateTestWidget.TypeId => new StateTestWidget(),
 			_ => null
 		};
 	}
@@ -33,7 +33,7 @@ public static class LayoutLoader
 	// Used on first run: writes a layout with only the chat.
 	private static List<OverlayWidget> CreateDefault()
 	{
-		var chat = new ChatWidget { Name = "chat" };
+		var chat = new ChatWidget { Name = ChatWidget.TypeId };
 		var file = new ConfigFile();
 		chat.Save(file);
 
@@ -57,7 +57,7 @@ public static class LayoutLoader
 		{
 			// The file is left alone, so a typo doesn't lose the layout.
 			Log.Error($"Could not read {Path}: {error}. Using the default layout.");
-			return new List<OverlayWidget> { new ChatWidget { Name = "chat" } };
+			return new List<OverlayWidget> { new ChatWidget { Name = ChatWidget.TypeId } };
 		}
 
 		var widgets = new List<OverlayWidget>();

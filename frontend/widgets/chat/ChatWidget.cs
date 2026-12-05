@@ -24,7 +24,8 @@ public partial class ChatWidget : BoxWidget
 
 	public const double MaxTestInterval = 10;
 
-	protected override string Type => "chat";
+	public const string TypeId = "chat";
+	protected override string Type => TypeId;
 
 	// Width is where text wraps. Beyond Height the oldest messages are removed.
 	public ChatStyle Style { get; } = new();

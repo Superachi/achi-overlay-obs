@@ -8,7 +8,8 @@ public partial class LetterTestWidget : BoxWidget
 	private readonly StyledLabel _label;
 	private string _sampleText = DefaultText;
 
-	protected override string Type => "test_letters";
+	public const string TypeId = "test_letters";
+	protected override string Type => TypeId;
 
 	// Mirrored text would be unreadable.
 	public override bool CanFlipHorizontally => false;

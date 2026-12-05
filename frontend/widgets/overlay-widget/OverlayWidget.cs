@@ -17,6 +17,8 @@ public abstract partial class OverlayWidget : Control
 	private float _dim;
 
 	// Written to the layout file, so we know which class to create when loading.
+	// Each widget returns its own public TypeId constant, which other code uses to
+	// name that kind. Its value is saved, so it must not change.
 	protected abstract string Type { get; }
 
 	// Whether what is drawn gets the mouse outside edit mode, as a button does.

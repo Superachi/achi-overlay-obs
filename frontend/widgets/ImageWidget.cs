@@ -11,7 +11,8 @@ public partial class ImageWidget : OverlayWidget
 	private float _blur;
 	private bool _pixelated;
 
-	protected override string Type => "image";
+	public const string TypeId = "image";
+	protected override string Type => TypeId;
 
 	// File name inside the images folder, e.g. "kirby.png".
 	public string File { get; set; } = "";

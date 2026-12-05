@@ -7,7 +7,8 @@ public partial class StateTestWidget : OverlayWidget
 	private readonly ActionButton _button;
 	private int _count;
 
-	protected override string Type => "test_state";
+	public const string TypeId = "test_state";
+	protected override string Type => TypeId;
 
 	// Clicked outside edit mode, as the sound button is.
 	protected override bool TakesMouse => true;

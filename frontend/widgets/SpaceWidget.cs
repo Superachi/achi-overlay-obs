@@ -18,7 +18,8 @@ public partial class SpaceWidget : BoxWidget
 	// The size on screen the label was last written for.
 	private Vector2 _shownSize;
 
-	protected override string Type => "space";
+	public const string TypeId = "space";
+	protected override string Type => TypeId;
 
 	public SpaceWidget() : base(1465, 830) { }
 
