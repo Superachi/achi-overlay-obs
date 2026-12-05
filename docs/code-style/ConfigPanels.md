@@ -25,6 +25,6 @@ Every `WidgetProperty` has a compulsory `Tooltip` (`required`, so a setting with
 | Always | A new setting always gets a tooltip, in the same change that adds it |
 | Where | Next to the setting's definition; shared builders (`ChatRows`, `SoundRow`) take it as a parameter |
 | Style | One or two plain sentences; say what 0 or 1 does; no jargon |
-| Shown | On the name, after a small dot (`˙`); on a button, without the dot |
+| Shown | On the name, after a small dot (`·`); on a button, without the dot |
 | Not for | Group titles, the top bar, the right-click menu |
 | Long text | `Tooltip` wraps it at about 300 px |
