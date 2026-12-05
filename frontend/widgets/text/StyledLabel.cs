@@ -1,4 +1,3 @@
-using System;
 using Godot;
 
 // Plain text in a TextStyle. Follows the style as it changes, also by undo and redo.
@@ -49,15 +48,14 @@ public partial class StyledLabel : RichTextLabel
 
 	public override void _Process(double delta)
 	{
-		if (!_built || Signature() != _shown)
+		// Only the style: a new Value rebuilds by itself.
+		if (!_built || _style.Signature() != _shown)
 			Rebuild();
 	}
 
-	private int Signature() => HashCode.Combine(_style.Signature(), _value);
-
 	private void Rebuild()
 	{
-		_shown = Signature();
+		_shown = _style.Signature();
 		_built = true;
 
 		_style.Apply(this);
