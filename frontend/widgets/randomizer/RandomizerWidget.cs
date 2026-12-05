@@ -15,6 +15,8 @@ public partial class RandomizerWidget : BoxWidget
 	private const string DefaultWords = "Pizza\nTacos\nSushi\nBurgers";
 
 	private readonly RandomizerPool _pool = new();
+	private readonly SurfaceStyle _boxStyle = new();
+	private readonly Surface _box;
 	private readonly SpinStyle _spin;
 	// Shown before the first spin and without words.
 	private readonly CenteredText _hint;
@@ -44,6 +46,9 @@ public partial class RandomizerWidget : BoxWidget
 	// Whether a winner is left out of later spins.
 	public bool RemoveWinner { get; set; }
 
+	// Whether the box behind the words is drawn.
+	public bool ShowBox { get; set; } = true;
+
 	// Seconds a spin takes.
 	public float Duration
 	{
@@ -60,6 +65,7 @@ public partial class RandomizerWidget : BoxWidget
 
 	public RandomizerWidget() : base(600, 200)
 	{
+		_box = new Surface(_boxStyle);
 		_spin = new FlipStyle(Style);
 		_hint = new CenteredText(Style);
 		_winner = new CenteredText(Style);
@@ -67,6 +73,7 @@ public partial class RandomizerWidget : BoxWidget
 
 	public override void _Ready()
 	{
+		Fill(_box);
 		Fill(_hint);
 		Fill(_spin);
 		Fill(_winner);
@@ -145,6 +152,7 @@ public partial class RandomizerWidget : BoxWidget
 		bool empty = RandomizerPool.Parse(Words).Count == 0;
 		bool hint = !spinning && (empty || _pool.Winner == "");
 
+		_box.Visible = ShowBox;
 		_spin.Visible = spinning;
 		_hint.Visible = hint;
 		_winner.Visible = !spinning && !hint;

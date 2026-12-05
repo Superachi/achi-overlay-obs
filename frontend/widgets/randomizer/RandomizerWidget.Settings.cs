@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 // The config menu of the word randomizer, and what it keeps in the layout file.
@@ -9,6 +11,7 @@ public partial class RandomizerWidget
 			WordsTab(actions),
 			new ConfigTab("Text", [new ConfigGroup(null, StyleRows(actions, Style))],
 				"How the words look"),
+			BoxTab(actions),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))],
 				"The box itself"),
 		];
@@ -24,6 +27,8 @@ public partial class RandomizerWidget
 		Duration = file.GetValue(section, "duration", Duration).AsSingle();
 		StartRate = file.GetValue(section, "start_rate", StartRate).AsSingle();
 		Style.Load(file, section, "text");
+		ShowBox = file.GetValue(section, "box", ShowBox).AsBool();
+		_boxStyle.Load(file, section, "box");
 	}
 
 	public override void Save(ConfigFile file)
@@ -36,6 +41,8 @@ public partial class RandomizerWidget
 		file.SetValue(section, "duration", Duration);
 		file.SetValue(section, "start_rate", StartRate);
 		Style.Save(file, section, "text");
+		file.SetValue(section, "box", ShowBox);
+		_boxStyle.Save(file, section, "box");
 	}
 
 	private ConfigTab WordsTab(WidgetActions actions)
@@ -66,6 +73,22 @@ public partial class RandomizerWidget
 					PropertyName.StartRate, MinStartRate, MaxStartRate, 1, DefaultStartRate),
 			]),
 		], "The words and how they spin");
+	}
+
+	private ConfigTab BoxTab(WidgetActions actions)
+	{
+		var show = new ToggleProperty("Box", () => ShowBox,
+			on => actions.SetSetting(this, this, PropertyName.ShowBox, on), true)
+		{
+			Tooltip = "Draws a box behind the words. Switch off to use a graphic of your own.",
+		};
+
+		// The box's own settings, only while there is a box.
+		IEnumerable<WidgetProperty> rows = SurfaceRows.Create(this, actions, _boxStyle)
+			.Select(row => row with { Shown = () => ShowBox && row.Shown?.Invoke() != false });
+
+		return new ConfigTab("Box", [new ConfigGroup(null, [show, .. rows])],
+			"The box behind the words");
 	}
 
 	private WidgetProperty[] StyleRows(WidgetActions actions, TextStyle style)
