@@ -218,17 +218,22 @@ Rules:
 - MSDF shows holes or streaks with some fonts (overlapping shapes): the `Smooth letters` switch turns it off.
 - Emoji still jitter: MSDF can't draw colour glyphs. Accepted.
 
-## Word flash randomizer (`randomizer/`)
+## Word randomizers (`randomizer/`)
 
-| Piece              | Job                                                             |
-|--------------------|-----------------------------------------------------------------|
-| `RandomizerWidget` | Settings, click, picking the winner, highlight, sounds          |
-| `RandomizerPool`   | Which words are still in, and the last winner (state)           |
-| `SpinStyle`        | Base of how a spin looks                                        |
-| `FlipStyle`        | One word at a time, slowing down                                |
-| `MovingText`       | A centred text that enters and leaves with a `Motion`           |
+Two widgets: `Word flash randomizer` (type `randomizer`) and `Word reel randomizer` (type `reel_randomizer`).
 
-### Add a spin style
+| Piece                   | Job                                                                  |
+|-------------------------|----------------------------------------------------------------------|
+| `RandomizerWidget`      | Base: words, box, click, picking the winner, highlight, sounds, state |
+| `FlashRandomizerWidget` | The base with `FlipStyle`, plus the word motions                     |
+| `ReelRandomizerWidget`  | The base with `ReelStyle`, plus `Words shown` and `Direction`        |
+| `RandomizerPool`        | Which words are still in, and the last winner (state)                |
+| `SpinStyle`             | Base of how a spin looks                                             |
+| `FlipStyle`             | One word at a time, slowing down                                     |
+| `ReelStyle`             | Several words rolling past, fainter towards the edges                |
+| `MovingText`            | A centred text that enters and leaves with a `Motion`                |
+
+### Add a randomizer
 
 | Step | Do                                                                                     |
 |------|----------------------------------------------------------------------------------------|
@@ -236,9 +241,21 @@ Rules:
 | 2    | `Start`: prepare a spin through `words` that ends on `winner` after `duration` seconds |
 | 3    | `Advance`: move it on; return true once settled                                        |
 | 4    | Call `ShowedWord(number, reveal)` per word, `reveal` for the winner                   |
-| 5    | Use it from a widget; a second style in one widget needs a setting to choose it                       |
+| 5    | `Lingers`: true while it still shows something around the winner after settling        |
+| 6    | A `RandomizerWidget` subclass: `Type` and `CreateSpin`                                 |
+| 7    | Add it to `LayoutLoader` and `LayerListTools`                                          |
 
-The widget picks the winner, so every style has the same odds. The style brings the winner in as its last word; once `Advance` returns true, the widget hides the style and shows the winner in its own look, in the same place.
+A subclass can also override:
+
+| Member             | For                                            |
+|--------------------|------------------------------------------------|
+| `PrepareSpin`      | Style settings set as a spin starts            |
+| `UpdateSpin`       | Style settings followed every frame            |
+| `SpinRows`         | Extra rows of the spin on the Words tab        |
+| `MotionToggles`, `WordMotionGroups` | Extra parts of the Motion tab |
+| `Load`, `Save`     | Its own settings (call base)                   |
+
+The widget picks the winner, so every style has the same odds. The style must end on it, in the middle of its box; once `Advance` returns true, the widget shows the winner there in its own look. A style that lingers hides its own copy of the winner.
 
 ## Every X (`frontend/audio/Every.cs`)
 
