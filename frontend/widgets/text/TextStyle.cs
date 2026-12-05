@@ -13,13 +13,6 @@ public partial class TextStyle : RefCounted
 	public const int MaxOutline = 16;
 	public const int DefaultOutline = 6;
 
-	// Every property there is to change.
-	public static readonly StringName[] Changeable = [
-		PropertyName.FontName, PropertyName.Size, PropertyName.Colour, PropertyName.Transparency,
-		PropertyName.Bold, PropertyName.Italic, PropertyName.Underline, PropertyName.Strikethrough,
-		PropertyName.Outline, PropertyName.OutlineColour, PropertyName.OutlineThickness,
-	];
-
 	private int _size;
 	private float _transparency;
 	private int _outlineThickness = DefaultOutline;

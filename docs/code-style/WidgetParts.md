@@ -57,7 +57,7 @@ Example: `TextTestWidget` (`frontend/widgets/test/`).
 
 | Topic       | Detail                                                                              |
 |-------------|-------------------------------------------------------------------------------------|
-| New option  | Add the property to `TextStyle` (also `Changeable`, `Signature`, `Load`, `Save`) and a row to `TextStyleRows` |
+| New option  | Add the property to `TextStyle` (also `Signature`, `Load`, `Save`) and a row to `TextStyleRows` |
 | Bold, italic| `ChatFont.Create(bold, italic, baseFont)`, a `FontVariation`                        |
 | Text        | Added with `AddText`, never read as BBCode                                          |
 | Lines       | Underline and strikethrough are drawn by `TextLines`, not by Godot; left-aligned text only |
