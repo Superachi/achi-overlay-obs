@@ -7,8 +7,9 @@ using Godot;
 // while it spins. See docs/code-style/WidgetParts.md to add one.
 public abstract partial class SpinStyle : Control
 {
-	// A new word came by: its number in this spin, from 0.
-	public event Action<int> WordShown;
+	// A new word came by: its number in this spin, from 0, and whether it is the winner
+	// being revealed.
+	public event Action<int, bool> WordShown;
 
 	// Starts a spin of this many seconds through the words, ending on the winner.
 	// startRate is how many words a second pass at the start.
@@ -18,8 +19,8 @@ public abstract partial class SpinStyle : Control
 	// Moves the spin on. True once it has settled on the winner.
 	public abstract bool Advance(double delta);
 
-	protected void ShowedWord(int number)
+	protected void ShowedWord(int number, bool reveal)
 	{
-		WordShown?.Invoke(number);
+		WordShown?.Invoke(number, reveal);
 	}
 }

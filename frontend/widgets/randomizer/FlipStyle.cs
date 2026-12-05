@@ -67,7 +67,7 @@ public partial class FlipStyle : SpinStyle
 		while (_next < _sequence.Length && _time >= TimeOf(_next))
 		{
 			_text.Value = _sequence[_next];
-			ShowedWord(_next);
+			ShowedWord(_next, _next == _sequence.Length - 1);
 			_next++;
 		}
 	}

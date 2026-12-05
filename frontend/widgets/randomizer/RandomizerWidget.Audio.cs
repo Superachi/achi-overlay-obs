@@ -18,9 +18,15 @@ public partial class RandomizerWidget
 		set => _tickEvery = Math.Clamp(value, 1, MaxTickEvery);
 	}
 
+	// Whether the word that reveals the winner goes without a tick.
+	public bool SkipLastTick { get; set; }
+
 	// A word came by; its number in the spin, from 0.
-	private void PlayTick(int word)
+	private void PlayTick(int word, bool reveal)
 	{
+		if (reveal && SkipLastTick)
+			return;
+
 		// A hidden or deleted widget is silent.
 		if (IsDrawn && Every.Reached(word, word + 1, TickEvery))
 			Sounds.Play(Tick);
@@ -46,6 +52,11 @@ public partial class RandomizerWidget
 				{
 					Tooltip = "1 plays it for every word, 3 for every third.",
 				},
+				new ToggleProperty("No tick on the winner", () => SkipLastTick,
+					on => actions.SetSetting(this, this, PropertyName.SkipLastTick, on), false)
+				{
+					Tooltip = "Leaves out the tick of the last word, the one that reveals the winner.",
+				},
 			]),
 			new ConfigGroup("Result", [
 				SoundRow.Create(this, actions, "Result sound",
@@ -59,6 +70,7 @@ public partial class RandomizerWidget
 		Tick.Load(file, section);
 		Result.Load(file, section);
 		TickEvery = file.GetValue(section, "tick_every", TickEvery).AsInt32();
+		SkipLastTick = file.GetValue(section, "skip_last_tick", SkipLastTick).AsBool();
 	}
 
 	private void SaveAudio(ConfigFile file, string section)
@@ -66,5 +78,6 @@ public partial class RandomizerWidget
 		Tick.Save(file, section);
 		Result.Save(file, section);
 		file.SetValue(section, "tick_every", TickEvery);
+		file.SetValue(section, "skip_last_tick", SkipLastTick);
 	}
 }

@@ -227,7 +227,7 @@ Rules:
 | 1    | A `SpinStyle` subclass with its own nodes, filling its box                             |
 | 2    | `Start`: prepare a spin through `words` that ends on `winner` after `duration` seconds |
 | 3    | `Advance`: move it on; return true once settled                                        |
-| 4    | Call `ShowedWord(number)` for each word that comes by, for the tick                    |
+| 4    | Call `ShowedWord(number, reveal)` per word, `reveal` for the winner                   |
 | 5    | With the second style: a `Style` setting in `RandomizerWidget`, saved as `style`, falling back to `flip` |
 
 The widget picks the winner, so every style has the same odds. It shows the style only while spinning.
