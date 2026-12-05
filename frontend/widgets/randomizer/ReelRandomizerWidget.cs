@@ -22,7 +22,8 @@ public partial class ReelRandomizerWidget : RandomizerWidget
 		set => _direction = Math.Clamp(value, ReelStyle.Down, ReelStyle.Right);
 	}
 
-	protected override string Type => "reel_randomizer";
+	public const string TypeId = "reel_randomizer";
+	protected override string Type => TypeId;
 
 	public ReelRandomizerWidget() : base(600, 400) { }
 

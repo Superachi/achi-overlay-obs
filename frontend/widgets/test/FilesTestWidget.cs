@@ -27,7 +27,8 @@ public partial class FilesTestWidget : OverlayWidget
 	private string _shownImage;
 	private string _shownFont;
 
-	protected override string Type => "test_files";
+	public const string TypeId = "test_files";
+	protected override string Type => TypeId;
 
 	public override void _Ready()
 	{

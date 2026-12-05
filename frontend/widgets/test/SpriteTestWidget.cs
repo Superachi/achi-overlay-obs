@@ -11,7 +11,8 @@ public partial class SpriteTestWidget : OverlayWidget
 	// What the sprite was last built for.
 	private string _shown;
 
-	protected override string Type => "test_sprite";
+	public const string TypeId = "test_sprite";
+	protected override string Type => TypeId;
 
 	public SpriteSheet Sprite { get; } = new("sprite");
 

@@ -9,7 +9,8 @@ public partial class MotionTestWidget : BoxWidget
 	private readonly MotionPlayer _player;
 	private Tween _reappear;
 
-	protected override string Type => "test_motion";
+	public const string TypeId = "test_motion";
+	protected override string Type => TypeId;
 
 	public Motion Enter { get; } = new("enter");
 	public Motion Exit { get; } = new("exit");

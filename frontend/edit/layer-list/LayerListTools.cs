@@ -29,25 +29,25 @@ public static class LayerListTools
 		MenuEntry Add(string label, string type) => new(label, () => editMode.AddWidget(type));
 
 		return [
-			Add("Chat", "chat"),
-			Add("Clock", "clock"),
-			Add("Log", "log"),
+			Add("Chat", ChatWidget.TypeId),
+			Add("Clock", ClockWidget.TypeId),
+			Add("Log", LogWidget.TypeId),
 			new MenuEntry("Image", () => ExplainImages(host)),
-			Add("Sound button", "sound_button"),
-			Add("Game space", "space"),
+			Add("Sound button", SoundButtonWidget.TypeId),
+			Add("Game space", SpaceWidget.TypeId),
 			new MenuEntry("Word randomizer", Children: [
-				Add("Flash", "randomizer"),
-				Add("Reel", "reel_randomizer"),
+				Add("Flash", FlashRandomizerWidget.TypeId),
+				Add("Reel", ReelRandomizerWidget.TypeId),
 			]),
 			// Widgets for trying out shared parts. More are added by the specs that need them.
 			new MenuEntry("Test", Children: [
-				Add("Files test", "test_files"),
-				Add("Letter animation test", "test_letters"),
-				Add("Motion test", "test_motion"),
-				Add("Sprite test", "test_sprite"),
-				Add("State test", "test_state"),
-				Add("Surface test", "test_surface"),
-				Add("Text test", "test_text"),
+				Add("Files test", FilesTestWidget.TypeId),
+				Add("Letter animation test", LetterTestWidget.TypeId),
+				Add("Motion test", MotionTestWidget.TypeId),
+				Add("Sprite test", SpriteTestWidget.TypeId),
+				Add("State test", StateTestWidget.TypeId),
+				Add("Surface test", SurfaceTestWidget.TypeId),
+				Add("Text test", TextTestWidget.TypeId),
 			]),
 		];
 	}

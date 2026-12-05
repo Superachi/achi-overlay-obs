@@ -8,7 +8,8 @@ public partial class SoundButtonWidget : OverlayWidget
 	private string _title = "";
 	// The file the label was last written for.
 	private string _shownSound;
-	protected override string Type => "sound_button";
+	public const string TypeId = "sound_button";
+	protected override string Type => TypeId;
 
 	// Mirrored text would be unreadable.
 	public override bool CanFlipHorizontally => false;
