@@ -6,18 +6,28 @@ using Godot;
 public partial class Sounds : Node
 {
 	public const string Folder = "user://sounds/";
-	// How many copies of one sound may overlap. The oldest is cut off after that.
-	private const int MaxVoices = 4;
+	// How many plays of all sounds together may overlap.
+	private const int AllVoices = 128;
 
 	private static Sounds _instance;
-	// One player per file and volume, made when first played. A player's volume
-	// would change what it is already playing, so it is never changed.
-	private readonly Dictionary<(string File, float Volume), AudioStreamPlayer> _players = new();
+	// One player for everything: it takes a pitch and volume for each play.
+	private readonly AudioStreamPlayer _player = new()
+	{
+		Stream = new AudioStreamPolyphonic { Polyphony = AllVoices }
+	};
 	private readonly Dictionary<string, AudioStream> _streams = new();
+	// The plays of each sound that may still be going, oldest first.
+	private readonly Dictionary<SoundSettings, List<long>> _voices = new();
 
 	public override void _EnterTree()
 	{
 		_instance = this;
+	}
+
+	public override void _Ready()
+	{
+		AddChild(_player);
+		_player.Play();
 	}
 
 	public override void _ExitTree()
@@ -25,39 +35,11 @@ public partial class Sounds : Node
 		_instance = null;
 	}
 
-	// The file is a plain name within Folder. Volume is linear, 0 to 1.
-	public static void Play(string file, float volume)
+	// Does nothing without a file.
+	public static void Play(SoundSettings sound)
 	{
-		_instance?.PlayerFor(file, Mathf.Clamp(volume, 0, 1))?.Play();
-	}
-
-	// Null if the file can't be played. Failures are not kept, so it is tried again.
-	private AudioStreamPlayer PlayerFor(string file, float volume)
-	{
-		if (_players.TryGetValue((file, volume), out AudioStreamPlayer player))
-			return player;
-
-		if (!_streams.TryGetValue(file, out AudioStream stream))
-		{
-			stream = Load(Folder + file);
-			if (stream is null)
-			{
-				Log.Warning($"Could not play \"{Folder + file}\".");
-				return null;
-			}
-
-			_streams[file] = stream;
-		}
-
-		player = new AudioStreamPlayer
-		{
-			Stream = stream,
-			MaxPolyphony = MaxVoices,
-			VolumeLinear = volume
-		};
-		AddChild(player);
-		_players[(file, volume)] = player;
-		return player;
+		if (sound.FileName != "")
+			_instance?.Start(sound);
 	}
 
 	// Null if there is no such file, or it is not a readable WAV or MP3.
@@ -73,4 +55,47 @@ public partial class Sounds : Node
 			_ => null
 		};
 	}
+
+	private void Start(SoundSettings sound)
+	{
+		AudioStream stream = StreamFor(sound.FileName);
+		if (stream is null)
+			return;
+
+		var playback = (AudioStreamPlaybackPolyphonic)_player.GetStreamPlayback();
+		if (!_voices.TryGetValue(sound, out List<long> voices))
+			_voices[sound] = voices = [];
+
+		// Make room, forgetting those that have ended by themselves.
+		voices.RemoveAll(voice => !playback.IsStreamPlaying(voice));
+		while (voices.Count >= sound.MaxVoices)
+		{
+			playback.StopStream(voices[0]);
+			voices.RemoveAt(0);
+		}
+
+		float volume = sound.Volume * Between(sound.RandomVolume);
+		long started = playback.PlayStream(stream,
+			volumeDb: Mathf.LinearToDb(Mathf.Max(volume, 0.00001f)),
+			pitchScale: sound.Pitch * Between(sound.RandomPitch));
+		if (started != AudioStreamPlaybackPolyphonic.InvalidId)
+			voices.Add(started);
+	}
+
+	// Null if the file can't be played. Failures are not kept, so it is tried again.
+	private AudioStream StreamFor(string file)
+	{
+		if (_streams.TryGetValue(file, out AudioStream stream))
+			return stream;
+
+		stream = Load(Folder + file);
+		if (stream is null)
+			Log.Warning($"Could not play \"{Folder + file}\".");
+		else
+			_streams[file] = stream;
+
+		return stream;
+	}
+
+	private static float Between(Vector2 range) => (float)GD.RandRange(range.X, range.Y);
 }

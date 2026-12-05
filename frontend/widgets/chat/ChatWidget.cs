@@ -163,7 +163,10 @@ public partial class ChatWidget : BoxWidget
 		foreach (ChatEntry entry in _list.GetChildren().Cast<ChatEntry>())
 			entry.Wait();
 
-		_list.AddChild(new ChatEntry(message, Style, PlayLetterSounds) { AlignRight = FlipH });
+		ChatEntry added = null;
+		added = new ChatEntry(message, Style, (from, to) => PlayLetterSounds(added, from, to))
+			{ AlignRight = FlipH };
+		_list.AddChild(added);
 		_justAdded = true;
 
 		// A deleted chat is only hidden, and has to be silent.
@@ -171,9 +174,10 @@ public partial class ChatWidget : BoxWidget
 			Sound.PlayForMessage();
 	}
 
-	private void PlayLetterSounds(int from, int to)
+	// Only the newest message is heard, so that several typing at once don't overlap.
+	private void PlayLetterSounds(ChatEntry entry, int from, int to)
 	{
-		if (!Deleted)
+		if (!Deleted && _list.GetChild(-1) == entry)
 			Sound.PlayForLetters(from, to);
 	}
 

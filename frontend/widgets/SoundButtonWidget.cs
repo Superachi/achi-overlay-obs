@@ -6,9 +6,8 @@ public partial class SoundButtonWidget : OverlayWidget
 {
 	private readonly ActionButton _button;
 	private string _title = "";
-	private string _soundFile = "";
-	private float _volume = 1;
-
+	// The file the label was last written for.
+	private string _shownSound;
 	protected override string Type => "sound_button";
 
 	// Mirrored text would be unreadable.
@@ -22,19 +21,8 @@ public partial class SoundButtonWidget : OverlayWidget
 		set { _title = value; ShowName(); }
 	}
 
-	// A plain file name in Sounds.Folder, or empty for none.
-	public string SoundFile
-	{
-		get => _soundFile;
-		set { _soundFile = value; ShowName(); }
-	}
-
-	// Linear, 0 to 1.
-	public float Volume
-	{
-		get => _volume;
-		set => _volume = Mathf.Clamp(value, 0, 1);
-	}
+	// Its volume keeps the key it had before there were other settings.
+	public SoundSettings Audio { get; } = new("sound", "volume");
 
 	public SoundButtonWidget()
 	{
@@ -52,19 +40,25 @@ public partial class SoundButtonWidget : OverlayWidget
 		FitButton();
 	}
 
+	// Undo and redo change the sound without telling us.
+	public override void _Process(double delta)
+	{
+		if (_shownSound != Audio.FileName)
+			ShowName();
+	}
+
 	// Its own settings first, then those every widget has.
 	public override WidgetProperty[] Properties(WidgetActions actions)
 	{
 		return [
 			new TextProperty("Name", () => Title,
 				text => actions.SetSetting(this, this, PropertyName.Title, text.Trim())),
-			new SoundProperty("Sound", () => SoundFile,
-				file => actions.SetSetting(this, this, PropertyName.SoundFile, file),
-				() => Volume),
-			new NumberProperty("Volume", 0, 1, 0.01, () => Volume,
-				(value, scrolled) => actions.SetSetting(this, this, PropertyName.Volume,
+			new SoundProperty("Sound", Audio, file =>
+				actions.SetSetting(this, Audio, SoundSettings.PropertyName.FileName, file)),
+			new NumberProperty("Volume", 0, 1, 0.01, () => Audio.Volume,
+				(value, scrolled) => actions.SetSetting(this, Audio, SoundSettings.PropertyName.Volume,
 					(float)value, scrolled),
-				Reset: 1, Preview: value => Volume = (float)value),
+				Reset: 1, Preview: value => Audio.Volume = (float)value),
 			.. base.Properties(actions),
 		];
 	}
@@ -75,8 +69,8 @@ public partial class SoundButtonWidget : OverlayWidget
 
 		string section = Name;
 		Title = file.GetValue(section, "name", Title).AsString();
-		SoundFile = file.GetValue(section, "sound", SoundFile).AsString();
-		Volume = file.GetValue(section, "volume", Volume).AsSingle();
+		Audio.Load(file, section);
+		ShowName();
 	}
 
 	public override void Save(ConfigFile file)
@@ -85,22 +79,21 @@ public partial class SoundButtonWidget : OverlayWidget
 
 		string section = Name;
 		file.SetValue(section, "name", Title);
-		file.SetValue(section, "sound", SoundFile);
-		file.SetValue(section, "volume", Volume);
+		Audio.Save(file, section);
 	}
 
 	private void PlaySound()
 	{
-		if (SoundFile != "")
-			Sounds.Play(SoundFile, Volume);
+		Sounds.Play(Audio);
 	}
 
 	private void ShowName()
 	{
+		_shownSound = Audio.FileName;
 		if (Title != "")
 			_button.Text = Title;
 		else
-			_button.Text = SoundFile == "" ? "No sound" : SoundFile.GetBaseName();
+			_button.Text = _shownSound == "" ? "No sound" : _shownSound.GetBaseName();
 	}
 
 	// The widget is as big as its button needs.

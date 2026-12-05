@@ -37,7 +37,7 @@ No tab of its own: each sound sits with what it belongs to.
 | Space, or the sender's name | Silent                                              |
 | Several letters in a frame  | Played once                                         |
 | Fast typing                 | Up to 4 overlap; the oldest is cut off              |
-| Several messages typing     | Each makes its own                                  |
+| Several messages typing     | Only the newest is heard; older ones keep typing silently |
 | Letters shown as made-up ones | Plays as each real letter appears                 |
 | Typewriter off (speed 0)    | Silent                                              |
 | Message leaves while typing | Stops                                               |

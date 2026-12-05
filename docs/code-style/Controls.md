@@ -41,7 +41,7 @@ Changes go through the edit history (`WidgetActions`), so they can be undone.
 | `SoundProperty`                 | `FileField`   | A sound: WAV or MP3, with `Play` | Yes |
 | `ButtonProperty`                | `ActionButton` | An action, nothing to undo  | No     |
 
-For a sound setting, use `SoundProperty`. Save its file under the key `sound` in
+For a sound setting, use `SoundProperty` with a `SoundSettings`. Save its file under the key `sound` in
 `layout.cfg`, or add its key to `LayoutCleanup`: otherwise the sound is removed as unused.
 
 A new kind needs a record, a control, and a line in `PropertyRow`. A control with
