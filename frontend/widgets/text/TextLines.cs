@@ -57,10 +57,18 @@ public partial class TextLines : Node2D
 		}
 	}
 
-	// A line from the left edge, centred on y.
+	// Where a line of text of this width starts, following the label's alignment.
+	private float Left(float width) => _label.HorizontalAlignment switch
+	{
+		HorizontalAlignment.Center => Mathf.Floor((_label.Size.X - width) / 2),
+		HorizontalAlignment.Right => _label.Size.X - width,
+		_ => 0,
+	};
+
+	// A line under or through a line of text, centred on y.
 	private void Line(float y, float width, float thickness)
 	{
-		var rect = new Rect2(0, Mathf.Round(y - thickness / 2), width, thickness);
+		var rect = new Rect2(Left(width), Mathf.Round(y - thickness / 2), width, thickness);
 		if (!_outline)
 		{
 			DrawRect(rect, _style.Colour);

@@ -27,8 +27,8 @@ public partial class StyledLabel : RichTextLabel
 		_lines = [new TextLines(this, style, true), new TextLines(this, style, false)];
 		foreach (TextLines lines in _lines)
 			AddChild(lines);
-		// Another width wraps the text differently.
-		Resized += RedrawLines;
+		// The lines follow whatever redraws the text, such as another width or alignment.
+		Draw += RedrawLines;
 	}
 
 	// The text shown.
