@@ -15,11 +15,12 @@ public static class ChatCardTab
 				TimeToLive(widget, actions),
 			]),
 			new ConfigGroup("Enter", [
-				.. ChatMotionRows.Create(widget, actions, widget.Style.Enter, "Slide from"),
+				.. MotionRows.Create(widget, actions, widget.Style.Enter, "Slide from",
+					withSound: false),
 				.. ChatSoundRows.Enter(widget, actions),
 			]),
 			new ConfigGroup("Leave",
-				ChatMotionRows.Create(widget, actions, widget.Style.Leave, "Slide to")),
+				MotionRows.Create(widget, actions, widget.Style.Leave, "Slide to", withSound: false)),
 		];
 	}
 

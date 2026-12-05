@@ -27,8 +27,8 @@ public partial class ChatStyle : RefCounted
 	public bool SmoothScrolling { get; set; }
 	// A leaving card stays where it is drawn while the others move.
 	public bool LeavingStaysPut { get; set; }
-	public ChatMotion Enter { get; } = new();
-	public ChatMotion Leave { get; } = new();
+	public Motion Enter { get; } = new("enter");
+	public Motion Leave { get; } = new("leave");
 
 	// The name in front of the text instead of above it.
 	public bool NameBeside { get; set; }
@@ -119,8 +119,10 @@ public partial class ChatStyle : RefCounted
 		TimeToLive = Mathf.Clamp(lifetime, 0, MaxTimeToLive);
 		SmoothScrolling = file.GetValue(section, "smooth_scrolling", SmoothScrolling).AsBool();
 		LeavingStaysPut = file.GetValue(section, "leaving_stays_put", LeavingStaysPut).AsBool();
-		Enter.Load(file, section, "enter");
-		Leave.Load(file, section, "leave");
+		Enter.Load(file, section);
+		Leave.Load(file, section);
+		OldChatMotion.Load(file, section, "enter", Enter);
+		OldChatMotion.Load(file, section, "leave", Leave);
 		NameBeside = file.GetValue(section, "name_beside", NameBeside).AsBool();
 		RoleIcon = file.GetValue(section, "role_icon", RoleIcon).AsBool();
 		NameSize = LoadFontSize(file, section, "name_size", NameSize);
@@ -164,8 +166,10 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "time_to_live", TimeToLive);
 		file.SetValue(section, "smooth_scrolling", SmoothScrolling);
 		file.SetValue(section, "leaving_stays_put", LeavingStaysPut);
-		Enter.Save(file, section, "enter");
-		Leave.Save(file, section, "leave");
+		Enter.Save(file, section);
+		Leave.Save(file, section);
+		OldChatMotion.Erase(file, section, "enter");
+		OldChatMotion.Erase(file, section, "leave");
 		file.SetValue(section, "name_beside", NameBeside);
 		file.SetValue(section, "role_icon", RoleIcon);
 		file.SetValue(section, "name_size", NameSize);

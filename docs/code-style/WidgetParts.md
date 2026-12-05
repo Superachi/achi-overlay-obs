@@ -164,7 +164,6 @@ isn't a whole control, such as a number or a drawn shape.
 | Kind          | Stays                                           |
 |---------------|-------------------------------------------------|
 | `Transition`  | UI                                              |
-| `ChatMotion`  | The chat (uses speeds, not durations)           |
 
 ### Try it
 

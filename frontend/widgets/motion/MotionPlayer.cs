@@ -8,6 +8,9 @@ using Godot;
 // so playing the other way mid-motion turns around from where it is.
 public partial class MotionPlayer : Node
 {
+	// A control with a scale of exactly 0 has no way back from the screen to itself.
+	private const float SmallestScale = 0.001f;
+
 	// Tells that a motion ran to its end. Entered is true after entering.
 	[Signal]
 	public delegate void FinishedEventHandler(bool entered);
@@ -100,7 +103,7 @@ public partial class MotionPlayer : Node
 	{
 		_target.PivotOffset = _target.Size / 2;
 		_target.Modulate = new Color(1, 1, 1, alpha);
-		_target.Scale = Vector2.One * scale;
+		_target.Scale = Vector2.One * Mathf.Max(scale, SmallestScale);
 		_target.Position = Rest + offset;
 	}
 
