@@ -128,7 +128,7 @@ Edit mode, `Add widget` > `Test` > `Motion test`, then `Properties`.
 |----------------------|------------------------------------------------------------------|
 | `TextAnimation`      | Settings of all effects, each with its own switch; load and save |
 | `LetterEffect`       | Base of an effect: own `Age`, adds to `Offset` / `Transform`     |
-| `HopEffect` etc.     | One effect each                                                  |
+| `HopEffect` etc.     | One effect each: hop, wiggle, bulge, shake, wobble, colour shift |
 | `StyledLabel`        | The text style label; given a `TextAnimation`, it animates       |
 | `TextAnimationRows`  | The config rows, for any widget                                  |
 
@@ -145,13 +145,14 @@ Try it: `Add widget` > `Test` > `Letter animation test` (`frontend/widgets/test/
 | Step | Do                                                                                  |
 |------|-------------------------------------------------------------------------------------|
 | 1    | `TextAnimation`: a switch and numbers, with defaults, `Load` and `Save`             |
-| 2    | A `LetterEffect` subclass: `Apply` returns early when off, else adds to `Offset` or calls `Transform` |
+| 2    | A `LetterEffect` subclass: `Apply` returns early when off, else adds to `Offset`, calls `Transform` or sets `Color` |
 | 3    | `StyledLabel` (`text/`): add it to `_effects`                                                 |
 | 4    | `TextAnimationRows`: a `ConfigGroup`, with tooltips                                 |
 
 Rules:
 
 - Add to `Offset` and `Transform`, never replace: effects combine.
+- `CharFXTransform.Outline` tells the outline pass apart, for colours.
 - Time comes from `Age`, which the label owns, so new text doesn't restart effects.
 - Keep `ClipContents` off on the label, or hops are cut off.
 - Underline and strikethrough don't move with the letters.

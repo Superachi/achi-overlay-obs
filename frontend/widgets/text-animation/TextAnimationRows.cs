@@ -1,7 +1,7 @@
 using Godot;
 
 // The settings rows of the letter animations, for any widget that has a TextAnimation.
-public static class TextAnimationRows
+public static partial class TextAnimationRows
 {
 	// One group per effect: its switch, then its numbers.
 	public static ConfigGroup[] Create(OverlayWidget widget, WidgetActions actions,
@@ -57,14 +57,43 @@ public static class TextAnimationRows
 					TextAnimation.PropertyName.BulgeDelay, 0, TextAnimation.MaxDelay, 0.01,
 					TextAnimation.DefaultBulgeDelay),
 			]),
+			new ConfigGroup("Shake", [
+				Switch(widget, actions, animation, "Shake", "Letters jitter, each on its own.",
+					TextAnimation.PropertyName.Shake),
+				Number(widget, actions, animation, "Strength",
+					"The furthest a letter jumps from its place, in pixels.",
+					TextAnimation.PropertyName.ShakeStrength, 0, TextAnimation.MaxDistance, 1,
+					TextAnimation.DefaultShakeStrength),
+				Number(widget, actions, animation, "Speed", "How many jumps a second.",
+					TextAnimation.PropertyName.ShakeSpeed, 1, TextAnimation.MaxJumps, 1,
+					TextAnimation.DefaultShakeSpeed),
+			]),
+			new ConfigGroup("Wobble", [
+				Switch(widget, actions, animation, "Wobble",
+					"Letters drift smoothly around their place.",
+					TextAnimation.PropertyName.Wobble),
+				Number(widget, actions, animation, "Radius",
+					"The furthest a letter drifts from its place, in pixels.",
+					TextAnimation.PropertyName.WobbleRadius, 0, TextAnimation.MaxDistance, 1,
+					TextAnimation.DefaultWobbleRadius),
+				Number(widget, actions, animation, "Speed", "How fast a letter drifts.",
+					TextAnimation.PropertyName.WobbleSpeed, 0.1, max, 0.1,
+					TextAnimation.DefaultWobbleSpeed),
+				Number(widget, actions, animation, "Delay",
+					"Seconds between one letter's drift and the next one's. 0 moves them as one.",
+					TextAnimation.PropertyName.WobbleDelay, 0, TextAnimation.MaxDelay, 0.01,
+					TextAnimation.DefaultWobbleDelay),
+			]),
+			ColourShift(widget, actions, animation),
 		];
 	}
 
 	private static ToggleProperty Switch(OverlayWidget widget, WidgetActions actions,
-		TextAnimation animation, string label, string tooltip, StringName property)
+		TextAnimation animation, string label, string tooltip, StringName property,
+		bool reset = false)
 	{
 		return new ToggleProperty(label, () => animation.Get(property).AsBool(),
-			on => actions.SetSetting(widget, animation, property, on), Reset: false)
+			on => actions.SetSetting(widget, animation, property, on), reset)
 		{
 			Tooltip = tooltip,
 		};

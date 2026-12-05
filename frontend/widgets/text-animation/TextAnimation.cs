@@ -10,6 +10,8 @@ public partial class TextAnimation : RefCounted
 	public const float MaxSpeed = 10;
 	public const float MaxDelay = 1;
 	public const float MaxPause = 10;
+	public const float MaxDistance = 50;
+	public const float MaxJumps = 60;
 
 	public const float DefaultHopHeight = 20;
 	public const float DefaultHopSpeed = 2;
@@ -21,6 +23,11 @@ public partial class TextAnimation : RefCounted
 	public const float DefaultBulgeAmount = 0.3f;
 	public const float DefaultBulgeSpeed = 1.5f;
 	public const float DefaultBulgeDelay = 0.08f;
+	public const float DefaultShakeStrength = 3;
+	public const float DefaultShakeSpeed = 20;
+	public const float DefaultWobbleRadius = 6;
+	public const float DefaultWobbleSpeed = 0.7f;
+	public const float DefaultWobbleDelay = 0.15f;
 
 	public bool Hop { get; set; }
 	// In pixels.
@@ -45,8 +52,22 @@ public partial class TextAnimation : RefCounted
 	public float BulgeSpeed { get; set; } = DefaultBulgeSpeed;
 	public float BulgeDelay { get; set; } = DefaultBulgeDelay;
 
+	public bool Shake { get; set; }
+	// The furthest a letter jumps from its place, in pixels.
+	public float ShakeStrength { get; set; } = DefaultShakeStrength;
+	// Jumps a second.
+	public float ShakeSpeed { get; set; } = DefaultShakeSpeed;
+
+	public bool Wobble { get; set; }
+	// In pixels.
+	public float WobbleRadius { get; set; } = DefaultWobbleRadius;
+	// Swings a second.
+	public float WobbleSpeed { get; set; } = DefaultWobbleSpeed;
+	// 0 moves the letters as one.
+	public float WobbleDelay { get; set; } = DefaultWobbleDelay;
+
 	// Whether any effect is on.
-	public bool Any => Hop || Wiggle || Bulge;
+	public bool Any => Hop || Wiggle || Bulge || Shake || Wobble || ColourShift;
 
 	// Values missing from the file keep what is already here.
 	public void Load(ConfigFile file, string section)
@@ -66,6 +87,17 @@ public partial class TextAnimation : RefCounted
 		BulgeAmount = Number(file, section, "bulge_amount", BulgeAmount, 0, MaxAmount);
 		BulgeSpeed = Number(file, section, "bulge_speed", BulgeSpeed, 0.1f, MaxSpeed);
 		BulgeDelay = Number(file, section, "bulge_delay", BulgeDelay, 0, MaxDelay);
+
+		Shake = file.GetValue(section, "shake", Shake).AsBool();
+		ShakeStrength = Number(file, section, "shake_strength", ShakeStrength, 0, MaxDistance);
+		ShakeSpeed = Number(file, section, "shake_speed", ShakeSpeed, 1, MaxJumps);
+
+		Wobble = file.GetValue(section, "wobble", Wobble).AsBool();
+		WobbleRadius = Number(file, section, "wobble_radius", WobbleRadius, 0, MaxDistance);
+		WobbleSpeed = Number(file, section, "wobble_speed", WobbleSpeed, 0.1f, MaxSpeed);
+		WobbleDelay = Number(file, section, "wobble_delay", WobbleDelay, 0, MaxDelay);
+
+		LoadColour(file, section);
 	}
 
 	public void Save(ConfigFile file, string section)
@@ -85,6 +117,17 @@ public partial class TextAnimation : RefCounted
 		file.SetValue(section, "bulge_amount", BulgeAmount);
 		file.SetValue(section, "bulge_speed", BulgeSpeed);
 		file.SetValue(section, "bulge_delay", BulgeDelay);
+
+		file.SetValue(section, "shake", Shake);
+		file.SetValue(section, "shake_strength", ShakeStrength);
+		file.SetValue(section, "shake_speed", ShakeSpeed);
+
+		file.SetValue(section, "wobble", Wobble);
+		file.SetValue(section, "wobble_radius", WobbleRadius);
+		file.SetValue(section, "wobble_speed", WobbleSpeed);
+		file.SetValue(section, "wobble_delay", WobbleDelay);
+
+		SaveColour(file, section);
 	}
 
 	private static float Number(ConfigFile file, string section, string key, float fallback,

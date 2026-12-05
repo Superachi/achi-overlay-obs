@@ -21,7 +21,8 @@ public partial class StyledLabel : RichTextLabel
 	{
 		if (animation != null)
 			_effects = [new HopEffect(animation), new WiggleEffect(animation),
-				new BulgeEffect(animation)];
+				new BulgeEffect(animation), new ShakeEffect(animation),
+				new WobbleEffect(animation), new ColourShiftEffect(animation)];
 
 		_style = style;
 		BbcodeEnabled = false;
