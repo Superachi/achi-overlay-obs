@@ -108,6 +108,9 @@ public static partial class TextAnimationRows
 					"Seconds between one letter's drift and the next one's. 0 moves them as one.",
 					TextAnimation.PropertyName.WobbleDelay, 0, TextAnimation.MaxDelay, 0.01,
 					TextAnimation.DefaultWobbleDelay),
+				Switch(widget, actions, animation, "Soft follow",
+					"Letters ease towards where they should be. Lazier, and within a smaller circle.",
+					TextAnimation.PropertyName.WobbleFollow),
 			]),
 			ColourShift(widget, actions, animation),
 			new ConfigGroup("Drawing", [

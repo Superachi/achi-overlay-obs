@@ -65,6 +65,8 @@ public partial class TextAnimation : RefCounted
 	public float WobbleSpeed { get; set; } = DefaultWobbleSpeed;
 	// 0 moves the letters as one.
 	public float WobbleDelay { get; set; } = DefaultWobbleDelay;
+	// Letters ease towards the path instead of being put on it.
+	public bool WobbleFollow { get; set; }
 
 	// Draws the letters so they move smoothly, see SmoothFont. Some fonts can't be drawn
 	// that way, so it can be switched off.
@@ -106,6 +108,7 @@ public partial class TextAnimation : RefCounted
 		WobbleRadius = Number(file, section, "wobble_radius", WobbleRadius, 0, MaxDistance);
 		WobbleSpeed = Number(file, section, "wobble_speed", WobbleSpeed, 0.1f, MaxSpeed);
 		WobbleDelay = Number(file, section, "wobble_delay", WobbleDelay, 0, MaxDelay);
+		WobbleFollow = file.GetValue(section, "wobble_follow", WobbleFollow).AsBool();
 
 		LoadColour(file, section);
 		Smooth = file.GetValue(section, "smooth_letters", Smooth).AsBool();
@@ -137,6 +140,7 @@ public partial class TextAnimation : RefCounted
 		file.SetValue(section, "wobble_radius", WobbleRadius);
 		file.SetValue(section, "wobble_speed", WobbleSpeed);
 		file.SetValue(section, "wobble_delay", WobbleDelay);
+		file.SetValue(section, "wobble_follow", WobbleFollow);
 
 		SaveColour(file, section);
 		file.SetValue(section, "smooth_letters", Smooth);
