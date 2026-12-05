@@ -66,7 +66,7 @@ public partial class RandomizerWidget : BoxWidget
 	public RandomizerWidget() : base(600, 200)
 	{
 		_box = new Surface(_boxStyle);
-		_spin = new FlipStyle(Style, WordEnter, WordExit);
+		_spin = new FlipStyle(Style, WordEnter, WordExit, () => SkipLastExit);
 		_spin.WordShown += PlayTick;
 		_hint = new CenteredText(Style);
 		_winner = new MovingText(WinnerStyle, Letters);
