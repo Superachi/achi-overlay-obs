@@ -80,7 +80,7 @@ public partial class TextStyle : RefCounted
 	}
 
 	// Gives a Label or RichTextLabel this look, except underline and strikethrough,
-	// which StyledLabel adds to the text. Label and RichTextLabel call their theme
+	// which StyledLabel draws itself. Label and RichTextLabel call their theme
 	// properties differently, so both names are set.
 	public void Apply(Control control)
 	{

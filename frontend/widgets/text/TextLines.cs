@@ -1,0 +1,65 @@
+using System;
+using Godot;
+
+// The underline and strikethrough of a StyledLabel. Godot's own are thin, half
+// see-through and without an outline, so they are drawn here instead. One draws the
+// outline of the lines, behind the letters, and one the lines themselves, on top.
+public partial class TextLines : Node2D
+{
+	// The thickness as a part of the text size.
+	private const float Thickness = 1f / 14;
+	private const float BoldFactor = 1.5f;
+
+	private readonly RichTextLabel _label;
+	private readonly TextStyle _style;
+	private readonly bool _outline;
+
+	// Godot needs a constructor without parameters.
+	public TextLines() : this(new RichTextLabel(), new TextStyle(), false) { }
+
+	public TextLines(RichTextLabel label, TextStyle style, bool outline)
+	{
+		_label = label;
+		_style = style;
+		_outline = outline;
+		ShowBehindParent = outline;
+	}
+
+	public override void _Draw()
+	{
+		if ((_outline && !_style.Outline) || (!_style.Underline && !_style.Strikethrough))
+			return;
+
+		Font font = _style.CreateFont();
+		float thickness = Math.Max(1, Mathf.Round(
+			_style.Size * Thickness * (_style.Bold ? BoldFactor : 1)));
+
+		// Per line as shown, so wrapped text gets a line under each part.
+		for (int line = 0; line < _label.GetLineCount(); line++)
+		{
+			float width = _label.GetLineWidth(line);
+			if (width <= 0)
+				continue;
+
+			float top = _label.GetLineOffset(line);
+			if (_style.Underline)
+			{
+				float baseline = top + font.GetAscent(_style.Size);
+				Line(baseline + font.GetUnderlinePosition(_style.Size), width, thickness);
+			}
+
+			if (_style.Strikethrough)
+				Line(top + _label.GetLineHeight(line) / 2f, width, thickness);
+		}
+	}
+
+	// A line from the left edge, centred on y.
+	private void Line(float y, float width, float thickness)
+	{
+		var rect = new Rect2(0, Mathf.Round(y - thickness / 2), width, thickness);
+		if (_outline)
+			DrawRect(rect.Grow(_style.OutlineThickness / 2f), _style.OutlineColour);
+		else
+			DrawRect(rect, _style.Colour);
+	}
+}

@@ -6,6 +6,7 @@ using Godot;
 public partial class StyledLabel : RichTextLabel
 {
 	private readonly TextStyle _style;
+	private readonly TextLines[] _lines;
 	private string _value = "";
 	// What the label was last built for.
 	private int _shown;
@@ -22,6 +23,12 @@ public partial class StyledLabel : RichTextLabel
 		// Or an outline is cut off at the edges.
 		ClipContents = false;
 		MouseFilter = MouseFilterEnum.Ignore;
+
+		_lines = [new TextLines(this, style, true), new TextLines(this, style, false)];
+		foreach (TextLines lines in _lines)
+			AddChild(lines);
+		// Another width wraps the text differently.
+		Resized += RedrawLines;
 	}
 
 	// The text shown.
@@ -55,17 +62,13 @@ public partial class StyledLabel : RichTextLabel
 
 		_style.Apply(this);
 		Clear();
-		if (_style.Underline)
-			PushUnderline();
-		if (_style.Strikethrough)
-			PushStrikethrough();
-
 		AddText(_value);
+		RedrawLines();
+	}
 
-		// Closes whatever was opened.
-		if (_style.Strikethrough)
-			Pop();
-		if (_style.Underline)
-			Pop();
+	private void RedrawLines()
+	{
+		foreach (TextLines lines in _lines)
+			lines.QueueRedraw();
 	}
 }

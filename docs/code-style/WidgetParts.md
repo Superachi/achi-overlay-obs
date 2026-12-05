@@ -60,6 +60,7 @@ Example: `TextTestWidget` (`frontend/widgets/test/`).
 | New option  | Add the property to `TextStyle` (also `Changeable`, `Signature`, `Load`, `Save`) and a row to `TextStyleRows` |
 | Bold, italic| `ChatFont.Create(bold, italic, baseFont)`, a `FontVariation`                        |
 | Text        | Added with `AddText`, never read as BBCode                                          |
+| Lines       | Underline and strikethrough are drawn by `TextLines`, not by Godot; left-aligned text only |
 | Fonts       | Saved as `prefix_font`, so unused copies are removed (see [Controls.md](Controls.md)) |
 | Transparency| Of the text only: a widget using a style sets `HasTransparency => false`            |
 | Not yet     | The chat keeps its own `ChatStyle`                                                  |
