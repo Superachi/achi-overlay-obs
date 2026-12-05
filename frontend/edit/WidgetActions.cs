@@ -30,8 +30,8 @@ public class WidgetActions
 	// The menu every widget gets, unless its class changes it.
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
-		return [DeleteEntry(widget), DuplicateEntry(widget), Transform(widget), Ordering(widget),
-			PropertiesEntry(widget)];
+		return [DeleteEntry(widget), DuplicateEntry(widget), HideEntry(widget), Transform(widget),
+			Ordering(widget), PropertiesEntry(widget)];
 	}
 
 	public MenuEntry DeleteEntry(OverlayWidget widget)
@@ -45,6 +45,14 @@ public class WidgetActions
 		_history.Delete(widget);
 	}
 
+	// Says what a click does, as the menu is made anew each time it opens.
+	public MenuEntry HideEntry(OverlayWidget widget)
+	{
+		bool hidden = widget.IsHidden;
+		return new MenuEntry(hidden ? "Show" : "Hide", () => _history.SetHidden(widget, !hidden),
+			Icon: Icons.Load(hidden ? "eye" : "eye-slash"));
+	}
+
 	public MenuEntry DuplicateEntry(OverlayWidget widget)
 	{
 		return new MenuEntry("Duplicate", () => Duplicate(widget), Icon: Icons.Load("copy"));
@@ -56,6 +64,8 @@ public class WidgetActions
 		OverlayWidget copy = LayoutLoader.Copy(widget);
 		copy.Position = widget.KeepOnScreen(widget.Position + Vector2.One * CopyOffset).Round();
 		copy.ZIndex = TopLayer();
+		// Also when the original is hidden, or nothing would seem to happen.
+		copy.IsHidden = false;
 
 		_add(copy);
 		_history.Duplicate(widget, copy);

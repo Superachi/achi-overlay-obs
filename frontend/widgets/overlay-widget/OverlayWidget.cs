@@ -13,12 +13,8 @@ public abstract partial class OverlayWidget : Control
 
 	private bool _flipH;
 	private bool _flipV;
-	private bool _deleted;
 	private float _transparency;
 	private float _dim;
-	// Fades and grows or shrinks what is drawn. We animate Content, never the widget
-	// itself, whose scale and position are saved.
-	private readonly Transition _appearance;
 
 	// Written to the layout file, so we know which class to create when loading.
 	protected abstract string Type { get; }
@@ -89,27 +85,6 @@ public abstract partial class OverlayWidget : Control
 		}
 	}
 
-	// Soft delete: hidden and marked in the layout file, so it can still come back.
-	// Animates, except while the widget is still being loaded.
-	public bool Deleted
-	{
-		get => _deleted;
-		set
-		{
-			if (value == _deleted)
-				return;
-
-			_deleted = value;
-
-			if (!IsNodeReady())
-				_appearance.Snap(!value);
-			else if (value)
-				_appearance.Hide();
-			else
-				_appearance.Show();
-		}
-	}
-
 	// Kinds that can't be flipped a certain way leave the option out of their menu.
 	public virtual bool CanFlipHorizontally => true;
 	public virtual bool CanFlipVertically => true;
@@ -129,13 +104,6 @@ public abstract partial class OverlayWidget : Control
 		Vector2 highest = GetViewportRect().Size - Vector2.One * MinVisible;
 
 		return position.Clamp(lowest, highest);
-	}
-
-	// Grows in, for a widget that was just added.
-	public void Appear()
-	{
-		_appearance.Snap(false);
-		_appearance.Show();
 	}
 
 	// Shows the current FlipH and FlipV. Can be called before _Ready.
@@ -177,6 +145,7 @@ public abstract partial class OverlayWidget : Control
 			Transparency = file.GetValue(section, "transparency", Transparency).AsSingle();
 		Dim = file.GetValue(section, "dim", Dim).AsSingle();
 		Deleted = file.GetValue(section, "deleted", Deleted).AsBool();
+		IsHidden = file.GetValue(section, "hidden", IsHidden).AsBool();
 	}
 
 	// Modulate covers all children, and the fade works on Content, so the two
@@ -208,10 +177,18 @@ public abstract partial class OverlayWidget : Control
 			file.SetValue(section, "transparency", Transparency);
 		file.SetValue(section, "dim", Dim);
 
-		// Only written while deleted, so the file stays tidy.
-		if (Deleted)
-			file.SetValue(section, "deleted", true);
-		else if (file.HasSectionKey(section, "deleted"))
-			file.EraseSectionKey(section, "deleted");
+		SaveFlag(file, "deleted", Deleted);
+		SaveFlag(file, "hidden", IsHidden);
+	}
+
+	// Only written while set, so the file stays tidy.
+	private void SaveFlag(ConfigFile file, string key, bool value)
+	{
+		string section = Name;
+
+		if (value)
+			file.SetValue(section, key, true);
+		else if (file.HasSectionKey(section, key))
+			file.EraseSectionKey(section, key);
 	}
 }

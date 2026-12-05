@@ -20,6 +20,9 @@ public partial class EditMode : CanvasLayer
 	private readonly KeyRepeat _repeat = new();
 	private readonly WidgetMenu _menu = new();
 	private readonly WidgetActions _actions;
+	// The widget list window, or the last one, and whether there should be one.
+	private LayerList _layers;
+	private bool _showList = true;
 	// The drag in progress, or null.
 	private WidgetDrag _drag;
 	// The open config menu, if any.
@@ -30,9 +33,37 @@ public partial class EditMode : CanvasLayer
 
 	public EditMode(TwitchChannel channel)
 	{
-		_bounds = new BoundsOutlines(Widgets) { Visible = false };
+		_bounds = new BoundsOutlines(() => Widgets().Where(widget => !widget.IsHidden)) { Visible = false };
 		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel);
 	}
+
+	// Whether the widget list window is there while we are on.
+	public bool ShowList
+	{
+		set
+		{
+			_showList = value;
+			if (value)
+				OpenList();
+			else
+				CloseList();
+		}
+	}
+
+	// Where the widget list opens, or null for its usual place.
+	public Vector2? ListPosition { get; set; }
+
+	// What it was resized to, or null to fit its rows.
+	public Vector2? ListSize { get; set; }
+
+	// Makes the buttons at the top of each widget list.
+	public Func<Control[]> ListTools { get; set; } = () => [];
+
+	// The widget list was dragged or resized: see ListPosition and ListSize.
+	public event Action ListChanged;
+
+	// The widget list was closed with its own button or Escape.
+	public event Action ListClosed;
 
 	public bool IsOn => _catcher.Visible;
 
@@ -72,6 +103,16 @@ public partial class EditMode : CanvasLayer
 		_panels.AddChild(_menu);
 	}
 
+	public override void _Process(double delta)
+	{
+		// Closing while we are on, and not asked to by us: the user did it.
+		if (IsOn && _showList && IsInstanceValid(_layers) && _layers.IsClosing)
+		{
+			_showList = false;
+			ListClosed?.Invoke();
+		}
+	}
+
 	// Ctrl+Z and Ctrl+Y, once or held down.
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
@@ -100,7 +141,21 @@ public partial class EditMode : CanvasLayer
 		EndDrag();
 		_menu.Close();
 		_box.Clear();
+		// Switching off closes it by itself, as it does a properties menu.
+		if (on)
+			OpenList();
 		Log.Info(on ? "edit mode on" : "edit mode off");
+	}
+
+	// A menu below one of our panels' buttons.
+	public void OpenMenuUnder(MenuEntry[] entries, Control button)
+	{
+		// The click that closed the menu does nothing else.
+		if (_menu.ClosedByClick)
+			return;
+
+		Rect2 at = button.GetGlobalRect();
+		_menu.Open(entries, new Vector2(at.Position.X, at.End.Y), FreeArea());
 	}
 
 	// A new widget with default settings, such as "chat" or "log".
@@ -175,7 +230,7 @@ public partial class EditMode : CanvasLayer
 			return;
 
 		// Empty space gives null, which selects nothing.
-		OverlayWidget widget = WidgetAt(mouse);
+		OverlayWidget widget = Under(mouse);
 		_box.Target = widget;
 		if (widget is not null)
 			_drag = new MoveDrag(widget, mouse);
@@ -199,12 +254,44 @@ public partial class EditMode : CanvasLayer
 		if (IsBlocked() || _drag is not null)
 			return;
 
-		OverlayWidget widget = WidgetAt(mouse);
-		if (widget is null)
-			return;
+		OverlayWidget widget = Under(mouse);
+		if (widget is not null)
+			ShowMenu(widget, mouse);
+	}
 
+	// Selects the widget and shows its options at the mouse.
+	private void ShowMenu(OverlayWidget widget, Vector2 mouse)
+	{
 		_box.Target = widget;
 		_menu.Open(widget.Menu(_actions), mouse, FreeArea());
+	}
+
+	// Does nothing while we are off, it isn't wanted, or it is there already.
+	private void OpenList()
+	{
+		if (!IsOn || !_showList || IsInstanceValid(_layers) && !_layers.IsClosing)
+			return;
+
+		_layers = new LayerList(InRenderOrder, _box, _history, ShowMenu, () => IsOn, FreeArea,
+			ListTools())
+		{
+			OpensAt = ListPosition,
+			UserSize = ListSize,
+		};
+		LayerList list = _layers;
+		list.Changed += () =>
+		{
+			ListPosition = list.Position;
+			ListSize = list.UserSize;
+			ListChanged?.Invoke();
+		};
+		_panels.AddChild(_layers);
+	}
+
+	private void CloseList()
+	{
+		if (IsInstanceValid(_layers))
+			_layers.Close();
 	}
 
 	private void EndDrag()
@@ -220,13 +307,21 @@ public partial class EditMode : CanvasLayer
 			.Where(widget => !widget.IsQueuedForDeletion() && !widget.Deleted);
 	}
 
-	// The widget drawn on top at that point: the highest layer, and among
-	// equals the one added last.
-	private OverlayWidget WidgetAt(Vector2 point)
+	// Back to front: by layer, and among equals in the order added.
+	private IEnumerable<OverlayWidget> InRenderOrder()
 	{
-		return Widgets()
-			.Where(widget => widget.Bounds.HasPoint(point))
-			.OrderBy(widget => widget.ZIndex)
-			.LastOrDefault();
+		return Widgets().OrderBy(widget => widget.ZIndex);
+	}
+
+	// What a click at that point is for: the widget drawn on top there, or else the
+	// selected one if it is hidden, so it can still be placed.
+	private OverlayWidget Under(Vector2 point)
+	{
+		OverlayWidget drawn = InRenderOrder()
+			.LastOrDefault(widget => !widget.IsHidden && widget.Bounds.HasPoint(point));
+		if (drawn is not null)
+			return drawn;
+
+		return _box.Target is { IsHidden: true } hidden && hidden.Bounds.HasPoint(point) ? hidden : null;
 	}
 }

@@ -2,6 +2,14 @@
 
 Shared parts a widget can hold, instead of drawing or configuring things itself.
 
+## Hidden and deleted widgets
+
+| Rule | Detail |
+|------|--------|
+| Drawing | `OverlayWidget` hides `Content` while deleted or hidden in the widget list; draw inside it |
+| Sound | Check `IsDrawn` before playing anything by itself |
+| Layout | Controls in an undrawn `Content` aren't laid out: don't act on their sizes |
+
 ## Surface
 
 A rectangle: filled or outline, rounded corners, see-through, two-stop gradient.

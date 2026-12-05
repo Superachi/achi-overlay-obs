@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 // One property of a widget going from one value to another.
@@ -43,6 +45,37 @@ public partial class EditHistory : Node
 
 		Record($"Layer {WidgetTitle.Of(widget.Name)}", widget,
 			new Change(CanvasItem.PropertyName.ZIndex, from, to));
+	}
+
+	public void SetHidden(OverlayWidget widget, bool hidden)
+	{
+		if (hidden == widget.IsHidden)
+			return;
+
+		Record($"{(hidden ? "Hide" : "Show")} {WidgetTitle.Of(widget.Name)}", widget,
+			new Change(OverlayWidget.PropertyName.IsHidden, widget.IsHidden, hidden));
+	}
+
+	// Gives the widgets, from back to front, layers that draw them in that order. The
+	// layers in use stay in use as far as they can, and all of it is one action.
+	public void Reorder(IReadOnlyList<OverlayWidget> backToFront)
+	{
+		int[] layers = backToFront.Select(widget => widget.ZIndex).Order().ToArray();
+		// Each its own, so the order doesn't depend on the order in the tree.
+		for (int i = 1; i < layers.Length; i++)
+			layers[i] = Math.Max(layers[i], layers[i - 1] + 1);
+		// Within the range Godot allows.
+		for (int i = 0; i < layers.Length; i++)
+			layers[i] = Math.Min(layers[i], (int)RenderingServer.CanvasItemZMax - (layers.Length - 1 - i));
+
+		_actions.CreateAction("Reorder widgets");
+		for (int i = 0; i < layers.Length; i++)
+		{
+			OverlayWidget widget = backToFront[i];
+			if (widget.ZIndex != layers[i])
+				Add(widget, new Change(CanvasItem.PropertyName.ZIndex, widget.ZIndex, layers[i]));
+		}
+		_actions.CommitAction();
 	}
 
 	// A given scale, moving too if that would leave the widget off the screen.
