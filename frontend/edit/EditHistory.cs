@@ -131,6 +131,26 @@ public partial class EditHistory : Node
 		_actions.CommitAction();
 	}
 
+	// Several values in such an object, as one action.
+	public void SetSettings(OverlayWidget widget, GodotObject settings,
+		IEnumerable<(StringName Property, Variant Value)> values)
+	{
+		var changed = values
+			.Where(value => !value.Value.Obj.Equals(settings.Get(value.Property).Obj))
+			.ToArray();
+		if (changed.Length == 0)
+			return;
+
+		_actions.CreateAction($"Copy settings of {WidgetTitle.Of(widget.Name)}");
+		foreach ((StringName property, Variant value) in changed)
+		{
+			_actions.AddDoProperty(settings, property, value);
+			_actions.AddUndoProperty(settings, property, settings.Get(property));
+		}
+		Add(widget);
+		_actions.CommitAction();
+	}
+
 	public void FlipHorizontally(OverlayWidget widget)
 	{
 		Record($"Flip {WidgetTitle.Of(widget.Name)} horizontally", widget,

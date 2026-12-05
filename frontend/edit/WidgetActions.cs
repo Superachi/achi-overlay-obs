@@ -125,6 +125,13 @@ public class WidgetActions
 		_history.SetSetting(widget, settings, property, value, scrolled);
 	}
 
+	// Several such values at once, undone in one step.
+	public void SetSettings(OverlayWidget widget, GodotObject settings,
+		IEnumerable<(StringName Property, Variant Value)> values)
+	{
+		_history.SetSettings(widget, settings, values);
+	}
+
 	// One for the whole widget, or the kind's own.
 	public NumberProperty[] TransparencyProperties(OverlayWidget widget)
 	{

@@ -12,6 +12,7 @@ public partial class RandomizerWidget
 			new ConfigTab("Text", [new ConfigGroup(null, StyleRows(actions, Style))],
 				"How the words look"),
 			BoxTab(actions),
+			WinnerTab(actions),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))],
 				"The box itself"),
 		];
@@ -29,6 +30,7 @@ public partial class RandomizerWidget
 		Style.Load(file, section, "text");
 		ShowBox = file.GetValue(section, "box", ShowBox).AsBool();
 		_boxStyle.Load(file, section, "box");
+		LoadWinner(file, section);
 	}
 
 	public override void Save(ConfigFile file)
@@ -43,6 +45,7 @@ public partial class RandomizerWidget
 		Style.Save(file, section, "text");
 		file.SetValue(section, "box", ShowBox);
 		_boxStyle.Save(file, section, "box");
+		SaveWinner(file, section);
 	}
 
 	private ConfigTab WordsTab(WidgetActions actions)

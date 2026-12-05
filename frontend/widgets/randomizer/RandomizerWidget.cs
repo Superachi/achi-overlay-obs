@@ -68,7 +68,9 @@ public partial class RandomizerWidget : BoxWidget
 		_box = new Surface(_boxStyle);
 		_spin = new FlipStyle(Style);
 		_hint = new CenteredText(Style);
-		_winner = new CenteredText(Style);
+		_winner = new CenteredText(WinnerStyle, Letters);
+		// Still until a spin settles, also after a restart.
+		StopHighlight();
 	}
 
 	public override void _Ready()
@@ -94,6 +96,8 @@ public partial class RandomizerWidget : BoxWidget
 	{
 		if (_target != null && _spin.Advance(delta))
 			Settle();
+		else
+			TimeHighlight(delta);
 
 		ShowWords();
 	}
@@ -112,6 +116,7 @@ public partial class RandomizerWidget : BoxWidget
 		_target = words[(int)(GD.Randi() % words.Count)];
 		_spin.Start(words, _target, Duration, StartRate);
 		// Putting all words back is kept too.
+		StopHighlight();
 		SaveToState();
 		ShowWords();
 	}
@@ -136,6 +141,8 @@ public partial class RandomizerWidget : BoxWidget
 	{
 		_pool.Won(_target, RemoveWinner);
 		_target = null;
+		ShowWords();
+		StartHighlight();
 		SaveToState();
 	}
 
