@@ -4,7 +4,7 @@ using Godot;
 
 // A zone that takes a dropped file and shows its name. Below it a small reset button,
 // a play button for files that can be played, one to browse for a file, and one to
-// configure it where there is more to set.
+// configure it where there is more to set, or one to pick an installed file.
 public partial class FileField : VBoxContainer
 {
 	private readonly FileProperty _property;
@@ -53,6 +53,14 @@ public partial class FileField : VBoxContainer
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 		});
+		if (property.PickInstalled is not null)
+		{
+			buttons.AddChild(new ActionButton(new MenuEntry("System fonts",
+				() => property.PickInstalled(this)))
+			{
+				SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			});
+		}
 		if (property.Configure is not null)
 		{
 			buttons.AddChild(new ActionButton(new MenuEntry("Configure", property.Configure))

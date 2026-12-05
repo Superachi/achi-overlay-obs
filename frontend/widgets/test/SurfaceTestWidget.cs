@@ -1,0 +1,36 @@
+using Godot;
+
+// A box drawn with a SurfaceStyle, to try the style out. Not a real widget: the ones
+// that use surfaces (rectangles, goal bar) copy what it does.
+public partial class SurfaceTestWidget : BoxWidget
+{
+	private readonly SurfaceStyle _style = new();
+
+	protected override string Type => "test_surface";
+
+	public SurfaceTestWidget() : base(400, 200) { }
+
+	public override void _Ready()
+	{
+		var surface = new Surface(_style);
+		Content.AddChild(surface);
+		surface.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+	}
+
+	public override WidgetProperty[] Properties(WidgetActions actions)
+	{
+		return [.. base.Properties(actions), .. SurfaceRows.Create(this, actions, _style)];
+	}
+
+	public override void Load(ConfigFile file)
+	{
+		base.Load(file);
+		_style.Load(file, Name, "surface");
+	}
+
+	public override void Save(ConfigFile file)
+	{
+		base.Save(file);
+		_style.Save(file, Name, "surface");
+	}
+}
