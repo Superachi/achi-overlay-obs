@@ -8,6 +8,7 @@ public partial class Main : Node
 	{
 		// Before any UI is made.
 		Palette.Apply(ThemeDB.GetProjectTheme());
+		AddChild(new FocusGlow());
 		AppConfig config = ConfigLoader.Load();
 
 		var chatSource = new AnonymousIrcChatSource();

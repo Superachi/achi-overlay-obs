@@ -26,7 +26,8 @@ later. It replaced the small Properties panel. See also [ChatWidget.md](ChatWidg
 | Topic        | Choice                                                          |
 |--------------|-----------------------------------------------------------------|
 | Setting      | Name on its own line, reset, box and slider underneath          |
-| Long name    | Wraps; the menu never widens                                    |
+| Long name    | Wraps; names don't widen the menu                               |
+| Slider       | Stretches over what its row has left, at least 140              |
 | Text box     | As wide as the menu, from its left edge                         |
 | Multiline text | `TextArea`: drag its bottom right corner to resize; Enter adds a line |
 | Scrollbar      | A gap to the rows while it shows; it ends above the menu's grip |
@@ -43,9 +44,11 @@ later. It replaced the small Properties panel. See also [ChatWidget.md](ChatWidg
 | Which widgets      | All; chat has tabs, the others one page                      |
 | Blocking           | No: no darkening, and widgets stay usable beside it          |
 | Opens at           | Beside the widget, or else at the mouse                      |
-| Size with tabs     | Opens at 480 x 560; switching tabs never changes it          |
-| Size, one page     | 340 wide, as high as its settings need                       |
-| Resize             | Drag the bottom right corner (`ResizeGrip`): not below 480 x 560 (one page: 340 x 160); not remembered |
+| Width              | What the widest tab, the tab buttons or the title need, at least 340 |
+| Height with tabs   | The tallest tab, worked out on opening; switching tabs and searching never change it |
+| Height, one page   | Follows its settings                                         |
+| Tallest by itself  | 60% of the window's height, at least 160; then the list scrolls |
+| Resize             | Drag the bottom right corner (`ResizeGrip`): from 340 x 160 up to the free screen area; not remembered |
 | Resize grips       | See-through white dots (`grip` icon) on the menu and on multiline text   |
 | Title              | `<widget> - Properties`, left, after a `gear` icon, bold and a bit bigger; drag to move  |
 | Closes             | `X`, Escape, selecting something else, leaving edit mode     |
@@ -54,6 +57,15 @@ later. It replaced the small Properties panel. See also [ChatWidget.md](ChatWidg
 | Appear, disappear  | `Transition` with `TransitionStyle.Pop`                      |
 | Settings           | Pop in one after another, on opening and on selecting a tab (`PopInSequence`, `PopInSlot`) |
 | Stream             | OBS captures the window, so viewers can see it               |
+
+## Measuring tabs
+
+```
+open, see-through ──> show all pages ──> measure ──> show the open tab ──> size, place, appear
+```
+
+A hidden page isn't laid out, so its wrapped text can't be measured. A tab dragged
+narrower than it needs grows the menu again when opened.
 
 ## Mouse wheel
 
@@ -80,6 +92,7 @@ ConfigMenu (PanelContainer, frosted)
 | Piece                    | Job                                                           |
 |--------------------------|---------------------------------------------------------------|
 | `FloatingPanel`          | Base of `ConfigMenu`: title bar, drag, close, fade            |
+| `FloatingPanel.Sizing.cs` | `FitHeight` for one page, `FitPages` for tabs; the height limit |
 | `PropertyRow`            | New: the control for one `WidgetProperty`                     |
 | `ConfigTab`              | Record: a name, its `ConfigGroup`s (title and rows), a tooltip |
 | `ConfigMenu`             | New, in `frontend/edit/config-menu/`; knows nothing about chat            |

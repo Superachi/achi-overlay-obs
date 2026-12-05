@@ -100,13 +100,13 @@ public partial class ConfigPage : SmoothScroll
 		foreach (WidgetProperty property in group.Properties)
 		{
 			Control setting = PropertyRow.Create(property, resetSpace);
+			// The controls come last. Asked before the slot adds a node of its own.
+			if (setting.GetChild(-1) is TextArea area)
+				onTextArea(area);
+
 			var slot = new PopInSlot(setting);
 			rows.AddChild(slot);
 			settings.Add((property, slot));
-
-			// The controls come last.
-			if (setting.GetChild(-1) is TextArea area)
-				onTextArea(area);
 		}
 
 		return new Group(group.Title, separator, titleSlot, settings);

@@ -7,7 +7,8 @@ using Godot;
 // It can have a slider, which previews while dragged and applies on release.
 public partial class NumberField : HBoxContainer
 {
-	private const float SliderWidth = 140;
+	// It stretches over what its row has left.
+	private const float SmallestSliderWidth = 140;
 
 	private readonly SpinBox _box = new();
 	private readonly Func<double> _get;
@@ -88,7 +89,8 @@ public partial class NumberField : HBoxContainer
 	{
 		_slider = new HSlider
 		{
-			CustomMinimumSize = new Vector2(SliderWidth, 0),
+			CustomMinimumSize = new Vector2(SmallestSliderWidth, 0),
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			SizeFlagsVertical = SizeFlags.ShrinkCenter,
 			// No keys. The wheel is ours: Godot's would follow the curved track.
 			FocusMode = FocusModeEnum.None,

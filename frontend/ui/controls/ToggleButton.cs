@@ -19,9 +19,6 @@ public partial class ToggleButton : ActionButton
 	private const float DotRadius = 5;
 	// From the button's edge on the dot's side to the middle of the dot.
 	private const float DotInset = 13;
-	private const float PulseSeconds = 2;
-	// How far towards white the accent gets at the top of a pulse.
-	private const float PulseStrength = 0.4f;
 	// What follows the pulse. The colours while off are left to the theme.
 	private static readonly StringName[] PulsingColors =
 		[
@@ -32,7 +29,7 @@ public partial class ToggleButton : ActionButton
 
 	// Drawn over the button: the dot, and the outline while on.
 	private readonly Control _marks = new() { MouseFilter = MouseFilterEnum.Ignore };
-	private readonly SineWave _pulse = new(PulseSeconds);
+	private readonly AccentPulse _pulse = new();
 	// Our own copy, as we change its colour.
 	private StyleBoxFlat _outline;
 
@@ -102,17 +99,12 @@ public partial class ToggleButton : ActionButton
 		Button.ButtonPressed = false;
 	}
 
-	private Color Accent()
-	{
-		return Palette.Accent.Lightened(_pulse.Current * PulseStrength);
-	}
-
 	private void ShowPulse()
 	{
 		if (!IsNodeReady())
 			return;
 
-		Color accent = Accent();
+		Color accent = _pulse.Color;
 		foreach (StringName name in PulsingColors)
 			Button.AddThemeColorOverride(name, accent);
 
@@ -122,7 +114,7 @@ public partial class ToggleButton : ActionButton
 	private void DrawMarks()
 	{
 		bool on = Button.ButtonPressed;
-		Color color = on ? Accent() : _marks.GetThemeColor("dot", Style);
+		Color color = on ? _pulse.Color : _marks.GetThemeColor("dot", Style);
 		var middle = new Vector2(_dotLeft ? DotInset : _marks.Size.X - DotInset, _marks.Size.Y / 2);
 
 		if (_hasDot)

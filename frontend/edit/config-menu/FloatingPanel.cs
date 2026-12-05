@@ -48,6 +48,12 @@ public abstract partial class FloatingPanel : PanelContainer
 	public override void _Ready()
 	{
 		FitHeaderToTextBox();
+		Open();
+	}
+
+	// Shows the panel. A subclass that has to measure first calls this later.
+	protected virtual void Open()
+	{
 		Place();
 		_transition.Show();
 	}
@@ -94,7 +100,11 @@ public abstract partial class FloatingPanel : PanelContainer
 	// Fades out first, and removes itself when it is gone.
 	public void Close()
 	{
-		_transition.Hide();
+		// Never shown, so there is nothing to fade and no end of it to wait for.
+		if (!_transition.IsShowing && _transition.Shown == 0)
+			QueueFree();
+		else
+			_transition.Hide();
 	}
 
 	// Where the panel opens. Sets Position, and PivotOffset to grow from.
@@ -104,17 +114,6 @@ public abstract partial class FloatingPanel : PanelContainer
 	{
 		Rect2 free = FreeArea();
 		Position = Position.Clamp(free.Position, (free.End - Size).Max(free.Position)).Round();
-	}
-
-	// Makes us as high as what is around the page plus all of its content, as far
-	// as the screen allows. Call every frame: heights are only known after layout.
-	protected void FitHeight(SmoothScroll page, Vector2 smallest)
-	{
-		float content = page.GetChild<Control>(0).GetCombinedMinimumSize().Y;
-		float height = Mathf.Min(Size.Y - page.Size.Y + content, FreeArea().Size.Y);
-
-		CustomMinimumSize = new Vector2(smallest.X, Mathf.Max(height, smallest.Y));
-		Size = CustomMinimumSize;
 	}
 
 	// Adds a button left of the close button. While it is on, the replacement is
@@ -131,7 +130,7 @@ public abstract partial class FloatingPanel : PanelContainer
 			_title.Visible = !on;
 			replacement.Visible = on;
 			onSwapped(on);
-		}, hasDot: false, button: new Button { ToggleMode = true });
+		}, hasDot: false);
 		_header.AddChild(button);
 		_header.MoveChild(button, replacement.GetIndex() + 1);
 		return button;

@@ -7,14 +7,11 @@ using Godot;
 public partial class ConfigMenu : FloatingPanel
 {
 	private const float Gap = 12;
-	// With tabs a fixed size, so that switching doesn't change it.
-	private static readonly Vector2 TabbedSize = new(480, 560);
-	// A single page is as high as its settings need.
-	private static readonly Vector2 SinglePageSize = new(340, 160);
+	// We are as wide and high as our settings need, but never smaller than this. With
+	// tabs that is worked out once, so that switching doesn't change the size.
+	private static readonly Vector2 Smallest = new(340, 160);
 
 	private readonly OverlayWidget _widget;
-	// The smallest the grip allows.
-	private readonly Vector2 _smallest;
 	// The only page while its height follows its settings, or else null.
 	private SmoothScroll _fitted;
 	// Both null for a single page, which has no search.
@@ -32,8 +29,7 @@ public partial class ConfigMenu : FloatingPanel
 		_widget = widget;
 		// Its colour's alpha is how strongly the glass is tinted.
 		ThemeTypeVariation = "FrostedPanel";
-		_smallest = tabs.Length == 1 ? SinglePageSize : TabbedSize;
-		CustomMinimumSize = _smallest;
+		CustomMinimumSize = Smallest;
 
 		Rows.AddChild(new HSeparator());
 		// A single page needs no buttons to choose it, and no search.
@@ -62,13 +58,25 @@ public partial class ConfigMenu : FloatingPanel
 		}));
 	}
 
-	// The open page's settings pop in along with the menu.
 	public override void _Ready()
 	{
 		base._Ready();
 		Frost.Apply(this);
+	}
 
-		foreach (SmoothScroll page in Rows.GetChildren().OfType<SmoothScroll>())
+	// Measures the tabs first. The open page's settings pop in along with the menu.
+	protected override async void Open()
+	{
+		SmoothScroll[] pages = Rows.GetChildren().OfType<SmoothScroll>().ToArray();
+		if (pages.Length > 1)
+			await FitPages(pages, Smallest);
+
+		// We may have been closed while measuring.
+		if (!IsInstanceValid(this) || IsQueuedForDeletion())
+			return;
+
+		base.Open();
+		foreach (SmoothScroll page in pages)
 		{
 			if (page.Visible)
 				PopInSequence.Play(page);
@@ -86,7 +94,7 @@ public partial class ConfigMenu : FloatingPanel
 	{
 		// Every frame, as heights are only known after layout.
 		if (_fitted is not null)
-			FitHeight(_fitted, _smallest);
+			FitHeight(_fitted, Smallest);
 
 		base._Process(delta);
 	}
@@ -115,7 +123,8 @@ public partial class ConfigMenu : FloatingPanel
 	// Right of the widget, or left of it, or else by the mouse.
 	protected override void Place()
 	{
-		Vector2 size = _smallest;
+		// A single page isn't laid out yet, but its width is already known.
+		Vector2 size = Size.Max(GetCombinedMinimumSize());
 		Rect2 free = FreeArea();
 		Rect2 bounds = _widget.Bounds;
 
@@ -139,8 +148,8 @@ public partial class ConfigMenu : FloatingPanel
 	// Moves the bottom right corner, within the free part of the screen.
 	private void ResizeTo(Vector2 corner)
 	{
-		Vector2 largest = (FreeArea().End - Position).Max(_smallest);
-		Vector2 size = (corner - Position).Clamp(_smallest, largest).Round();
+		Vector2 largest = (FreeArea().End - Position).Max(Smallest);
+		Vector2 size = (corner - Position).Clamp(Smallest, largest).Round();
 
 		// The minimum too, or the container would not keep it.
 		CustomMinimumSize = size;
@@ -155,6 +164,14 @@ public partial class ConfigMenu : FloatingPanel
 		Rows.AddChild(_fitted);
 	}
 
+	private static ConfigPage PageOf(Node node)
+	{
+		while (node is not ConfigPage)
+			node = node.GetParent();
+
+		return (ConfigPage)node;
+	}
+
 	// While a text box is dragged larger than the menu, the menu grows with it, and
 	// back again, but never below the size it had when the drag started.
 	private void GrowWith(TextArea area)
@@ -167,7 +184,9 @@ public partial class ConfigMenu : FloatingPanel
 		{
 			_fitted = null;
 			start = Size;
-			margin = new Vector2(Position.X + Size.X - area.BoxRect.End.X, Padding);
+			// Right of the box, and below the list it is in, so it stays in sight.
+			margin = new Vector2(Position.X + Size.X - area.BoxRect.End.X,
+				Position.Y + Size.Y - PageOf(area).GetGlobalRect().End.Y);
 		};
 		area.CornerDragged += corner => ResizeTo(Position + start.Max(corner + margin - Position));
 	}

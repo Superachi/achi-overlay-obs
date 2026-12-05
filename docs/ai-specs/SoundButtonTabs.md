@@ -34,7 +34,7 @@ itself instead of behind `Configure`. Builds on [AudioModal.md](AudioModal.md) a
 |--------------------|---------------------------------------------------------|
 | `Configure`        | Gone from the sound button                              |
 | Undo, redo         | Each change is its own step, as other settings          |
-| Size and search    | As every tabbed menu: 480 x 560, with search            |
+| Size and search    | As every tabbed menu: fits its contents, with search            |
 | Saving             | Unchanged: same keys in `layout.cfg`                    |
 | Chat sounds        | Unchanged: they keep `Configure` and the modal          |
 

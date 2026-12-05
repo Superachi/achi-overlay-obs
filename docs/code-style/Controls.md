@@ -68,6 +68,9 @@ a reset button starts its row with `FieldStart.AddTo`.
 | `FileDrag`     | Which files are being dragged over the window (Windows)    |
 | `DropPoint`    | Where files were dropped on the window                     |
 
+Whatever is on or being typed in pulses in the accent colour, with `AccentPulse`.
+Text inputs get this by themselves from `FocusGlow` (both in `frontend/ui/effects/`).
+
 Floating panels with settings: see [ConfigPanels.md](ConfigPanels.md).
 
 ## Buttons as widgets
