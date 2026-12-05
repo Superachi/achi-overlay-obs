@@ -20,7 +20,9 @@ public partial class EditMode : CanvasLayer
 	private readonly KeyRepeat _repeat = new();
 	private readonly WidgetMenu _menu = new();
 	private readonly WidgetActions _actions;
-	private readonly LayerList _layers;
+	// The widget list window, or the last one, and whether there should be one.
+	private LayerList _layers;
+	private bool _showList = true;
 	// The drag in progress, or null.
 	private WidgetDrag _drag;
 	// The open config menu, if any.
@@ -33,14 +35,29 @@ public partial class EditMode : CanvasLayer
 	{
 		_bounds = new BoundsOutlines(() => Widgets().Where(widget => !widget.IsHidden)) { Visible = false };
 		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel);
-		_layers = new LayerList(InRenderOrder, _box, _history, ShowMenu) { FreeArea = () => FreeArea() };
 	}
 
-	// Whether the widget list is on the left, to be set before we are in the tree.
-	public bool ListAtLeft
+	// Whether the widget list window is there while we are on.
+	public bool ShowList
 	{
-		set => _layers.AtLeft = value;
+		set
+		{
+			_showList = value;
+			if (value)
+				OpenList();
+			else
+				CloseList();
+		}
 	}
+
+	// Where the widget list opens, or null for its usual place.
+	public Vector2? ListPosition { get; set; }
+
+	// The widget list was dragged to here.
+	public event Action<Vector2> ListMoved;
+
+	// The widget list was closed with its own button or Escape.
+	public event Action ListClosed;
 
 	public bool IsOn => _catcher.Visible;
 
@@ -61,12 +78,6 @@ public partial class EditMode : CanvasLayer
 	// Where on the screen our own panels may go, such as clear of the top bar.
 	public Func<Rect2> FreeArea { get; set; }
 
-	// The same, also clear of the widget list while that is there.
-	public Rect2 PanelArea() => IsOn ? _layers.LeftOver(FreeArea()) : FreeArea();
-
-	// Whether the widget list is at that point of the screen.
-	public bool ListCovers(Vector2 point) => IsOn && _layers.GetGlobalRect().HasPoint(point);
-
 	public override void _Ready()
 	{
 		Layer = EditLayer;
@@ -82,10 +93,18 @@ public partial class EditMode : CanvasLayer
 		AddChild(_history);
 		AddChild(_repeat);
 		_repeat.CanRepeat = CanUseHistory;
-		// Over the widgets and the selection, under panels opened later.
-		_panels.AddChild(_layers);
 		// Its list is added next to it, so over the panels.
 		_panels.AddChild(_menu);
+	}
+
+	public override void _Process(double delta)
+	{
+		// Closing while we are on, and not asked to by us: the user did it.
+		if (IsOn && _showList && IsInstanceValid(_layers) && _layers.IsClosing)
+		{
+			_showList = false;
+			ListClosed?.Invoke();
+		}
 	}
 
 	// Ctrl+Z and Ctrl+Y, once or held down.
@@ -116,7 +135,9 @@ public partial class EditMode : CanvasLayer
 		EndDrag();
 		_menu.Close();
 		_box.Clear();
-		_layers.SetShown(on);
+		// Switching off closes it by itself, as it does a properties menu.
+		if (on)
+			OpenList();
 		Log.Info(on ? "edit mode on" : "edit mode off");
 	}
 
@@ -148,7 +169,7 @@ public partial class EditMode : CanvasLayer
 
 		_box.Target = widget;
 		_properties = new ConfigMenu(widget, widget.ConfigTabs(_actions),
-			() => _box.Target == widget, PanelArea);
+			() => _box.Target == widget, FreeArea);
 		_panels.AddChild(_properties);
 	}
 
@@ -225,7 +246,31 @@ public partial class EditMode : CanvasLayer
 	private void ShowMenu(OverlayWidget widget, Vector2 mouse)
 	{
 		_box.Target = widget;
-		_menu.Open(widget.Menu(_actions), mouse, PanelArea());
+		_menu.Open(widget.Menu(_actions), mouse, FreeArea());
+	}
+
+	// Does nothing while we are off, it isn't wanted, or it is there already.
+	private void OpenList()
+	{
+		if (!IsOn || !_showList || IsInstanceValid(_layers) && !_layers.IsClosing)
+			return;
+
+		_layers = new LayerList(InRenderOrder, _box, _history, ShowMenu, () => IsOn, FreeArea)
+		{
+			OpensAt = ListPosition,
+		};
+		_layers.Moved += position =>
+		{
+			ListPosition = position;
+			ListMoved?.Invoke(position);
+		};
+		_panels.AddChild(_layers);
+	}
+
+	private void CloseList()
+	{
+		if (IsInstanceValid(_layers))
+			_layers.Close();
 	}
 
 	private void EndDrag()

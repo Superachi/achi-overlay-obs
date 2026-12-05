@@ -91,9 +91,7 @@ a reset button starts its row with `FieldStart.AddTo`.
 | `Modal`        | A question or settings to deal with first; `Modal.Confirm` |
 | `Tooltip`      | `Tooltip.Attach(control, text)`                            |
 | `SmoothScroll` | A list that scrolls smoothly                               |
-| `ResizeGrip`   | Dragging a corner to resize                                |
-| `EdgeDrag`     | Dragging something to the other screen edge (top bar, widget list) |
-| `RangeSlider`  | A slider with two handles, looking like an `HSlider`       |
+| `ResizeGrip`   | Dragging a corner to resize                                || `RangeSlider`  | A slider with two handles, looking like an `HSlider`       |
 | `DropZone`     | A dashed area for dropped files; edges move in while `Hovered`   |
 | `FileDrag`     | Which files are being dragged over the window (Windows)    |
 | `DropPoint`    | Where files were dropped on the window                     |

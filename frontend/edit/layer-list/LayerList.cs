@@ -3,12 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// The list of all widgets in edit mode, the one drawn on top first. Selects, hides and
-// reorders them. See GitHub issue #22.
-public partial class LayerList : PanelContainer
+// The window listing all widgets in edit mode, the one drawn on top first. Selects,
+// hides and reorders them. See GitHub issue #22.
+public partial class LayerList : FloatingPanel
 {
-	private const float Width = 220;
-	private const int Padding = 8;
+	// As wide as this, and as high as its rows need, but never smaller.
+	private static readonly Vector2 Smallest = new(220, 100);
 	// Frames until a new row has its place, so we can scroll to it.
 	private const int LayoutFrames = 2;
 
@@ -17,7 +17,7 @@ public partial class LayerList : PanelContainer
 	private readonly Selection _selection;
 	private readonly EditHistory _history;
 	private readonly Action<OverlayWidget, Vector2> _openMenu;
-	private readonly VBoxContainer _rows = new();
+	private readonly VBoxContainer _list = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 	private readonly SmoothScroll _scroll = new()
 	{
 		SizeFlagsVertical = SizeFlags.ExpandFill,
@@ -32,50 +32,61 @@ public partial class LayerList : PanelContainer
 	public LayerList() { }
 
 	public LayerList(Func<IEnumerable<OverlayWidget>> widgets, Selection selection,
-		EditHistory history, Action<OverlayWidget, Vector2> openMenu)
+		EditHistory history, Action<OverlayWidget, Vector2> openMenu, Func<bool> stillWanted,
+		Func<Rect2> freeArea)
+		: base("Widgets", stillWanted, freeArea)
 	{
 		_widgets = widgets;
 		_selection = selection;
 		_history = history;
 		_openMenu = openMenu;
+		// Its colour's alpha is how strongly the glass is tinted.
+		ThemeTypeVariation = "FrostedPanel";
+		CustomMinimumSize = Smallest;
+
+		Rows.AddChild(new HSeparator());
+		_scroll.AddPadded(_list);
+		Rows.AddChild(_scroll);
+		// Last, so it is over the rest.
+		AddChild(new LayerDropArea(_scroll, _list, Drop));
 	}
 
-	// The part of the screen that is left to others while we are shown.
-	public Rect2 LeftOver(Rect2 free)
-	{
-		float taken = Width + Padding;
-		return new Rect2(free.Position.X + (AtLeft ? taken : 0), free.Position.Y,
-			free.Size.X - taken, free.Size.Y);
-	}
+	// Where it was last dragged to, or null for the top right.
+	public Vector2? OpensAt { get; set; }
+
+	// Raised after it was dragged, with where it is now.
+	public event Action<Vector2> Moved;
 
 	public override void _Ready()
 	{
-		// Its colour's alpha is how strongly the glass is tinted.
-		ThemeTypeVariation = "FrostedPanel";
+		base._Ready();
 		Frost.Apply(this);
-
-		var column = new VBoxContainer();
-		column.AddChild(CreateHeader());
-		column.AddChild(new HSeparator());
-		column.AddChild(_scroll);
-		_rows.SizeFlagsHorizontal = SizeFlags.ExpandFill;
-		_scroll.AddPadded(_rows);
-
-		var margin = new MarginContainer();
-		foreach (string side in new[] { "left", "top", "right", "bottom" })
-			margin.AddThemeConstantOverride($"margin_{side}", Padding);
-		margin.AddChild(column);
-		AddChild(margin);
-		// Last, so it is over the rest.
-		AddChild(new LayerDropArea(_scroll, _rows, Drop));
-		SetUpPlace();
 	}
 
 	public override void _Process(double delta)
 	{
 		FollowWidgets();
 		FollowSelection();
-		FollowEdge();
+		// Every frame, as heights are only known after layout.
+		FitHeight(_scroll, Smallest);
+		base._Process(delta);
+	}
+
+	public override void _GuiInput(InputEvent @event)
+	{
+		base._GuiInput(@event);
+
+		// What its rows leave reaches us, such as the end of a drag by the title bar.
+		if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false })
+			Moved?.Invoke(Position);
+	}
+
+	protected override void Place()
+	{
+		Rect2 free = FreeArea();
+		Position = OpensAt ?? new Vector2(free.End.X - Smallest.X - Padding, free.Position.Y + Padding);
+		KeepInFreeArea();
+		PivotOffset = new Vector2(Smallest.X / 2, 0);
 	}
 
 	// Keeps a row for every widget, in order, topmost first.
@@ -84,7 +95,7 @@ public partial class LayerList : PanelContainer
 		OverlayWidget[] shown = _widgets().Reverse().ToArray();
 		foreach (OverlayWidget gone in _byWidget.Keys.Except(shown).ToArray())
 		{
-			_rows.RemoveChild(_byWidget[gone]);
+			_list.RemoveChild(_byWidget[gone]);
 			_byWidget[gone].QueueFree();
 			_byWidget.Remove(gone);
 		}
@@ -95,14 +106,14 @@ public partial class LayerList : PanelContainer
 			{
 				row = new LayerRow(shown[i], Select, ToggleHidden, _openMenu);
 				_byWidget[shown[i]] = row;
-				_rows.AddChild(row);
+				_list.AddChild(row);
 				// A new widget may have been selected before it had a row.
 				if (shown[i] == _selected)
 					_reveal = LayoutFrames;
 			}
 
 			if (row.GetIndex() != i)
-				_rows.MoveChild(row, i);
+				_list.MoveChild(row, i);
 		}
 	}
 

@@ -23,24 +23,26 @@ public static class TopBarContent
 		]));
 		Dropdown add = CreateAddMenu(host, editMode);
 		ToggleButton bounds = CreateBoundsToggle(editMode, config.Edit.ShowBounds);
+		ToggleButton list = LayerListToggle.Create(editMode, config.LayerList);
 		var edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
 			Icon: Icons.Load("pen-to-square")), on =>
 			{
 				editMode.Set(on);
 				add.SetShown(on);
 				bounds.SetShown(on);
+				list.SetShown(on);
 			});
 
 		// The bar doesn't exist yet when the button that needs it is made.
 		TopBar bar = null;
 		ActionButton background = CreateBackgroundButton(host, editMode.Panels, config.Background,
-			editMode.PanelArea);
+			() => bar.FreeArea);
 
 		// Deferred, so the whole bar is on screen when it is switched on.
 		if (EditModeNote.Take())
 			Callable.From(edit.SwitchOn).CallDeferred();
 
-		bar = new TopBar(left: [view, edit, background, add, bounds], right: CreateWindowButtons(host, editMode));
+		bar = new TopBar(left: [view, edit, background, add, bounds, list],right: CreateWindowButtons(host, editMode));
 		return bar;
 	}
 

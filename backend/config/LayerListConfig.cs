@@ -1,6 +1,11 @@
-// The [layer_list] section of the config file.
+using Godot;
+
+// The [layer_list] section of the config file: the widget list window.
 public class LayerListConfig
 {
-	// "right" or "left": the screen edge the widget list sits on.
-	public string Edge { get; set; } = "right";
+	// Whether it is there in edit mode.
+	public bool Open { get; set; } = true;
+
+	// Where it was dragged to, or null for the top right.
+	public Vector2? Position { get; set; }
 }

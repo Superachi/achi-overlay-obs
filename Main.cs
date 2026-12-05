@@ -37,8 +37,7 @@ public partial class Main : Node
 			AddChild(widget);
 		}
 
-		// Anything but "left" means the right.
-		var editMode = new EditMode(channel) { ListAtLeft = config.LayerList.Edge == "left" };
+		var editMode = new EditMode(channel);
 
 		// After the saved widgets, so dropped images join them.
 		AddChild(new ImageDropHandler(editMode));

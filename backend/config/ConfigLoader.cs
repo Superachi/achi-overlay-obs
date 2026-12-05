@@ -19,7 +19,7 @@ public static class ConfigLoader
 			file.SetValue("topbar", "edge", config.TopBar.Edge);
 			SetBackground(file, config.Background);
 			file.SetValue("edit", "show_bounds", config.Edit.ShowBounds);
-			file.SetValue("layer_list", "edge", config.LayerList.Edge);
+			file.SetValue("layer_list", "open", config.LayerList.Open);
 			error = file.Save(Path);
 		}
 
@@ -34,8 +34,10 @@ public static class ConfigLoader
 		LoadBackground(file, config.Background);
 		config.Edit.ShowBounds =
 			file.GetValue("edit", "show_bounds", config.Edit.ShowBounds).AsBool();
-		config.LayerList.Edge =
-			file.GetValue("layer_list", "edge", config.LayerList.Edge).AsString();
+		config.LayerList.Open =
+			file.GetValue("layer_list", "open", config.LayerList.Open).AsBool();
+		if (file.HasSectionKey("layer_list", "position"))
+			config.LayerList.Position = file.GetValue("layer_list", "position").AsVector2();
 		return config;
 	}
 
@@ -49,9 +51,14 @@ public static class ConfigLoader
 		Save(file => file.SetValue("topbar", "edge", edge), "[topbar] edge");
 	}
 
-	public static void SaveLayerListEdge(string edge)
+	public static void SaveLayerList(LayerListConfig list)
 	{
-		Save(file => file.SetValue("layer_list", "edge", edge), "[layer_list] edge");
+		Save(file =>
+		{
+			file.SetValue("layer_list", "open", list.Open);
+			if (list.Position is Vector2 position)
+				file.SetValue("layer_list", "position", position);
+		}, "[layer_list]");
 	}
 
 	public static void SaveShowBounds(bool show)

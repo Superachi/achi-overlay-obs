@@ -1,35 +1,25 @@
 using System;
 using Godot;
 
-// Dragging something to the other edge of the screen: top and bottom, or left and
-// right. An icon follows the cursor, on a layer of its own above the UI.
-public partial class EdgeDrag : CanvasLayer
+// Dragging the bar to the other edge of the screen. An icon follows the cursor,
+// on a layer of its own above the UI.
+public partial class TopBarDrag : CanvasLayer
 {
 	private const int AboveEverything = 100;
 	// The mouse has to move this far, so a plain click is not a drag.
 	private const float Threshold = 8;
-	// Releasing this close to an edge puts it there.
+	// Releasing this close to an edge puts the bar there.
 	private const float SnapZone = 150;
 
 	private readonly TextureRect _icon = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
-	// Whether the edges are left and right.
-	private readonly bool _sideways;
 	private Transition _appearance;
-	// Where the button went down, or null if it is not held.
+	// Where the button went down on the bar, or null if it is not held.
 	private Vector2? _pressedAt;
-
-	// Godot needs a constructor without parameters.
-	public EdgeDrag() { }
-
-	public EdgeDrag(bool sideways)
-	{
-		_sideways = sideways;
-	}
 
 	// True from the moment the mouse has moved far enough, until release.
 	public bool IsDragging { get; private set; }
 
-	// Raised on release near an edge: true for the bottom or the right one.
+	// Raised on release near an edge: true for the bottom one.
 	public event Action<bool> Dropped;
 
 	public override void _Ready()
@@ -38,9 +28,6 @@ public partial class EdgeDrag : CanvasLayer
 		_icon.Texture = Icons.Load("up-down");
 		AddChild(_icon);
 		_icon.Resized += () => _icon.PivotOffset = _icon.Size / 2;
-		// The same arrows, on their side.
-		if (_sideways)
-			_icon.RotationDegrees = 90;
 		_appearance = Transition.Attach(_icon, TransitionStyle.Pop);
 	}
 
@@ -69,7 +56,7 @@ public partial class EdgeDrag : CanvasLayer
 			Cancel();
 	}
 
-	// Called when the left button goes down on what can be dragged.
+	// Called when the left button goes down on an empty part of the bar.
 	public void Press(Vector2 mouse)
 	{
 		_pressedAt = mouse;
@@ -106,13 +93,11 @@ public partial class EdgeDrag : CanvasLayer
 		if (!dragged)
 			return;
 
-		Vector2 screen = GetViewport().GetVisibleRect().Size;
-		float at = _sideways ? mouse.X : mouse.Y;
-		float length = _sideways ? screen.X : screen.Y;
+		float height = GetViewport().GetVisibleRect().Size.Y;
 
-		if (at <= SnapZone)
+		if (mouse.Y <= SnapZone)
 			Dropped?.Invoke(false);
-		else if (at >= length - SnapZone)
+		else if (mouse.Y >= height - SnapZone)
 			Dropped?.Invoke(true);
 	}
 }

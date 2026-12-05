@@ -34,7 +34,7 @@ public partial class ImageDropHandler : Node
 	{
 		Vector2 position = DropPoint.In(this);
 		// What is dropped on a floating panel is for its settings.
-		if (Modal.IsOpen || FloatingPanel.Covers(GetTree(), position) || _editMode.ListCovers(position))
+		if (Modal.IsOpen || FloatingPanel.Covers(GetTree(), position))
 			return;
 
 		if (!_editMode.IsOn)
