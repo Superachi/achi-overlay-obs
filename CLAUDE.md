@@ -16,6 +16,8 @@ Specs are issues in `Superachi/achi-overlay-obs`, tracked on the [OBS overlay pr
 - One issue per spec, with the spec as its body. Add every issue to the board.
 - Title: a short description of the feature, without a "Spec:" prefix.
 - Keep the body up to date as the spec changes, including the iterations table.
+- Keep wording concise in the issue and in review comments: short sentences, tables and bullets, so it scans easily.
+- Only the technical details may be verbose. Put them in a collapsible `<details><summary>Technical details</summary>` block, and keep the whole body under GitHub's 65,536 character limit.
 - `docs/ai-specs/` holds older specs: read them, but don't add new ones. A change to one gets a new issue that links to it.
 
 Order the body like this:
