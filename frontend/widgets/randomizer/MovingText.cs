@@ -37,29 +37,19 @@ public partial class MovingText : Control
 		set => _text.Value = value;
 	}
 
-	// The motion's own duration, shortened to fit. At a constant speed it fills the
-	// time instead, so it arrives just as the next change starts.
-	private static float Seconds(Motion motion, float? stays)
-	{
-		if (stays is not float time)
-			return motion.Duration;
-
-		return motion.ConstantSpeed ? time : Mathf.Min(motion.Duration, time);
-	}
-
-	// Comes in. "stays" is the seconds until the next change, if one is coming.
-	public void Enter(Motion motion, float? stays = null)
+	// Comes in, taking no longer than the longest given.
+	public void Enter(Motion motion, float longest = Motion.MaxDuration)
 	{
 		_player.Snap(!motion.HasEffect);
 		if (motion.HasEffect)
-			_player.Play(motion, true, Seconds(motion, stays));
+			_player.Play(motion, true, Mathf.Min(motion.Duration, longest));
 	}
 
-	public void Leave(Motion motion, float? stays = null)
+	public void Leave(Motion motion, float longest = Motion.MaxDuration)
 	{
 		_player.Snap(motion.HasEffect);
 		if (motion.HasEffect)
-			_player.Play(motion, false, Seconds(motion, stays));
+			_player.Play(motion, false, Mathf.Min(motion.Duration, longest));
 	}
 
 	// Gone at once.

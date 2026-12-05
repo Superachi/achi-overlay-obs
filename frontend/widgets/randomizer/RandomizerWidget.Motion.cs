@@ -16,8 +16,7 @@ public partial class RandomizerWidget
 		ConfigGroup Group(string title, Motion motion, string side, string note = "") =>
 			new(title, MotionRows.Create(this, actions, motion, side, withSound: false,
 				durationNote: note));
-		const string shortened = " Shortened while words pass faster than that. At constant speed, a passing " +
-			"word takes as long as it stays instead.";
+		const string shortened = " Shortened while words pass faster than that.";
 
 		var skipLast = new ToggleProperty("No motion for the last word", () => SkipLastExit,
 			on => actions.SetSetting(this, this, PropertyName.SkipLastExit, on), false)
