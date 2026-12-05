@@ -6,7 +6,6 @@ using Godot;
 // One page of the config menu: its groups of settings, in a list that scrolls.
 public partial class ConfigPage : SmoothScroll
 {
-	private const int Padding = 8;
 	// Between settings, which are two lines each.
 	private const int SettingGap = 12;
 
@@ -36,7 +35,7 @@ public partial class ConfigPage : SmoothScroll
 			_groups.Add(AddGroup(rows, group, separator, onTextArea));
 		}
 
-		AddChild(PadFromScrollBar(rows, GetVScrollBar()));
+		AddPadded(rows);
 		Refresh();
 	}
 
@@ -110,18 +109,6 @@ public partial class ConfigPage : SmoothScroll
 		}
 
 		return new Group(group.Title, separator, titleSlot, settings);
-	}
-
-	// Keeps the rows clear of the scrollbar, only while there is one.
-	private static MarginContainer PadFromScrollBar(Control rows, ScrollBar bar)
-	{
-		var padded = new MarginContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		padded.AddChild(rows);
-
-		void Apply() => padded.AddThemeConstantOverride("margin_right", bar.Visible ? Padding : 0);
-		bar.VisibilityChanged += Apply;
-		Apply();
-		return padded;
 	}
 
 	// A group's controls. The separator above it and its title can be null.

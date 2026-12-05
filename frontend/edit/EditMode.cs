@@ -12,6 +12,8 @@ public partial class EditMode : CanvasLayer
 
 	// Covers the screen and gets the clicks the top bar and modals leave.
 	private readonly Control _catcher = new() { Visible = false };
+	// Over the catcher, and there also while we are off.
+	private readonly Control _panels = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 	private readonly Selection _box = new();
 	private readonly BoundsOutlines _bounds;
 	private readonly EditHistory _history = new();
@@ -33,6 +35,10 @@ public partial class EditMode : CanvasLayer
 	}
 
 	public bool IsOn => _catcher.Visible;
+
+	// Every FloatingPanel goes in here: only siblings can be in front of or behind
+	// each other.
+	public Control Panels => _panels;
 
 	// Whether every widget gets an outline while we are on.
 	public bool ShowBounds
@@ -57,10 +63,13 @@ public partial class EditMode : CanvasLayer
 		// Before the selection, which draws over it.
 		_catcher.AddChild(_bounds);
 		_catcher.AddChild(_box);
+		AddChild(_panels);
+		_panels.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		AddChild(_history);
 		AddChild(_repeat);
 		_repeat.CanRepeat = CanUseHistory;
-		_catcher.AddChild(_menu);
+		// Its list is added next to it, so over the panels.
+		_panels.AddChild(_menu);
 	}
 
 	// Ctrl+Z and Ctrl+Y, once or held down.
@@ -123,7 +132,7 @@ public partial class EditMode : CanvasLayer
 		_box.Target = widget;
 		_properties = new ConfigMenu(widget, widget.ConfigTabs(_actions),
 			() => _box.Target == widget, FreeArea);
-		_catcher.AddChild(_properties);
+		_panels.AddChild(_properties);
 	}
 
 	private bool CanUseHistory()

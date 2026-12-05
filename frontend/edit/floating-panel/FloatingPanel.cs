@@ -1,9 +1,9 @@
 using System;
-using System.Linq;
 using Godot;
 
 // A box on the screen that belongs to a widget, with a title bar to drag it by and
-// a close button. It fades and grows in and out, like our menus.
+// a close button, which Escape presses too. It fades and grows in and out, like our
+// menus. LinkedPanel is one that belongs to another panel.
 public abstract partial class FloatingPanel : PanelContainer
 {
 	protected const int Padding = 8;
@@ -17,7 +17,9 @@ public abstract partial class FloatingPanel : PanelContainer
 
 	// Subclasses add their content below the title bar.
 	protected VBoxContainer Rows { get; } = new();
-	protected Func<Rect2> FreeArea { get; }
+	public Func<Rect2> FreeArea { get; }
+	// True from the moment it is told to close, also while still fading out.
+	public bool IsClosing { get; private set; }
 
 	// Godot needs a constructor without parameters.
 	protected FloatingPanel() { }
@@ -90,16 +92,10 @@ public abstract partial class FloatingPanel : PanelContainer
 		}
 	}
 
-	// Whether any panel is at that point of the screen.
-	public static bool Covers(SceneTree tree, Vector2 point)
-	{
-		return tree.GetNodesInGroup(Group).OfType<FloatingPanel>()
-			.Any(panel => panel.GetGlobalRect().HasPoint(point));
-	}
-
 	// Fades out first, and removes itself when it is gone.
 	public void Close()
 	{
+		IsClosing = true;
 		// Never shown, so there is nothing to fade and no end of it to wait for.
 		if (!_transition.IsShowing && _transition.Shown == 0)
 			QueueFree();

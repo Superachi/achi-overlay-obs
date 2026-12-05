@@ -55,15 +55,14 @@ public partial class FileField : VBoxContainer
 		});
 		if (property.PickInstalled is not null)
 		{
-			buttons.AddChild(new ActionButton(new MenuEntry("System fonts",
-				() => property.PickInstalled(this)))
+			buttons.AddChild(new LinkedButton("System fonts", property.PickInstalled)
 			{
 				SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			});
 		}
 		if (property.Configure is not null)
 		{
-			buttons.AddChild(new ActionButton(new MenuEntry("Configure", property.Configure))
+			buttons.AddChild(new LinkedButton("Configure", property.Configure)
 			{
 				SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			});
@@ -146,10 +145,12 @@ public partial class FileField : VBoxContainer
 		return _property.Extensions.Contains(file.GetExtension().ToLowerInvariant());
 	}
 
-	// Whether the point is on the zone, and not on a part that is scrolled away.
+	// Whether the point is on the zone, and not on a part that is scrolled away or
+	// under another panel.
 	private bool IsOnZone(Vector2 point)
 	{
-		if (!_zone.IsVisibleInTree() || !_zone.GetGlobalRect().HasPoint(point))
+		if (!_zone.IsVisibleInTree() || !_zone.GetGlobalRect().HasPoint(point)
+			|| FloatingPanel.Hides(this, point))
 			return false;
 
 		for (Node node = GetParent(); node is Control parent; node = node.GetParent())

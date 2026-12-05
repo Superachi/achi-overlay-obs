@@ -99,8 +99,8 @@ public partial class ConfigMenu : FloatingPanel
 		base._Process(delta);
 	}
 
-	// Ctrl+F to search where there is a search, and Escape that nothing else wanted, such as a box being
-	// typed in.
+	// Ctrl+F to search where there is a search; the rest, such as Escape, is every
+	// panel's.
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
 		if (_search is not null && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F } key
@@ -113,11 +113,7 @@ public partial class ConfigMenu : FloatingPanel
 			return;
 		}
 
-		if (!@event.IsActionPressed("ui_cancel"))
-			return;
-
-		GetViewport().SetInputAsHandled();
-		Close();
+		base._UnhandledKeyInput(@event);
 	}
 
 	// Right of the widget, or left of it, or else by the mouse.

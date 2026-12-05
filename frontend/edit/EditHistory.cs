@@ -98,21 +98,6 @@ public partial class EditHistory : Node
 		_actions.CommitAction();
 	}
 
-	// Several values of one such object at once, as a single action.
-	public void SetSettings(OverlayWidget widget, GodotObject settings, Change[] changes)
-	{
-		_actions.CreateAction($"Configure {WidgetTitle.Of(widget.Name)}");
-		foreach (Change change in changes)
-		{
-			_actions.AddDoProperty(settings, change.Property, change.To);
-			_actions.AddUndoProperty(settings, change.Property, change.From);
-		}
-
-		// With no changes of its own, this only adds the saving.
-		Add(widget);
-		_actions.CommitAction();
-	}
-
 	public void FlipHorizontally(OverlayWidget widget)
 	{
 		Record($"Flip {WidgetTitle.Of(widget.Name)} horizontally", widget,

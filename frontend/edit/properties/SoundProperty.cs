@@ -4,7 +4,7 @@ using System;
 // SetFile is given the name of the stored copy, or empty for none, and has to go
 // through the edit history. Cleanup only keeps the keys it knows: see LayoutCleanup.
 public record SoundProperty(string Label, SoundSettings Sound, Action<string> SetFile,
-	Action Configure = null)
+	LinkedWindow Configure = null)
 	: FileProperty(Label, ["wav", "mp3"], () => Sound.FileName,
 		source => CopyAndSet(source, SetFile),
 		() => SetFile(""),

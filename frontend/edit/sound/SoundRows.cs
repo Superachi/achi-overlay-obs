@@ -1,14 +1,14 @@
 using System;
 using Godot;
 
-// The settings of one sound, in a widget's menu and in the sound modal. set is told
+// The settings of one sound, in a widget's menu and in the sound window. set is told
 // how to make a change that counts: a property, its value, and whether it is part
 // of a run of scrolling. Sliders preview by changing the sound directly.
 public static class SoundRows
 {
 	// Without configure, the sound's row has no button for it.
 	public static WidgetProperty[] Create(SoundSettings sound,
-		Action<StringName, Variant, bool> set, Action configure = null)
+		Action<StringName, Variant, bool> set, LinkedWindow configure = null)
 	{
 		return [
 			new SoundProperty("Sound", sound,
