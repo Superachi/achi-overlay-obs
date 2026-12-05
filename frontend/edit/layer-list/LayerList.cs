@@ -7,8 +7,8 @@ using Godot;
 // hides and reorders them. See GitHub issue #22.
 public partial class LayerList : FloatingPanel
 {
-	// As wide as this, and as high as its rows need, but never smaller.
-	private static readonly Vector2 Smallest = new(220, 100);
+	// Until resized, this wide and as high as its rows need. Never smaller.
+	private static readonly Vector2 Smallest = new(220, 160);
 	// Frames until a new row has its place, so we can scroll to it.
 	private const int LayoutFrames = 2;
 
@@ -33,7 +33,7 @@ public partial class LayerList : FloatingPanel
 
 	public LayerList(Func<IEnumerable<OverlayWidget>> widgets, Selection selection,
 		EditHistory history, Action<OverlayWidget, Vector2> openMenu, Func<bool> stillWanted,
-		Func<Rect2> freeArea)
+		Func<Rect2> freeArea, Control[] tools)
 		: base("Widgets", stillWanted, freeArea)
 	{
 		_widgets = widgets;
@@ -45,8 +45,17 @@ public partial class LayerList : FloatingPanel
 		CustomMinimumSize = Smallest;
 
 		Rows.AddChild(new HSeparator());
+		var buttons = new HBoxContainer();
+		foreach (Control tool in tools)
+			buttons.AddChild(tool);
+		Rows.AddChild(buttons);
+		Rows.AddChild(new HSeparator());
+
 		_scroll.AddPadded(_list);
 		Rows.AddChild(_scroll);
+		// Ends the list, and its scrollbar, above the grip.
+		Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, Padding / 2) });
+		AddChild(CreateGrip());
 		// Last, so it is over the rest.
 		AddChild(new LayerDropArea(_scroll, _list, Drop));
 	}
@@ -54,11 +63,17 @@ public partial class LayerList : FloatingPanel
 	// Where it was last dragged to, or null for the top right.
 	public Vector2? OpensAt { get; set; }
 
-	// Raised after it was dragged, with where it is now.
-	public event Action<Vector2> Moved;
+	// The size it was resized to, or null while it fits its rows.
+	public Vector2? UserSize { get; set; }
+
+	// Raised after it was dragged or resized.
+	public event Action Changed;
 
 	public override void _Ready()
 	{
+		// Before it is placed, which depends on the size.
+		if (UserSize is Vector2 size)
+			SetSizeTo(size);
 		base._Ready();
 		Frost.Apply(this);
 	}
@@ -68,7 +83,8 @@ public partial class LayerList : FloatingPanel
 		FollowWidgets();
 		FollowSelection();
 		// Every frame, as heights are only known after layout.
-		FitHeight(_scroll, Smallest);
+		if (UserSize is null)
+			FitHeight(_scroll, Smallest);
 		base._Process(delta);
 	}
 
@@ -78,15 +94,42 @@ public partial class LayerList : FloatingPanel
 
 		// What its rows leave reaches us, such as the end of a drag by the title bar.
 		if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false })
-			Moved?.Invoke(Position);
+			Changed?.Invoke();
 	}
 
 	protected override void Place()
 	{
 		Rect2 free = FreeArea();
-		Position = OpensAt ?? new Vector2(free.End.X - Smallest.X - Padding, free.Position.Y + Padding);
+		float width = Mathf.Max(Size.X, Smallest.X);
+		Position = OpensAt ?? new Vector2(free.End.X - width - Padding, free.Position.Y + Padding);
 		KeepInFreeArea();
-		PivotOffset = new Vector2(Smallest.X / 2, 0);
+		PivotOffset = new Vector2(width / 2, 0);
+	}
+
+	// The corner to resize by, as a properties menu has.
+	private ResizeGrip CreateGrip()
+	{
+		var grip = new ResizeGrip(corner =>
+		{
+			// Within the free part of the screen.
+			Vector2 largest = (FreeArea().End - Position).Max(Smallest);
+			// From now on the size is the user's.
+			UserSize = (corner - Position).Clamp(Smallest, largest).Round();
+			SetSizeTo(UserSize.Value);
+		});
+		grip.GuiInput += @event =>
+		{
+			if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false })
+				Changed?.Invoke();
+		};
+		return grip;
+	}
+
+	// The minimum too, or the container would not keep it.
+	private void SetSizeTo(Vector2 size)
+	{
+		CustomMinimumSize = size;
+		Size = size;
 	}
 
 	// Keeps a row for every widget, in order, topmost first.

@@ -38,6 +38,8 @@ public static class ConfigLoader
 			file.GetValue("layer_list", "open", config.LayerList.Open).AsBool();
 		if (file.HasSectionKey("layer_list", "position"))
 			config.LayerList.Position = file.GetValue("layer_list", "position").AsVector2();
+		if (file.HasSectionKey("layer_list", "size"))
+			config.LayerList.Size = file.GetValue("layer_list", "size").AsVector2();
 		return config;
 	}
 
@@ -58,6 +60,8 @@ public static class ConfigLoader
 			file.SetValue("layer_list", "open", list.Open);
 			if (list.Position is Vector2 position)
 				file.SetValue("layer_list", "position", position);
+			if (list.Size is Vector2 size)
+				file.SetValue("layer_list", "size", size);
 		}, "[layer_list]");
 	}
 

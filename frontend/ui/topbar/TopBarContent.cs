@@ -21,15 +21,11 @@ public static class TopBarContent
 				]),
 			]),
 		]));
-		Dropdown add = CreateAddMenu(host, editMode);
-		ToggleButton bounds = CreateBoundsToggle(editMode, config.Edit.ShowBounds);
-		ToggleButton list = LayerListToggle.Create(editMode, config.LayerList);
+		ToggleButton list = LayerListToggle.Create(host, editMode, config);
 		var edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
 			Icon: Icons.Load("pen-to-square")), on =>
 			{
 				editMode.Set(on);
-				add.SetShown(on);
-				bounds.SetShown(on);
 				list.SetShown(on);
 			});
 
@@ -42,7 +38,7 @@ public static class TopBarContent
 		if (EditModeNote.Take())
 			Callable.From(edit.SwitchOn).CallDeferred();
 
-		bar = new TopBar(left: [view, edit, background, add, bounds, list],right: CreateWindowButtons(host, editMode));
+		bar = new TopBar(left: [view, edit, background, list], right: CreateWindowButtons(host, editMode));
 		return bar;
 	}
 
@@ -65,65 +61,6 @@ public static class TopBarContent
 			panel = new BackgroundPanel(background, freeArea);
 			panels.AddChild(panel);
 		}, Tooltip: "What is behind the widgets"));
-	}
-
-	// Only shown in edit mode. Starts as it was left.
-	private static ToggleButton CreateBoundsToggle(EditMode editMode, bool on)
-	{
-		bool saved = on;
-		var bounds = new ToggleButton(new MenuEntry("Show bounds",
-			Tooltip: "Outline every widget, also those with nothing to show"), show =>
-			{
-				editMode.ShowBounds = show;
-				if (show == saved)
-					return;
-
-				saved = show;
-				ConfigLoader.SaveShowBounds(show);
-			});
-		bounds.Visible = false;
-		// Calls the action above, as a click would, which then saves nothing.
-		if (on)
-			bounds.SwitchOn();
-
-		return bounds;
-	}
-
-	// Only shown in edit mode.
-	private static Dropdown CreateAddMenu(Node host, EditMode editMode)
-	{
-		var add = new Dropdown(new MenuEntry("Add widget", Tooltip: "Put a new widget on the overlay",
-			Children: [
-				new MenuEntry("Chat", () => editMode.AddWidget("chat")),
-				new MenuEntry("Clock", () => editMode.AddWidget("clock")),
-				new MenuEntry("Log", () => editMode.AddWidget("log")),
-				new MenuEntry("Image", () => ExplainImages(host)),
-				new MenuEntry("Sound button", () => editMode.AddWidget("sound_button")),
-				new MenuEntry("Game space", () => editMode.AddWidget("space")),
-				// Widgets for trying out shared parts. More are added by the specs that need them.
-				new MenuEntry("Test", Children: [
-					new MenuEntry("Files test", () => editMode.AddWidget("test_files")),
-					new MenuEntry("Letter animation test", () => editMode.AddWidget("test_letters")),
-					new MenuEntry("Motion test", () => editMode.AddWidget("test_motion")),
-					new MenuEntry("Sprite test", () => editMode.AddWidget("test_sprite")),
-					new MenuEntry("Surface test", () => editMode.AddWidget("test_surface")),
-					new MenuEntry("Text test", () => editMode.AddWidget("test_text")),
-				]),
-			]));
-		add.Visible = false;
-		return add;
-	}
-
-	// Images are added by dropping files, so we only say how.
-	private static void ExplainImages(Node host)
-	{
-		Modal modal = null;
-		var ok = new ActionButton(new MenuEntry("OK", () => modal.Close()));
-
-		modal = new Modal("Add an image",
-			"Drag PNG, JPG, GIF, ICO or SVG files from a folder onto the overlay " +
-			"while edit mode is on.", ok);
-		host.AddChild(modal);
 	}
 
 	private static Control[] CreateWindowButtons(Node host, EditMode editMode)

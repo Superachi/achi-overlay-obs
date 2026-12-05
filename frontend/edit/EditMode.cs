@@ -53,8 +53,14 @@ public partial class EditMode : CanvasLayer
 	// Where the widget list opens, or null for its usual place.
 	public Vector2? ListPosition { get; set; }
 
-	// The widget list was dragged to here.
-	public event Action<Vector2> ListMoved;
+	// What it was resized to, or null to fit its rows.
+	public Vector2? ListSize { get; set; }
+
+	// Makes the buttons at the top of each widget list.
+	public Func<Control[]> ListTools { get; set; } = () => [];
+
+	// The widget list was dragged or resized: see ListPosition and ListSize.
+	public event Action ListChanged;
 
 	// The widget list was closed with its own button or Escape.
 	public event Action ListClosed;
@@ -139,6 +145,17 @@ public partial class EditMode : CanvasLayer
 		if (on)
 			OpenList();
 		Log.Info(on ? "edit mode on" : "edit mode off");
+	}
+
+	// A menu below one of our panels' buttons.
+	public void OpenMenuUnder(MenuEntry[] entries, Control button)
+	{
+		// The click that closed the menu does nothing else.
+		if (_menu.ClosedByClick)
+			return;
+
+		Rect2 at = button.GetGlobalRect();
+		_menu.Open(entries, new Vector2(at.Position.X, at.End.Y), FreeArea());
 	}
 
 	// A new widget with default settings, such as "chat" or "log".
@@ -255,14 +272,18 @@ public partial class EditMode : CanvasLayer
 		if (!IsOn || !_showList || IsInstanceValid(_layers) && !_layers.IsClosing)
 			return;
 
-		_layers = new LayerList(InRenderOrder, _box, _history, ShowMenu, () => IsOn, FreeArea)
+		_layers = new LayerList(InRenderOrder, _box, _history, ShowMenu, () => IsOn, FreeArea,
+			ListTools())
 		{
 			OpensAt = ListPosition,
+			UserSize = ListSize,
 		};
-		_layers.Moved += position =>
+		LayerList list = _layers;
+		list.Changed += () =>
 		{
-			ListPosition = position;
-			ListMoved?.Invoke(position);
+			ListPosition = list.Position;
+			ListSize = list.UserSize;
+			ListChanged?.Invoke();
 		};
 		_panels.AddChild(_layers);
 	}
