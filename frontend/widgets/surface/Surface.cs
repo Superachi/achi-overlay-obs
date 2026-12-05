@@ -25,9 +25,23 @@ public partial class Surface : ColorRect
 				_style.Changed -= Apply;
 
 			_style = value;
-			_style.Changed += Apply;
+			if (IsInsideTree())
+				_style.Changed += Apply;
 			Apply();
 		}
+	}
+
+	// Only followed while in the tree: a style can outlive its surface, as a chat's does
+	// the surfaces of its cards, and must then forget it.
+	public override void _EnterTree()
+	{
+		_style.Changed += Apply;
+		Apply();
+	}
+
+	public override void _ExitTree()
+	{
+		_style.Changed -= Apply;
 	}
 
 	private void Apply()

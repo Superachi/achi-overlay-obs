@@ -132,19 +132,9 @@ public class WidgetActions
 		_history.SetSettings(widget, settings, values);
 	}
 
-	// One for the whole widget, or the kind's own.
+	// For the whole widget, unless its parts have their own.
 	public NumberProperty[] TransparencyProperties(OverlayWidget widget)
 	{
-		// The clock's is for its box only: its text has one in the text style.
-		if (widget is ClockWidget clock)
-		{
-			return [
-				TransparencyProperty("Box transparency", clock, ClockWidget.PropertyName.BoxTransparency,
-					"How see-through the box behind the time is. 1 is invisible.",
-					ClockWidget.DefaultBoxTransparency),
-			];
-		}
-
 		return widget.HasTransparency
 			? [TransparencyProperty("Transparency", widget, OverlayWidget.PropertyName.Transparency,
 				"How see-through the widget is. 0 is solid, 1 is invisible.")]
@@ -152,12 +142,12 @@ public class WidgetActions
 	}
 
 	private NumberProperty TransparencyProperty(string label, OverlayWidget widget,
-		StringName property, string tooltip, float reset = 0)
+		StringName property, string tooltip)
 	{
 		return new NumberProperty(label, 0, 1, 0.01,
 			() => widget.Get(property).AsSingle(),
 			(value, scrolled) => _history.SetNumber(widget, property, (float)value, scrolled),
-			Reset: reset, Preview: value => widget.Set(property, (float)value))
+			Reset: 0, Preview: value => widget.Set(property, (float)value))
 		{
 			Tooltip = tooltip,
 		};

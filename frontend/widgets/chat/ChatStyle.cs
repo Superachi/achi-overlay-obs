@@ -12,12 +12,10 @@ public partial class ChatStyle : RefCounted
 	public int MaxMessages { get; set; } = DefaultMaxMessages;
 
 	// The box around each message.
-	public static readonly Color DefaultCardColor = Color.FromHtml("#1F1F21");
-	public const float DefaultCardTransparency = 0.15f;
-	public static readonly Color DefaultBackgroundColor = Colors.White;
+	public SurfaceStyle Card { get; } = NewCard();
 
-	public Color CardColor { get; set; } = DefaultCardColor;
-	public float CardTransparency { get; set; } = DefaultCardTransparency;
+	public static SurfaceStyle NewCard() =>
+		new() { Color = Color.FromHtml("#1F1F21"), StartTransparency = 0.15f, Radius = 4 };
 
 	public const float MaxTimeToLive = 600;
 
@@ -87,10 +85,13 @@ public partial class ChatStyle : RefCounted
 	public string HighlightWords { get; set; } = "";
 	public Color HighlightColor { get; set; } = DefaultHighlightColor;
 
-	// The box behind the messages, which these two leave alone. Transparency 1,
-	// the default, is invisible. Dim 1 turns it black.
-	public Color BackgroundColor { get; set; } = DefaultBackgroundColor;
-	public float BackgroundTransparency { get; set; } = 1;
+	// The box behind the messages, which leaves the messages themselves alone.
+	public SurfaceStyle Background { get; } = NewBackground();
+
+	// Invisible to start with.
+	public static SurfaceStyle NewBackground() =>
+		new() { Color = Colors.White, StartTransparency = 1 };
+	// 1 turns that box black.
 	public float BackgroundDim { get; set; }
 
 	// A number from 0 to 1.
@@ -119,8 +120,7 @@ public partial class ChatStyle : RefCounted
 		int max = file.GetValue(section, "max_messages", MaxMessages).AsInt32();
 		MaxMessages = Mathf.Clamp(max, MinMessages, MostMessages);
 
-		CardColor = file.GetValue(section, "card_color", CardColor).AsColor();
-		CardTransparency = LoadFraction(file, section, "card_transparency", CardTransparency);
+		Card.Load(file, section, "card");
 		float lifetime = file.GetValue(section, "time_to_live", TimeToLive).AsSingle();
 		TimeToLive = Mathf.Clamp(lifetime, 0, MaxTimeToLive);
 		SmoothScrolling = file.GetValue(section, "smooth_scrolling", SmoothScrolling).AsBool();
@@ -152,17 +152,14 @@ public partial class ChatStyle : RefCounted
 		HighlightsOn = file.GetValue(section, "highlights_on", HighlightsOn).AsBool();
 		HighlightWords = file.GetValue(section, "highlight_words", HighlightWords).AsString();
 		HighlightColor = file.GetValue(section, "highlight_color", HighlightColor).AsColor();
-		BackgroundColor = file.GetValue(section, "background_color", BackgroundColor).AsColor();
-		BackgroundTransparency = LoadFraction(file, section, "background_transparency",
-			BackgroundTransparency);
+		Background.Load(file, section, "background");
 		BackgroundDim = LoadFraction(file, section, "background_dim", BackgroundDim);
 	}
 
 	public void Save(ConfigFile file, string section)
 	{
 		file.SetValue(section, "max_messages", MaxMessages);
-		file.SetValue(section, "card_color", CardColor);
-		file.SetValue(section, "card_transparency", CardTransparency);
+		Card.Save(file, section, "card");
 		file.SetValue(section, "time_to_live", TimeToLive);
 		file.SetValue(section, "smooth_scrolling", SmoothScrolling);
 		file.SetValue(section, "leaving_stays_put", LeavingStaysPut);
@@ -188,8 +185,7 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "highlights_on", HighlightsOn);
 		file.SetValue(section, "highlight_words", HighlightWords);
 		file.SetValue(section, "highlight_color", HighlightColor);
-		file.SetValue(section, "background_color", BackgroundColor);
-		file.SetValue(section, "background_transparency", BackgroundTransparency);
+		Background.Save(file, section, "background");
 		file.SetValue(section, "background_dim", BackgroundDim);
 	}
 }

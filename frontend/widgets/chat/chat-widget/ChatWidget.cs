@@ -5,10 +5,7 @@ using Godot;
 public partial class ChatWidget : BoxWidget
 {
 	// Behind the messages, as big as the widget.
-	private readonly ColorRect _background = new()
-	{
-		MouseFilter = MouseFilterEnum.Ignore
-	};
+	private readonly Surface _background;
 
 	// A container stacks its children, so we don't position messages ourselves.
 	private readonly VBoxContainer _list = new() { ThemeTypeVariation = "ChatList" };
@@ -32,6 +29,7 @@ public partial class ChatWidget : BoxWidget
 	// Where chat goes unless the layout file says otherwise.
 	public ChatWidget() : base(395, 310)
 	{
+		_background = new Surface(Style.Background);
 		Position = new Vector2(1511, 600);
 		ZIndex = 10;
 	}
@@ -42,7 +40,7 @@ public partial class ChatWidget : BoxWidget
 
 		Content.AddChild(_background);
 		_background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-		ShowBackground();
+		DimBackground();
 
 		Content.AddChild(_list);
 		// Pinned to the bottom edge, so the list grows upward.
@@ -66,7 +64,7 @@ public partial class ChatWidget : BoxWidget
 		_justAdded = false;
 		_laidOut = Content.IsVisibleInTree();
 		// Every frame, so previews, undo and redo are seen.
-		ShowBackground();
+		DimBackground();
 	}
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions) => ChatTabs.Create(this, actions);
@@ -78,12 +76,12 @@ public partial class ChatWidget : BoxWidget
 			((ChatEntry)child).AlignRight = FlipH;
 	}
 
-	// On the box only, so the messages keep their own looks.
-	private void ShowBackground()
+	// On the box only, so the messages keep their own looks. The rest of its looks the
+	// surface follows by itself.
+	private void DimBackground()
 	{
-		_background.Color = Style.BackgroundColor;
 		float light = 1 - Style.BackgroundDim;
-		_background.SelfModulate = new Color(light, light, light, 1 - Style.BackgroundTransparency);
+		_background.SelfModulate = new Color(light, light, light);
 	}
 
 	// For smooth scrolling.

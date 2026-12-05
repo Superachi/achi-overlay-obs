@@ -4,13 +4,8 @@ public static class ChatCardTab
 	public static ConfigGroup[] Create(ChatWidget widget, WidgetActions actions)
 	{
 		return [
-			new ConfigGroup(null, [
-				ChatRows.Colour(widget, actions, "The colour of the box around each message.",
-					ChatStyle.PropertyName.CardColor, ChatStyle.DefaultCardColor),
-				ChatRows.Fraction(widget, actions, "Transparency",
-					"How see-through each message's box is. 1 is invisible.",
-					ChatStyle.PropertyName.CardTransparency, ChatStyle.DefaultCardTransparency),
-			]),
+			new ConfigGroup("Box", SurfaceRows.Create(widget, actions, widget.Style.Card,
+				defaults: ChatStyle.NewCard())),
 			new ConfigGroup("Time to live", [
 				TimeToLive(widget, actions),
 			]),

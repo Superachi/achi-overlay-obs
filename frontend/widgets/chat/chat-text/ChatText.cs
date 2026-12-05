@@ -165,9 +165,15 @@ public partial class ChatText : RichTextLabel
 			}
 
 			PushColor(_style.MessageText.Faded(_style.HighlightColor));
+			// Only the moving words get the smooth font: the rest keeps its own look.
+			bool smooth = _wordEffects.Smooth;
+			if (smooth)
+				PushFont(_style.MessageText.CreateFont(true), _style.MessageText.Size);
 			_wordEffects.Push(this, longest, _style.MessageText.Size);
 			AddText(piece);
 			_wordEffects.Pop(this);
+			if (smooth)
+				Pop();
 			Pop();
 		}
 	}

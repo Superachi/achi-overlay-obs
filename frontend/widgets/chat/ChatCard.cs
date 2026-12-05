@@ -4,7 +4,8 @@ using System.Linq;
 using Godot;
 
 // Draws one message: a box with the name and role icon above the text, or the name
-// beside it. Looks are in theme.tres, except for what is in ChatStyle.
+// beside it. Looks are in theme.tres, except for what is in ChatStyle. The box is a
+// Surface, and the space inside its edges a margin of its own, so the box fills us.
 public partial class ChatCard : PanelContainer
 {
 	// The name and icon, when the name is above.
@@ -17,8 +18,6 @@ public partial class ChatCard : PanelContainer
 
 	private readonly ChatStyle _style;
 	private readonly ChatMessage _message;
-	// The theme's box, copied so that this card can colour it.
-	private StyleBoxFlat _box;
 	// The settings as last shown.
 	private (Color Box, bool NameBeside, bool RoleIcon, int NameText, int MessageText,
 		bool NameCaps, (string Words, Color Color) Highlights,
@@ -41,8 +40,11 @@ public partial class ChatCard : PanelContainer
 		// Fills the row, which keeps the icon against the edge.
 		_name = new ChatName(style) { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		ThemeTypeVariation = "ChatPanel";
+		AddChild(new Surface(style.Card));
+		var margin = new MarginContainer { ThemeTypeVariation = "ChatMargin" };
+		AddChild(margin);
 		var rows = new VBoxContainer();
-		AddChild(rows);
+		margin.AddChild(rows);
 
 		rows.AddChild(_header);
 		_header.AddChild(_name);
@@ -66,11 +68,9 @@ public partial class ChatCard : PanelContainer
 		}
 	}
 
-	// The theme's box is only known once in the tree.
+	// The theme is only known once in the tree.
 	public override void _Ready()
 	{
-		_box = (StyleBoxFlat)GetThemeStylebox("panel").Duplicate();
-		AddThemeStyleboxOverride("panel", _box);
 		ShowStyle();
 	}
 
@@ -84,8 +84,8 @@ public partial class ChatCard : PanelContainer
 	private (Color, bool, bool, int, int, bool, (string, Color), (float, bool), (bool, bool, bool, bool), int)
 		Wanted()
 	{
-		var box = new Color(_style.CardColor, 1 - _style.CardTransparency);
-		return (box, _style.NameBeside, _style.RoleIcon,
+		// A name's own colour is picked to be readable on this one.
+		return (_style.Card.Color, _style.NameBeside, _style.RoleIcon,
 			_style.NameText.Signature(), _style.MessageText.Signature(), _style.NameCaps,
 			(_style.ActiveHighlightWords, _style.HighlightColor),
 			(_style.TextNameMix, _style.OneNameColor), 
@@ -97,16 +97,16 @@ public partial class ChatCard : PanelContainer
 	private void ShowStyle()
 	{
 		_shown = Wanted();
-		_box.BgColor = _shown.Box;
 		// A user's own colour depends on the box, to stay readable. One picked for
 		// all names is used as it is.
 		TextStyle nameText = _style.NameText;
 		TextStyle messageText = _style.MessageText;
 		Color nameColor = _style.OneNameColor
 			? nameText.Colour
-			: NameColor.For(_message.Username, _message.Color, _style.CardColor);
+			: NameColor.For(_message.Username, _message.Color, _style.Card.Color);
+		// Never smooth as a whole: ChatText gives the moving words their own font.
 		ShowText(_text, messageText, messageText.Colour.Lerp(nameColor, _style.TextNameMix),
-			_wordLetters.Smooth);
+			smooth: false);
 
 		string name = _shown.NameCaps ? _message.Username.ToUpper() : _message.Username;
 

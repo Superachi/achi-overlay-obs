@@ -11,11 +11,8 @@ public static class ChatPanelTab
 				LeavingCards(widget, actions),
 			]),
 			new ConfigGroup("Background", [
-				ChatRows.Colour(widget, actions, "The colour of the box behind all messages.",
-					ChatStyle.PropertyName.BackgroundColor, ChatStyle.DefaultBackgroundColor),
-				ChatRows.Fraction(widget, actions, "Transparency",
-					"How see-through that box is. At 1 you don't see it at all.",
-					ChatStyle.PropertyName.BackgroundTransparency, reset: 1),
+				.. SurfaceRows.Create(widget, actions, widget.Style.Background,
+					defaults: ChatStyle.NewBackground()),
 				ChatRows.Fraction(widget, actions, "Dim", "Darkens that box. 1 is black.",
 					ChatStyle.PropertyName.BackgroundDim, reset: 0),
 			]),

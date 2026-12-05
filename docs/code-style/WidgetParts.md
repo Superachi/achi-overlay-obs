@@ -65,6 +65,8 @@ Folder: `frontend/widgets/surface/`. A widget:
 | Radius | Clamped to half the shortest side |
 | Transparency | Its own number (the colour has no alpha); the end's 1 fades the box out |
 | Modulate | The shader multiplies the incoming colour, so the widget's `Dim` and `Transparency` work |
+| Many surfaces | Several can share a style, as chat cards do; each follows it only while in the tree |
+| In a `PanelContainer` | Give the panel an empty stylebox and put the margins in a `MarginContainer`, so the surface fills the box: see `ChatCard` |
 | New effect | Add it to `SurfaceStyle`, the shader and `SurfaceRows` only |
 
 ## Text style (`frontend/widgets/text/`)

@@ -1,17 +1,13 @@
 using Godot;
 
-// The local time in a see-through black box.
+// The local time in a box, see-through black to start with.
 public partial class ClockWidget : OverlayWidget
 {
-	public const float DefaultBoxTransparency = 0.3f;
-
-	// Looks defined in theme.tres. Solid there: its see-through comes from us.
-	private readonly Panel _box = new() { ThemeTypeVariation = "ClockPanel" };
 	private readonly CenteredText _time;
-	private float _boxTransparency;
 
 	// How the time looks, and how its digits move.
 	public TextStyle Style { get; } = new();
+	public SurfaceStyle Box { get; } = NewBox();
 	public TextAnimation Letters { get; } = new();
 
 	public const string TypeId = "clock";
@@ -24,31 +20,24 @@ public partial class ClockWidget : OverlayWidget
 	public ClockWidget()
 	{
 		Size = new Vector2(200, 80);
-		BoxTransparency = DefaultBoxTransparency;
 		_time = new CenteredText(Style, Letters);
 		// Or a big size breaks the time over two lines: it sticks out on both sides instead.
 		_time.Label.AutowrapMode = TextServer.AutowrapMode.Off;
 		_time.GrowHorizontal = GrowDirection.Both;
 	}
 
+	// What a new clock's box looks like, and reset gives.
+	private static SurfaceStyle NewBox() =>
+		new() { Color = Colors.Black, StartTransparency = 0.3f, Radius = 4 };
+
 	// The box and the text each have their own, instead of one for the widget.
 	public override bool HasTransparency => false;
 
-	// 0 is solid, 1 is invisible.
-	public float BoxTransparency
-	{
-		get => _boxTransparency;
-		set
-		{
-			_boxTransparency = Mathf.Clamp(value, 0, 1);
-			_box.Modulate = new Color(1, 1, 1, 1 - _boxTransparency);
-		}
-	}
-
 	public override void _Ready()
 	{
-		Content.AddChild(_box);
-		_box.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		var box = new Surface(Box);
+		Content.AddChild(box);
+		box.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
 		Content.AddChild(_time);
 		_time.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -76,6 +65,9 @@ public partial class ClockWidget : OverlayWidget
 			], "How the time looks"),
 			new ConfigTab("Animation", TextAnimationRows.Create(this, actions, Letters),
 				"How the digits move"),
+			new ConfigTab("Box", [
+				new ConfigGroup(null, SurfaceRows.Create(this, actions, Box, defaults: NewBox())),
+			], "The box behind the time"),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))],
 				"The widget itself"),
 		];
@@ -86,7 +78,7 @@ public partial class ClockWidget : OverlayWidget
 		base.Load(file);
 
 		string section = Name;
-		BoxTransparency = file.GetValue(section, "box_transparency", BoxTransparency).AsSingle();
+		Box.Load(file, section, "box");
 		Style.Load(file, section, "text");
 		Letters.Load(file, section);
 	}
@@ -96,7 +88,7 @@ public partial class ClockWidget : OverlayWidget
 		base.Save(file);
 
 		string section = Name;
-		file.SetValue(section, "box_transparency", BoxTransparency);
+		Box.Save(file, section, "box");
 		Style.Save(file, section, "text");
 		Letters.Save(file, section);
 	}
