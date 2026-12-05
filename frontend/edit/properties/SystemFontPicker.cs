@@ -8,6 +8,9 @@ using Godot;
 public static partial class SystemFontPicker
 {
 	private const float ListHeight = 360;
+	// Every row keeps these, whatever its font and with or without the checkmark.
+	private const float RowHeight = 36;
+	private const int CheckWidth = 14;
 	// Found the first time the list is opened: name and file of each usable font.
 	private static (string Name, string Path)[] _fonts;
 
@@ -69,16 +72,31 @@ public static partial class SystemFontPicker
 	private partial class FontRow : ActionButton
 	{
 		private readonly string _path;
+		// The name is a child, not the button's text, so its font can't resize the button.
+		private readonly Label _name = new()
+		{
+			HorizontalAlignment = HorizontalAlignment.Center,
+			VerticalAlignment = VerticalAlignment.Center,
+			// A long name is cut off, so it never widens the modal.
+			ClipText = true,
+			GrowVertical = GrowDirection.Both,
+		};
 		private bool _previewed;
 
 		// Godot needs a constructor without parameters.
 		public FontRow() { }
 
-		public FontRow(string name, string path, Action press) : base(new MenuEntry(name, press))
+		public FontRow(string name, string path, Action press) : base(new MenuEntry("", press))
 		{
 			_path = path;
-			// A long name is cut off, so it never widens the modal.
-			Button.ClipText = true;
+			_name.Text = name;
+			Button.CustomMinimumSize = new Vector2(0, RowHeight);
+			Button.ClipContents = true;
+			// The icon then fits the button instead of the button fitting the icon.
+			Button.ExpandIcon = true;
+			Button.AddThemeConstantOverride("icon_max_width", CheckWidth);
+			Button.AddChild(_name);
+			_name.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 			Button.MouseEntered += Preview;
 		}
 
@@ -92,7 +110,7 @@ public static partial class SystemFontPicker
 			if (font is null)
 				return;
 
-			Button.AddThemeFontOverride("font", font);
+			_name.AddThemeFontOverride("font", font);
 			// Some fonts look like the default one, so mark that it is loaded.
 			Button.Icon = Icons.Load("check");
 		}
