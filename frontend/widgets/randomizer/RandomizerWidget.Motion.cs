@@ -13,15 +13,17 @@ public partial class RandomizerWidget
 
 	private ConfigTab MotionTab(WidgetActions actions)
 	{
-		ConfigGroup Group(string title, Motion motion, string side) =>
-			new(title, MotionRows.Create(this, actions, motion, side, withSound: false));
+		ConfigGroup Group(string title, Motion motion, string side, string note = "") =>
+			new(title, MotionRows.Create(this, actions, motion, side, withSound: false,
+				durationNote: note));
+		const string shortened = " Shortened while words pass faster than that.";
 
 		var skipLast = new ToggleProperty("No motion for the last word", () => SkipLastExit,
 			on => actions.SetSetting(this, this, PropertyName.SkipLastExit, on), false)
 		{
 			Tooltip = "The word before the winner goes at once, without the leave motion.",
 		};
-		ConfigGroup leave = Group("Word leave", WordExit, "Slide to");
+		ConfigGroup leave = Group("Word leave", WordExit, "Slide to", shortened);
 
 		return new ConfigTab("Motion", [
 			new ConfigGroup(null, [
@@ -33,7 +35,7 @@ public partial class RandomizerWidget
 						"winner is only cut off while it comes in.",
 				},
 			]),
-			Group("Word enter", WordEnter, "Slide from"),
+			Group("Word enter", WordEnter, "Slide from", shortened),
 			leave with { Properties = [skipLast, .. leave.Properties] },
 			Group("Winner enter", WinnerEnter, "Slide from"),
 		], "How the words come and go");
