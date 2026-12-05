@@ -7,9 +7,10 @@ public static class ChatSoundRows
 		return [
 			SoundRow.Create(widget, actions, "Sound", "A sound played when a message appears.",
 				widget.Sound.Enter),
-			ChatRows.Number(widget, actions, widget.Sound, "Sound cooldown in seconds (0 is off)",
-				"After the sound plays, how many seconds it stays silent.",
-				ChatSound.PropertyName.Cooldown, 0, ChatSound.MaxCooldown, 1, 0),
+			ChatRows.Number(widget, actions, widget.Sound,
+				"Play after X seconds without messages (0 is always)",
+				"Only play the sound if chat was quiet for this many seconds.",
+				ChatSound.PropertyName.Quiet, 0, ChatSound.MaxQuiet, 1, 0),
 		];
 	}
 

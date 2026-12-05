@@ -6,7 +6,7 @@ using Godot;
 public static class PropertyRow
 {
 	// A small dot after the name of a setting that has a tooltip.
-	private const string TooltipMarker = " \u02D9";
+	private const string TooltipMarker = "\u00A0\u02D9";
 
 	// resetSpace says whether a number without a reset button leaves its place empty.
 	// Text never does: it starts at the left edge, under its name.

@@ -2,6 +2,9 @@
 
 Status: all iterations done.
 
+The cooldown described here is deprecated: a quiet time replaced it, see
+[issue 2](https://github.com/Superachi/achi-overlay-obs/issues/2).
+
 Sounds for the chat: when a message pops in, and for each letter the typewriter
 types. Builds on [Audio.md](Audio.md) and [ChatCustomization.md](ChatCustomization.md).
 

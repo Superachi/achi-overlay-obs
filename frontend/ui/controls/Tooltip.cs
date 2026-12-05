@@ -101,6 +101,7 @@ public partial class Tooltip : CanvasLayer
 
 		_label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 		_label.CustomMinimumSize = new Vector2(MaxWidth, 0);
+		_label.ResetSize();
 	}
 
 	private void Dismiss()
