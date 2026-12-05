@@ -3,8 +3,10 @@ using Godot;
 // Each letter drifts smoothly around its place, never further than the radius.
 public partial class WobbleEffect : LetterEffect
 {
-	// Up and down at another pace than sideways, so the path doesn't repeat soon.
-	private const double Uneven = 1.37;
+	// Two turns added up, in opposite directions: a wide one and a smaller, slower one.
+	// Together they stay within 1, and as the wide one is always faster, never stop.
+	private const float WideShare = 0.65f;
+	private const double SmallPace = -0.73;
 
 	private readonly TextAnimation _settings;
 
@@ -21,10 +23,10 @@ public partial class WobbleEffect : LetterEffect
 		if (!_settings.Wobble)
 			return;
 
-		int index = charFX.RelativeIndex;
-		var drift = new Vector2(
-			(float)Phase(index, _settings.WobbleDelay, _settings.WobbleSpeed),
-			(float)Phase(index, _settings.WobbleDelay, _settings.WobbleSpeed * Uneven));
-		charFX.Offset += drift.LimitLength() * _settings.WobbleRadius;
+		double turn = Mathf.Tau * _settings.WobbleSpeed
+			* (Age - charFX.RelativeIndex * _settings.WobbleDelay);
+		Vector2 drift = Vector2.FromAngle((float)turn) * WideShare
+			+ Vector2.FromAngle((float)(turn * SmallPace)) * (1 - WideShare);
+		charFX.Offset += drift * _settings.WobbleRadius;
 	}
 }
