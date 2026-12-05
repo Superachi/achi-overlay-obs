@@ -46,7 +46,7 @@ underline, strikethrough, outline (colour, thickness).
 | Step | Do                                                                                   |
 |------|--------------------------------------------------------------------------------------|
 | 1    | Keep `public TextStyle Style { get; } = new(size)`                                   |
-| 2    | Show the text with `new StyledLabel(Style) { Value = text }`                         |
+| 2    | Make `new StyledLabel(Style) { Value = text }`; in `_Ready` add it to `Content`, full rect. Undo and redo of the text don't reach it: set `Value` in `_Process` when it differs |
 | 3    | `Style.Load/Save(file, Name, "text")` in the widget's `Load` and `Save`              |
 | 4    | `TextStyleRows.Create(Style, (property, value, scrolled) => actions.SetSetting(this, Style, property, value, scrolled))` in a `ConfigGroup` |
 | 5    | Several styles: one `TextStyle` each, with its own key prefix and row prefix         |
