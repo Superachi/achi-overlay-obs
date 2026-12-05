@@ -17,6 +17,7 @@ public static class LayoutLoader
 			"log" => new LogWidget(),
 			"sound_button" => new SoundButtonWidget(),
 			"space" => new SpaceWidget(),
+			"test_text" => new TextTestWidget(),
 			_ => null
 		};
 	}
