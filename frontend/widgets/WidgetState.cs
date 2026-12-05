@@ -39,7 +39,7 @@ public static class WidgetState
 		if (error == Error.Ok || error == Error.FileNotFound)
 		{
 			widget.SaveState(file);
-			error = file.Save(Path);
+			error = Write(file);
 		}
 
 		if (error != Error.Ok)
@@ -53,13 +53,20 @@ public static class WidgetState
 		return file.Load(Path) == Error.Ok && file.HasSection(id);
 	}
 
-	// Removes the state of every widget not named. False if that could not be saved,
-	// and so old state is still there. A file we can't read is left alone.
+	// Removes the state of every widget not named. False if that could not be done,
+	// and so old state may still be there. A file we can't read is left alone.
 	public static bool Prune(IReadOnlySet<string> keep)
 	{
 		var file = new ConfigFile();
-		if (file.Load(Path) != Error.Ok)
+		Error error = file.Load(Path);
+		if (error == Error.FileNotFound)
 			return true;
+
+		if (error != Error.Ok)
+		{
+			Log.Warning($"Could not read {Path}: {error}. Deleted widgets are kept for now.");
+			return false;
+		}
 
 		string[] unused = file.GetSections().Where(section => !keep.Contains(section)).ToArray();
 		if (unused.Length == 0)
@@ -68,10 +75,20 @@ public static class WidgetState
 		foreach (string section in unused)
 			file.EraseSection(section);
 
-		Error error = file.Save(Path);
+		error = Write(file);
 		if (error != Error.Ok)
 			Log.Error($"Could not clean up {Path}: {error}");
 
 		return error == Error.Ok;
+	}
+
+	// Through a second file that then takes the real one's place, so a crash while
+	// writing can't leave it cut off.
+	private static Error Write(ConfigFile file)
+	{
+		const string temporary = Path + ".tmp";
+
+		Error error = file.Save(temporary);
+		return error == Error.Ok ? DirAccess.RenameAbsolute(temporary, Path) : error;
 	}
 }

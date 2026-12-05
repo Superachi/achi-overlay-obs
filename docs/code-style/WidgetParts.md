@@ -33,7 +33,8 @@ What happens while the overlay is used goes in `user://state.cfg`, apart from th
 | Rule | Detail |
 |------|--------|
 | File | Only `WidgetState` (`frontend/widgets/`) reads and writes it |
-| Unreadable | Widgets start fresh, with a warning; the file is not overwritten |
+| Unreadable | Widgets start fresh, with a warning; the file is not overwritten, and cleanup waits |
+| Writing | To `state.cfg.tmp`, then renamed over the file |
 | Cleanup | `LayoutCleanup` removes the state of widgets that are gone |
 | Stored files | `LayoutCleanup` doesn't look here: don't name images, sounds or fonts in state |
 
