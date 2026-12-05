@@ -4,6 +4,10 @@ using Godot;
 public partial class ClockWidget : OverlayWidget
 {
 	private readonly CenteredText _time;
+	private readonly ClockFormat _format = new();
+
+	// How the time is written, as typed: see ClockFormat.
+	public string TimeFormat { get; set; } = ClockFormat.Default;
 
 	// How the time looks, and how its digits move.
 	public TextStyle Style { get; } = new();
@@ -19,9 +23,9 @@ public partial class ClockWidget : OverlayWidget
 
 	public ClockWidget()
 	{
-		Size = new Vector2(200, 80);
+		Size = SmallestSize;
 		_time = new CenteredText(Style, Letters);
-		// Or a big size breaks the time over two lines: it sticks out on both sides instead.
+		// Or the time is broken over two lines before the box has grown.
 		_time.Label.AutowrapMode = TextServer.AutowrapMode.Off;
 		_time.GrowHorizontal = GrowDirection.Both;
 	}
@@ -49,17 +53,26 @@ public partial class ClockWidget : OverlayWidget
 		ShowTime();
 	}
 
-	// Only a different time builds the text again, so every frame is fine.
+	// Only a different time builds the text again, so every frame is fine. Also for
+	// the size, which follows the format and the style, as undo changes them too.
 	private void ShowTime()
 	{
-		// "HH:MM:SS" without the seconds.
-		_time.Value = Time.GetTimeStringFromSystem()[..5];
+		_time.Value = _format.Now(TimeFormat);
+		FitText();
 	}
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions)
 	{
+		var format = new TextProperty("Time format", () => TimeFormat,
+			text => actions.SetSetting(this, this, PropertyName.TimeFormat, text))
+		{
+			Tooltip = "How the time is written. HH is the hour out of 24 (14), hh out of 12 (02), " +
+				"mm minutes, ss seconds, tt AM or PM. For example HH:mm:ss or hh:mm tt.",
+		};
+
 		return [
 			new ConfigTab("Text", [
+				new ConfigGroup(null, [format]),
 				new ConfigGroup(null, TextStyleRows.Create(Style, (property, value, scrolled) =>
 					actions.SetSetting(this, Style, property, value, scrolled))),
 			], "How the time looks"),
@@ -78,6 +91,7 @@ public partial class ClockWidget : OverlayWidget
 		base.Load(file);
 
 		string section = Name;
+		TimeFormat = file.GetValue(section, "time_format", TimeFormat).AsString();
 		Box.Load(file, section, "box");
 		Style.Load(file, section, "text");
 		Letters.Load(file, section);
@@ -88,6 +102,7 @@ public partial class ClockWidget : OverlayWidget
 		base.Save(file);
 
 		string section = Name;
+		file.SetValue(section, "time_format", TimeFormat);
 		Box.Save(file, section, "box");
 		Style.Save(file, section, "text");
 		Letters.Save(file, section);
