@@ -26,28 +26,28 @@ public partial class TextAnimation
 	// How much of a cycle lies between one letter and the next.
 	public float ShiftSpread { get; set; } = DefaultShiftSpread;
 
-	private void LoadColour(ConfigFile file, string section)
+	private void LoadColour(ConfigFile file, string section, string start)
 	{
-		ColourShift = file.GetValue(section, "colour_shift", ColourShift).AsBool();
-		ShiftLetters = file.GetValue(section, "shift_letters", ShiftLetters).AsBool();
-		ShiftOutline = file.GetValue(section, "shift_outline", ShiftOutline).AsBool();
-		ShiftMode = Mathf.Clamp(file.GetValue(section, "shift_mode", ShiftMode).AsInt32(),
+		ColourShift = file.GetValue(section, start + "colour_shift", ColourShift).AsBool();
+		ShiftLetters = file.GetValue(section, start + "shift_letters", ShiftLetters).AsBool();
+		ShiftOutline = file.GetValue(section, start + "shift_outline", ShiftOutline).AsBool();
+		ShiftMode = Mathf.Clamp(file.GetValue(section, start + "shift_mode", ShiftMode).AsInt32(),
 			Rainbow, Gradient);
-		ShiftFrom = file.GetValue(section, "shift_from", ShiftFrom).AsColor();
-		ShiftTo = file.GetValue(section, "shift_to", ShiftTo).AsColor();
-		ShiftSpeed = Number(file, section, "shift_speed", ShiftSpeed, 0, MaxShiftSpeed);
-		ShiftSpread = Number(file, section, "shift_spread", ShiftSpread, 0, MaxSpread);
+		ShiftFrom = file.GetValue(section, start + "shift_from", ShiftFrom).AsColor();
+		ShiftTo = file.GetValue(section, start + "shift_to", ShiftTo).AsColor();
+		ShiftSpeed = Number(file, section, start + "shift_speed", ShiftSpeed, 0, MaxShiftSpeed);
+		ShiftSpread = Number(file, section, start + "shift_spread", ShiftSpread, 0, MaxSpread);
 	}
 
-	private void SaveColour(ConfigFile file, string section)
+	private void SaveColour(ConfigFile file, string section, string start)
 	{
-		file.SetValue(section, "colour_shift", ColourShift);
-		file.SetValue(section, "shift_letters", ShiftLetters);
-		file.SetValue(section, "shift_outline", ShiftOutline);
-		file.SetValue(section, "shift_mode", ShiftMode);
-		file.SetValue(section, "shift_from", ShiftFrom);
-		file.SetValue(section, "shift_to", ShiftTo);
-		file.SetValue(section, "shift_speed", ShiftSpeed);
-		file.SetValue(section, "shift_spread", ShiftSpread);
+		file.SetValue(section, start + "colour_shift", ColourShift);
+		file.SetValue(section, start + "shift_letters", ShiftLetters);
+		file.SetValue(section, start + "shift_outline", ShiftOutline);
+		file.SetValue(section, start + "shift_mode", ShiftMode);
+		file.SetValue(section, start + "shift_from", ShiftFrom);
+		file.SetValue(section, start + "shift_to", ShiftTo);
+		file.SetValue(section, start + "shift_speed", ShiftSpeed);
+		file.SetValue(section, start + "shift_spread", ShiftSpread);
 	}
 }

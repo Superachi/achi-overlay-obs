@@ -31,6 +31,8 @@ public static class ChatContentTab
 					ChatStyle.PropertyName.OneNameColor, reset: false),
 				.. Text(widget, actions, style.NameText, ChatStyle.NewNameText(),
 					"The colour for names, used when one colour for all names is on."),
+				TextAnimationWindow.Create(widget, actions, style.NameLetters, "Name animation",
+					"Looping animations of the letters in names, in a window of its own."),
 			]),
 			new ConfigGroup("Message font", [
 				.. Text(widget, actions, style.MessageText, ChatStyle.NewMessageText(),
@@ -83,6 +85,8 @@ public static class ChatContentTab
 				},
 				ChatRows.Colour(widget, actions, "The colour highlighted words get.",
 					ChatStyle.PropertyName.HighlightColor, ChatStyle.DefaultHighlightColor),
+				TextAnimationWindow.Create(widget, actions, style.WordLetters, "Highlight animation",
+					"Looping animations of the letters in highlighted words, in a window of its own."),
 			]),
 		];
 	}

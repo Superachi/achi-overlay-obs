@@ -184,7 +184,9 @@ Use it in a widget:
 
 1. Keep a `TextAnimation`; call its `Load` and `Save` from the widget's.
 2. Show text with `new StyledLabel(style, animation) { Value = text }` (see Text style).
-3. Add `TextAnimationRows.Create(widget, actions, animation)` to a config tab.
+3. Add `TextAnimationRows.Create(widget, actions, animation)` to a config tab, or list
+   `TextAnimationWindow.Create(...)` among settings: a button opening them in a linked window.
+4. Several animations: give each a prefix in `Load` and `Save`.
 
 Try it: `Add widget` > `Test` > `Letter animation test` (`frontend/widgets/test/`).
 

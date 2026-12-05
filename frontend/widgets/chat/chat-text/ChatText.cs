@@ -6,7 +6,7 @@ using Godot;
 
 // A message's text, with the sender's name in front of it when the two go side by side.
 // The message, not the name, can be typed out or decoded letter by letter, and bob.
-// The name and highlighted words have the chat's letter animations.
+// The name and highlighted words each have letter animations of their own.
 public partial class ChatText : RichTextLabel
 {
 	// Letters a second, or 0 to show them all at once. As when the message arrived.
@@ -19,7 +19,7 @@ public partial class ChatText : RichTextLabel
 	// Null without bobbing.
 	private readonly BobEffect _bob;
 	private double _age;
-	// A set each, as the name and the message can differ in size.
+	// The name and the highlighted words each have their own.
 	private readonly LetterEffectSet _nameEffects;
 	private readonly LetterEffectSet _wordEffects;
 	// Told as the typewriter gets to letters, at most once a frame: how many it had
@@ -51,8 +51,8 @@ public partial class ChatText : RichTextLabel
 		TextureFilter = TextureFilterEnum.LinearWithMipmaps;
 
 		_style = style;
-		_nameEffects = new LetterEffectSet(style.Letters);
-		_wordEffects = new LetterEffectSet(style.Letters);
+		_nameEffects = new LetterEffectSet(style.NameLetters);
+		_wordEffects = new LetterEffectSet(style.WordLetters);
 		_typeSpeed = style.TypewriterSpeed;
 		_untyped = (Untyped)style.TypewriterUntyped;
 		if (style.BobHeight > 0)

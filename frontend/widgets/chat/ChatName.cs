@@ -28,7 +28,7 @@ public partial class ChatName : Control
 	public ChatName(ChatStyle style)
 	{
 		_style = style;
-		_effects = new LetterEffectSet(style.Letters);
+		_effects = new LetterEffectSet(style.NameLetters);
 		MouseFilter = MouseFilterEnum.Ignore;
 		AddChild(_label);
 		_label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);

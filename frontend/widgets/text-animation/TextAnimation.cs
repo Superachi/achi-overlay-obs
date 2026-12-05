@@ -78,76 +78,81 @@ public partial class TextAnimation : RefCounted
 	// Whether any effect is on.
 	public bool Any => Hop || Wiggle || Bulge || Shake || Wobble || ColourShift;
 
+	private static string KeyStart(string prefix) => prefix == "" ? "" : $"{prefix}_";
+
 	private static float Number(ConfigFile file, string section, string key, float fallback,
 		float min, float max)
 	{
 		return Mathf.Clamp(file.GetValue(section, key, fallback).AsSingle(), min, max);
 	}
 
-	// Values missing from the file keep what is already here.
-	public void Load(ConfigFile file, string section)
+	// Values missing from the file keep what is already here. A widget with several
+	// gives each a prefix for its keys: "name" saves name_hop and so on.
+	public void Load(ConfigFile file, string section, string prefix = "")
 	{
-		Hop = file.GetValue(section, "hop", Hop).AsBool();
-		HopHeight = Number(file, section, "hop_height", HopHeight, 0, MaxHeight);
-		HopSpeed = Number(file, section, "hop_speed", HopSpeed, 0.1f, MaxSpeed);
-		HopDelay = Number(file, section, "hop_delay", HopDelay, 0, MaxDelay);
-		HopPause = Number(file, section, "hop_pause", HopPause, 0, MaxPause);
+		string start = KeyStart(prefix);
+		Hop = file.GetValue(section, start + "hop", Hop).AsBool();
+		HopHeight = Number(file, section, start + "hop_height", HopHeight, 0, MaxHeight);
+		HopSpeed = Number(file, section, start + "hop_speed", HopSpeed, 0.1f, MaxSpeed);
+		HopDelay = Number(file, section, start + "hop_delay", HopDelay, 0, MaxDelay);
+		HopPause = Number(file, section, start + "hop_pause", HopPause, 0, MaxPause);
 
-		Wiggle = file.GetValue(section, "wiggle", Wiggle).AsBool();
-		WiggleAngle = Number(file, section, "wiggle_angle", WiggleAngle, 0, MaxAngle);
-		WiggleSpeed = Number(file, section, "wiggle_speed", WiggleSpeed, 0.1f, MaxSpeed);
-		WiggleDelay = Number(file, section, "wiggle_delay", WiggleDelay, 0, MaxDelay);
+		Wiggle = file.GetValue(section, start + "wiggle", Wiggle).AsBool();
+		WiggleAngle = Number(file, section, start + "wiggle_angle", WiggleAngle, 0, MaxAngle);
+		WiggleSpeed = Number(file, section, start + "wiggle_speed", WiggleSpeed, 0.1f, MaxSpeed);
+		WiggleDelay = Number(file, section, start + "wiggle_delay", WiggleDelay, 0, MaxDelay);
 
-		Bulge = file.GetValue(section, "bulge", Bulge).AsBool();
-		BulgeAmount = Number(file, section, "bulge_amount", BulgeAmount, 0, MaxAmount);
-		BulgeSpeed = Number(file, section, "bulge_speed", BulgeSpeed, 0.1f, MaxSpeed);
-		BulgeDelay = Number(file, section, "bulge_delay", BulgeDelay, 0, MaxDelay);
+		Bulge = file.GetValue(section, start + "bulge", Bulge).AsBool();
+		BulgeAmount = Number(file, section, start + "bulge_amount", BulgeAmount, 0, MaxAmount);
+		BulgeSpeed = Number(file, section, start + "bulge_speed", BulgeSpeed, 0.1f, MaxSpeed);
+		BulgeDelay = Number(file, section, start + "bulge_delay", BulgeDelay, 0, MaxDelay);
 
-		Shake = file.GetValue(section, "shake", Shake).AsBool();
-		ShakeStrength = Number(file, section, "shake_strength", ShakeStrength, 0, MaxDistance);
-		ShakeSpeed = Number(file, section, "shake_speed", ShakeSpeed, 1, MaxJumps);
-		ShakeFollow = Number(file, section, "shake_follow_speed", ShakeFollow, 0, MaxFollow);
+		Shake = file.GetValue(section, start + "shake", Shake).AsBool();
+		ShakeStrength = Number(file, section, start + "shake_strength", ShakeStrength, 0, MaxDistance);
+		ShakeSpeed = Number(file, section, start + "shake_speed", ShakeSpeed, 1, MaxJumps);
+		ShakeFollow = Number(file, section, start + "shake_follow_speed", ShakeFollow, 0, MaxFollow);
 
-		Wobble = file.GetValue(section, "wobble", Wobble).AsBool();
-		WobbleRadius = Number(file, section, "wobble_radius", WobbleRadius, 0, MaxDistance);
-		WobbleSpeed = Number(file, section, "wobble_speed", WobbleSpeed, 0.1f, MaxSpeed);
-		WobbleDelay = Number(file, section, "wobble_delay", WobbleDelay, 0, MaxDelay);
-		WobbleFollow = Number(file, section, "wobble_follow_speed", WobbleFollow, 0, MaxFollow);
+		Wobble = file.GetValue(section, start + "wobble", Wobble).AsBool();
+		WobbleRadius = Number(file, section, start + "wobble_radius", WobbleRadius, 0, MaxDistance);
+		WobbleSpeed = Number(file, section, start + "wobble_speed", WobbleSpeed, 0.1f, MaxSpeed);
+		WobbleDelay = Number(file, section, start + "wobble_delay", WobbleDelay, 0, MaxDelay);
+		WobbleFollow = Number(file, section, start + "wobble_follow_speed", WobbleFollow, 0, MaxFollow);
 
-		LoadColour(file, section);
-		Smooth = file.GetValue(section, "smooth_letters", Smooth).AsBool();
+		LoadColour(file, section, start);
+		Smooth = file.GetValue(section, start + "smooth_letters", Smooth).AsBool();
 	}
 
-	public void Save(ConfigFile file, string section)
+	public void Save(ConfigFile file, string section, string prefix = "")
 	{
-		file.SetValue(section, "hop", Hop);
-		file.SetValue(section, "hop_height", HopHeight);
-		file.SetValue(section, "hop_speed", HopSpeed);
-		file.SetValue(section, "hop_delay", HopDelay);
-		file.SetValue(section, "hop_pause", HopPause);
+		string start = KeyStart(prefix);
+		file.SetValue(section, start + "hop", Hop);
+		file.SetValue(section, start + "hop_height", HopHeight);
+		file.SetValue(section, start + "hop_speed", HopSpeed);
+		file.SetValue(section, start + "hop_delay", HopDelay);
+		file.SetValue(section, start + "hop_pause", HopPause);
 
-		file.SetValue(section, "wiggle", Wiggle);
-		file.SetValue(section, "wiggle_angle", WiggleAngle);
-		file.SetValue(section, "wiggle_speed", WiggleSpeed);
-		file.SetValue(section, "wiggle_delay", WiggleDelay);
+		file.SetValue(section, start + "wiggle", Wiggle);
+		file.SetValue(section, start + "wiggle_angle", WiggleAngle);
+		file.SetValue(section, start + "wiggle_speed", WiggleSpeed);
+		file.SetValue(section, start + "wiggle_delay", WiggleDelay);
 
-		file.SetValue(section, "bulge", Bulge);
-		file.SetValue(section, "bulge_amount", BulgeAmount);
-		file.SetValue(section, "bulge_speed", BulgeSpeed);
-		file.SetValue(section, "bulge_delay", BulgeDelay);
+		file.SetValue(section, start + "bulge", Bulge);
+		file.SetValue(section, start + "bulge_amount", BulgeAmount);
+		file.SetValue(section, start + "bulge_speed", BulgeSpeed);
+		file.SetValue(section, start + "bulge_delay", BulgeDelay);
 
-		file.SetValue(section, "shake", Shake);
-		file.SetValue(section, "shake_strength", ShakeStrength);
-		file.SetValue(section, "shake_speed", ShakeSpeed);
-		file.SetValue(section, "shake_follow_speed", ShakeFollow);
+		file.SetValue(section, start + "shake", Shake);
+		file.SetValue(section, start + "shake_strength", ShakeStrength);
+		file.SetValue(section, start + "shake_speed", ShakeSpeed);
+		file.SetValue(section, start + "shake_follow_speed", ShakeFollow);
 
-		file.SetValue(section, "wobble", Wobble);
-		file.SetValue(section, "wobble_radius", WobbleRadius);
-		file.SetValue(section, "wobble_speed", WobbleSpeed);
-		file.SetValue(section, "wobble_delay", WobbleDelay);
-		file.SetValue(section, "wobble_follow_speed", WobbleFollow);
+		file.SetValue(section, start + "wobble", Wobble);
+		file.SetValue(section, start + "wobble_radius", WobbleRadius);
+		file.SetValue(section, start + "wobble_speed", WobbleSpeed);
+		file.SetValue(section, start + "wobble_delay", WobbleDelay);
+		file.SetValue(section, start + "wobble_follow_speed", WobbleFollow);
 
-		SaveColour(file, section);
-		file.SetValue(section, "smooth_letters", Smooth);
+		SaveColour(file, section, start);
+		file.SetValue(section, start + "smooth_letters", Smooth);
 	}
 }
