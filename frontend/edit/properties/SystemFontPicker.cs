@@ -4,7 +4,7 @@ using System.Linq;
 using Godot;
 
 // A modal listing the installed fonts, with a box to search them. A name is shown in
-// its own font once hovered. Choosing one only gives its file's path to the caller.
+// its own font, with a checkmark, once hovered. Choosing one only gives its file's path to the caller.
 public static partial class SystemFontPicker
 {
 	private const float ListHeight = 360;
@@ -89,8 +89,12 @@ public static partial class SystemFontPicker
 
 			_previewed = true;
 			Font font = Fonts.Load(_path);
-			if (font is not null)
-				Button.AddThemeFontOverride("font", font);
+			if (font is null)
+				return;
+
+			Button.AddThemeFontOverride("font", font);
+			// Some fonts look like the default one, so mark that it is loaded.
+			Button.Icon = Icons.Load("check");
 		}
 	}
 }
