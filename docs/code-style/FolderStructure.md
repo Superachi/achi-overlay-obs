@@ -29,19 +29,22 @@ A folder over 20 files may stay whole if no clear groups exist.
 
 ## Splitting a long file
 
-When a file is split because of its line count, prefer putting the parts in a new
-folder, named after what they do together, even if the parent is under 20 files.
+When a file is split because of its line count, keep the parts together in a folder
+of their own, named after what they do together. This holds even for two files, or
+when the parent is under 20 files: it overrides "When to split" and "Group size".
 
-| Parts, with their close helpers | Do                          |
-|---------------------------------|-----------------------------|
-| 3 or more                       | Move them into a new folder |
-| 1 or 2                          | Keep them next to each other |
+| What                          | Do                    |
+|-------------------------------|-----------------------|
+| The original file             | Move it into the folder |
+| Its parts                     | Put them in the folder  |
+| Helpers only these parts use  | Move them in too        |
 
 ```
 feature/
-├── Feature.cs      entry point and shared files
-├── part-a/         3 or more files with one purpose
-└── part-b/
+├── part-a/
+│   ├── PartA.cs          the original
+│   └── PartA.Detail.cs   split off it
+└── Other.cs
 ```
 
 ## Names

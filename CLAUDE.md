@@ -8,6 +8,7 @@
 - Before specifying or building anything, check the spec issues and `docs/` for specs and notes on existing features, and reuse them (e.g. buttons are `ActionButton`).
 - In a spec's iterations table, mark the current iteration with ➡️ in the `#` column: the one being built or checked, or else the next one. Move it when an iteration is done; remove it when all are.
 - Keep files small, ideally under 200 lines.
+- When splitting a long file, keep its parts together in a folder (see `docs/code-style/FolderStructure.md`).
 
 ## Specs
 
