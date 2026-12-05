@@ -74,10 +74,11 @@ public partial class Sounds : Node
 			voices.RemoveAt(0);
 		}
 
-		float volume = sound.Volume * Between(sound.RandomVolume);
+		float volume = sound.RandomVolumeOn ? Between(sound.RandomVolume) : sound.Volume;
+		float pitch = sound.RandomPitchOn ? Between(sound.RandomPitch) : sound.Pitch;
 		long started = playback.PlayStream(stream,
 			volumeDb: Mathf.LinearToDb(Mathf.Max(volume, 0.00001f)),
-			pitchScale: sound.Pitch * Between(sound.RandomPitch));
+			pitchScale: pitch);
 		if (started != AudioStreamPlaybackPolyphonic.InvalidId)
 			voices.Add(started);
 	}

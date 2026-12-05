@@ -42,6 +42,9 @@ Changes go through the edit history (`WidgetActions`), so they can be undone.
 | `SoundProperty`                 | `FileField`   | A sound: WAV or MP3, with `Play` | Yes |
 | `ButtonProperty`                | `ActionButton` | An action, nothing to undo  | No     |
 
+A setting that depends on another gets `{ Shown = () => ... }`: its row is only
+there while that is true, in any menu.
+
 For a sound setting, use `SoundRow.Create` with a `SoundSettings`: it adds
 `Configure`, which opens the sound's modal. Save its file under the key `sound` in
 `layout.cfg`, or add its key to `LayoutCleanup`: otherwise the sound is removed as unused.

@@ -10,8 +10,9 @@ public partial class ConfigPage : SmoothScroll
 	// Between settings, which are two lines each.
 	private const int SettingGap = 12;
 
-	// What a search hides and shows, per group.
+	// What a search and the settings' conditions hide and show, per group.
 	private readonly List<Group> _groups = [];
+	private string _search = "";
 
 	// Godot needs a constructor without parameters.
 	public ConfigPage() { }
@@ -36,19 +37,36 @@ public partial class ConfigPage : SmoothScroll
 		}
 
 		AddChild(PadFromScrollBar(rows, GetVScrollBar()));
+		Refresh();
 	}
 
-	// Shows only the settings that match, and the titles and lines belonging to them.
-	// An empty search matches everything. False if nothing is left.
+	// Conditions can change at any time, also by an undo.
+	public override void _Process(double delta)
+	{
+		base._Process(delta);
+		Refresh();
+	}
+
+	// Shows only the settings that match. An empty search matches everything.
+	// False if nothing is left.
 	public bool Filter(string search)
+	{
+		_search = search;
+		return Refresh();
+	}
+
+	// Shows the settings that match the search and whose condition holds, and the
+	// titles and lines belonging to them.
+	private bool Refresh()
 	{
 		bool anyAbove = false;
 		foreach (Group group in _groups)
 		{
 			bool any = false;
-			foreach ((string label, Control slot) in group.Settings)
+			foreach ((WidgetProperty property, Control slot) in group.Settings)
 			{
-				slot.Visible = SettingSearch.Matches(search, group.Title, label);
+				slot.Visible = property.Shown?.Invoke() != false
+					&& SettingSearch.Matches(_search, group.Title, property.Label);
 				any |= slot.Visible;
 			}
 
@@ -75,7 +93,7 @@ public partial class ConfigPage : SmoothScroll
 			rows.AddChild(titleSlot = new PopInSlot(title));
 		}
 
-		var settings = new List<(string, Control)>();
+		var settings = new List<(WidgetProperty, Control)>();
 
 		// Without any reset button, the number boxes start at the left edge.
 		bool resetSpace = group.Properties.Any(property => property is NumberProperty { Reset: not null });
@@ -84,7 +102,7 @@ public partial class ConfigPage : SmoothScroll
 			Control setting = PropertyRow.Create(property, resetSpace);
 			var slot = new PopInSlot(setting);
 			rows.AddChild(slot);
-			settings.Add((property.Label, slot));
+			settings.Add((property, slot));
 
 			// The controls come last.
 			if (setting.GetChild(-1) is TextArea area)
@@ -108,5 +126,5 @@ public partial class ConfigPage : SmoothScroll
 
 	// A group's controls. The separator above it and its title can be null.
 	private record Group(string Title, Control Separator, Control TitleSlot,
-		List<(string Label, Control Slot)> Settings);
+		List<(WidgetProperty Property, Control Slot)> Settings);
 }

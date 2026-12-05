@@ -1,6 +1,6 @@
 # Spec: Audio Modal
 
-Status: iterations 1 to 4 done.
+Status: iterations 1 to 6 done.
 
 A modal for tweaking one sound, so audio settings don't crowd the properties menu.
 Used by every sound setting. Builds on [Audio.md](Audio.md), [Modal.md](Modal.md)
@@ -29,12 +29,11 @@ The sound field stays as it is, with one more button:
 │ [ drop zone: file name ]                     │
 │ [↻][      Play      ][    Browse file    ]   │
 │ ──────────────────────────────────────────   │
+│ Random volume     ↻ [ Off ]                  │
 │ Volume            ↻ [ 1.00 ]  ──────●        │
-│ Pitch             ↻ [ 1.00 ]  ──●────        │
-│ Random pitch      ↻ [ 0.90 ] – [ 1.10 ]      │
+│ Random pitch      ↻ [ On  ]                  │
+│ Pitch range       ↻ [ 0.90 ] – [ 1.10 ]      │
 │                       ───●════●───           │
-│ Random volume     ↻ [ 1.00 ] – [ 1.00 ]      │
-│                       ────────────●●         │
 │ Max at once       ↻ [    4 ]  ──●────        │
 ├──────────────────────────────────────────────┤
 │              [ Cancel ]  [ Done ]            │
@@ -45,9 +44,41 @@ The sound field stays as it is, with one more button:
 |---------------|---------|------------|------------------------------------------|------------------------|
 | Volume        | 1.0     | 0 to 1     | Linear                                   | `VolumeLinear`         |
 | Pitch         | 1.0     | 0.5 to 2   | Higher is also faster and shorter        | `PitchScale`           |
-| Random pitch  | 1 to 1  | 0.5 to 2   | Each play picks a number in the range and multiplies `Pitch` by it | Per voice, see below |
-| Random volume | 1 to 1  | 0 to 1     | The same, multiplying `Volume`           | Per voice, see below |
+| Random pitch  | 1 to 1  | 0.5 to 2   | When on: each play picks a number in the range, instead of `Pitch` | Per voice, see below |
+| Random volume | 1 to 1  | 0 to 1     | The same, instead of `Volume`           | Per voice, see below |
 | Max at once   | 4       | 1 to 16    | Beyond it the oldest is cut off          | Our own limit          |
+
+## Random on or off
+
+Replaces having both the number and the range on screen.
+
+| Switch (`Random volume`, `Random pitch`) | Row below it | Each play uses |
+|------------------------------------------|--------------|----------------|
+| Off (default) | `Volume` / `Pitch` | That number |
+| On  | `Volume range` / `Pitch range` | A number from the range; the single number is ignored |
+
+| Case                | Result                                                       |
+|---------------------|--------------------------------------------------------------|
+| Switching           | The other row's value is kept, and comes back when switched back |
+| Control             | The existing `ToggleProperty`                                |
+| Saving              | `..._random_pitch_on`, `..._random_volume_on`                |
+| Older layout file, without these keys | On if its range isn't 1 to 1               |
+
+## Conditional rows (new, reusable)
+
+Any setting, in any menu, can say when it is shown:
+
+```csharp
+new RangeProperty("Pitch range", ...) { Shown = () => sound.RandomPitchOn }
+```
+
+| Piece            | Job                                                       |
+|------------------|-----------------------------------------------------------|
+| `WidgetProperty` | Gets an optional `Shown` condition; without one, always shown |
+| `ConfigPage`     | Hides the row and its gap, following changes at once, undo included |
+| Search           | Never brings back a row whose condition is false          |
+
+It is added to [Controls.md](../code-style/Controls.md).
 
 ## Range setting (new)
 
@@ -134,6 +165,7 @@ all sounds ──> Sounds bus ──> Master ──> output device
 |----------|------------------------------------------------------------------------|
 | Reused   | `Modal`, `ConfigPage`, `FileField`, `ActionButton`, `NumberProperty`, `EditHistory` |
 | Reusable | `SoundRow` and `SoundModal` for any new sound; `RangeField` for any range |
+| Reusable | `Shown`, for any setting that depends on another |
 | Change   | A new sound setting is one property in `SoundSettings` (listed in `Changeable`) and one row in `SoundModal` |
 
 ## Iterations
@@ -146,7 +178,9 @@ The audio system comes first: no UI for a setting until it can be played.
 | 2    | `Configure` opens the modal with the file field and `Volume`; volume sliders leave the menu | One `Ctrl+Z` undoes a whole visit; `Cancel` reverts; drop works |
 | 3    | `Pitch` and `Max at once` in the modal                       | Heard with `Play`; survive a restart        |
 | 4    | `RangeField`, `Random pitch` and `Random volume` in the modal | Handles and boxes agree; equal ends don't vary |
-| ➡️ 5 | Dedicated `Sounds` bus                                       | Sounds are as loud as before; muting the bus silences them all |
+| 5    | Random on or off in `SoundSettings` and `Sounds`. No new UI | Set by hand in `layout.cfg`: on uses the range only, off the number only |
+| 6    | `Shown` conditions; the two switches in the modal | Rows swap on switching and on undo; both values survive a restart |
+| ➡️ 7 | Dedicated `Sounds` bus                                       | Sounds are as loud as before; muting the bus silences them all |
 
 ## Not included
 

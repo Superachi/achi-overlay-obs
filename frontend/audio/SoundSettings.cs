@@ -12,6 +12,7 @@ public partial class SoundSettings : RefCounted
 	public static readonly StringName[] Changeable = [
 		PropertyName.FileName, PropertyName.Volume, PropertyName.Pitch,
 		PropertyName.RandomPitch, PropertyName.RandomVolume, PropertyName.MaxVoices,
+		PropertyName.RandomPitchOn, PropertyName.RandomVolumeOn,
 	];
 
 	// The keys in the layout file. The volume's is older than the others.
@@ -51,7 +52,11 @@ public partial class SoundSettings : RefCounted
 		set => _pitch = Mathf.Clamp(value, MinPitch, MaxPitch);
 	}
 
-	// Lowest and highest: each play multiplies the pitch by a number in between.
+	// While on, each play takes a number from the range instead of the single one.
+	public bool RandomPitchOn { get; set; }
+	public bool RandomVolumeOn { get; set; }
+
+	// Lowest and highest.
 	public Vector2 RandomPitch
 	{
 		get => _randomPitch;
@@ -81,6 +86,11 @@ public partial class SoundSettings : RefCounted
 		RandomPitch = file.GetValue(section, $"{_key}_random_pitch", RandomPitch).AsVector2();
 		RandomVolume = file.GetValue(section, $"{_key}_random_volume", RandomVolume).AsVector2();
 		MaxVoices = file.GetValue(section, $"{_key}_max_voices", MaxVoices).AsInt32();
+		// Files from before the switches only have the ranges: on if one was set.
+		RandomPitchOn = file.GetValue(section, $"{_key}_random_pitch_on",
+			RandomPitch != Vector2.One).AsBool();
+		RandomVolumeOn = file.GetValue(section, $"{_key}_random_volume_on",
+			RandomVolume != Vector2.One).AsBool();
 	}
 
 	public void Save(ConfigFile file, string section)
@@ -91,6 +101,8 @@ public partial class SoundSettings : RefCounted
 		file.SetValue(section, $"{_key}_random_pitch", RandomPitch);
 		file.SetValue(section, $"{_key}_random_volume", RandomVolume);
 		file.SetValue(section, $"{_key}_max_voices", MaxVoices);
+		file.SetValue(section, $"{_key}_random_pitch_on", RandomPitchOn);
+		file.SetValue(section, $"{_key}_random_volume_on", RandomVolumeOn);
 	}
 
 	// Within the limits, and the lowest not above the highest.

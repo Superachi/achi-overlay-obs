@@ -39,18 +39,26 @@ public static class SoundModal
 	{
 		return [
 			new SoundProperty("Sound", sound, file => sound.FileName = file),
+			new ToggleProperty("Random volume", () => sound.RandomVolumeOn,
+				on => sound.RandomVolumeOn = on, Reset: false),
 			new NumberProperty("Volume", 0, 1, 0.01, () => sound.Volume,
 				(value, _) => sound.Volume = (float)value,
-				Reset: 1, Preview: value => sound.Volume = (float)value),
-			new NumberProperty("Pitch", SoundSettings.MinPitch, SoundSettings.MaxPitch, 0.01, () => sound.Pitch,
-				(value, _) => sound.Pitch = (float)value,
-				Reset: 1, Preview: value => sound.Pitch = (float)value),
-			new RangeProperty("Random pitch", SoundSettings.MinPitch, SoundSettings.MaxPitch, 0.01,
-				() => sound.RandomPitch, (value, _) => sound.RandomPitch = value,
-				value => sound.RandomPitch = value, Reset: Vector2.One),
-			new RangeProperty("Random volume", 0, 1, 0.01,
+				Reset: 1, Preview: value => sound.Volume = (float)value)
+				{ Shown = () => !sound.RandomVolumeOn },
+			new RangeProperty("Volume range", 0, 1, 0.01,
 				() => sound.RandomVolume, (value, _) => sound.RandomVolume = value,
-				value => sound.RandomVolume = value, Reset: Vector2.One),
+				value => sound.RandomVolume = value, Reset: Vector2.One)
+				{ Shown = () => sound.RandomVolumeOn },
+			new ToggleProperty("Random pitch", () => sound.RandomPitchOn,
+				on => sound.RandomPitchOn = on, Reset: false),
+			new NumberProperty("Pitch", SoundSettings.MinPitch, SoundSettings.MaxPitch, 0.01,
+				() => sound.Pitch, (value, _) => sound.Pitch = (float)value,
+				Reset: 1, Preview: value => sound.Pitch = (float)value)
+				{ Shown = () => !sound.RandomPitchOn },
+			new RangeProperty("Pitch range", SoundSettings.MinPitch, SoundSettings.MaxPitch, 0.01,
+				() => sound.RandomPitch, (value, _) => sound.RandomPitch = value,
+				value => sound.RandomPitch = value, Reset: Vector2.One)
+				{ Shown = () => sound.RandomPitchOn },
 			new NumberProperty("Max at once", 1, 16, 1, () => sound.MaxVoices,
 				(value, _) => sound.MaxVoices = (int)value,
 				Reset: 4, Preview: value => sound.MaxVoices = (int)value),
