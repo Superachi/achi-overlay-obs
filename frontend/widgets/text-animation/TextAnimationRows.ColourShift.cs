@@ -16,13 +16,8 @@ public static partial class TextAnimationRows
 			};
 
 		return new ConfigGroup("Colour shift", [
-			Switch(widget, actions, animation, "Colour shift", "Colours travel along the text.",
+			Switch(widget, actions, animation, "Colour shift", "Colours travel along the letters. An outline keeps its own colour.",
 				TextAnimation.PropertyName.ColourShift, defaults.ColourShift),
-			Switch(widget, actions, animation, "Letters", "Shifts the colour of the letters.",
-				TextAnimation.PropertyName.ShiftLetters, true),
-			Switch(widget, actions, animation, "Outline",
-				"Shifts the colour of the outline, if the text has one.",
-				TextAnimation.PropertyName.ShiftOutline),
 			new ChoiceProperty("Mode", ["Rainbow", "Gradient"], () => animation.ShiftMode,
 				mode => actions.SetSetting(widget, animation, TextAnimation.PropertyName.ShiftMode,
 					mode),

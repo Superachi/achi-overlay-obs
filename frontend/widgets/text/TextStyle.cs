@@ -70,6 +70,13 @@ public partial class TextStyle : RefCounted
 		set => _outlineThickness = Math.Clamp(value, MinOutline, MaxOutline);
 	}
 
+	// What Godot is to draw: 0 is no outline.
+	public int OutlineShown => Outline ? OutlineThickness : 0;
+
+	// A colour made as see-through as this text, for text that can't be faded by its
+	// control's Modulate, such as one part of a label.
+	public Color Faded(Color colour) => new(colour, colour.A * (1 - Transparency));
+
 	// The font with bold and italic applied. The default font if none is set.
 	// Smooth is for text whose letters move, see SmoothFont.
 	public Font CreateFont(bool smooth = false)
@@ -91,7 +98,7 @@ public partial class TextStyle : RefCounted
 		control.AddThemeColorOverride("font_color", Colour);
 		control.AddThemeColorOverride("default_color", Colour);
 
-		control.AddThemeConstantOverride("outline_size", Outline ? OutlineThickness : 0);
+		control.AddThemeConstantOverride("outline_size", OutlineShown);
 		control.AddThemeColorOverride("font_outline_color", OutlineColour);
 		control.Modulate = new Color(1, 1, 1, 1 - Transparency);
 	}

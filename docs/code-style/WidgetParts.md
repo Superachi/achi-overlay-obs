@@ -40,6 +40,27 @@ What happens while the overlay is used goes in `user://state.cfg`, apart from th
 
 Example: `StateTestWidget` (`test_state`).
 
+## Which widgets to copy from
+
+| Part | Real widgets using it |
+|---|---|
+| Text style | Clock, chat |
+| Letter animations | Clock (whole text), chat (names and highlighted words) |
+| Enter and exit motion | Chat cards (`ChatCardMotion`) |
+| Surface | Clock box, chat cards and background |
+
+## Changing saved settings
+
+When a widget moves to a shared part and its keys in the layout file differ:
+
+| Step | Do |
+|---|---|
+| 1 | Prefer a key prefix that matches the old keys, so they carry over by themselves |
+| 2 | Else convert after the part's `Load`, only while the new key is missing |
+| 3 | Erase the old keys in `Save`, or they are converted again over newer settings |
+
+Examples: `OldChatMotion`, `OldChatText` (`frontend/widgets/chat/`).
+
 ## Surface
 
 A rectangle: filled or outline, rounded corners, see-through, two-stop gradient.
@@ -65,6 +86,8 @@ Folder: `frontend/widgets/surface/`. A widget:
 | Radius | Clamped to half the shortest side |
 | Transparency | Its own number (the colour has no alpha); the end's 1 fades the box out |
 | Modulate | The shader multiplies the incoming colour, so the widget's `Dim` and `Transparency` work |
+| Many surfaces | Several can share a style, as chat cards do; each follows it only while in the tree |
+| In a `PanelContainer` | Give the panel an empty stylebox and put the margins in a `MarginContainer`, so the surface fills the box: see `ChatCard` |
 | New effect | Add it to `SurfaceStyle`, the shader and `SurfaceRows` only |
 
 ## Text style (`frontend/widgets/text/`)
@@ -104,7 +127,8 @@ Example: `TextTestWidget` (`frontend/widgets/test/`).
 | Lines       | Underline and strikethrough are drawn by `TextLines`, not by Godot; they follow `HorizontalAlignment` |
 | Fonts       | Saved as `prefix_font`, so unused copies are removed (see [Controls.md](Controls.md)) |
 | Transparency| Of the text only: a widget using a style sets `HasTransparency => false`            |
-| Not yet     | The chat keeps its own `ChatStyle`                                                  |
+| Rows' limits | `TextStyleRowOptions`: largest size, no size slider, no underline and strikethrough, reset values, colour tooltip |
+| One label, two styles | Fade each part's colours with `Faded`, not the control's `Modulate`: see `ChatCard` |
 
 ## Enter and exit motion (`frontend/widgets/motion/`)
 
@@ -139,6 +163,7 @@ duration and an optional sound.
 | Containers | Don't animate one that grows with its content: move a plain `Control` around it, or its size sticks |
 | Sounds | Saved as `enter_sound`, `exit_sound`: `LayoutCleanup` keeps any `*_sound` key   |
 | Turn around | Playing the other way mid-motion continues from where it is              |
+| Unlike motions | Turning around jumps if the two differ: `LeaveFromHere(exit)` leaves from the current look instead, as chat cards do |
 
 ### Curves for other things
 
@@ -164,7 +189,6 @@ isn't a whole control, such as a number or a drawn shape.
 | Kind          | Stays                                           |
 |---------------|-------------------------------------------------|
 | `Transition`  | UI                                              |
-| `ChatMotion`  | The chat (uses speeds, not durations)           |
 
 ### Try it
 
@@ -184,9 +208,15 @@ Use it in a widget:
 
 1. Keep a `TextAnimation`; call its `Load` and `Save` from the widget's.
 2. Show text with `new StyledLabel(style, animation) { Value = text }` (see Text style).
-3. Add `TextAnimationRows.Create(widget, actions, animation)` to a config tab.
+3. Add `TextAnimationRows.Create(widget, actions, animation)` to a config tab, or list
+   `TextAnimationWindow.Create(...)` among settings: a button opening them in a linked window.
+4. Several animations: give each a prefix in `Load` and `Save`.
 
 Try it: `Add widget` > `Test` > `Letter animation test` (`frontend/widgets/test/`).
+
+To animate only parts of a text, use a `LetterEffectSet` on your own `RichTextLabel`:
+`Push` and `Pop` around each part, and set `Age` every frame. Use a set per font size.
+Example: `ChatText` and `ChatName`.
 
 To animate only now and then, such as a winner:
 
@@ -203,13 +233,13 @@ A widget that starts differently passes `defaults:` (a `TextAnimation`, or a `Su
 |------|---------------------------------------------------------------------------------------------------------------------|
 | 1    | `TextAnimation`: a switch and numbers, with defaults, `Load` and `Save`                                             |
 | 2    | A `LetterEffect` subclass: `Apply` returns early when off, else adds to `Offset`, calls `Transform` or sets `Color` |
-| 3    | `StyledLabel` (`text/`): add it to `_effects`                                                                       |
+| 3    | `LetterEffectSet`: add it to `_effects`                                                                       |
 | 4    | `TextAnimationRows`: a `ConfigGroup`, with tooltips                                                                 |
 
 Rules:
 
 - Add to `Offset` and `Transform`, never replace: effects combine.
-- `CharFXTransform.Outline` tells the outline pass apart, for colours.
+- Godot (4.6) ignores a `Color` set in the outline pass (`CharFXTransform.Outline`): effects can't colour outlines.
 - To ease towards a position instead of setting it, use `LetterEffect.Follow` (soft follow); its rate is a setting, 0 for off.
 - Time comes from `Age`, which the label owns, so new text doesn't restart effects.
 - Keep `ClipContents` off on the label, or hops are cut off.

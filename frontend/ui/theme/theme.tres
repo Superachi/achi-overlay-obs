@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=44 format=3]
+[gd_resource type="Theme" load_steps=42 format=3]
 
 [ext_resource type="Texture2D" path="res://frontend/ui/theme/icons/slider-ball.svg" id="slider_ball"]
 [ext_resource type="Texture2D" path="res://frontend/ui/theme/icons/slider-ball-active.svg" id="slider_ball_active"]
@@ -360,13 +360,6 @@ content_margin_bottom = 2.0
 [sub_resource type="StyleBoxFlat" id="space"]
 bg_color = Color(0, 0, 0, 0.3)
 
-[sub_resource type="StyleBoxFlat" id="clock"]
-bg_color = Color(0, 0, 0, 1)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
 [sub_resource type="StyleBoxEmpty" id="drop_zone"]
 content_margin_left = 8.0
 content_margin_top = 10.0
@@ -404,17 +397,6 @@ variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
 variation_embolden = 0.8
 
 ; Chat: a box per message. Its fonts are set by the widget's settings.
-[sub_resource type="StyleBoxFlat" id="chat"]
-content_margin_left = 10.0
-content_margin_top = 6.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.12, 0.12, 0.13, 0.85)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-
 [sub_resource type="StyleBoxLine" id="separator"]
 color = Color(1, 1, 1, 0.1)
 thickness = 1
@@ -437,20 +419,18 @@ ChatIcon/colors/vip = Color(1, 0.45, 0.78, 1)
 ChatIcon/colors/subscriber = Color(0.66, 0.47, 1, 1)
 ChatList/base_type = &"VBoxContainer"
 ChatList/constants/separation = 6
-ChatName/base_type = &"Label"
-ChatName/colors/font_color = Color(1, 1, 1, 1)
+ChatMargin/base_type = &"MarginContainer"
+ChatMargin/constants/margin_bottom = 8
+ChatMargin/constants/margin_left = 10
+ChatMargin/constants/margin_right = 10
+ChatMargin/constants/margin_top = 6
 ChatPanel/base_type = &"PanelContainer"
-ChatPanel/styles/panel = SubResource("chat")
+ChatPanel/styles/panel = SubResource("none")
 ChatText/base_type = &"RichTextLabel"
 ChatText/colors/default_color = Color(1, 1, 1, 1)
 DropZone/base_type = &"PanelContainer"
 DropZone/colors/outline = Color(1, 1, 1, 0.35)
 DropZone/styles/panel = SubResource("drop_zone")
-ClockLabel/base_type = &"Label"
-ClockLabel/colors/font_color = Color(1, 1, 1, 1)
-ClockLabel/font_sizes/font_size = 48
-ClockPanel/base_type = &"Panel"
-ClockPanel/styles/panel = SubResource("clock")
 ColorPickerButton/styles/hover = SubResource("swatch_hover")
 ColorPickerButton/styles/hover_pressed = SubResource("swatch_pressed")
 ColorPickerButton/styles/normal = SubResource("swatch")

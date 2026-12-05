@@ -8,6 +8,9 @@ using Godot;
 // so playing the other way mid-motion turns around from where it is.
 public partial class MotionPlayer : Node
 {
+	// A control with a scale of exactly 0 has no way back from the screen to itself.
+	private const float SmallestScale = 0.001f;
+
 	// Tells that a motion ran to its end. Entered is true after entering.
 	[Signal]
 	public delegate void FinishedEventHandler(bool entered);
@@ -17,6 +20,8 @@ public partial class MotionPlayer : Node
 	private bool _entering;
 	private float _duration;
 	private float _presence = 1;
+	// What LeaveFromHere leaves from, on top of the motion. Otherwise the resting look.
+	private (float Alpha, float Scale, Vector2 Offset) _from = (1, 1, Vector2.Zero);
 
 	public MotionPlayer(Control target)
 	{
@@ -40,6 +45,7 @@ public partial class MotionPlayer : Node
 	// seconds can be given instead of the motion's own.
 	public void Play(Motion motion, bool entering, float? duration = null)
 	{
+		_from = (1, 1, Vector2.Zero);
 		_motion = motion;
 		_duration = duration ?? motion.Duration;
 		_entering = entering;
@@ -48,10 +54,23 @@ public partial class MotionPlayer : Node
 		Apply();
 	}
 
+	// Leaves from however the target looks now, playing the whole motion on top of that.
+	// For leaving mid-entering with a motion unlike the entering one, where turning
+	// around, as Play does, would jump.
+	public void LeaveFromHere(Motion motion)
+	{
+		(float, float, Vector2) now = (_target.Modulate.A, _target.Scale.X, _target.Position - Rest);
+		_presence = 1;
+		Play(motion, entering: false);
+		_from = now;
+		Apply();
+	}
+
 	// Jumps to shown or gone, with no motion.
 	public void Snap(bool shown)
 	{
 		_presence = shown ? 1 : 0;
+		_from = (1, 1, Vector2.Zero);
 		SetProcess(false);
 		_motion = null;
 		Apply();
@@ -99,9 +118,9 @@ public partial class MotionPlayer : Node
 	private void Show(float alpha, float scale, Vector2 offset)
 	{
 		_target.PivotOffset = _target.Size / 2;
-		_target.Modulate = new Color(1, 1, 1, alpha);
-		_target.Scale = Vector2.One * scale;
-		_target.Position = Rest + offset;
+		_target.Modulate = new Color(1, 1, 1, alpha * _from.Alpha);
+		_target.Scale = Vector2.One * Mathf.Max(scale * _from.Scale, SmallestScale);
+		_target.Position = Rest + _from.Offset + offset;
 	}
 
 	private Vector2 SlideOffset(float shown)

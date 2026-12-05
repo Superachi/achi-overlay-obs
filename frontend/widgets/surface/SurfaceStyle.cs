@@ -3,7 +3,7 @@ using Godot;
 
 // How a rectangle looks: filled or outline, rounded corners, see-through, gradient.
 // A Godot object, so the edit history can change its properties by name. Hold one in
-// a widget and give it to a Surface. Saved in the widget's section, as ChatOutline.
+// a widget and give it to a Surface. Saved in the widget's section.
 public partial class SurfaceStyle : RefCounted
 {
 	public const float MaxOutlineWidth = 100;

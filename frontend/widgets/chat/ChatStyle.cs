@@ -12,12 +12,10 @@ public partial class ChatStyle : RefCounted
 	public int MaxMessages { get; set; } = DefaultMaxMessages;
 
 	// The box around each message.
-	public static readonly Color DefaultCardColor = Color.FromHtml("#1F1F21");
-	public const float DefaultCardTransparency = 0.15f;
-	public static readonly Color DefaultBackgroundColor = Colors.White;
+	public SurfaceStyle Card { get; } = NewCard();
 
-	public Color CardColor { get; set; } = DefaultCardColor;
-	public float CardTransparency { get; set; } = DefaultCardTransparency;
+	public static SurfaceStyle NewCard() =>
+		new() { Color = Color.FromHtml("#1F1F21"), StartTransparency = 0.15f, Radius = 4 };
 
 	public const float MaxTimeToLive = 600;
 
@@ -27,8 +25,8 @@ public partial class ChatStyle : RefCounted
 	public bool SmoothScrolling { get; set; }
 	// A leaving card stays where it is drawn while the others move.
 	public bool LeavingStaysPut { get; set; }
-	public ChatMotion Enter { get; } = new();
-	public ChatMotion Leave { get; } = new();
+	public Motion Enter { get; } = new("enter");
+	public Motion Leave { get; } = new("leave");
 
 	// The name in front of the text instead of above it.
 	public bool NameBeside { get; set; }
@@ -39,27 +37,24 @@ public partial class ChatStyle : RefCounted
 	public const int DefaultNameSize = 14;
 	public const int DefaultTextSize = 20;
 
-	public int NameSize { get; set; } = DefaultNameSize;
-	public bool NameBold { get; set; } = true;
-	public bool NameItalic { get; set; }
+	// Names and messages each have their own. The name's colour is only used with
+	// OneNameColor on.
+	public TextStyle NameText { get; } = NewNameText();
+	public TextStyle MessageText { get; } = NewMessageText();
+
+	public static TextStyle NewNameText() => new(DefaultNameSize) { Bold = true };
+	public static TextStyle NewMessageText() => new(DefaultTextSize) { Bold = true };
+
+	// Looping animations, which only names and highlighted words have.
+	public TextAnimation NameLetters { get; } = new();
+	public TextAnimation WordLetters { get; } = new();
+
 	// All capitals, or else as the user writes it.
 	public bool NameCaps { get; set; } = true;
-	public int TextSize { get; set; } = DefaultTextSize;
-	public bool TextBold { get; set; } = true;
-	public bool TextItalic { get; set; }
-
-	public ChatOutline NameOutline { get; } = new();
-	public ChatOutline TextOutline { get; } = new();
-
-	public static readonly Color DefaultTextColor = Colors.White;
-	public static readonly Color DefaultNameColor = Colors.White;
-
-	public Color TextColor { get; set; } = DefaultTextColor;
-	// From TextColor (0) to the colour of the sender's name (1).
+	// From the message's colour (0) to the colour of the sender's name (1).
 	public float TextNameMix { get; set; }
-	// NameColor for every name, instead of each user's own.
+	// The name style's colour for every name, instead of each user's own.
 	public bool OneNameColor { get; set; }
-	public Color NameColor { get; set; } = DefaultNameColor;
 
 	public const float MaxTypewriterSpeed = 100;
 	public const float MaxBobHeight = 20;
@@ -90,10 +85,13 @@ public partial class ChatStyle : RefCounted
 	public string HighlightWords { get; set; } = "";
 	public Color HighlightColor { get; set; } = DefaultHighlightColor;
 
-	// The box behind the messages, which these two leave alone. Transparency 1,
-	// the default, is invisible. Dim 1 turns it black.
-	public Color BackgroundColor { get; set; } = DefaultBackgroundColor;
-	public float BackgroundTransparency { get; set; } = 1;
+	// The box behind the messages, which leaves the messages themselves alone.
+	public SurfaceStyle Background { get; } = NewBackground();
+
+	// Invisible to start with.
+	public static SurfaceStyle NewBackground() =>
+		new() { Color = Colors.White, StartTransparency = 1 };
+	// 1 turns that box black.
 	public float BackgroundDim { get; set; }
 
 	// A number from 0 to 1.
@@ -102,9 +100,18 @@ public partial class ChatStyle : RefCounted
 		return Mathf.Clamp(file.GetValue(section, key, fallback).AsSingle(), 0, 1);
 	}
 
-	private static int LoadFontSize(ConfigFile file, string section, string key, int fallback)
+	// The chat's text stays smaller than a TextStyle allows.
+	private static void LoadText(ConfigFile file, string section, string prefix, TextStyle style)
 	{
-		return Mathf.Clamp(file.GetValue(section, key, fallback).AsInt32(), MinFontSize, MaxFontSize);
+		style.Load(file, section, prefix);
+		OldChatText.Load(file, section, prefix, style);
+		style.Size = Mathf.Min(style.Size, MaxFontSize);
+	}
+
+	private static void SaveText(ConfigFile file, string section, string prefix, TextStyle style)
+	{
+		style.Save(file, section, prefix);
+		OldChatText.Erase(file, section, prefix);
 	}
 
 	// Values missing from the file keep what is already here.
@@ -113,29 +120,24 @@ public partial class ChatStyle : RefCounted
 		int max = file.GetValue(section, "max_messages", MaxMessages).AsInt32();
 		MaxMessages = Mathf.Clamp(max, MinMessages, MostMessages);
 
-		CardColor = file.GetValue(section, "card_color", CardColor).AsColor();
-		CardTransparency = LoadFraction(file, section, "card_transparency", CardTransparency);
+		Card.Load(file, section, "card");
 		float lifetime = file.GetValue(section, "time_to_live", TimeToLive).AsSingle();
 		TimeToLive = Mathf.Clamp(lifetime, 0, MaxTimeToLive);
 		SmoothScrolling = file.GetValue(section, "smooth_scrolling", SmoothScrolling).AsBool();
 		LeavingStaysPut = file.GetValue(section, "leaving_stays_put", LeavingStaysPut).AsBool();
-		Enter.Load(file, section, "enter");
-		Leave.Load(file, section, "leave");
+		Enter.Load(file, section);
+		Leave.Load(file, section);
+		OldChatMotion.Load(file, section, "enter", Enter);
+		OldChatMotion.Load(file, section, "leave", Leave);
 		NameBeside = file.GetValue(section, "name_beside", NameBeside).AsBool();
 		RoleIcon = file.GetValue(section, "role_icon", RoleIcon).AsBool();
-		NameSize = LoadFontSize(file, section, "name_size", NameSize);
-		NameBold = file.GetValue(section, "name_bold", NameBold).AsBool();
-		NameItalic = file.GetValue(section, "name_italic", NameItalic).AsBool();
 		NameCaps = file.GetValue(section, "name_caps", NameCaps).AsBool();
-		TextSize = LoadFontSize(file, section, "text_size", TextSize);
-		TextBold = file.GetValue(section, "text_bold", TextBold).AsBool();
-		TextItalic = file.GetValue(section, "text_italic", TextItalic).AsBool();
-		NameOutline.Load(file, section, "name");
-		TextOutline.Load(file, section, "text");
-		TextColor = file.GetValue(section, "text_color", TextColor).AsColor();
+		LoadText(file, section, "name", NameText);
+		LoadText(file, section, "text", MessageText);
+		NameLetters.Load(file, section, "name");
+		WordLetters.Load(file, section, "word");
 		TextNameMix = LoadFraction(file, section, "text_name_mix", TextNameMix);
 		OneNameColor = file.GetValue(section, "one_name_color", OneNameColor).AsBool();
-		NameColor = file.GetValue(section, "name_color", NameColor).AsColor();
 		float speed = file.GetValue(section, "typewriter_speed", TypewriterSpeed).AsSingle();
 		TypewriterSpeed = Mathf.Clamp(speed, 0, MaxTypewriterSpeed);
 		int untyped = file.GetValue(section, "typewriter_untyped", TypewriterUntyped).AsInt32();
@@ -150,37 +152,30 @@ public partial class ChatStyle : RefCounted
 		HighlightsOn = file.GetValue(section, "highlights_on", HighlightsOn).AsBool();
 		HighlightWords = file.GetValue(section, "highlight_words", HighlightWords).AsString();
 		HighlightColor = file.GetValue(section, "highlight_color", HighlightColor).AsColor();
-		BackgroundColor = file.GetValue(section, "background_color", BackgroundColor).AsColor();
-		BackgroundTransparency = LoadFraction(file, section, "background_transparency",
-			BackgroundTransparency);
+		Background.Load(file, section, "background");
 		BackgroundDim = LoadFraction(file, section, "background_dim", BackgroundDim);
 	}
 
 	public void Save(ConfigFile file, string section)
 	{
 		file.SetValue(section, "max_messages", MaxMessages);
-		file.SetValue(section, "card_color", CardColor);
-		file.SetValue(section, "card_transparency", CardTransparency);
+		Card.Save(file, section, "card");
 		file.SetValue(section, "time_to_live", TimeToLive);
 		file.SetValue(section, "smooth_scrolling", SmoothScrolling);
 		file.SetValue(section, "leaving_stays_put", LeavingStaysPut);
-		Enter.Save(file, section, "enter");
-		Leave.Save(file, section, "leave");
+		Enter.Save(file, section);
+		Leave.Save(file, section);
+		OldChatMotion.Erase(file, section, "enter");
+		OldChatMotion.Erase(file, section, "leave");
 		file.SetValue(section, "name_beside", NameBeside);
 		file.SetValue(section, "role_icon", RoleIcon);
-		file.SetValue(section, "name_size", NameSize);
-		file.SetValue(section, "name_bold", NameBold);
-		file.SetValue(section, "name_italic", NameItalic);
 		file.SetValue(section, "name_caps", NameCaps);
-		file.SetValue(section, "text_size", TextSize);
-		file.SetValue(section, "text_bold", TextBold);
-		file.SetValue(section, "text_italic", TextItalic);
-		NameOutline.Save(file, section, "name");
-		TextOutline.Save(file, section, "text");
-		file.SetValue(section, "text_color", TextColor);
+		SaveText(file, section, "name", NameText);
+		SaveText(file, section, "text", MessageText);
+		NameLetters.Save(file, section, "name");
+		WordLetters.Save(file, section, "word");
 		file.SetValue(section, "text_name_mix", TextNameMix);
 		file.SetValue(section, "one_name_color", OneNameColor);
-		file.SetValue(section, "name_color", NameColor);
 		file.SetValue(section, "typewriter_speed", TypewriterSpeed);
 		file.SetValue(section, "typewriter_untyped", TypewriterUntyped);
 		file.SetValue(section, "bob_height", BobHeight);
@@ -190,8 +185,7 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "highlights_on", HighlightsOn);
 		file.SetValue(section, "highlight_words", HighlightWords);
 		file.SetValue(section, "highlight_color", HighlightColor);
-		file.SetValue(section, "background_color", BackgroundColor);
-		file.SetValue(section, "background_transparency", BackgroundTransparency);
+		Background.Save(file, section, "background");
 		file.SetValue(section, "background_dim", BackgroundDim);
 	}
 }

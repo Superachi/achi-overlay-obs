@@ -15,9 +15,8 @@ public partial class ColourShiftEffect : LetterEffect
 
 	protected override void Apply(CharFXTransform charFX)
 	{
-		// The outline is drawn in a pass of its own, with its own switch.
-		bool wanted = charFX.Outline ? _settings.ShiftOutline : _settings.ShiftLetters;
-		if (!_settings.ColourShift || !wanted)
+		// Letters only: Godot ignores the colour an effect gives the outline pass.
+		if (!_settings.ColourShift || charFX.Outline)
 			return;
 
 		float cycle = (float)Mathf.PosMod(

@@ -15,7 +15,8 @@ public partial class BobEffect : RichTextEffect
 
 	public override bool _ProcessCustomFX(CharFXTransform charFX)
 	{
-		charFX.Offset = OffsetOf((int)charFX.RelativeIndex);
+		// Added, as letter animations move the letters too.
+		charFX.Offset += OffsetOf((int)charFX.RelativeIndex);
 		return true;
 	}
 

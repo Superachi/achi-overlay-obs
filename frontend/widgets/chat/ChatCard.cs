@@ -4,7 +4,8 @@ using System.Linq;
 using Godot;
 
 // Draws one message: a box with the name and role icon above the text, or the name
-// beside it. Looks are in theme.tres, except for what is in ChatStyle.
+// beside it. Looks are in theme.tres, except for what is in ChatStyle. The box is a
+// Surface, and the space inside its edges a margin of its own, so the box fills us.
 public partial class ChatCard : PanelContainer
 {
 	// The name and icon, when the name is above.
@@ -12,26 +13,15 @@ public partial class ChatCard : PanelContainer
 	// The text, and the icon when the name is beside it.
 	private readonly HBoxContainer _body = new();
 	private readonly ChatRoleIcon _icon;
-	private readonly Label _name = new()
-	{
-		ThemeTypeVariation = "ChatName",
-		// Fills the row, which keeps the icon against the edge.
-		SizeFlagsHorizontal = SizeFlags.ExpandFill,
-		// A long name is cut off instead of making the box wider than the widget.
-		TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis
-	};
+	private readonly ChatName _name;
 	private readonly ChatText _text;
 
 	private readonly ChatStyle _style;
 	private readonly ChatMessage _message;
-	// The theme's box, copied so that this card can colour it.
-	private StyleBoxFlat _box;
 	// The settings as last shown.
-	private (Color Box, bool NameBeside, bool RoleIcon,
-		(int Size, bool Bold, bool Italic) Name, (int Size, bool Bold, bool Italic) Text,
+	private (Color Box, bool NameBeside, bool RoleIcon, int NameText, int MessageText,
 		bool NameCaps, (string Words, Color Color) Highlights,
-		(Color Text, float NameMix, bool OneName, Color Name) Colors,
-		(int Name, int Text) Outlines, int Emotes) _shown;
+		(float NameMix, bool OneName) Colors, (bool, bool, bool, bool) Letters, int Emotes) _shown;
 	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
@@ -42,11 +32,15 @@ public partial class ChatCard : PanelContainer
 		_message = message;
 		_style = style;
 		_text = new ChatText(style, lettersTyped);
+		// Fills the row, which keeps the icon against the edge.
+		_name = new ChatName(style) { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		ThemeTypeVariation = "ChatPanel";
+		AddChild(new Surface(style.Card));
+		var margin = new MarginContainer { ThemeTypeVariation = "ChatMargin" };
+		AddChild(margin);
 		var rows = new VBoxContainer();
-		AddChild(rows);
+		margin.AddChild(rows);
 
-		_name.Text = message.Username;
 		rows.AddChild(_header);
 		_header.AddChild(_name);
 		_icon = new ChatRoleIcon(message.Role);
@@ -63,17 +57,15 @@ public partial class ChatCard : PanelContainer
 		{
 			_alignRight = value;
 			HorizontalAlignment alignment = value ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-			_name.HorizontalAlignment = alignment;
+			_name.Alignment = alignment;
 			_text.HorizontalAlignment = alignment;
 			PlaceIcon();
 		}
 	}
 
-	// The theme's box is only known once in the tree.
+	// The theme is only known once in the tree.
 	public override void _Ready()
 	{
-		_box = (StyleBoxFlat)GetThemeStylebox("panel").Duplicate();
-		AddThemeStyleboxOverride("panel", _box);
 		ShowStyle();
 	}
 
@@ -84,16 +76,16 @@ public partial class ChatCard : PanelContainer
 			ShowStyle();
 	}
 
-	private (Color, bool, bool, (int, bool, bool), (int, bool, bool), bool,
-		(string, Color), (Color, float, bool, Color), (int, int), int) Wanted()
+	private (Color, bool, bool, int, int, bool, (string, Color), (float, bool), (bool, bool, bool, bool), int)
+		Wanted()
 	{
-		var box = new Color(_style.CardColor, 1 - _style.CardTransparency);
-		return (box, _style.NameBeside, _style.RoleIcon,
-			(_style.NameSize, _style.NameBold, _style.NameItalic),
-			(_style.TextSize, _style.TextBold, _style.TextItalic), _style.NameCaps,
+		// A name's own colour is picked to be readable on this one.
+		return (_style.Card.Color, _style.NameBeside, _style.RoleIcon,
+			_style.NameText.Signature(), _style.MessageText.Signature(), _style.NameCaps,
 			(_style.ActiveHighlightWords, _style.HighlightColor),
-			(_style.TextColor, _style.TextNameMix, _style.OneNameColor, _style.NameColor),
-			(_style.NameOutline.Shown, _style.TextOutline.Shown),
+			(_style.TextNameMix, _style.OneNameColor), 
+			(_style.NameLetters.Any, _style.NameLetters.Smooth,
+				_style.WordLetters.Any, _style.WordLetters.Smooth),
 			// A picture that arrives takes its word's place.
 			Emotes().Count(emote => EmoteCache.Get(emote) is not null));
 	}
@@ -101,31 +93,25 @@ public partial class ChatCard : PanelContainer
 	private void ShowStyle()
 	{
 		_shown = Wanted();
-		_box.BgColor = _shown.Box;
 		// A user's own colour depends on the box, to stay readable. One picked for
 		// all names is used as it is.
+		TextStyle nameText = _style.NameText;
+		TextStyle messageText = _style.MessageText;
 		Color nameColor = _style.OneNameColor
-			? _style.NameColor
-			: NameColor.For(_message.Username, _message.Color, _style.CardColor);
-		_name.AddThemeColorOverride("font_color", nameColor);
-		_text.AddThemeColorOverride("default_color",
-			_style.TextColor.Lerp(nameColor, _style.TextNameMix));
+			? nameText.Colour
+			: NameColor.For(_message.Username, _message.Color, _style.Card.Color);
+		// Never smooth as a whole: ChatText gives the moving words their own font.
+		ShowText(_text, messageText, messageText.Colour.Lerp(nameColor, _style.TextNameMix),
+			smooth: false);
 
-		Font nameFont = ChatFont.Create(_shown.Name.Bold, _shown.Name.Italic);
-		_name.AddThemeFontOverride("font", nameFont);
-		_name.AddThemeFontSizeOverride("font_size", _shown.Name.Size);
-		_text.AddThemeFontOverride("normal_font", ChatFont.Create(_shown.Text.Bold, _shown.Text.Italic));
-		_text.AddThemeFontSizeOverride("normal_font_size", _shown.Text.Size);
-
-		ShowOutline(_name, _shown.Outlines.Name);
-		ShowOutline(_text, _shown.Outlines.Text);
-
-		_name.Uppercase = _shown.NameCaps;
 		string name = _shown.NameCaps ? _message.Username.ToUpper() : _message.Username;
 
+		_name.ShowName(name, nameColor);
 		_header.Visible = !_shown.NameBeside;
 		if (_shown.NameBeside)
-			_text.ShowMessage(_message.Text, Emotes(), name, nameColor, nameFont, _shown.Name.Size);
+			_text.ShowMessage(_message.Text, Emotes(), name, nameText.Faded(nameColor),
+				nameText.CreateFont(_style.NameLetters.Any && _style.NameLetters.Smooth),
+				nameText.Size);
 		else
 			_text.ShowMessage(_message.Text, Emotes());
 
@@ -139,11 +125,15 @@ public partial class ChatCard : PanelContainer
 		return _style.Emotes ? _message.Emotes : [];
 	}
 
-	// Label and RichTextLabel call these theme properties the same.
-	private static void ShowOutline(Control label, int size)
+	// A TextStyle's look, in a colour of our choosing. See-through goes into the colours
+	// instead of Modulate, as a name beside the text shares the text's label.
+	public static void ShowText(Control label, TextStyle text, Color colour, bool smooth)
 	{
-		label.AddThemeConstantOverride("outline_size", size);
-		label.AddThemeColorOverride("font_outline_color", ChatOutline.Color);
+		text.Apply(label, smooth);
+		label.Modulate = Colors.White;
+		label.AddThemeColorOverride("font_color", text.Faded(colour));
+		label.AddThemeColorOverride("default_color", text.Faded(colour));
+		label.AddThemeColorOverride("font_outline_color", text.Faded(text.OutlineColour));
 	}
 
 	// In the row that holds the name, at its end, or its start when aligned right.
