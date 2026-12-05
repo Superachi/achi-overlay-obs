@@ -57,7 +57,12 @@ public partial class DecodeEffect : RichTextEffect
 	{
 		uint tick = (uint)(Age / ChangeSeconds);
 		uint hash = unchecked(((uint)index * 2654435761u) ^ (tick * 40503u));
-		hash ^= hash >> 13;
+		// Stirred well: with less, the lowest bit, all that binary uses, changed only
+		// about once a second.
+		hash = unchecked(hash * 2246822519u);
+		hash ^= hash >> 15;
+		hash = unchecked(hash * 3266489917u);
+		hash ^= hash >> 16;
 
 		if (_binary)
 			return (char)('0' + hash % 2);
