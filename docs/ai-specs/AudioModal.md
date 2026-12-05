@@ -114,6 +114,28 @@ sound's key. The old volume keys keep working.
 | `Sounds`        | existing                    | Plays a `SoundSettings`                      |
 | `EditHistory`   | existing                    | Records a whole `SoundSettings` change as one |
 
+## Sound bus
+
+All sounds get their own audio bus, `Sounds`, so a global volume can be added later
+without touching each sound.
+
+```
+all sounds ──> Sounds bus ──> Master ──> output device
+```
+
+| Piece        | Change                                                             |
+|--------------|--------------------------------------------------------------------|
+| Bus layout   | `default_bus_layout.tres`, Godot's own file, with the `Sounds` bus |
+| `Sounds`     | The player and each `PlayStream` use that bus                      |
+
+## Maintainability and reusability
+
+| Kind     | What                                                                   |
+|----------|------------------------------------------------------------------------|
+| Reused   | `Modal`, `ConfigPage`, `FileField`, `ActionButton`, `NumberProperty`, `EditHistory` |
+| Reusable | `SoundRow` and `SoundModal` for any new sound; `RangeField` for any range |
+| Change   | A new sound setting is one property in `SoundSettings` (listed in `Changeable`) and one row in `SoundModal` |
+
 ## Iterations
 
 The audio system comes first: no UI for a setting until it can be played.
@@ -124,12 +146,13 @@ The audio system comes first: no UI for a setting until it can be played.
 | 2    | `Configure` opens the modal with the file field and `Volume`; volume sliders leave the menu | One `Ctrl+Z` undoes a whole visit; `Cancel` reverts; drop works |
 | ➡️ 3 | `Pitch` and `Max at once` in the modal                       | Heard with `Play`; survive a restart        |
 | 4    | `RangeField`, `Random pitch` and `Random volume` in the modal | Handles and boxes agree; equal ends don't vary |
+| 5    | Dedicated `Sounds` bus                                       | Sounds are as loud as before; muting the bus silences them all |
 
 ## Not included
 
-- Trimming, fades, effects, audio buses
+- Trimming, fades, effects, more audio buses
 - Presets, or copying settings between sounds
-- A master volume
+- A global volume slider: later, on the `Sounds` bus
 - Waveform view
 
 ## Open questions
