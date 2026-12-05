@@ -35,6 +35,7 @@ public partial class RandomizerWidget
 	private ConfigTab AudioTab(WidgetActions actions)
 	{
 		return new ConfigTab("Audio", [
+			new ConfigGroup(null, [TestSpinButton()]),
 			new ConfigGroup("Tick", [
 				SoundRow.Create(this, actions, "Tick sound",
 					"A sound played as words pass during a spin.", Tick),

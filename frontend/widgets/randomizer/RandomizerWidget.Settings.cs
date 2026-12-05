@@ -19,6 +19,11 @@ public partial class RandomizerWidget
 		];
 	}
 
+	public override MenuEntry[] Menu(WidgetActions actions)
+	{
+		return [new MenuEntry("Test spin", Spin, Icon: Icons.Load("rotate")), .. base.Menu(actions)];
+	}
+
 	public override void Load(ConfigFile file)
 	{
 		base.Load(file);
@@ -51,10 +56,20 @@ public partial class RandomizerWidget
 		SaveAudio(file, section);
 	}
 
+	// The same as a click outside edit mode.
+	private ButtonProperty TestSpinButton()
+	{
+		return new ButtonProperty("Test spin", Spin)
+		{
+			Tooltip = "Spins as a click does, also while in edit mode.",
+		};
+	}
+
 	private ConfigTab WordsTab(WidgetActions actions)
 	{
 		return new ConfigTab("Words", [
 			new ConfigGroup(null, [
+				TestSpinButton(),
 				new TextProperty("Words", () => Words,
 					text => actions.SetSetting(this, this, PropertyName.Words, text), true)
 				{

@@ -60,6 +60,7 @@ public partial class RandomizerWidget
 	{
 		return new ConfigTab("Winner", [
 			new ConfigGroup(null, [
+				TestSpinButton(),
 				new ChoiceProperty("Highlight ends", ["On next click", "After a time"],
 					() => HighlightEnds,
 					choice => actions.SetSetting(this, this, PropertyName.HighlightEnds, choice),
