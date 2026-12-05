@@ -31,7 +31,11 @@ public partial class TextStyle : RefCounted
 	public TextStyle(int size)
 	{
 		Size = size;
+		StartSize = Size;
 	}
+
+	// What reset goes back to.
+	public int StartSize { get; }
 
 	// The font as the font setting reads it. Changed through FontName.
 	public StoredFile Font { get; } = new();

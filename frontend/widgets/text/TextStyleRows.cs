@@ -23,7 +23,7 @@ public static class TextStyleRows
 			},
 			new NumberProperty(Name("Size"), TextStyle.MinSize, TextStyle.MaxSize, 1, () => style.Size,
 				(value, scrolled) => set(TextStyle.PropertyName.Size, (int)value, scrolled),
-				Reset: TextStyle.DefaultSize, Preview: value => style.Size = (int)value)
+				Reset: style.StartSize, Preview: value => style.Size = (int)value)
 			{
 				Tooltip = $"How big the {of}letters are.",
 			},
