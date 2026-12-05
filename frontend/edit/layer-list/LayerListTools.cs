@@ -35,8 +35,10 @@ public static class LayerListTools
 			new MenuEntry("Image", () => ExplainImages(host)),
 			Add("Sound button", "sound_button"),
 			Add("Game space", "space"),
-			Add("Word flash randomizer", "randomizer"),
-			Add("Word reel randomizer", "reel_randomizer"),
+			new MenuEntry("Word randomizer", Children: [
+				Add("Flash", "randomizer"),
+				Add("Reel", "reel_randomizer"),
+			]),
 			// Widgets for trying out shared parts. More are added by the specs that need them.
 			new MenuEntry("Test", Children: [
 				Add("Files test", "test_files"),

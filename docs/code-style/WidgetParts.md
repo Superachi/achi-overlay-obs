@@ -243,7 +243,7 @@ Two widgets: `Word flash randomizer` (type `randomizer`) and `Word reel randomiz
 | 4    | Call `ShowedWord(number, reveal)` per word, `reveal` for the winner                   |
 | 5    | `Lingers`: true while it still shows something around the winner after settling        |
 | 6    | A `RandomizerWidget` subclass: `Type` and `CreateSpin`                                 |
-| 7    | Add it to `LayoutLoader` and `LayerListTools`                                          |
+| 7    | Add it to `LayoutLoader` and the `Word randomizer` submenu in `LayerListTools`         |
 
 A subclass can also override:
 
