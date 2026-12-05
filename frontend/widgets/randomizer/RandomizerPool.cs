@@ -7,6 +7,7 @@ using Godot;
 public class RandomizerPool
 {
 	// One entry per win while removing, so a word listed twice loses one at a time.
+	// Kept while removing is off, and for words taken out of the list, until put back.
 	private readonly List<string> _removed = [];
 
 	// Empty before the first win.

@@ -81,7 +81,8 @@ public partial class RandomizerWidget
 				new ToggleProperty("Remove winner", () => RemoveWinner,
 					on => actions.SetSetting(this, this, PropertyName.RemoveWinner, on), false)
 				{
-					Tooltip = "A word that won is left out of later spins, until all have won.",
+					Tooltip = "A word that won is left out of later spins, until all have won. Switching " +
+						"this off and on keeps them out; Put words back returns them.",
 				},
 				new ButtonProperty("Put words back", PutWordsBack)
 				{
