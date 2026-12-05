@@ -35,6 +35,7 @@ public static class LayerListTools
 			new MenuEntry("Image", () => ExplainImages(host)),
 			Add("Sound button", "sound_button"),
 			Add("Game space", "space"),
+			Add("Word randomizer", "randomizer"),
 			// Widgets for trying out shared parts. More are added by the specs that need them.
 			new MenuEntry("Test", Children: [
 				Add("Files test", "test_files"),

@@ -1,0 +1,25 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+// How a word randomizer's spin looks. The widget picks the winner; a style only shows
+// the way there, in nodes of its own, and must end on it. The widget shows the style
+// while it spins. See docs/code-style/WidgetParts.md to add one.
+public abstract partial class SpinStyle : Control
+{
+	// A new word came by: its number in this spin, from 0.
+	public event Action<int> WordShown;
+
+	// Starts a spin of this many seconds through the words, ending on the winner.
+	// startRate is how many words a second pass at the start.
+	public abstract void Start(IReadOnlyList<string> words, string winner, float duration,
+		float startRate);
+
+	// Moves the spin on. True once it has settled on the winner.
+	public abstract bool Advance(double delta);
+
+	protected void ShowedWord(int number)
+	{
+		WordShown?.Invoke(number);
+	}
+}

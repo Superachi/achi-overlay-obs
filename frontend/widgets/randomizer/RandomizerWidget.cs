@@ -1,0 +1,154 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+
+// Click it and it spins through your words and settles on one.
+// Spec: https://github.com/Superachi/achi-overlay-obs/issues/15
+public partial class RandomizerWidget : BoxWidget
+{
+	public const float MinDuration = 0.5f;
+	public const float MaxDuration = 20;
+	public const float DefaultDuration = 3;
+	public const float MinStartRate = 2;
+	public const float MaxStartRate = 40;
+	public const float DefaultStartRate = 15;
+	private const string DefaultWords = "Pizza\nTacos\nSushi\nBurgers";
+
+	private readonly RandomizerPool _pool = new();
+	private readonly SpinStyle _spin;
+	// Shown before the first spin and without words.
+	private readonly CenteredText _hint;
+	private readonly CenteredText _winner;
+	private float _duration = DefaultDuration;
+	private float _startRate = DefaultStartRate;
+	// The word being spun towards, or null while not spinning.
+	private string _target;
+
+	protected override string Type => "randomizer";
+
+	// Clicked outside edit mode, as the sound button is.
+	protected override bool TakesMouse => true;
+
+	// Mirrored text would be unreadable.
+	public override bool CanFlipHorizontally => false;
+	public override bool CanFlipVertically => false;
+
+	// The text has its own.
+	public override bool HasTransparency => false;
+
+	public TextStyle Style { get; } = new();
+
+	// One word or phrase per line.
+	public string Words { get; set; } = DefaultWords;
+
+	// Whether a winner is left out of later spins.
+	public bool RemoveWinner { get; set; }
+
+	// Seconds a spin takes.
+	public float Duration
+	{
+		get => _duration;
+		set => _duration = Mathf.Clamp(value, MinDuration, MaxDuration);
+	}
+
+	// Words a second at the start of a spin.
+	public float StartRate
+	{
+		get => _startRate;
+		set => _startRate = Mathf.Clamp(value, MinStartRate, MaxStartRate);
+	}
+
+	public RandomizerWidget() : base(600, 200)
+	{
+		_spin = new FlipStyle(Style);
+		_hint = new CenteredText(Style);
+		_winner = new CenteredText(Style);
+	}
+
+	public override void _Ready()
+	{
+		Fill(_hint);
+		Fill(_spin);
+		Fill(_winner);
+
+		// On top, to take the clicks.
+		var clicks = new Control { MouseDefaultCursorShape = CursorShape.PointingHand };
+		clicks.GuiInput += input =>
+		{
+			if (input is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Left })
+				Spin();
+		};
+		Fill(clicks);
+		ShowWords();
+	}
+
+	// Also follows settings changed by the menu, undo and redo.
+	public override void _Process(double delta)
+	{
+		if (_target != null && _spin.Advance(delta))
+			Settle();
+
+		ShowWords();
+	}
+
+	// Starts a spin, unless one is going or there are no words.
+	public void Spin()
+	{
+		if (_target != null)
+			return;
+
+		List<string> words = _pool.Draw(Words, RemoveWinner);
+		if (words.Count == 0)
+			return;
+
+		// Picked here, so every style has the same odds.
+		_target = words[(int)(GD.Randi() % words.Count)];
+		_spin.Start(words, _target, Duration, StartRate);
+		// Putting all words back is kept too.
+		SaveToState();
+		ShowWords();
+	}
+
+	public override void LoadState(ConfigFile file)
+	{
+		_pool.Load(file, Name);
+	}
+
+	public override void SaveState(ConfigFile file)
+	{
+		_pool.Save(file, Name);
+	}
+
+	private void Fill(Control control)
+	{
+		Content.AddChild(control);
+		control.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+	}
+
+	private void Settle()
+	{
+		_pool.Won(_target, RemoveWinner);
+		_target = null;
+		SaveToState();
+	}
+
+	private void PutWordsBack()
+	{
+		_pool.PutBack();
+		SaveToState();
+	}
+
+	// One of the three at a time: the spin, a hint or the last winner.
+	private void ShowWords()
+	{
+		bool spinning = _target != null;
+		bool empty = RandomizerPool.Parse(Words).Count == 0;
+		bool hint = !spinning && (empty || _pool.Winner == "");
+
+		_spin.Visible = spinning;
+		_hint.Visible = hint;
+		_winner.Visible = !spinning && !hint;
+		_hint.Value = empty ? "Add words in Properties" : "Click to spin";
+		_winner.Value = _pool.Winner;
+	}
+}
