@@ -45,6 +45,16 @@ Move the issue's Status as work goes:
 | In review   | All iterations built: testing and code review |
 | Done        | Tested by the user and review accepted; close the issue |
 
+## Building a spec
+
+When the user says `build <issue URL>`:
+
+1. Read the issue.
+2. If you have questions, ask them before building.
+3. If not, create the feature branch (see Branches) and build the spec.
+
+If questions come up while building, say so.
+
 ## Branches
 
 Unless the user says otherwise, build each spec on its own branch, made from an up to date `origin/main`:
