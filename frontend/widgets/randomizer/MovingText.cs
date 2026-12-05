@@ -13,12 +13,17 @@ public partial class MovingText : Control
 	public MovingText(TextStyle style, TextAnimation animation = null)
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
+		// The holder moves, not us, so that we can cut the text off at our edges. Nor the
+		// text itself: placing it would keep the size a tall text once gave it.
+		var holder = new Control { MouseFilter = MouseFilterEnum.Ignore };
+		AddChild(holder);
+		holder.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
 		_text = new CenteredText(style, animation);
-		AddChild(_text);
+		holder.AddChild(_text);
 		_text.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-		// The text moves, not us, so that we can cut it off at our edges.
-		_player = new MotionPlayer(_text);
+		_player = new MotionPlayer(holder);
 		AddChild(_player);
 	}
 

@@ -136,6 +136,7 @@ duration and an optional sound.
 | Rule  | Detail                                                                        |
 |-------|-------------------------------------------------------------------------------|
 | Target | Animate `Content` or a child, never the widget: its position and scale are saved |
+| Containers | Don't animate one that grows with its content: move a plain `Control` around it, or its size sticks |
 | Sounds | Saved as `enter_sound`, `exit_sound`: `LayoutCleanup` keeps any `*_sound` key   |
 | Turn around | Playing the other way mid-motion continues from where it is              |
 
