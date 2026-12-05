@@ -8,6 +8,7 @@ public partial class SoundButtonWidget : OverlayWidget
 	private string _title = "";
 	// The file the label was last written for.
 	private string _shownSound;
+
 	public const string TypeId = "sound_button";
 	protected override string Type => TypeId;
 

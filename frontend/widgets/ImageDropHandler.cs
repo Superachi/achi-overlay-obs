@@ -85,7 +85,7 @@ public partial class ImageDropHandler : Node
 
 		var widget = new ImageWidget
 		{
-			Name = LayoutLoader.NextId("image"),
+			Name = LayoutLoader.NextId(ImageWidget.TypeId),
 			File = fileName,
 			Position = position.Round(),
 			Scale = new Vector2(scale, scale)
