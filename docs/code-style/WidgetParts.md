@@ -104,7 +104,8 @@ Example: `TextTestWidget` (`frontend/widgets/test/`).
 | Lines       | Underline and strikethrough are drawn by `TextLines`, not by Godot; they follow `HorizontalAlignment` |
 | Fonts       | Saved as `prefix_font`, so unused copies are removed (see [Controls.md](Controls.md)) |
 | Transparency| Of the text only: a widget using a style sets `HasTransparency => false`            |
-| Not yet     | The chat keeps its own `ChatStyle`                                                  |
+| Rows' limits | `TextStyleRowOptions`: largest size, no size slider, no underline and strikethrough, reset values, colour tooltip |
+| One label, two styles | Fade each part's colours with `Faded`, not the control's `Modulate`: see `ChatCard` |
 
 ## Enter and exit motion (`frontend/widgets/motion/`)
 

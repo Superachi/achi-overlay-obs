@@ -39,15 +39,17 @@ public partial class ChatText
 		{
 			Font = font,
 			FontSize = size,
-			Color = GetThemeColor("default_color"),
+			// Solid: how see-through it is comes with the picture, below.
+			Color = new Color(GetThemeColor("default_color"), 1),
 			OutlineSize = GetThemeConstant("outline_size"),
-			OutlineColor = GetThemeColor("font_outline_color"),
+			OutlineColor = new Color(GetThemeColor("font_outline_color"), 1),
 		};
 
 		// Its place in the message, as the effects count it.
 		int index = GetTotalCharacterCount() - _start;
 		_emotes.Add((letter, index));
-		AddImage(letter, Mathf.RoundToInt(height * picture.Aspect), height);
+		var tint = new Color(1, 1, 1, 1 - _style.MessageText.Transparency);
+		AddImage(letter, Mathf.RoundToInt(height * picture.Aspect), height, tint);
 	}
 
 	// Moves the emotes on: their animation, and what the effects do to them.

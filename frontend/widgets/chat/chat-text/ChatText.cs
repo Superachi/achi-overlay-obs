@@ -94,8 +94,8 @@ public partial class ChatText : RichTextLabel
 			PushFont(nameFont, nameSize);
 			PushColor(nameColor);
 			// Its own, as the label's outline is the message's. 0 is none.
-			PushOutlineSize(_style.NameOutline.Shown);
-			PushOutlineColor(ChatOutline.Color);
+			PushOutlineSize(_style.NameText.OutlineShown);
+			PushOutlineColor(_style.NameText.Faded(_style.NameText.OutlineColour));
 			AddText(name);
 			Pop();
 			Pop();
@@ -137,7 +137,7 @@ public partial class ChatText : RichTextLabel
 		foreach ((string piece, bool highlighted) in HighlightRules.Split(text, words))
 		{
 			if (highlighted)
-				PushColor(_style.HighlightColor);
+				PushColor(_style.MessageText.Faded(_style.HighlightColor));
 
 			AddText(piece);
 			if (highlighted)

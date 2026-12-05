@@ -27,11 +27,9 @@ public partial class ChatCard : PanelContainer
 	// The theme's box, copied so that this card can colour it.
 	private StyleBoxFlat _box;
 	// The settings as last shown.
-	private (Color Box, bool NameBeside, bool RoleIcon,
-		(int Size, bool Bold, bool Italic) Name, (int Size, bool Bold, bool Italic) Text,
+	private (Color Box, bool NameBeside, bool RoleIcon, int NameText, int MessageText,
 		bool NameCaps, (string Words, Color Color) Highlights,
-		(Color Text, float NameMix, bool OneName, Color Name) Colors,
-		(int Name, int Text) Outlines, int Emotes) _shown;
+		(float NameMix, bool OneName) Colors, int Emotes) _shown;
 	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
@@ -84,16 +82,13 @@ public partial class ChatCard : PanelContainer
 			ShowStyle();
 	}
 
-	private (Color, bool, bool, (int, bool, bool), (int, bool, bool), bool,
-		(string, Color), (Color, float, bool, Color), (int, int), int) Wanted()
+	private (Color, bool, bool, int, int, bool, (string, Color), (float, bool), int) Wanted()
 	{
 		var box = new Color(_style.CardColor, 1 - _style.CardTransparency);
 		return (box, _style.NameBeside, _style.RoleIcon,
-			(_style.NameSize, _style.NameBold, _style.NameItalic),
-			(_style.TextSize, _style.TextBold, _style.TextItalic), _style.NameCaps,
+			_style.NameText.Signature(), _style.MessageText.Signature(), _style.NameCaps,
 			(_style.ActiveHighlightWords, _style.HighlightColor),
-			(_style.TextColor, _style.TextNameMix, _style.OneNameColor, _style.NameColor),
-			(_style.NameOutline.Shown, _style.TextOutline.Shown),
+			(_style.TextNameMix, _style.OneNameColor),
 			// A picture that arrives takes its word's place.
 			Emotes().Count(emote => EmoteCache.Get(emote) is not null));
 	}
@@ -104,28 +99,21 @@ public partial class ChatCard : PanelContainer
 		_box.BgColor = _shown.Box;
 		// A user's own colour depends on the box, to stay readable. One picked for
 		// all names is used as it is.
+		TextStyle nameText = _style.NameText;
+		TextStyle messageText = _style.MessageText;
 		Color nameColor = _style.OneNameColor
-			? _style.NameColor
+			? nameText.Colour
 			: NameColor.For(_message.Username, _message.Color, _style.CardColor);
-		_name.AddThemeColorOverride("font_color", nameColor);
-		_text.AddThemeColorOverride("default_color",
-			_style.TextColor.Lerp(nameColor, _style.TextNameMix));
-
-		Font nameFont = ChatFont.Create(_shown.Name.Bold, _shown.Name.Italic);
-		_name.AddThemeFontOverride("font", nameFont);
-		_name.AddThemeFontSizeOverride("font_size", _shown.Name.Size);
-		_text.AddThemeFontOverride("normal_font", ChatFont.Create(_shown.Text.Bold, _shown.Text.Italic));
-		_text.AddThemeFontSizeOverride("normal_font_size", _shown.Text.Size);
-
-		ShowOutline(_name, _shown.Outlines.Name);
-		ShowOutline(_text, _shown.Outlines.Text);
+		ShowText(_name, nameText, nameColor);
+		ShowText(_text, messageText, messageText.Colour.Lerp(nameColor, _style.TextNameMix));
 
 		_name.Uppercase = _shown.NameCaps;
 		string name = _shown.NameCaps ? _message.Username.ToUpper() : _message.Username;
 
 		_header.Visible = !_shown.NameBeside;
 		if (_shown.NameBeside)
-			_text.ShowMessage(_message.Text, Emotes(), name, nameColor, nameFont, _shown.Name.Size);
+			_text.ShowMessage(_message.Text, Emotes(), name, nameText.Faded(nameColor),
+				nameText.CreateFont(), nameText.Size);
 		else
 			_text.ShowMessage(_message.Text, Emotes());
 
@@ -139,11 +127,15 @@ public partial class ChatCard : PanelContainer
 		return _style.Emotes ? _message.Emotes : [];
 	}
 
-	// Label and RichTextLabel call these theme properties the same.
-	private static void ShowOutline(Control label, int size)
+	// A TextStyle's look, in a colour of our choosing. See-through goes into the colours
+	// instead of Modulate, as a name beside the text shares the text's label.
+	private static void ShowText(Control label, TextStyle text, Color colour)
 	{
-		label.AddThemeConstantOverride("outline_size", size);
-		label.AddThemeColorOverride("font_outline_color", ChatOutline.Color);
+		text.Apply(label);
+		label.Modulate = Colors.White;
+		label.AddThemeColorOverride("font_color", text.Faded(colour));
+		label.AddThemeColorOverride("default_color", text.Faded(colour));
+		label.AddThemeColorOverride("font_outline_color", text.Faded(text.OutlineColour));
 	}
 
 	// In the row that holds the name, at its end, or its start when aligned right.

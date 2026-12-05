@@ -1,5 +1,3 @@
-using Godot;
-
 // What is in a message's box.
 public static class ChatContentTab
 {
@@ -22,9 +20,6 @@ public static class ChatContentTab
 				},
 			]),
 			new ConfigGroup("Name font", [
-				.. Fonts(widget, actions, ChatStyle.PropertyName.NameSize,
-					ChatStyle.PropertyName.NameBold, ChatStyle.PropertyName.NameItalic,
-					ChatStyle.DefaultNameSize),
 				new ChoiceProperty("Capitals", ["All caps", "Original"], () => style.NameCaps ? 0 : 1,
 					choice => actions.SetSetting(widget, style, ChatStyle.PropertyName.NameCaps,
 						choice == 0), Reset: 0)
@@ -34,21 +29,15 @@ public static class ChatContentTab
 				ChatRows.Toggle(widget, actions, "One colour for all names",
 					"Uses your colour for every name instead of each viewer's own.",
 					ChatStyle.PropertyName.OneNameColor, reset: false),
-				ChatRows.Colour(widget, actions,
-					"The colour for names, used when one colour for all names is on.",
-					ChatStyle.PropertyName.NameColor, ChatStyle.DefaultNameColor),
-				.. Outline(widget, actions, style.NameOutline),
+				.. Text(widget, actions, style.NameText, ChatStyle.NewNameText(),
+					"The colour for names, used when one colour for all names is on."),
 			]),
 			new ConfigGroup("Message font", [
-				.. Fonts(widget, actions, ChatStyle.PropertyName.TextSize,
-					ChatStyle.PropertyName.TextBold, ChatStyle.PropertyName.TextItalic,
-					ChatStyle.DefaultTextSize),
-				ChatRows.Colour(widget, actions, "The colour of the message text.",
-					ChatStyle.PropertyName.TextColor, ChatStyle.DefaultTextColor),
+				.. Text(widget, actions, style.MessageText, ChatStyle.NewMessageText(),
+					"The colour of the message text."),
 				ChatRows.Fraction(widget, actions, "Match name colour",
 					"Tints the message towards the sender's name colour. 1 is the same colour.",
 					ChatStyle.PropertyName.TextNameMix, 0),
-				.. Outline(widget, actions, style.TextOutline),
 			]),
 			new ConfigGroup("Emotes", [
 				ChatRows.Toggle(widget, actions, "Emotes as pictures",
@@ -98,38 +87,14 @@ public static class ChatContentTab
 		];
 	}
 
-	private static WidgetProperty[] Outline(ChatWidget widget, WidgetActions actions,
-		ChatOutline outline)
-	{
-		return [
-			new ToggleProperty("Outline", () => outline.On,
-				on => actions.SetSetting(widget, outline, ChatOutline.PropertyName.On, on),
-				Reset: false)
-			{
-				Tooltip = "Draws a black edge around the letters, so they are easier to read.",
-			},
-			ChatRows.Number(widget, actions, outline, "Outline thickness",
-				"How wide that black edge is.", ChatOutline.PropertyName.Size, ChatOutline.MinSize, ChatOutline.MaxSize, 1,
-				ChatOutline.DefaultSize),
-		];
-	}
-
 	// No slider for the size: previewing large text would remove messages for good.
-	private static WidgetProperty[] Fonts(ChatWidget widget, WidgetActions actions,
-		StringName size, StringName bold, StringName italic, int defaultSize)
+	// No underline or strikethrough: a name beside the text shares its label.
+	private static WidgetProperty[] Text(ChatWidget widget, WidgetActions actions, TextStyle text,
+		TextStyle defaults, string colourTooltip)
 	{
-		ChatStyle style = widget.Style;
-		return [
-			new NumberProperty("Size", ChatStyle.MinFontSize, ChatStyle.MaxFontSize, 1,
-				() => style.Get(size).AsInt32(),
-				(value, scrolled) => actions.SetSetting(widget, style, size, (int)value, scrolled),
-				Reset: defaultSize)
-			{
-				Tooltip = "How big the letters are.",
-			},
-			ChatRows.Toggle(widget, actions, "Bold", "Makes the letters thicker.", bold, reset: true),
-			ChatRows.Toggle(widget, actions, "Italic", "Makes the letters slanted.", italic,
-				reset: false),
-		];
+		return TextStyleRows.Create(text,
+			(property, value, scrolled) => actions.SetSetting(widget, text, property, value, scrolled),
+			options: new TextStyleRowOptions(ChatStyle.MaxFontSize, SizePreview: false,
+				Lines: false, defaults, colourTooltip));
 	}
 }
