@@ -66,6 +66,10 @@ public partial class TextAnimation : RefCounted
 	// 0 moves the letters as one.
 	public float WobbleDelay { get; set; } = DefaultWobbleDelay;
 
+	// Draws the letters so they move smoothly, see SmoothFont. Some fonts can't be drawn
+	// that way, so it can be switched off.
+	public bool Smooth { get; set; } = true;
+
 	// Whether any effect is on.
 	public bool Any => Hop || Wiggle || Bulge || Shake || Wobble || ColourShift;
 
@@ -98,6 +102,7 @@ public partial class TextAnimation : RefCounted
 		WobbleDelay = Number(file, section, "wobble_delay", WobbleDelay, 0, MaxDelay);
 
 		LoadColour(file, section);
+		Smooth = file.GetValue(section, "smooth_letters", Smooth).AsBool();
 	}
 
 	public void Save(ConfigFile file, string section)
@@ -128,6 +133,7 @@ public partial class TextAnimation : RefCounted
 		file.SetValue(section, "wobble_delay", WobbleDelay);
 
 		SaveColour(file, section);
+		file.SetValue(section, "smooth_letters", Smooth);
 	}
 
 	private static float Number(ConfigFile file, string section, string key, float fallback,

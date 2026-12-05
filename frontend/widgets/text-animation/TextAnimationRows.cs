@@ -85,6 +85,11 @@ public static partial class TextAnimationRows
 					TextAnimation.DefaultWobbleDelay),
 			]),
 			ColourShift(widget, actions, animation),
+			new ConfigGroup("Drawing", [
+				Switch(widget, actions, animation, "Smooth letters",
+					"Stops moving letters from jittering. Switch off if the font shows holes or streaks.",
+					TextAnimation.PropertyName.Smooth, true),
+			]),
 		];
 	}
 

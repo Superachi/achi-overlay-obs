@@ -157,6 +157,7 @@ Rules:
 - Keep `ClipContents` off on the label, or hops are cut off.
 - Underline and strikethrough don't move with the letters.
 - Animated labels use an MSDF font (`SmoothFont`), or turning and scaling letters jitter.
+- MSDF shows holes or streaks with some fonts (overlapping shapes): the `Smooth letters` switch turns it off.
 
 ## Test widgets
 

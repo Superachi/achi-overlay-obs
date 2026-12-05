@@ -6,6 +6,7 @@ using Godot;
 public partial class StyledLabel : RichTextLabel
 {
 	private readonly TextStyle _style;
+	private readonly TextAnimation _animation;
 	private readonly TextLines[] _lines;
 	private readonly LetterEffect[] _effects = [];
 	private double _age;
@@ -19,6 +20,7 @@ public partial class StyledLabel : RichTextLabel
 
 	public StyledLabel(TextStyle style, TextAnimation animation = null)
 	{
+		_animation = animation;
 		if (animation != null)
 			_effects = [new HopEffect(animation), new WiggleEffect(animation),
 				new BulgeEffect(animation), new ShakeEffect(animation),
@@ -60,17 +62,22 @@ public partial class StyledLabel : RichTextLabel
 		foreach (LetterEffect effect in _effects)
 			effect.Age = _age;
 
-		// Only the style: a new Value rebuilds by itself.
-		if (!_built || _style.Signature() != _shown)
+		// Only the look: a new Value rebuilds by itself.
+		if (!_built || Look() != _shown)
 			Rebuild();
 	}
 
+	private bool Smooth => _animation?.Smooth ?? false;
+
+	// Changes whenever the label must be built again.
+	private int Look() => System.HashCode.Combine(_style.Signature(), Smooth);
+
 	private void Rebuild()
 	{
-		_shown = _style.Signature();
+		_shown = Look();
 		_built = true;
 
-		_style.Apply(this, smooth: _effects.Length > 0);
+		_style.Apply(this, smooth: Smooth);
 		Clear();
 		foreach (LetterEffect effect in _effects)
 		{
