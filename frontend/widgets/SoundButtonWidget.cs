@@ -47,13 +47,24 @@ public partial class SoundButtonWidget : OverlayWidget
 			ShowName();
 	}
 
-	// Its own settings first, then those every widget has.
+	public override ConfigTab[] ConfigTabs(WidgetActions actions)
+	{
+		WidgetProperty[] sound = SoundRows.Create(Audio, (property, value, scrolled) =>
+			actions.SetSetting(this, Audio, property, value, scrolled));
+
+		return [
+			new ConfigTab("Audio", [new ConfigGroup(null, sound)], "The sound and how it plays"),
+			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))],
+				"The button itself"),
+		];
+	}
+
+	// The Widget tab: its name, then the settings every widget has.
 	public override WidgetProperty[] Properties(WidgetActions actions)
 	{
 		return [
 			new TextProperty("Name", () => Title,
 				text => actions.SetSetting(this, this, PropertyName.Title, text.Trim())),
-			SoundRow.Create(this, actions, "Sound", Audio),
 			.. base.Properties(actions),
 		];
 	}

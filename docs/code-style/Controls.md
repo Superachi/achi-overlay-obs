@@ -45,7 +45,10 @@ Changes go through the edit history (`WidgetActions`), so they can be undone.
 A setting that depends on another gets `{ Shown = () => ... }`: its row is only
 there while that is true, in any menu.
 
-For a sound setting, use `SoundRow.Create` with a `SoundSettings`: it adds
+`SoundRows.Create` gives every row of one sound, for a tab of its own, as the sound
+button's `Audio` tab.
+
+For a sound setting among others, use `SoundRow.Create` with a `SoundSettings`: it adds
 `Configure`, which opens the sound's modal. Save its file under the key `sound` in
 `layout.cfg`, or add its key to `LayoutCleanup`: otherwise the sound is removed as unused.
 

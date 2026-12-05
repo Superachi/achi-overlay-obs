@@ -5,6 +5,7 @@ Status: iterations 1 to 7 done.
 A modal for tweaking one sound, so audio settings don't crowd the properties menu.
 Used by every sound setting. Builds on [Audio.md](Audio.md), [Modal.md](Modal.md)
 and [ChatSound.md](ChatSound.md).
+The sound button no longer uses it: see [SoundButtonTabs.md](SoundButtonTabs.md).
 
 ## In the properties menu
 
