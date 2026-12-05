@@ -12,6 +12,7 @@ public partial class ClockWidget : OverlayWidget
 
 	// How the time looks, and how its digits move.
 	public TextStyle Style { get; } = new();
+	public TextAnimation Letters { get; } = new();
 
 	public const string TypeId = "clock";
 	protected override string Type => TypeId;
@@ -24,7 +25,7 @@ public partial class ClockWidget : OverlayWidget
 	{
 		Size = new Vector2(200, 80);
 		BoxTransparency = DefaultBoxTransparency;
-		_time = new CenteredText(Style);
+		_time = new CenteredText(Style, Letters);
 		// Or a big size breaks the time over two lines: it sticks out on both sides instead.
 		_time.Label.AutowrapMode = TextServer.AutowrapMode.Off;
 		_time.GrowHorizontal = GrowDirection.Both;
@@ -73,6 +74,8 @@ public partial class ClockWidget : OverlayWidget
 				new ConfigGroup(null, TextStyleRows.Create(Style, (property, value, scrolled) =>
 					actions.SetSetting(this, Style, property, value, scrolled))),
 			], "How the time looks"),
+			new ConfigTab("Animation", TextAnimationRows.Create(this, actions, Letters),
+				"How the digits move"),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))],
 				"The widget itself"),
 		];
@@ -85,6 +88,7 @@ public partial class ClockWidget : OverlayWidget
 		string section = Name;
 		BoxTransparency = file.GetValue(section, "box_transparency", BoxTransparency).AsSingle();
 		Style.Load(file, section, "text");
+		Letters.Load(file, section);
 	}
 
 	public override void Save(ConfigFile file)
@@ -94,5 +98,6 @@ public partial class ClockWidget : OverlayWidget
 		string section = Name;
 		file.SetValue(section, "box_transparency", BoxTransparency);
 		Style.Save(file, section, "text");
+		Letters.Save(file, section);
 	}
 }
