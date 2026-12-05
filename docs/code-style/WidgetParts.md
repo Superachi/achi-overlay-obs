@@ -194,7 +194,7 @@ To animate only now and then, such as a winner:
 | `Animate = false`    | Holds the effects off; the settings and font stay |
 | `RestartAnimation()` | Starts the effects over, from the first letter |
 
-`TextAnimationRows.Create(..., effectsOn: true)` for a widget that starts with every effect on: reset then switches on.
+A widget that starts differently passes `defaults:` (a `TextAnimation`, or a `SurfaceStyle` for `SurfaceRows`), so reset gives its own start.
 
 ### Add an effect
 

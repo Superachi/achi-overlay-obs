@@ -17,16 +17,7 @@ public partial class RandomizerWidget
 
 	public TextStyle WinnerStyle { get; } = new();
 
-	// Every effect on in a new widget.
-	public TextAnimation Letters { get; } = new()
-	{
-		Hop = true,
-		Wiggle = true,
-		Bulge = true,
-		Shake = true,
-		Wobble = true,
-		ColourShift = true,
-	};
+	public TextAnimation Letters { get; } = DefaultLetters();
 
 	public int HighlightEnds { get; set; }
 
@@ -36,6 +27,10 @@ public partial class RandomizerWidget
 		get => _highlightTime;
 		set => _highlightTime = Mathf.Clamp(value, MinHighlightTime, MaxHighlightTime);
 	}
+
+	// A new widget's animation. Also what reset gives.
+	private static TextAnimation DefaultLetters() =>
+		new() { Wiggle = true, Bulge = true, BulgeAmount = 0.15f, ColourShift = true };
 
 	private void StartHighlight()
 	{
@@ -83,7 +78,7 @@ public partial class RandomizerWidget
 				},
 				.. StyleRows(actions, WinnerStyle),
 			]),
-			.. TextAnimationRows.Create(this, actions, Letters, effectsOn: true),
+			.. TextAnimationRows.Create(this, actions, Letters, DefaultLetters()),
 		], "How the winner looks and moves");
 	}
 

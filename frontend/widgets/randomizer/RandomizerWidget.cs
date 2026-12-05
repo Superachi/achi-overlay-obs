@@ -15,7 +15,7 @@ public partial class RandomizerWidget : BoxWidget
 	private const string DefaultWords = "Pizza\nTacos\nSushi\nBurgers";
 
 	private readonly RandomizerPool _pool = new();
-	private readonly SurfaceStyle _boxStyle = new();
+	private readonly SurfaceStyle _boxStyle = DefaultBox();
 	private readonly Surface _box;
 	private readonly SpinStyle _spin;
 	// Shown before the first spin and without words.
@@ -131,6 +131,10 @@ public partial class RandomizerWidget : BoxWidget
 	{
 		_pool.Save(file, Name);
 	}
+
+	// A new widget's box: see-through black with round corners. Also what reset gives.
+	private static SurfaceStyle DefaultBox() =>
+		new() { Color = Colors.Black, StartTransparency = 0.7f, Radius = 15 };
 
 	private void Fill(Control control)
 	{

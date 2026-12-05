@@ -5,8 +5,11 @@ using Godot;
 public static class SurfaceRows
 {
 	public static WidgetProperty[] Create(OverlayWidget widget, WidgetActions actions,
-		SurfaceStyle style, string prefix = "")
+		SurfaceStyle style, string prefix = "", SurfaceStyle defaults = null)
 	{
+		// What reset gives, for a widget whose surface starts out differently.
+		defaults ??= new SurfaceStyle();
+
 		NumberProperty Number(string label, string tooltip, StringName property, double max,
 			double step, float reset) =>
 			new(prefix + label, 0, max, step, () => style.Get(property).AsSingle(),
@@ -41,51 +44,51 @@ public static class SurfaceRows
 			new ChoiceProperty(prefix + "Style", ["Filled", "Outline"],
 				() => style.Outline ? 1 : 0,
 				choice => actions.SetSetting(widget, style, SurfaceStyle.PropertyName.Outline, choice == 1),
-				Reset: 0)
+				Reset: defaults.Outline ? 1 : 0)
 			{
 				Tooltip = "Filled colours the whole box. Outline only draws a border.",
 			},
 			Number("Outline width", "How thick the border is, in pixels. It grows inward.",
-				SurfaceStyle.PropertyName.OutlineWidth, SurfaceStyle.MaxOutlineWidth, 1, 4) with
+				SurfaceStyle.PropertyName.OutlineWidth, SurfaceStyle.MaxOutlineWidth, 1, defaults.OutlineWidth) with
 			{
 				Shown = () => style.Outline,
 			},
 			Colour("Colour", "The colour of the box, or where the gradient starts.",
-				SurfaceStyle.PropertyName.Color, SurfaceStyle.DefaultColor),
+				SurfaceStyle.PropertyName.Color, defaults.Color),
 			Number("Transparency", "How see-through the box is. 0 is solid, 1 is invisible.",
-				SurfaceStyle.PropertyName.StartTransparency, 1, 0.01, 0) with
+				SurfaceStyle.PropertyName.StartTransparency, 1, 0.01, defaults.StartTransparency) with
 			{
 				Shown = () => !style.Gradient,
 			},
 			Toggle("Gradient", "Fades the colour into a second colour across the box.",
-				SurfaceStyle.PropertyName.Gradient, false),
+				SurfaceStyle.PropertyName.Gradient, defaults.Gradient),
 			Number("Start transparency", "How see-through the box is where the gradient starts.",
-				SurfaceStyle.PropertyName.StartTransparency, 1, 0.01, 0) with
+				SurfaceStyle.PropertyName.StartTransparency, 1, 0.01, defaults.StartTransparency) with
 			{
 				Shown = () => style.Gradient,
 			},
 			Colour("End colour", "The colour the gradient ends in.",
-				SurfaceStyle.PropertyName.EndColor, Colors.Black) with
+				SurfaceStyle.PropertyName.EndColor, defaults.EndColor) with
 			{
 				Shown = () => style.Gradient,
 			},
 			Number("End transparency", "How see-through the box is where the gradient ends. 1 fades it out.",
-				SurfaceStyle.PropertyName.EndTransparency, 1, 0.01, 0) with
+				SurfaceStyle.PropertyName.EndTransparency, 1, 0.01, defaults.EndTransparency) with
 			{
 				Shown = () => style.Gradient,
 			},
 			Number("Direction", "Which way the gradient runs, in degrees. 0 is left to right, 90 is top to bottom.",
-				SurfaceStyle.PropertyName.Direction, 359, 1, 90) with
+				SurfaceStyle.PropertyName.Direction, 359, 1, defaults.Direction) with
 			{
 				Shown = () => style.Gradient,
 			},
 			Number("Corner radius", "How round the corners are, in pixels. The most is half the shortest side.",
-				SurfaceStyle.PropertyName.Radius, SurfaceStyle.MaxRadius, 1, 0) with
+				SurfaceStyle.PropertyName.Radius, SurfaceStyle.MaxRadius, 1, defaults.Radius) with
 			{
 				Shown = () => !style.SeparateCorners,
 			},
 			Toggle("Separate corners", "Gives each corner a radius of its own.",
-				SurfaceStyle.PropertyName.SeparateCorners, false),
+				SurfaceStyle.PropertyName.SeparateCorners, defaults.SeparateCorners),
 			Radius("Top left radius", "How round the top left corner is, in pixels.",
 				SurfaceStyle.PropertyName.TopLeft),
 			Radius("Top right radius", "How round the top right corner is, in pixels.",
