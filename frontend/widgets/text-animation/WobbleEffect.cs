@@ -7,8 +7,6 @@ public partial class WobbleEffect : LetterEffect
 	// Together they stay within 1, and as the wide one is always faster, never stop.
 	private const float WideShare = 0.65f;
 	private const double SmallPace = -0.73;
-	// How eagerly a following letter closes in on its spot on the path, a second.
-	private const double FollowRate = 6;
 
 	private readonly TextAnimation _settings;
 
@@ -22,7 +20,7 @@ public partial class WobbleEffect : LetterEffect
 
 	protected override void Apply(CharFXTransform charFX)
 	{
-		if (!_settings.Wobble || !_settings.WobbleFollow)
+		if (!_settings.Wobble || _settings.WobbleFollow <= 0)
 			ForgetFollowed();
 		if (!_settings.Wobble)
 			return;
@@ -32,7 +30,8 @@ public partial class WobbleEffect : LetterEffect
 		Vector2 drift = Vector2.FromAngle((float)turn) * WideShare
 			+ Vector2.FromAngle((float)(turn * SmallPace)) * (1 - WideShare);
 		Vector2 target = drift * _settings.WobbleRadius;
-		charFX.Offset += _settings.WobbleFollow ? Follow(charFX.RelativeIndex, target, FollowRate)
+		charFX.Offset += _settings.WobbleFollow > 0
+			? Follow(charFX.RelativeIndex, target, _settings.WobbleFollow)
 			: target;
 	}
 }

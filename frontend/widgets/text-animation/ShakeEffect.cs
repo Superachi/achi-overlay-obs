@@ -15,7 +15,7 @@ public partial class ShakeEffect : LetterEffect
 
 	protected override void Apply(CharFXTransform charFX)
 	{
-		if (!_settings.Shake || !_settings.ShakeFollow)
+		if (!_settings.Shake || _settings.ShakeFollow <= 0)
 			ForgetFollowed();
 		if (!_settings.Shake)
 			return;
@@ -26,9 +26,8 @@ public partial class ShakeEffect : LetterEffect
 		float angle = (seed & 0xFFFF) / 65535f * Mathf.Tau;
 		float distance = (seed >> 16) / 65535f * _settings.ShakeStrength;
 		Vector2 target = Vector2.FromAngle(angle) * distance;
-		// Following as eagerly as it jumps, so it gets most of the way before the next.
-		charFX.Offset += _settings.ShakeFollow
-			? Follow(charFX.RelativeIndex, target, _settings.ShakeSpeed)
+		charFX.Offset += _settings.ShakeFollow > 0
+			? Follow(charFX.RelativeIndex, target, _settings.ShakeFollow)
 			: target;
 	}
 }

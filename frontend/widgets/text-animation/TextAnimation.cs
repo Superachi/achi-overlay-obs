@@ -12,6 +12,7 @@ public partial class TextAnimation : RefCounted
 	public const float MaxPause = 10;
 	public const float MaxDistance = 50;
 	public const float MaxJumps = 60;
+	public const float MaxFollow = 60;
 
 	public const float DefaultHopHeight = 20;
 	public const float DefaultHopSpeed = 2;
@@ -57,8 +58,8 @@ public partial class TextAnimation : RefCounted
 	public float ShakeStrength { get; set; } = DefaultShakeStrength;
 	// Jumps a second.
 	public float ShakeSpeed { get; set; } = DefaultShakeSpeed;
-	// Letters ease towards each new spot instead of jumping there.
-	public bool ShakeFollow { get; set; }
+	// How fast letters ease towards each new spot; higher is tighter. 0 jumps there.
+	public float ShakeFollow { get; set; }
 
 	public bool Wobble { get; set; }
 	// In pixels.
@@ -67,8 +68,8 @@ public partial class TextAnimation : RefCounted
 	public float WobbleSpeed { get; set; } = DefaultWobbleSpeed;
 	// 0 moves the letters as one.
 	public float WobbleDelay { get; set; } = DefaultWobbleDelay;
-	// Letters ease towards the path instead of being put on it.
-	public bool WobbleFollow { get; set; }
+	// How fast letters ease towards the path; higher is tighter. 0 puts them on it.
+	public float WobbleFollow { get; set; }
 
 	// Draws the letters so they move smoothly, see SmoothFont. Some fonts can't be drawn
 	// that way, so it can be switched off.
@@ -105,13 +106,13 @@ public partial class TextAnimation : RefCounted
 		Shake = file.GetValue(section, "shake", Shake).AsBool();
 		ShakeStrength = Number(file, section, "shake_strength", ShakeStrength, 0, MaxDistance);
 		ShakeSpeed = Number(file, section, "shake_speed", ShakeSpeed, 1, MaxJumps);
-		ShakeFollow = file.GetValue(section, "shake_follow", ShakeFollow).AsBool();
+		ShakeFollow = Number(file, section, "shake_follow_speed", ShakeFollow, 0, MaxFollow);
 
 		Wobble = file.GetValue(section, "wobble", Wobble).AsBool();
 		WobbleRadius = Number(file, section, "wobble_radius", WobbleRadius, 0, MaxDistance);
 		WobbleSpeed = Number(file, section, "wobble_speed", WobbleSpeed, 0.1f, MaxSpeed);
 		WobbleDelay = Number(file, section, "wobble_delay", WobbleDelay, 0, MaxDelay);
-		WobbleFollow = file.GetValue(section, "wobble_follow", WobbleFollow).AsBool();
+		WobbleFollow = Number(file, section, "wobble_follow_speed", WobbleFollow, 0, MaxFollow);
 
 		LoadColour(file, section);
 		Smooth = file.GetValue(section, "smooth_letters", Smooth).AsBool();
@@ -138,13 +139,13 @@ public partial class TextAnimation : RefCounted
 		file.SetValue(section, "shake", Shake);
 		file.SetValue(section, "shake_strength", ShakeStrength);
 		file.SetValue(section, "shake_speed", ShakeSpeed);
-		file.SetValue(section, "shake_follow", ShakeFollow);
+		file.SetValue(section, "shake_follow_speed", ShakeFollow);
 
 		file.SetValue(section, "wobble", Wobble);
 		file.SetValue(section, "wobble_radius", WobbleRadius);
 		file.SetValue(section, "wobble_speed", WobbleSpeed);
 		file.SetValue(section, "wobble_delay", WobbleDelay);
-		file.SetValue(section, "wobble_follow", WobbleFollow);
+		file.SetValue(section, "wobble_follow_speed", WobbleFollow);
 
 		SaveColour(file, section);
 		file.SetValue(section, "smooth_letters", Smooth);
