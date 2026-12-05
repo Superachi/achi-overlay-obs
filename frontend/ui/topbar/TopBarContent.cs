@@ -33,7 +33,8 @@ public static class TopBarContent
 
 		// The bar doesn't exist yet when the button that needs it is made.
 		TopBar bar = null;
-		ActionButton background = CreateBackgroundButton(host, config.Background, () => bar.FreeArea);
+		ActionButton background = CreateBackgroundButton(host, editMode.Panels, config.Background,
+			() => bar.FreeArea);
 
 		// Deferred, so the whole bar is on screen when it is switched on.
 		if (EditModeNote.Take())
@@ -44,14 +45,11 @@ public static class TopBarContent
 	}
 
 	// Opens the background's panel, or closes it.
-	private static ActionButton CreateBackgroundButton(Node host, BackgroundConfig settings,
-		Func<Rect2> freeArea)
+	private static ActionButton CreateBackgroundButton(Node host, Control panels,
+		BackgroundConfig settings, Func<Rect2> freeArea)
 	{
 		var background = new Background(settings);
 		host.AddChild(background);
-		// With the top bar, so above what edit mode draws.
-		var layer = new CanvasLayer { Layer = 2 };
-		host.AddChild(layer);
 		BackgroundPanel panel = null;
 
 		return new ActionButton(new MenuEntry("Background", () =>
@@ -63,7 +61,7 @@ public static class TopBarContent
 			}
 
 			panel = new BackgroundPanel(background, freeArea);
-			layer.AddChild(panel);
+			panels.AddChild(panel);
 		}, Tooltip: "What is behind the widgets"));
 	}
 

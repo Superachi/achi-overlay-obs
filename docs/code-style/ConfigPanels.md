@@ -6,6 +6,7 @@ the chat widget's (tabs).
 | Rule | Detail |
 |------|--------|
 | Frame | `FloatingPanel`, with the `FrostedPanel` look and `Frost.Apply` |
+| Parent | `EditMode.Panels`, so every panel can come to the front of the others |
 | Settings | Described as `WidgetProperty` records in `ConfigGroup`s, shown by `ConfigPage` |
 | Never | Add `PropertyRow`s straight to the panel: it stretches to the screen's height |
 | One page | At least 340 x 160, height follows the settings (`FitHeight`) |

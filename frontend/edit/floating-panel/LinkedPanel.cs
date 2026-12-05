@@ -32,6 +32,23 @@ public partial class LinkedPanel : FloatingPanel
 		Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, Padding / 2) });
 	}
 
+	public override void _Ready()
+	{
+		base._Ready();
+		Frost.Apply(this);
+		if (_page is not null)
+			PopInSequence.Play(_page);
+	}
+
+	public override void _Process(double delta)
+	{
+		// Every frame, as heights are only known after layout.
+		if (_page is not null)
+			FitHeight(_page, new Vector2(Width, 0));
+
+		base._Process(delta);
+	}
+
 	// Opens a window for the panel that source is in.
 	public static LinkedPanel Open(Node source, LinkedWindow window)
 	{
@@ -48,23 +65,6 @@ public partial class LinkedPanel : FloatingPanel
 		parent.MoveChild(line, first);
 		parent.AddChild(panel);
 		return panel;
-	}
-
-	public override void _Ready()
-	{
-		base._Ready();
-		Frost.Apply(this);
-		if (_page is not null)
-			PopInSequence.Play(_page);
-	}
-
-	public override void _Process(double delta)
-	{
-		// Every frame, as heights are only known after layout.
-		if (_page is not null)
-			FitHeight(_page, new Vector2(Width, 0));
-
-		base._Process(delta);
 	}
 
 	// Right of the owner, or left of it, or else over it at the screen's edge.

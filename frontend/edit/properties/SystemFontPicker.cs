@@ -64,7 +64,7 @@ public partial class SystemFontPicker : VBoxContainer
 	public override void _Ready()
 	{
 		// Later, as the window around us is not shown yet.
-		Callable.From(() => _search.GrabFocus()).CallDeferred();
+		Callable.From(StartTyping).CallDeferred();
 	}
 
 	// Follows the font in use, such as after an undo or a drop.
@@ -77,6 +77,13 @@ public partial class SystemFontPicker : VBoxContainer
 		_marked = current;
 		foreach (FontRow row in _rows)
 			row.Picked = IsStoredCopy(current, row.Path);
+	}
+
+	// The focus alone doesn't start the typing.
+	private void StartTyping()
+	{
+		_search.GrabFocus();
+		_search.Edit();
 	}
 
 	// Whether the stored file is a copy of that one. FileStore keeps the name, at
