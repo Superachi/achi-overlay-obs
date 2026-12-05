@@ -1,6 +1,6 @@
 # Spec: Audio Modal
 
-Status: iterations 1 to 6 done.
+Status: iterations 1 to 7 done.
 
 A modal for tweaking one sound, so audio settings don't crowd the properties menu.
 Used by every sound setting. Builds on [Audio.md](Audio.md), [Modal.md](Modal.md)
@@ -29,11 +29,10 @@ The sound field stays as it is, with one more button:
 │ [ drop zone: file name ]                     │
 │ [↻][      Play      ][    Browse file    ]   │
 │ ──────────────────────────────────────────   │
-│ Random volume     ↻ [ Off ]                  │
-│ Volume            ↻ [ 1.00 ]  ──────●        │
-│ Random pitch      ↻ [ On  ]                  │
-│ Pitch range       ↻ [ 0.90 ] – [ 1.10 ]      │
-│                       ───●════●───           │
+│ Volume            ↻ [ 0.80 ]  ─────●─        │
+│ Volume variation  ↻ [ 0.10 ]  ●──────        │
+│ Pitch             ↻ [ 1.00 ]  ──●────        │
+│ Pitch variation   ↻ [ 0.20 ]  ─●─────        │
 │ Max at once       ↻ [    4 ]  ──●────        │
 ├──────────────────────────────────────────────┤
 │              [ Cancel ]  [ Done ]            │
@@ -44,32 +43,35 @@ The sound field stays as it is, with one more button:
 |---------------|---------|------------|------------------------------------------|------------------------|
 | Volume        | 1.0     | 0 to 1     | Linear                                   | `VolumeLinear`         |
 | Pitch         | 1.0     | 0.5 to 2   | Higher is also faster and shorter        | `PitchScale`           |
-| Random pitch  | 1 to 1  | 0.5 to 2   | When on: each play picks a number in the range, instead of `Pitch` | Per voice, see below |
-| Random volume | 1 to 1  | 0 to 1     | The same, instead of `Volume`           | Per voice, see below |
+| Volume variation | 0    | 0 to 1     | Each play adds a random number from minus to plus this to `Volume` | Per voice, see below |
+| Pitch variation  | 0    | 0 to 1     | The same for `Pitch`                     | Per voice, see below |
 | Max at once   | 4       | 1 to 16    | Beyond it the oldest is cut off          | Our own limit          |
 
-## Random on or off
+## Variation
 
-Replaces having both the number and the range on screen.
+Replaces the random switches and ranges: one slider each, with `Volume` and `Pitch`
+always shown.
 
-| Switch (`Random volume`, `Random pitch`) | Row below it | Each play uses |
-|------------------------------------------|--------------|----------------|
-| Off (default) | `Volume` / `Pitch` | That number |
-| On  | `Volume range` / `Pitch range` | A number from the range; the single number is ignored |
+```
+each play:  value = base + random(-variation .. +variation), kept within the base's limits
+```
 
-| Case                | Result                                                       |
-|---------------------|--------------------------------------------------------------|
-| Switching           | The other row's value is kept, and comes back when switched back |
-| Control             | The existing `ToggleProperty`                                |
-| Saving              | `..._random_pitch_on`, `..._random_volume_on`                |
-| Older layout file, without these keys | On if its range isn't 1 to 1               |
+| Case                     | Result                                                     |
+|--------------------------|------------------------------------------------------------|
+| Variation 0 (default)    | Always the base value                                      |
+| Pitch 1, variation 0.2   | Between 0.8 and 1.2                                        |
+| Past a limit             | Held at it: volume 1 with variation 0.2 gives 0.8 to 1, with the top picked more often |
+| Control                  | `NumberProperty` with slider                               |
+| Saving                   | `..._volume_variation`, `..._pitch_variation`              |
+| Older layout files       | Random ranges and switches are ignored: variation starts at 0 |
 
 ## Conditional rows (new, reusable)
 
-Any setting, in any menu, can say when it is shown:
+Kept for later use: no setting needs it now. Any setting, in any menu, can say when
+it is shown:
 
 ```csharp
-new RangeProperty("Pitch range", ...) { Shown = () => sound.RandomPitchOn }
+new NumberProperty("Speed", ...) { Shown = () => settings.Animated }
 ```
 
 | Piece            | Job                                                       |
@@ -80,7 +82,9 @@ new RangeProperty("Pitch range", ...) { Shown = () => sound.RandomPitchOn }
 
 It is added to [Controls.md](../code-style/Controls.md).
 
-## Range setting (new)
+## Range setting
+
+Kept for later use: no setting needs it now.
 
 Godot has no slider with two handles, so this is a new control: `RangeProperty`,
 shown by `RangeField`. It is added to [Controls.md](../code-style/Controls.md).
@@ -91,7 +95,7 @@ shown by `RangeField`. It is added to [Controls.md](../code-style/Controls.md).
 | Two handles on one line    | Drag either; the part between is highlighted    |
 | One passes the other       | It pushes the other along                       |
 | Both equal                 | No randomness: always that number               |
-| Reset                      | 1 to 1                                          |
+| Reset                      | The value the setting gives                     |
 
 ## Playing
 
@@ -129,8 +133,8 @@ sound's key. The old volume keys keep working.
 | Chat enter    | `sound`        | `sound_volume`, `sound_pitch`, ...             |
 | Chat letter   | `letter_sound` | `letter_sound_volume`, `letter_sound_pitch`, ... |
 
-`...` is `_random_pitch`, `_random_volume` and `_max_voices`. A range is saved as a
-`Vector2(lowest, highest)`.
+`...` is `_volume_variation`, `_pitch_variation` and `_max_voices`, each after the
+sound's key.
 
 ## Code
 
@@ -139,7 +143,7 @@ sound's key. The old volume keys keep working.
 | `SoundSettings` | `frontend/audio/`           | One sound's file and settings; load and save |
 | `SoundModal`    | `frontend/edit/sound/`      | The modal; its rows are a `ConfigPage`       |
 | `SoundProperty` | existing                    | Takes a `SoundSettings`; adds `Configure`    |
-| `RangeProperty`, `RangeField` | `edit/properties/`, `ui/controls/` | The new range setting |
+| `RangeProperty`, `RangeField` | `edit/properties/`, `ui/controls/` | The range setting |
 | `Modal`         | existing                    | Takes any content, not only a message        |
 | `FileField`     | existing                    | Accepts drops inside a modal                 |
 | `Sounds`        | existing                    | Plays a `SoundSettings`                      |
@@ -180,7 +184,8 @@ The audio system comes first: no UI for a setting until it can be played.
 | 4    | `RangeField`, `Random pitch` and `Random volume` in the modal | Handles and boxes agree; equal ends don't vary |
 | 5    | Random on or off in `SoundSettings` and `Sounds`. No new UI | Set by hand in `layout.cfg`: on uses the range only, off the number only |
 | 6    | `Shown` conditions; the two switches in the modal | Rows swap on switching and on undo; both values survive a restart |
-| ➡️ 7 | Dedicated `Sounds` bus                                       | Sounds are as loud as before; muting the bus silences them all |
+| 7    | Variation sliders replace the random switches and ranges, in `SoundSettings`, `Sounds` and the modal | `Play` varies around the base; 0 doesn't vary; survives a restart |
+| ➡️ 8 | Dedicated `Sounds` bus                                       | Sounds are as loud as before; muting the bus silences them all |
 
 ## Not included
 

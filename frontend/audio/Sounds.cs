@@ -74,8 +74,9 @@ public partial class Sounds : Node
 			voices.RemoveAt(0);
 		}
 
-		float volume = sound.RandomVolumeOn ? Between(sound.RandomVolume) : sound.Volume;
-		float pitch = sound.RandomPitchOn ? Between(sound.RandomPitch) : sound.Pitch;
+		float volume = Mathf.Clamp(Vary(sound.Volume, sound.VolumeVariation), 0, 1);
+		float pitch = Mathf.Clamp(Vary(sound.Pitch, sound.PitchVariation),
+			SoundSettings.MinPitch, SoundSettings.MaxPitch);
 		long started = playback.PlayStream(stream,
 			volumeDb: Mathf.LinearToDb(Mathf.Max(volume, 0.00001f)),
 			pitchScale: pitch);
@@ -98,5 +99,6 @@ public partial class Sounds : Node
 		return stream;
 	}
 
-	private static float Between(Vector2 range) => (float)GD.RandRange(range.X, range.Y);
+	private static float Vary(float value, float variation) =>
+		value + (float)GD.RandRange(-variation, variation);
 }
