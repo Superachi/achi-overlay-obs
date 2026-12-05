@@ -14,7 +14,7 @@ public static class LayoutCleanup
 	// A file under any other key is removed as unused.
 	private static readonly (string Folder, string[] Keys)[] Stored = [
 		(ImageWidget.Folder, new[] { "file", "*_image" }),
-		(Sounds.Folder, new[] { "sound", "letter_sound" }),
+		(Sounds.Folder, new[] { "sound", "*_sound" }),
 		(Fonts.Folder, new[] { "*_font" }),
 	];
 
