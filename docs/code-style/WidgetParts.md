@@ -10,6 +10,35 @@ Shared parts a widget can hold, instead of drawing or configuring things itself.
 | Sound | Check `IsDrawn` before playing anything by itself |
 | Layout | Controls in an undrawn `Content` aren't laid out: don't act on their sizes |
 
+## Widget state
+
+What happens while the overlay is used goes in `user://state.cfg`, apart from the settings.
+
+| | Setting | State |
+|-|---------|-------|
+| Is | What you configure | What happened |
+| Examples | Colour, a goal's target | A goal's count, ticked quests |
+| File | `layout.cfg` | `state.cfg` |
+| Override | `Load` / `Save` | `LoadState` / `SaveState` |
+| Written | By the edit history | When you call `SaveToState()` |
+| Undo | Yes | No, also when changed in properties |
+| `Duplicate` | Copied | Starts fresh |
+
+| Step | Do |
+|------|----|
+| 1 | Override `SaveState(file)`: write under section `Name` |
+| 2 | Override `LoadState(file)`: keep the current value for a missing key. It runs after `Load`, before `_Ready` |
+| 3 | Call `SaveToState()` after every change |
+
+| Rule | Detail |
+|------|--------|
+| File | Only `WidgetState` (`frontend/widgets/`) reads and writes it |
+| Unreadable | Widgets start fresh, with a warning; the file is not overwritten |
+| Cleanup | `LayoutCleanup` removes the state of widgets that are gone |
+| Stored files | `LayoutCleanup` doesn't look here: don't name images, sounds or fonts in state |
+
+Example: `StateTestWidget` (`test_state`).
+
 ## Surface
 
 A rectangle: filled or outline, rounded corners, see-through, two-stop gradient.
@@ -217,4 +246,4 @@ Try it: `Add widget` > `Test` > `Sprite test`.
 |------|--------|
 | Where | `frontend/widgets/test/`, under `Add widget` > `Test` |
 | Purpose | Try a shared part before a real widget uses it; real widgets can start from it |
-| Examples | `SurfaceTestWidget` (`test_surface`), `TextTestWidget` (`test_text`), `MotionTestWidget` (`test_motion`), `LetterTestWidget` (`test_letters`), `SpriteTestWidget` (`test_sprite`) |
+| Examples | `SurfaceTestWidget` (`test_surface`), `TextTestWidget` (`test_text`), `MotionTestWidget` (`test_motion`), `LetterTestWidget` (`test_letters`), `SpriteTestWidget` (`test_sprite`), `StateTestWidget` (`test_state`) |
