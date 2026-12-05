@@ -6,12 +6,6 @@ using Godot;
 // Spec: https://github.com/Superachi/achi-overlay-obs/issues/15
 public partial class RandomizerWidget : BoxWidget
 {
-	public const float MinDuration = 0.5f;
-	public const float MaxDuration = 20;
-	public const float DefaultDuration = 3;
-	public const float MinStartRate = 2;
-	public const float MaxStartRate = 40;
-	public const float DefaultStartRate = 15;
 	private const string DefaultWords = "Pizza\nTacos\nSushi\nBurgers";
 
 	private readonly RandomizerPool _pool = new();
@@ -25,6 +19,13 @@ public partial class RandomizerWidget : BoxWidget
 	private float _startRate = DefaultStartRate;
 	// The word being spun towards, or null while not spinning.
 	private string _target;
+
+	public const float MinDuration = 0.5f;
+	public const float MaxDuration = 20;
+	public const float DefaultDuration = 3;
+	public const float MinStartRate = 2;
+	public const float MaxStartRate = 40;
+	public const float DefaultStartRate = 15;
 
 	protected override string Type => "randomizer";
 
@@ -103,35 +104,6 @@ public partial class RandomizerWidget : BoxWidget
 		ShowWords();
 	}
 
-	// Starts a spin, unless one is going or there are no words.
-	public void Spin()
-	{
-		if (_target != null)
-			return;
-
-		List<string> words = _pool.Draw(Words, RemoveWinner);
-		if (words.Count == 0)
-			return;
-
-		// Picked here, so every style has the same odds.
-		_target = words[(int)(GD.Randi() % words.Count)];
-		_spin.Start(words, _target, Duration, StartRate);
-		// Putting all words back is kept too.
-		StopHighlight();
-		SaveToState();
-		ShowWords();
-	}
-
-	public override void LoadState(ConfigFile file)
-	{
-		_pool.Load(file, Name);
-	}
-
-	public override void SaveState(ConfigFile file)
-	{
-		_pool.Save(file, Name);
-	}
-
 	// A new widget's box: see-through black with round corners. Also what reset gives.
 	private static SurfaceStyle DefaultBox() =>
 		new() { Color = Colors.Black, StartTransparency = 0.7f, Radius = 15 };
@@ -176,5 +148,34 @@ public partial class RandomizerWidget : BoxWidget
 		_winner.Visible = !spinning && !hint;
 		_hint.Value = empty ? "Add words in Properties" : "Click to spin";
 		_winner.Value = _pool.Winner;
+	}
+
+	// Starts a spin, unless one is going or there are no words.
+	public void Spin()
+	{
+		if (_target != null)
+			return;
+
+		List<string> words = _pool.Draw(Words, RemoveWinner);
+		if (words.Count == 0)
+			return;
+
+		// Picked here, so every style has the same odds.
+		_target = words[(int)(GD.Randi() % words.Count)];
+		_spin.Start(words, _target, Duration, StartRate);
+		StopHighlight();
+		// Putting all words back is kept too.
+		SaveToState();
+		ShowWords();
+	}
+
+	public override void LoadState(ConfigFile file)
+	{
+		_pool.Load(file, Name);
+	}
+
+	public override void SaveState(ConfigFile file)
+	{
+		_pool.Save(file, Name);
 	}
 }
