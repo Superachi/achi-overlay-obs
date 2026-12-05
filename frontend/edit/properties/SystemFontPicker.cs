@@ -5,8 +5,8 @@ using Godot;
 
 // A list of the installed fonts, with a box to search them, as the content of a
 // linked window. A name is shown in its own font, with a checkmark, once hovered.
-// The picked font's name is in the accent colour. Choosing one only gives its
-// file's path to the caller.
+// The picked font's row is switched on, as a ToggleButton. Choosing one only gives
+// its file's path to the caller.
 public partial class SystemFontPicker : VBoxContainer
 {
 	private const float ListHeight = 360;
@@ -41,13 +41,19 @@ public partial class SystemFontPicker : VBoxContainer
 			CustomMinimumSize = new Vector2(0, ListHeight),
 			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
 		};
-		scroll.AddChild(rows);
+		scroll.AddPadded(rows);
 		AddChild(_search);
 		AddChild(scroll);
 
 		foreach ((string name, string path) in _fonts)
 		{
-			var row = new FontRow(name, path, () => choose(path));
+			var row = new FontRow(name, path, () =>
+			{
+				choose(path);
+				// The click switched the row by itself: show what is really in use,
+				// as the font may be the same one or unreadable.
+				_marked = null;
+			});
 			_rows.Add(row);
 			rows.AddChild(row);
 		}
@@ -76,7 +82,7 @@ public partial class SystemFontPicker : VBoxContainer
 
 		_marked = current;
 		foreach (FontRow row in _rows)
-			row.Picked = IsStoredCopy(current, row.Path);
+			row.ShowState(IsStoredCopy(current, row.Path));
 	}
 
 	// The focus alone doesn't start the typing.
@@ -112,8 +118,10 @@ public partial class SystemFontPicker : VBoxContainer
 	}
 
 	// One font's button, which takes on that font when first hovered.
-	private partial class FontRow : ActionButton
+	private partial class FontRow : ToggleButton
 	{
+		// Keeps the name clear of the checkmark and the dot.
+		private const int NameInset = 26;
 		// The name is a child, not the button's text, so its font can't resize the button.
 		private readonly Label _name = new()
 		{
@@ -128,21 +136,11 @@ public partial class SystemFontPicker : VBoxContainer
 		public string Path { get; }
 		public string FontName => _name.Text;
 
-		public bool Picked
-		{
-			set
-			{
-				if (value)
-					_name.AddThemeColorOverride("font_color", Palette.Accent);
-				else
-					_name.RemoveThemeColorOverride("font_color");
-			}
-		}
-
 		// Godot needs a constructor without parameters.
 		public FontRow() { }
 
-		public FontRow(string name, string path, Action press) : base(new MenuEntry("", press))
+		public FontRow(string name, string path, Action press)
+			: base(new MenuEntry(""), _ => press())
 		{
 			Path = path;
 			_name.Text = name;
@@ -153,7 +151,20 @@ public partial class SystemFontPicker : VBoxContainer
 			Button.AddThemeConstantOverride("icon_max_width", CheckWidth);
 			Button.AddChild(_name);
 			_name.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+			_name.OffsetLeft = NameInset;
+			_name.OffsetRight = -NameInset;
 			Button.MouseEntered += Preview;
+		}
+
+		// The name is not the button's text, so it takes on the pulse here.
+		public override void _Process(double delta)
+		{
+			base._Process(delta);
+
+			if (IsOn)
+				_name.AddThemeColorOverride("font_color", Button.GetThemeColor("font_pressed_color"));
+			else
+				_name.RemoveThemeColorOverride("font_color");
 		}
 
 		private void Preview()

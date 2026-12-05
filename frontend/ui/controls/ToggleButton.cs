@@ -99,6 +99,14 @@ public partial class ToggleButton : ActionButton
 		Button.ButtonPressed = false;
 	}
 
+	// Shows a state set elsewhere, so onToggled is not called.
+	public void ShowState(bool on)
+	{
+		Button.SetPressedNoSignal(on);
+		_pulse.Restart();
+		ShowPulse();
+	}
+
 	private void ShowPulse()
 	{
 		if (!IsNodeReady())

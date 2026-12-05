@@ -7,6 +7,8 @@ public partial class SmoothScroll : ScrollContainer
 	// How far one notch of the wheel goes.
 	private const float NotchPixels = 70;
 	private const float GlideSpeed = 15;
+	// Between the content and the scrollbar.
+	private const int BarGap = 8;
 
 	private readonly SmoothValue _scroll = new(GlideSpeed);
 	// What we last set, to notice when something else scrolls.
@@ -59,5 +61,18 @@ public partial class SmoothScroll : ScrollContainer
 		ScrollVertical = Mathf.RoundToInt(current);
 		_applied = ScrollVertical;
 		_gliding = current != _scroll.Target;
+	}
+
+	// Adds the content, kept clear of the scrollbar while there is one.
+	public void AddPadded(Control content)
+	{
+		var padded = new MarginContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		padded.AddChild(content);
+
+		VScrollBar bar = GetVScrollBar();
+		void Apply() => padded.AddThemeConstantOverride("margin_right", bar.Visible ? BarGap : 0);
+		bar.VisibilityChanged += Apply;
+		Apply();
+		AddChild(padded);
 	}
 }
