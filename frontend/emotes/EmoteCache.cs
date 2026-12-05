@@ -26,13 +26,6 @@ public partial class EmoteCache : Node
 		_instance = null;
 	}
 
-	// The emote's picture, or null while there is none: then it is downloaded, and a
-	// later call gives it. Cheap enough to call every frame.
-	public static EmotePicture Get(EmoteRange emote)
-	{
-		return _instance?.Find(emote);
-	}
-
 	private EmotePicture Find(EmoteRange emote)
 	{
 		if (_pictures.TryGetValue(emote.Key, out EmotePicture picture))
@@ -125,5 +118,12 @@ public partial class EmoteCache : Node
 			Log.Warning($"Could not read {path}: {e.Message}");
 			return null;
 		}
+	}
+
+	// The emote's picture, or null while there is none: then it is downloaded, and a
+	// later call gives it. Cheap enough to call every frame.
+	public static EmotePicture Get(EmoteRange emote)
+	{
+		return _instance?.Find(emote);
 	}
 }

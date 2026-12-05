@@ -25,6 +25,17 @@ public class EmotePicture
 	// Width for each pixel of height.
 	public float Aspect => (float)_texture.GetWidth() / _texture.GetHeight();
 
+	// With mipmaps, as emotes are shown smaller than they are.
+	private static Image CreateImage(GifAnimation animation, GifFrame frame)
+	{
+		Image image = Image.CreateFromData(animation.Width, animation.Height, false,
+			Image.Format.Rgba8, frame.Rgba);
+		// Or the see-through pixels' colour shows as a dark fringe.
+		image.FixAlphaEdges();
+		image.GenerateMipmaps();
+		return image;
+	}
+
 	// Puts the frame of this moment in the texture. For whoever shows it, every frame;
 	// does nothing for a still emote.
 	public void Animate()
@@ -43,16 +54,5 @@ public class EmotePicture
 
 		_shown = frame;
 		_texture.Update(_frames[frame]);
-	}
-
-	// With mipmaps, as emotes are shown smaller than they are.
-	private static Image CreateImage(GifAnimation animation, GifFrame frame)
-	{
-		Image image = Image.CreateFromData(animation.Width, animation.Height, false,
-			Image.Format.Rgba8, frame.Rgba);
-		// Or the see-through pixels' colour shows as a dark fringe.
-		image.FixAlphaEdges();
-		image.GenerateMipmaps();
-		return image;
 	}
 }

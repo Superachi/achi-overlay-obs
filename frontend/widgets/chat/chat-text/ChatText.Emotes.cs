@@ -5,13 +5,14 @@ using Godot;
 // The emotes in a message's text, shown as pictures (issue #27).
 public partial class ChatText
 {
-	// Stands for a picture in the message as shown: Unicode's "object" character.
-	public const int Picture = 0xFFFC;
-
 	// The pictures now in the text, and which letter of the message each one is.
 	private readonly List<(EmoteLetter Letter, int Index)> _emotes = new();
 	// Whether an emote was last drawn away from how it belongs.
 	private bool _emotesMoved;
+
+	// Stands for a picture in the message as shown: Unicode's "object" character. A char,
+	// so that its ToString gives that one character.
+	public const char Picture = '￼';
 
 	// The message cut into text and pictures. A picture's Text is not used.
 	private List<(string Text, EmotePicture Picture)> Parts(string text,

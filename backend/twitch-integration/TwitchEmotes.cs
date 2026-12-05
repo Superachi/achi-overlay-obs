@@ -9,6 +9,12 @@ public static class TwitchEmotes
 	// "default" gives a GIF for an animated emote and a PNG for a still one.
 	private const string Url = "https://static-cdn.jtvnw.net/emoticons/v2/{0}/default/dark/3.0";
 
+	// The id goes into a file name and a URL.
+	private static bool IsId(string id)
+	{
+		return id.Length > 0 && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
+	}
+
 	public static EmoteRange Create(string id, int start, int length)
 	{
 		return new EmoteRange(start, length, $"twitch_{id}", string.Format(Url, id));
@@ -23,7 +29,6 @@ public static class TwitchEmotes
 		foreach (string emote in tag.Split('/', StringSplitOptions.RemoveEmptyEntries))
 		{
 			string[] parts = emote.Split(':');
-			// The id goes into a file name and a URL.
 			if (parts.Length != 2 || !IsId(parts[0]))
 				continue;
 
@@ -49,10 +54,5 @@ public static class TwitchEmotes
 		}
 
 		return ordered.ToArray();
-	}
-
-	private static bool IsId(string id)
-	{
-		return id.Length > 0 && id.All(c => char.IsAsciiLetterOrDigit(c) || c == '_');
 	}
 }

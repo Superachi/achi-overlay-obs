@@ -85,7 +85,9 @@ public partial class ChatText : RichTextLabel
 		// The message as shown, with one character for each picture.
 		string shown = string.Concat(parts.Select(part => part.Picture is null
 			? part.Text : Picture.ToString()));
+		KeepTypingPlace(Sources(parts));
 		_letters = shown.EnumerateRunes().ToArray();
+		CountTypedLetters();
 
 		if (name is not null)
 		{
@@ -141,38 +143,5 @@ public partial class ChatText : RichTextLabel
 			if (highlighted)
 				Pop();
 		}
-	}
-
-	// Shows as much of the message as has been typed by now. -1 is everything.
-	private void Type()
-	{
-		if (_typeSpeed <= 0)
-			return;
-
-		int typed = (int)(_age * _typeSpeed);
-		Report(typed);
-		// Decoding shows the whole text, and tells the effect how far it is.
-		if (_decode is not null)
-		{
-			_decode.Typed = typed;
-			return;
-		}
-
-		int shown = _start + typed;
-		VisibleCharacters = shown < GetTotalCharacterCount() ? shown : -1;
-	}
-
-	private void Report(int typed)
-	{
-		int reached = Math.Min(typed, _letters.Length);
-		int before = _letterCount;
-		for (; _typed < reached; _typed++)
-		{
-			if (!Rune.IsWhiteSpace(_letters[_typed]))
-				_letterCount++;
-		}
-
-		if (_letterCount > before)
-			_lettersTyped(before, _letterCount);
 	}
 }

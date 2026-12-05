@@ -42,12 +42,6 @@ public partial class EmoteLetter : Texture2D
 			DrawStanding(toCanvasItem, rect, modulate);
 	}
 
-	// Keeps the emote's animation going.
-	public void Animate()
-	{
-		_picture.Animate();
-	}
-
 	// In the middle of the emote's place.
 	private void DrawStanding(Rid toCanvasItem, Rect2 rect, Color modulate)
 	{
@@ -61,5 +55,11 @@ public partial class EmoteLetter : Texture2D
 			Font.DrawCharOutline(toCanvasItem, at, Standing, FontSize, OutlineSize,
 				OutlineColor * modulate);
 		Font.DrawChar(toCanvasItem, at, Standing, FontSize, Color * modulate);
+	}
+
+	// Keeps the emote's animation going.
+	public void Animate()
+	{
+		_picture.Animate();
 	}
 }

@@ -4,11 +4,11 @@ using Godot;
 // widget only. Nothing here is saved, so it is gone after a restart.
 public partial class ChatWidget
 {
-	public const double MaxTestInterval = 10;
-
 	// Sends test messages while TestInterval is above 0.
 	private readonly Timer _testTimer = new();
 	private double _testInterval;
+
+	public const double MaxTestInterval = 10;
 
 	// Seconds between automatic test messages, or 0 for none.
 	public double TestInterval
