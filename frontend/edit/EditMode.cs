@@ -185,9 +185,12 @@ public partial class EditMode : CanvasLayer
 			_properties.Close();
 
 		_box.Target = widget;
+		MenuTiming.Start();
 		_properties = new ConfigMenu(widget, widget.ConfigTabs(_actions),
 			() => _box.Target == widget, FreeArea);
+		string built = MenuTiming.Lap();
 		_panels.AddChild(_properties);
+		MenuTiming.Report(_properties, WidgetTitle.Of(widget.Name), built, MenuTiming.Lap());
 	}
 
 	private bool CanUseHistory()

@@ -98,12 +98,14 @@ public partial class ConfigPage : SmoothScroll
 		bool resetSpace = group.Properties.Any(property => property is NumberProperty { Reset: not null });
 		foreach (WidgetProperty property in group.Properties)
 		{
+			ulong before = Time.GetTicksUsec();
 			Control setting = PropertyRow.Create(property, resetSpace);
 			// The controls come last. Asked before the slot adds a node of its own.
 			if (setting.GetChild(-1) is TextArea area)
 				onTextArea(area);
 
 			var slot = new PopInSlot(setting);
+			MenuTiming.Row(property, slot, before);
 			rows.AddChild(slot);
 			settings.Add((property, slot));
 		}
