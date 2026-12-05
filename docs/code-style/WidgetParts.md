@@ -40,6 +40,27 @@ What happens while the overlay is used goes in `user://state.cfg`, apart from th
 
 Example: `StateTestWidget` (`test_state`).
 
+## Which widgets to copy from
+
+| Part | Real widgets using it |
+|---|---|
+| Text style | Clock, chat |
+| Letter animations | Clock (whole text), chat (names and highlighted words) |
+| Enter and exit motion | Chat cards (`ChatCardMotion`) |
+| Surface | Clock box, chat cards and background |
+
+## Changing saved settings
+
+When a widget moves to a shared part and its keys in the layout file differ:
+
+| Step | Do |
+|---|---|
+| 1 | Prefer a key prefix that matches the old keys, so they carry over by themselves |
+| 2 | Else convert after the part's `Load`, only while the new key is missing |
+| 3 | Erase the old keys in `Save`, or they are converted again over newer settings |
+
+Examples: `OldChatMotion`, `OldChatText` (`frontend/widgets/chat/`).
+
 ## Surface
 
 A rectangle: filled or outline, rounded corners, see-through, two-stop gradient.
