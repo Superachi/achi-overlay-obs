@@ -5,10 +5,11 @@ public static class ChatCardTab
 	{
 		return [
 			new ConfigGroup(null, [
-				ChatRows.Colour(widget, actions, ChatStyle.PropertyName.CardColor,
-					ChatStyle.DefaultCardColor),
-				ChatRows.Fraction(widget, actions, "Transparency", ChatStyle.PropertyName.CardTransparency,
-					ChatStyle.DefaultCardTransparency),
+				ChatRows.Colour(widget, actions, "The colour of the box around each message.",
+					ChatStyle.PropertyName.CardColor, ChatStyle.DefaultCardColor),
+				ChatRows.Fraction(widget, actions, "Transparency",
+					"How see-through each message's box is. 1 is invisible.",
+					ChatStyle.PropertyName.CardTransparency, ChatStyle.DefaultCardTransparency),
 			]),
 			new ConfigGroup("Time to live", [
 				TimeToLive(widget, actions),
@@ -30,6 +31,9 @@ public static class ChatCardTab
 			() => style.TimeToLive,
 			(value, scrolled) => actions.SetSetting(widget, style, ChatStyle.PropertyName.TimeToLive,
 				(float)value, scrolled),
-			Reset: 0);
+			Reset: 0)
+		{
+			Tooltip = "How long a message stays before it disappears.",
+		};
 	}
 }

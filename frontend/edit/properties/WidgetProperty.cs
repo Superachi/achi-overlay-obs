@@ -6,6 +6,6 @@ public abstract record WidgetProperty(string Label)
 	public System.Func<bool> Shown { get; init; }
 
 	// What the setting does, in a sentence or two of plain language. Shown when the
-	// mouse rests on its name, which then gets a dot. Null for none.
-	public string Tooltip { get; init; }
+	// mouse rests on its name, which then gets a dot. Compulsory, so none is forgotten.
+	public required string Tooltip { get; init; }
 }

@@ -81,3 +81,8 @@ The bottom edge can only be checked once something sits near it, such as a widge
 | Case | Result |
 |---|---|
 | Menu line that opens a submenu | No tooltip shows; left as is, the arrow explains the line (cause not confirmed) |
+
+## Later changes
+
+- Settings in the config menus have tooltips too: see [ConfigPanels.md](../code-style/ConfigPanels.md) and issue #3.
+- `Tooltip` wraps text longer than about 300 px.

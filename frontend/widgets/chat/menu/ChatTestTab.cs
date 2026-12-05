@@ -5,7 +5,10 @@ public static class ChatTestTab
 	{
 		return [
 			new ConfigGroup(null, [
-				new ButtonProperty("Send test message", widget.SendTestMessage),
+				new ButtonProperty("Send test message", widget.SendTestMessage)
+				{
+					Tooltip = "Adds a made-up message, to see how your chat looks.",
+				},
 				AutoTest(widget),
 			]),
 		];
@@ -17,6 +20,9 @@ public static class ChatTestTab
 		return new NumberProperty("Test message every X seconds (0 is off)",
 			0, ChatWidget.MaxTestInterval, 0.1,
 			() => widget.TestInterval, (value, _) => widget.TestInterval = value,
-			Reset: 0, Preview: value => widget.TestInterval = value);
+			Reset: 0, Preview: value => widget.TestInterval = value)
+		{
+			Tooltip = "Keeps adding made-up messages. Turns off when the app restarts.",
+		};
 	}
 }

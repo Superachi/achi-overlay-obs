@@ -64,25 +64,43 @@ public partial class BackgroundPanel : FloatingPanel
 
 		return [
 			new ToggleProperty("Transparent",
-				() => background.Transparent, on => background.Transparent = on, defaults.Transparent),
+				() => background.Transparent, on => background.Transparent = on, defaults.Transparent)
+			{
+				Tooltip = "Removes the overlay's background, so you see what is behind the window.",
+			},
 			new NumberProperty("Grid size", 10, 200, 1,
 				() => background.GridSize,
 				(value, _) => background.GridSize = (int)value,
 				defaults.GridSize,
-				value => background.GridSize = (int)value),
+				value => background.GridSize = (int)value)
+			{
+				Tooltip = "The size of the checkerboard's squares.",
+			},
 			new NumberProperty("Grid transparency", 0, 1, 0.01,
 				() => background.GridTransparency,
 				(value, _) => background.GridTransparency = (float)value,
 				defaults.GridTransparency,
-				value => background.GridTransparency = (float)value),
+				value => background.GridTransparency = (float)value)
+			{
+				Tooltip = "How see-through the checkerboard is. 1 hides it.",
+			},
 			new ColorProperty("Grid color 1",
 				() => background.GridColor1, color => background.GridColor1 = color,
-				color => background.GridColor1 = color, defaults.GridColor1),
+				color => background.GridColor1 = color, defaults.GridColor1)
+			{
+				Tooltip = "One of the checkerboard's two colours.",
+			},
 			new ColorProperty("Grid color 2",
 				() => background.GridColor2, color => background.GridColor2 = color,
-				color => background.GridColor2 = color, defaults.GridColor2),
+				color => background.GridColor2 = color, defaults.GridColor2)
+			{
+				Tooltip = "One of the checkerboard's two colours.",
+			},
 			new ButtonProperty("Match color 2 to color 1",
-				() => background.GridColor2 = background.GridColor1),
+				() => background.GridColor2 = background.GridColor1)
+			{
+				Tooltip = "Gives both squares the same colour.",
+			},
 		];
 	}
 }

@@ -15,3 +15,15 @@ the chat widget's (tabs).
 | Animation | `PopInSequence.Play` on the page |
 | Closing | The close button and Escape |
 | Check | Look at it in the game next to a widget's menu |
+
+## Tooltips on settings
+
+Every `WidgetProperty` has a compulsory `Tooltip` (`required`, so a setting without one doesn't compile).
+
+| Rule | Detail |
+|------|--------|
+| Where | Next to the setting's definition; shared builders (`ChatRows`, `SoundRow`) take it as a parameter |
+| Style | One or two plain sentences; say what 0 or 1 does; no jargon |
+| Shown | On the name, after a small dot (`˙`); on a button, without the dot |
+| Not for | Group titles, the top bar, the right-click menu |
+| Long text | `Tooltip` wraps it at about 300 px |

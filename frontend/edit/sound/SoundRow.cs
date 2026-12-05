@@ -3,10 +3,13 @@
 public static class SoundRow
 {
 	public static SoundProperty Create(OverlayWidget widget, WidgetActions actions, string label,
-		SoundSettings sound)
+		string tooltip, SoundSettings sound)
 	{
 		return new SoundProperty(label, sound,
 			file => actions.SetSetting(widget, sound, SoundSettings.PropertyName.FileName, file),
-			() => SoundModal.Open(widget, actions, label, sound));
+			() => SoundModal.Open(widget, actions, label, sound))
+		{
+			Tooltip = tooltip,
+		};
 	}
 }
