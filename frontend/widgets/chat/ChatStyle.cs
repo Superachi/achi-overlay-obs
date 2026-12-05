@@ -47,6 +47,9 @@ public partial class ChatStyle : RefCounted
 	public static TextStyle NewNameText() => new(DefaultNameSize) { Bold = true };
 	public static TextStyle NewMessageText() => new(DefaultTextSize) { Bold = true };
 
+	// Looping animations, of names and highlighted words only.
+	public TextAnimation Letters { get; } = new();
+
 	// All capitals, or else as the user writes it.
 	public bool NameCaps { get; set; } = true;
 	// From the message's colour (0) to the colour of the sender's name (1).
@@ -130,6 +133,7 @@ public partial class ChatStyle : RefCounted
 		NameCaps = file.GetValue(section, "name_caps", NameCaps).AsBool();
 		LoadText(file, section, "name", NameText);
 		LoadText(file, section, "text", MessageText);
+		Letters.Load(file, section);
 		TextNameMix = LoadFraction(file, section, "text_name_mix", TextNameMix);
 		OneNameColor = file.GetValue(section, "one_name_color", OneNameColor).AsBool();
 		float speed = file.GetValue(section, "typewriter_speed", TypewriterSpeed).AsSingle();
@@ -169,6 +173,7 @@ public partial class ChatStyle : RefCounted
 		file.SetValue(section, "name_caps", NameCaps);
 		SaveText(file, section, "name", NameText);
 		SaveText(file, section, "text", MessageText);
+		Letters.Save(file, section);
 		file.SetValue(section, "text_name_mix", TextNameMix);
 		file.SetValue(section, "one_name_color", OneNameColor);
 		file.SetValue(section, "typewriter_speed", TypewriterSpeed);

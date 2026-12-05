@@ -6,6 +6,7 @@ using Godot;
 
 // A message's text, with the sender's name in front of it when the two go side by side.
 // The message, not the name, can be typed out or decoded letter by letter, and bob.
+// The name and highlighted words have the chat's letter animations.
 public partial class ChatText : RichTextLabel
 {
 	// Letters a second, or 0 to show them all at once. As when the message arrived.
@@ -18,6 +19,9 @@ public partial class ChatText : RichTextLabel
 	// Null without bobbing.
 	private readonly BobEffect _bob;
 	private double _age;
+	// A set each, as the name and the message can differ in size.
+	private readonly LetterEffectSet _nameEffects;
+	private readonly LetterEffectSet _wordEffects;
 	// Told as the typewriter gets to letters, at most once a frame: how many it had
 	// got to before, and has now. Spaces don't count.
 	private readonly Action<int, int> _lettersTyped;
@@ -47,6 +51,8 @@ public partial class ChatText : RichTextLabel
 		TextureFilter = TextureFilterEnum.LinearWithMipmaps;
 
 		_style = style;
+		_nameEffects = new LetterEffectSet(style.Letters);
+		_wordEffects = new LetterEffectSet(style.Letters);
 		_typeSpeed = style.TypewriterSpeed;
 		_untyped = (Untyped)style.TypewriterUntyped;
 		if (style.BobHeight > 0)
@@ -65,6 +71,8 @@ public partial class ChatText : RichTextLabel
 	public override void _Process(double delta)
 	{
 		_age += delta;
+		_nameEffects.Age = _age;
+		_wordEffects.Age = _age;
 		if (_bob is not null)
 			_bob.Age = _age;
 		if (_decode is not null)
@@ -96,7 +104,9 @@ public partial class ChatText : RichTextLabel
 			// Its own, as the label's outline is the message's. 0 is none.
 			PushOutlineSize(_style.NameText.OutlineShown);
 			PushOutlineColor(_style.NameText.Faded(_style.NameText.OutlineColour));
+			_nameEffects.Push(this, name.EnumerateRunes().Count(), nameSize);
 			AddText(name);
+			_nameEffects.Pop(this);
 			Pop();
 			Pop();
 			Pop();
@@ -113,10 +123,11 @@ public partial class ChatText : RichTextLabel
 			PushCustomfx(_decode, []);
 		}
 
+		int longest = LongestHighlight(parts);
 		foreach ((string piece, EmotePicture picture) in parts)
 		{
 			if (picture is null)
-				AddHighlighted(piece);
+				AddHighlighted(piece, longest);
 			else
 				AddEmote(picture);
 		}
@@ -131,17 +142,33 @@ public partial class ChatText : RichTextLabel
 		ShowEmotes();
 	}
 
-	private void AddHighlighted(string text)
+	// In letters, as the animations need one length for all the words they move.
+	private int LongestHighlight(List<(string Text, EmotePicture Picture)> parts)
+	{
+		return parts.Where(part => part.Picture is null)
+			.SelectMany(part => HighlightRules.Split(part.Text, _style.ActiveHighlightWords))
+			.Where(piece => piece.Highlighted)
+			.Select(piece => piece.Text.EnumerateRunes().Count())
+			.DefaultIfEmpty(0)
+			.Max();
+	}
+
+	private void AddHighlighted(string text, int longest)
 	{
 		string words = _style.ActiveHighlightWords;
 		foreach ((string piece, bool highlighted) in HighlightRules.Split(text, words))
 		{
-			if (highlighted)
-				PushColor(_style.MessageText.Faded(_style.HighlightColor));
+			if (!highlighted)
+			{
+				AddText(piece);
+				continue;
+			}
 
+			PushColor(_style.MessageText.Faded(_style.HighlightColor));
+			_wordEffects.Push(this, longest, _style.MessageText.Size);
 			AddText(piece);
-			if (highlighted)
-				Pop();
+			_wordEffects.Pop(this);
+			Pop();
 		}
 	}
 }

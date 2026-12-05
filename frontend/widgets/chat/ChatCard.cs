@@ -12,14 +12,7 @@ public partial class ChatCard : PanelContainer
 	// The text, and the icon when the name is beside it.
 	private readonly HBoxContainer _body = new();
 	private readonly ChatRoleIcon _icon;
-	private readonly Label _name = new()
-	{
-		ThemeTypeVariation = "ChatName",
-		// Fills the row, which keeps the icon against the edge.
-		SizeFlagsHorizontal = SizeFlags.ExpandFill,
-		// A long name is cut off instead of making the box wider than the widget.
-		TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis
-	};
+	private readonly ChatName _name;
 	private readonly ChatText _text;
 
 	private readonly ChatStyle _style;
@@ -29,7 +22,9 @@ public partial class ChatCard : PanelContainer
 	// The settings as last shown.
 	private (Color Box, bool NameBeside, bool RoleIcon, int NameText, int MessageText,
 		bool NameCaps, (string Words, Color Color) Highlights,
-		(float NameMix, bool OneName) Colors, int Emotes) _shown;
+		(float NameMix, bool OneName) Colors, (bool Any, bool Smooth) Letters, int Emotes) _shown;
+	// Only to ask what is on: the name and the text have their own to move with.
+	private readonly LetterEffectSet _letters;
 	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
@@ -40,11 +35,13 @@ public partial class ChatCard : PanelContainer
 		_message = message;
 		_style = style;
 		_text = new ChatText(style, lettersTyped);
+		_letters = new LetterEffectSet(style.Letters);
+		// Fills the row, which keeps the icon against the edge.
+		_name = new ChatName(style) { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		ThemeTypeVariation = "ChatPanel";
 		var rows = new VBoxContainer();
 		AddChild(rows);
 
-		_name.Text = message.Username;
 		rows.AddChild(_header);
 		_header.AddChild(_name);
 		_icon = new ChatRoleIcon(message.Role);
@@ -61,7 +58,7 @@ public partial class ChatCard : PanelContainer
 		{
 			_alignRight = value;
 			HorizontalAlignment alignment = value ? HorizontalAlignment.Right : HorizontalAlignment.Left;
-			_name.HorizontalAlignment = alignment;
+			_name.Alignment = alignment;
 			_text.HorizontalAlignment = alignment;
 			PlaceIcon();
 		}
@@ -82,13 +79,14 @@ public partial class ChatCard : PanelContainer
 			ShowStyle();
 	}
 
-	private (Color, bool, bool, int, int, bool, (string, Color), (float, bool), int) Wanted()
+	private (Color, bool, bool, int, int, bool, (string, Color), (float, bool), (bool, bool), int)
+		Wanted()
 	{
 		var box = new Color(_style.CardColor, 1 - _style.CardTransparency);
 		return (box, _style.NameBeside, _style.RoleIcon,
 			_style.NameText.Signature(), _style.MessageText.Signature(), _style.NameCaps,
 			(_style.ActiveHighlightWords, _style.HighlightColor),
-			(_style.TextNameMix, _style.OneNameColor),
+			(_style.TextNameMix, _style.OneNameColor), (_letters.Any, _letters.Smooth),
 			// A picture that arrives takes its word's place.
 			Emotes().Count(emote => EmoteCache.Get(emote) is not null));
 	}
@@ -104,16 +102,17 @@ public partial class ChatCard : PanelContainer
 		Color nameColor = _style.OneNameColor
 			? nameText.Colour
 			: NameColor.For(_message.Username, _message.Color, _style.CardColor);
-		ShowText(_name, nameText, nameColor);
-		ShowText(_text, messageText, messageText.Colour.Lerp(nameColor, _style.TextNameMix));
+		bool smooth = _letters.Smooth;
+		ShowText(_text, messageText, messageText.Colour.Lerp(nameColor, _style.TextNameMix),
+			smooth);
 
-		_name.Uppercase = _shown.NameCaps;
 		string name = _shown.NameCaps ? _message.Username.ToUpper() : _message.Username;
 
+		_name.ShowName(name, nameColor);
 		_header.Visible = !_shown.NameBeside;
 		if (_shown.NameBeside)
 			_text.ShowMessage(_message.Text, Emotes(), name, nameText.Faded(nameColor),
-				nameText.CreateFont(), nameText.Size);
+				nameText.CreateFont(smooth), nameText.Size);
 		else
 			_text.ShowMessage(_message.Text, Emotes());
 
@@ -129,9 +128,9 @@ public partial class ChatCard : PanelContainer
 
 	// A TextStyle's look, in a colour of our choosing. See-through goes into the colours
 	// instead of Modulate, as a name beside the text shares the text's label.
-	private static void ShowText(Control label, TextStyle text, Color colour)
+	public static void ShowText(Control label, TextStyle text, Color colour, bool smooth)
 	{
-		text.Apply(label);
+		text.Apply(label, smooth);
 		label.Modulate = Colors.White;
 		label.AddThemeColorOverride("font_color", text.Faded(colour));
 		label.AddThemeColorOverride("default_color", text.Faded(colour));

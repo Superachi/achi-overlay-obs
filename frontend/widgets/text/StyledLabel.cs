@@ -8,9 +8,8 @@ using Godot;
 public partial class StyledLabel : RichTextLabel
 {
 	private readonly TextStyle _style;
-	private readonly TextAnimation _animation;
 	private readonly TextLines[] _lines;
-	private readonly LetterEffect[] _effects = [];
+	private readonly LetterEffectSet _effects;
 	private double _age;
 	private string _value = "";
 	// What the label was last built for.
@@ -20,19 +19,15 @@ public partial class StyledLabel : RichTextLabel
 
 	private bool Animated => Animate && HasEffects;
 	// Also while the effects are held off, so the font doesn't change when they start.
-	private bool Smooth => HasEffects && _animation.Smooth;
-	private bool HasEffects => _animation?.Any ?? false;
+	private bool Smooth => _effects.Smooth;
+	private bool HasEffects => _effects.Any;
 
 	// Godot needs a constructor without parameters.
 	public StyledLabel() : this(new TextStyle()) { }
 
 	public StyledLabel(TextStyle style, TextAnimation animation = null)
 	{
-		_animation = animation;
-		if (animation != null)
-			_effects = [new HopEffect(animation), new WiggleEffect(animation),
-				new BulgeEffect(animation), new ShakeEffect(animation),
-				new WobbleEffect(animation), new ColourShiftEffect(animation)];
+		_effects = new LetterEffectSet(animation);
 
 		_style = style;
 		BbcodeEnabled = false;
@@ -81,8 +76,7 @@ public partial class StyledLabel : RichTextLabel
 	public override void _Process(double delta)
 	{
 		_age += delta;
-		foreach (LetterEffect effect in _effects)
-			effect.Age = _age;
+		_effects.Age = _age;
 
 		// Only the look: a new Value rebuilds by itself.
 		if (!_built || Look() != _shown)
@@ -93,8 +87,7 @@ public partial class StyledLabel : RichTextLabel
 	public void RestartAnimation()
 	{
 		_age = 0;
-		foreach (LetterEffect effect in _effects)
-			effect.Restart();
+		_effects.Restart();
 	}
 
 	// Changes whenever the label must be built again.
@@ -107,19 +100,15 @@ public partial class StyledLabel : RichTextLabel
 
 		_style.Apply(this, smooth: Smooth);
 		Clear();
-		LetterEffect[] effects = Animated ? _effects : [];
+		bool animated = Animated;
 		// Characters, as the effects count them: an emoji is one, though two in Length.
 		int count = _value.EnumerateRunes().Count();
-		foreach (LetterEffect effect in effects)
-		{
-			effect.FontSize = _style.Size;
-			effect.Count = count;
-			PushCustomfx(effect, []);
-		}
+		if (animated)
+			_effects.Push(this, count, _style.Size);
 
 		AddText(_value);
-		foreach (LetterEffect effect in effects)
-			Pop();
+		if (animated)
+			_effects.Pop(this);
 
 		RedrawLines();
 	}

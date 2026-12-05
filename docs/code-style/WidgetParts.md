@@ -188,6 +188,10 @@ Use it in a widget:
 
 Try it: `Add widget` > `Test` > `Letter animation test` (`frontend/widgets/test/`).
 
+To animate only parts of a text, use a `LetterEffectSet` on your own `RichTextLabel`:
+`Push` and `Pop` around each part, and set `Age` every frame. Use a set per font size.
+Example: `ChatText` and `ChatName`.
+
 To animate only now and then, such as a winner:
 
 | On the `StyledLabel` | Does |
@@ -203,7 +207,7 @@ A widget that starts differently passes `defaults:` (a `TextAnimation`, or a `Su
 |------|---------------------------------------------------------------------------------------------------------------------|
 | 1    | `TextAnimation`: a switch and numbers, with defaults, `Load` and `Save`                                             |
 | 2    | A `LetterEffect` subclass: `Apply` returns early when off, else adds to `Offset`, calls `Transform` or sets `Color` |
-| 3    | `StyledLabel` (`text/`): add it to `_effects`                                                                       |
+| 3    | `LetterEffectSet`: add it to `_effects`                                                                       |
 | 4    | `TextAnimationRows`: a `ConfigGroup`, with tooltips                                                                 |
 
 Rules:
