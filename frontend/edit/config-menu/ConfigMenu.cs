@@ -18,6 +18,8 @@ public partial class ConfigMenu : FloatingPanel
 	private readonly ConfigSearch _search;
 	// Switches the search on and off, on the title bar.
 	private readonly ToggleButton _searchButton;
+	// Where the mouse was when we were asked for, as building takes a while.
+	private Vector2 _askedAt;
 
 	// Godot needs a constructor without parameters.
 	public ConfigMenu() { }
@@ -60,6 +62,8 @@ public partial class ConfigMenu : FloatingPanel
 
 	public override void _Ready()
 	{
+		// Before base, which starts the building.
+		_askedAt = GetViewport().GetMousePosition();
 		base._Ready();
 		Frost.Apply(this);
 	}
@@ -99,8 +103,8 @@ public partial class ConfigMenu : FloatingPanel
 	// panel's.
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
-		// Not while we are still being built.
-		if (Visible && _search is not null && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F } key
+		// Not while we are still being built or sized.
+		if (!IsUnseen && _search is not null && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F } key
 			&& key.IsCommandOrControlPressed())
 		{
 			GetViewport().SetInputAsHandled();
@@ -113,7 +117,7 @@ public partial class ConfigMenu : FloatingPanel
 		base._UnhandledKeyInput(@event);
 	}
 
-	// Right of the widget, or left of it, or else by the mouse.
+	// Right of the widget, or left of it, or else where the mouse asked for us.
 	protected override void Place()
 	{
 		// A single page isn't laid out yet, but its width is already known.
@@ -130,7 +134,7 @@ public partial class ConfigMenu : FloatingPanel
 		else if (fitsLeft)
 			wanted = new Vector2(bounds.Position.X - Gap - size.X, bounds.Position.Y);
 		else
-			wanted = GetViewport().GetMousePosition();
+			wanted = _askedAt;
 
 		Position = wanted.Round();
 		KeepInFreeArea();

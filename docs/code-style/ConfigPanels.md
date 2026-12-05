@@ -25,7 +25,7 @@ A `ConfigPage` starts empty, so that opening a big menu doesn't freeze the overl
 | Rule | Detail |
 |------|--------|
 | Who builds | `FloatingPanel.Prepare`: rows for 8 ms per frame (`RowBudget`), then `FitPages`. A page without it stays empty |
-| Meanwhile | The panel is unseen; skip shortcuts while it isn't `Visible` |
+| Meanwhile | Clicks and drops pass the panel by; skip its shortcuts while `IsUnseen` (`Visible` is true during sizing) |
 | Closed meanwhile | `Prepare` returns false: don't show |
 | Rows | Don't expect them in the constructor or `_Ready` |
 | Cheap fields | A row is the smallest step: make costly parts on first use, as `ColorField` does its picker |

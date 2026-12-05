@@ -32,17 +32,17 @@ public partial class ConfigPage : SmoothScroll
 		_pending = Build(rows, tab, onTextArea).GetEnumerator();
 	}
 
-	// Builds the next setting's row. False once there are none left.
-	public bool BuildNext()
-	{
-		return _pending.MoveNext();
-	}
-
 	// Conditions can change at any time, also by an undo.
 	public override void _Process(double delta)
 	{
 		base._Process(delta);
 		Refresh();
+	}
+
+	// Builds the next setting's row. False once there are none left.
+	public bool BuildNext()
+	{
+		return _pending.MoveNext();
 	}
 
 	// Shows only the settings that match. An empty search matches everything.
