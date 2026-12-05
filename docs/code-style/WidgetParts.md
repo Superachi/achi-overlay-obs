@@ -122,10 +122,49 @@ isn't a whole control, such as a number or a drawn shape.
 
 Edit mode, `Add widget` > `Test` > `Motion test`, then `Properties`.
 
+## Looping letter animations (`text-animation/`)
+
+| Piece                | Job                                                              |
+|----------------------|------------------------------------------------------------------|
+| `TextAnimation`      | Settings of all effects, each with its own switch; load and save |
+| `LetterEffect`       | Base of an effect: own `Age`, adds to `Offset` / `Transform`     |
+| `HopEffect` etc.     | One effect each: hop, wiggle, bulge, shake, wobble, colour shift |
+| `StyledLabel`        | The text style label; given a `TextAnimation`, it animates       |
+| `TextAnimationRows`  | The config rows, for any widget                                  |
+
+Use it in a widget:
+
+1. Keep a `TextAnimation`; call its `Load` and `Save` from the widget's.
+2. Show text with `new StyledLabel(style, animation) { Value = text }` (see Text style).
+3. Add `TextAnimationRows.Create(widget, actions, animation)` to a config tab.
+
+Try it: `Add widget` > `Test` > `Letter animation test` (`frontend/widgets/test/`).
+
+### Add an effect
+
+| Step | Do                                                                                                                  |
+|------|---------------------------------------------------------------------------------------------------------------------|
+| 1    | `TextAnimation`: a switch and numbers, with defaults, `Load` and `Save`                                             |
+| 2    | A `LetterEffect` subclass: `Apply` returns early when off, else adds to `Offset`, calls `Transform` or sets `Color` |
+| 3    | `StyledLabel` (`text/`): add it to `_effects`                                                                       |
+| 4    | `TextAnimationRows`: a `ConfigGroup`, with tooltips                                                                 |
+
+Rules:
+
+- Add to `Offset` and `Transform`, never replace: effects combine.
+- `CharFXTransform.Outline` tells the outline pass apart, for colours.
+- To ease towards a position instead of setting it, use `LetterEffect.Follow` (soft follow); its rate is a setting, 0 for off.
+- Time comes from `Age`, which the label owns, so new text doesn't restart effects.
+- Keep `ClipContents` off on the label, or hops are cut off.
+- Underline and strikethrough don't move with the letters.
+- Animated labels use an MSDF font (`SmoothFont`), or turning and scaling letters jitter.
+- MSDF shows holes or streaks with some fonts (overlapping shapes): the `Smooth letters` switch turns it off.
+- Emoji still jitter: MSDF can't draw colour glyphs. Accepted.
+
 ## Test widgets
 
 | Rule | Detail |
 |------|--------|
 | Where | `frontend/widgets/test/`, under `Add widget` > `Test` |
 | Purpose | Try a shared part before a real widget uses it; real widgets can start from it |
-| Examples | `SurfaceTestWidget` (`test_surface`), `TextTestWidget` (`test_text`), `MotionTestWidget` (`test_motion`) |
+| Examples | `SurfaceTestWidget` (`test_surface`), `TextTestWidget` (`test_text`), `MotionTestWidget` (`test_motion`), `LetterTestWidget` (`test_letters`) |

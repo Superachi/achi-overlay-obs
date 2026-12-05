@@ -21,6 +21,7 @@ public static class LayoutLoader
 			"test_surface" => new SurfaceTestWidget(),
 			"test_text" => new TextTestWidget(),
 			"test_motion" => new MotionTestWidget(),
+			"test_letters" => new LetterTestWidget(),
 			_ => null
 		};
 	}

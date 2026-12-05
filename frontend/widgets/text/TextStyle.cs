@@ -71,17 +71,19 @@ public partial class TextStyle : RefCounted
 	}
 
 	// The font with bold and italic applied. The default font if none is set.
-	public Font CreateFont()
+	// Smooth is for text whose letters move, see SmoothFont.
+	public Font CreateFont(bool smooth = false)
 	{
-		return ChatFont.Create(Bold, Italic, Fonts.Get(FontName));
+		Font font = Fonts.Get(FontName);
+		return ChatFont.Create(Bold, Italic, smooth ? SmoothFont.Of(font) : font);
 	}
 
 	// Gives a Label or RichTextLabel this look, except underline and strikethrough,
 	// which StyledLabel draws itself. Label and RichTextLabel call their theme
 	// properties differently, so both names are set.
-	public void Apply(Control control)
+	public void Apply(Control control, bool smooth = false)
 	{
-		Font font = CreateFont();
+		Font font = CreateFont(smooth);
 		control.AddThemeFontOverride("font", font);
 		control.AddThemeFontOverride("normal_font", font);
 		control.AddThemeFontSizeOverride("font_size", Size);
