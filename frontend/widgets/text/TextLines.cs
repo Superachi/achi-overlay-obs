@@ -59,9 +59,14 @@ public partial class TextLines : Node2D
 	private void Line(float y, float width, float thickness)
 	{
 		var rect = new Rect2(0, Mathf.Round(y - thickness / 2), width, thickness);
-		if (_outline)
-			DrawRect(rect.Grow(_style.OutlineThickness * OutlineReach), _style.OutlineColour);
-		else
+		if (!_outline)
+		{
 			DrawRect(rect, _style.Colour);
+			return;
+		}
+
+		// In whole pixels: with a part of one, one side comes out thinner than the other.
+		float reach = Math.Max(1, Mathf.Round(_style.OutlineThickness * OutlineReach));
+		DrawRect(rect.Grow(reach), _style.OutlineColour);
 	}
 }
