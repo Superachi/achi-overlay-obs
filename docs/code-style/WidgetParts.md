@@ -158,6 +158,7 @@ Rules:
 - Underline and strikethrough don't move with the letters.
 - Animated labels use an MSDF font (`SmoothFont`), or turning and scaling letters jitter.
 - MSDF shows holes or streaks with some fonts (overlapping shapes): the `Smooth letters` switch turns it off.
+- Emoji still jitter: MSDF can't draw colour glyphs. Accepted.
 
 ## Test widgets
 
