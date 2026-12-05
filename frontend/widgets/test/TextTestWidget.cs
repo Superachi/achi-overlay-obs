@@ -22,6 +22,9 @@ public partial class TextTestWidget : BoxWidget
 	// The sample text.
 	public string Sample { get; set; } = DefaultText;
 
+	// A HorizontalAlignment: left, centre or right.
+	public int Alignment { get; set; }
+
 	public TextTestWidget() : base(500, 200)
 	{
 		_label = new StyledLabel(Style) { Value = Sample };
@@ -33,11 +36,12 @@ public partial class TextTestWidget : BoxWidget
 		_label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 	}
 
-	// Undo and redo change the text without telling us.
+	// Undo and redo change the text and alignment without telling us.
 	public override void _Process(double delta)
 	{
 		if (_label.Value != Sample)
 			_label.Value = Sample;
+		_label.HorizontalAlignment = (HorizontalAlignment)Alignment;
 	}
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions)
@@ -47,6 +51,11 @@ public partial class TextTestWidget : BoxWidget
 				value => actions.SetSetting(this, this, PropertyName.Sample, value), Multiline: true)
 			{
 				Tooltip = "The text to try the style on.",
+			},
+			new ChoiceProperty("Alignment", ["Left", "Center", "Right"], () => Alignment,
+				value => actions.SetSetting(this, this, PropertyName.Alignment, value), Reset: 0)
+			{
+				Tooltip = "Which side of the box the text lines up with.",
 			},
 			.. TextStyleRows.Create(Style, (property, value, scrolled) =>
 				actions.SetSetting(this, Style, property, value, scrolled)),
@@ -65,6 +74,7 @@ public partial class TextTestWidget : BoxWidget
 
 		string section = Name;
 		Sample = file.GetValue(section, "sample", Sample).AsString();
+		Alignment = file.GetValue(section, "alignment", Alignment).AsInt32();
 		Style.Load(file, section, "text");
 	}
 
@@ -74,6 +84,7 @@ public partial class TextTestWidget : BoxWidget
 
 		string section = Name;
 		file.SetValue(section, "sample", Sample);
+		file.SetValue(section, "alignment", Alignment);
 		Style.Save(file, section, "text");
 	}
 }
