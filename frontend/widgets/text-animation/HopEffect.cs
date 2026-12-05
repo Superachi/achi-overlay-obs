@@ -5,6 +5,9 @@ public partial class HopEffect : LetterEffect
 {
 	private readonly TextAnimation _settings;
 
+	// Godot needs a constructor without parameters.
+	public HopEffect() : this(new TextAnimation()) { }
+
 	public HopEffect(TextAnimation settings)
 	{
 		_settings = settings;

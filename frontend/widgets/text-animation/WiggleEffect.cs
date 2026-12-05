@@ -5,6 +5,9 @@ public partial class WiggleEffect : LetterEffect
 {
 	private readonly TextAnimation _settings;
 
+	// Godot needs a constructor without parameters.
+	public WiggleEffect() : this(new TextAnimation()) { }
+
 	public WiggleEffect(TextAnimation settings)
 	{
 		_settings = settings;

@@ -142,12 +142,12 @@ Try it: `Add widget` > `Test` > `Letter animation test` (`frontend/widgets/test/
 
 ### Add an effect
 
-| Step | Do                                                                                  |
-|------|-------------------------------------------------------------------------------------|
-| 1    | `TextAnimation`: a switch and numbers, with defaults, `Load` and `Save`             |
+| Step | Do                                                                                                                  |
+|------|---------------------------------------------------------------------------------------------------------------------|
+| 1    | `TextAnimation`: a switch and numbers, with defaults, `Load` and `Save`                                             |
 | 2    | A `LetterEffect` subclass: `Apply` returns early when off, else adds to `Offset`, calls `Transform` or sets `Color` |
-| 3    | `StyledLabel` (`text/`): add it to `_effects`                                                 |
-| 4    | `TextAnimationRows`: a `ConfigGroup`, with tooltips                                 |
+| 3    | `StyledLabel` (`text/`): add it to `_effects`                                                                       |
+| 4    | `TextAnimationRows`: a `ConfigGroup`, with tooltips                                                                 |
 
 Rules:
 

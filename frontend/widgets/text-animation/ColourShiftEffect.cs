@@ -5,6 +5,9 @@ public partial class ColourShiftEffect : LetterEffect
 {
 	private readonly TextAnimation _settings;
 
+	// Godot needs a constructor without parameters.
+	public ColourShiftEffect() : this(new TextAnimation()) { }
+
 	public ColourShiftEffect(TextAnimation settings)
 	{
 		_settings = settings;

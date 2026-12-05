@@ -8,6 +8,9 @@ public partial class WobbleEffect : LetterEffect
 
 	private readonly TextAnimation _settings;
 
+	// Godot needs a constructor without parameters.
+	public WobbleEffect() : this(new TextAnimation()) { }
+
 	public WobbleEffect(TextAnimation settings)
 	{
 		_settings = settings;

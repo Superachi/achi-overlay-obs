@@ -5,6 +5,9 @@ public partial class BulgeEffect : LetterEffect
 {
 	private readonly TextAnimation _settings;
 
+	// Godot needs a constructor without parameters.
+	public BulgeEffect() : this(new TextAnimation()) { }
+
 	public BulgeEffect(TextAnimation settings)
 	{
 		_settings = settings;

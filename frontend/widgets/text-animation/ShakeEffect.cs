@@ -5,6 +5,9 @@ public partial class ShakeEffect : LetterEffect
 {
 	private readonly TextAnimation _settings;
 
+	// Godot needs a constructor without parameters.
+	public ShakeEffect() : this(new TextAnimation()) { }
+
 	public ShakeEffect(TextAnimation settings)
 	{
 		_settings = settings;
