@@ -156,6 +156,18 @@ public abstract partial class OverlayWidget : Control
 		Modulate = new Color(light, light, light, 1 - _transparency);
 	}
 
+	// What happened while the overlay was used, rather than a setting: kept in the
+	// state file, see WidgetState. A widget with such data overrides both, and calls
+	// SaveToState when it changes. Copies start without it.
+	public virtual void LoadState(ConfigFile file) { }
+
+	public virtual void SaveState(ConfigFile file) { }
+
+	protected void SaveToState()
+	{
+		WidgetState.Save(this);
+	}
+
 	// Writes this widget to the layout file.
 	public void SaveToLayout()
 	{

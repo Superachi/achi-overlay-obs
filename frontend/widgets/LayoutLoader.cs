@@ -23,6 +23,7 @@ public static class LayoutLoader
 			"test_motion" => new MotionTestWidget(),
 			"test_letters" => new LetterTestWidget(),
 			"test_sprite" => new SpriteTestWidget(),
+			"test_state" => new StateTestWidget(),
 			_ => null
 		};
 	}
@@ -75,6 +76,7 @@ public static class LayoutLoader
 			widgets.Add(widget);
 		}
 
+		WidgetState.Restore(widgets);
 		return widgets;
 	}
 
@@ -109,14 +111,15 @@ public static class LayoutLoader
 		return copy;
 	}
 
-	// The first free id such as "image_1", counting skipped sections as taken.
+	// The first free id such as "image_1", counting skipped sections
+	// and ids that still have state as taken.
 	public static string NextId(string prefix)
 	{
 		var file = new ConfigFile();
 		file.Load(Path);
 
 		int number = 1;
-		while (file.HasSection($"{prefix}_{number}"))
+		while (file.HasSection($"{prefix}_{number}") || WidgetState.Has($"{prefix}_{number}"))
 			number++;
 
 		return $"{prefix}_{number}";
