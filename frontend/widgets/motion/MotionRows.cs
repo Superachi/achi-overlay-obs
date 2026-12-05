@@ -20,6 +20,9 @@ public static class MotionRows
 				Motion.DefaultDuration),
 			Toggle(widget, actions, motion, "Fade", "Fades between invisible and solid.",
 				Motion.PropertyName.Fade),
+			Toggle(widget, actions, motion, "Constant speed",
+				"Moves at one speed all the way, instead of easing to a stop or away from it.",
+				Motion.PropertyName.ConstantSpeed),
 			new ChoiceProperty("Size", Enum.GetNames<SizeEffect>(), () => motion.Size,
 				size => actions.SetSetting(widget, motion, Motion.PropertyName.Size, size),
 				Reset: (int)SizeEffect.None)

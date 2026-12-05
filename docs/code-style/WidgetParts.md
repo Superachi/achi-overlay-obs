@@ -130,6 +130,7 @@ duration and an optional sound.
 | Also | Detail |
 |------|--------|
 | Own timing | `player.Play(motion, entering, seconds)` |
+| Easing | `ConstantSpeed` moves linearly; the default eases. For back-to-back motions, give both the same seconds |
 | No sound rows | `MotionRows.Create(..., withSound: false)` |
 | No effect set | `motion.HasEffect` is false: `Snap` instead, or a leaving control lingers |
 

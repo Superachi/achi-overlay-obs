@@ -82,7 +82,7 @@ public partial class MotionPlayer : Node
 
 		// Progress of the motion itself: 0 at its start, 1 at its end.
 		float progress = _entering ? _presence : 1 - _presence;
-		float eased = Curves.EaseInOrOut(progress, _entering);
+		float eased = _motion.ConstantSpeed ? progress : Curves.EaseInOrOut(progress, _entering);
 		float shown = _entering ? eased : 1 - eased;
 
 		float alpha = _motion.Fade ? shown : _presence > 0 ? 1 : 0;

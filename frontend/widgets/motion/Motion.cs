@@ -33,6 +33,8 @@ public partial class Motion : RefCounted
 	// In seconds.
 	public float Duration { get; set; } = DefaultDuration;
 	public bool Fade { get; set; }
+	// Moves at one speed all the way, instead of easing to a stop or away from it.
+	public bool ConstantSpeed { get; set; }
 	// A SizeEffect.
 	public int Size { get; set; }
 	public float BulgeAmount { get; set; } = DefaultBulge;
@@ -52,6 +54,7 @@ public partial class Motion : RefCounted
 		Duration = Mathf.Clamp(file.GetValue(section, $"{_prefix}_duration", Duration).AsSingle(),
 			MinDuration, MaxDuration);
 		Fade = file.GetValue(section, $"{_prefix}_fade", Fade).AsBool();
+		ConstantSpeed = file.GetValue(section, $"{_prefix}_constant_speed", ConstantSpeed).AsBool();
 		int size = file.GetValue(section, $"{_prefix}_size", Size).AsInt32();
 		Size = Mathf.Clamp(size, 0, (int)SizeEffect.Bulge);
 		BulgeAmount = Mathf.Clamp(
@@ -69,6 +72,7 @@ public partial class Motion : RefCounted
 	{
 		file.SetValue(section, $"{_prefix}_duration", Duration);
 		file.SetValue(section, $"{_prefix}_fade", Fade);
+		file.SetValue(section, $"{_prefix}_constant_speed", ConstantSpeed);
 		file.SetValue(section, $"{_prefix}_size", Size);
 		file.SetValue(section, $"{_prefix}_bulge_amount", BulgeAmount);
 		file.SetValue(section, $"{_prefix}_slide_from", SlideFrom);

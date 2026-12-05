@@ -84,8 +84,8 @@ public partial class FlipStyle : SpinStyle
 	private void ShowNext()
 	{
 		// The winner, the last one, takes its motions' own time.
-		float stays = _next == _sequence.Length - 1
-			? Motion.MaxDuration
+		float? stays = _next == _sequence.Length - 1
+			? null
 			: (float)(TimeOf(_next + 1) - TimeOf(_next));
 		if (_next > 0)
 		{
