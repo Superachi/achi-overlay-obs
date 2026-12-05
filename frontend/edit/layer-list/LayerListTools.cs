@@ -36,6 +36,7 @@ public static class LayerListTools
 			Add("Sound button", "sound_button"),
 			Add("Game space", "space"),
 			Add("Word flash randomizer", "randomizer"),
+			Add("Word reel randomizer", "reel_randomizer"),
 			// Widgets for trying out shared parts. More are added by the specs that need them.
 			new MenuEntry("Test", Children: [
 				Add("Files test", "test_files"),

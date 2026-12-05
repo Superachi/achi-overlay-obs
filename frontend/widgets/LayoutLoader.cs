@@ -16,6 +16,7 @@ public static class LayoutLoader
 			"image" => new ImageWidget(),
 			"log" => new LogWidget(),
 			"randomizer" => new FlashRandomizerWidget(),
+			"reel_randomizer" => new ReelRandomizerWidget(),
 			"sound_button" => new SoundButtonWidget(),
 			"space" => new SpaceWidget(),
 			"test_files" => new FilesTestWidget(),

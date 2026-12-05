@@ -104,6 +104,7 @@ public abstract partial class RandomizerWidget : BoxWidget
 	// Also follows settings changed by the menu, undo and redo.
 	public override void _Process(double delta)
 	{
+		UpdateSpin(_spin);
 		if (_target != null && _spin.Advance(delta))
 			Settle();
 		else
@@ -118,6 +119,9 @@ public abstract partial class RandomizerWidget : BoxWidget
 
 	// Hands the style this kind's settings, as a spin is about to start.
 	protected virtual void PrepareSpin(SpinStyle spin) { }
+
+	// The same for settings the style also follows during a spin, every frame.
+	protected virtual void UpdateSpin(SpinStyle spin) { }
 
 	// A new widget's box: see-through black with round corners. Also what reset gives.
 	private static SurfaceStyle DefaultBox() =>
@@ -172,6 +176,7 @@ public abstract partial class RandomizerWidget : BoxWidget
 		_target = words[(int)(GD.Randi() % words.Count)];
 		float duration = Duration + (float)GD.RandRange(-DurationVariation, DurationVariation);
 		PrepareSpin(_spin);
+		UpdateSpin(_spin);
 		_spin.Start(words, _target, Mathf.Clamp(duration, MinDuration, MaxDuration), StartRate);
 		StopHighlight();
 		// Putting all words back is kept too.
