@@ -100,8 +100,10 @@ public static class TopBarContent
 				new MenuEntry("Image", () => ExplainImages(host)),
 				new MenuEntry("Sound button", () => editMode.AddWidget("sound_button")),
 				new MenuEntry("Game space", () => editMode.AddWidget("space")),
+				// Widgets for trying out shared parts. More are added by the specs that need them.
 				new MenuEntry("Test", Children: [
 					new MenuEntry("Files test", () => editMode.AddWidget("test_files")),
+					new MenuEntry("Surface test", () => editMode.AddWidget("test_surface")),
 				]),
 			]));
 		add.Visible = false;

@@ -18,6 +18,7 @@ public static class LayoutLoader
 			"sound_button" => new SoundButtonWidget(),
 			"space" => new SpaceWidget(),
 			"test_files" => new FilesTestWidget(),
+			"test_surface" => new SurfaceTestWidget(),
 			_ => null
 		};
 	}
