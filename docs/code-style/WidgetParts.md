@@ -218,7 +218,7 @@ Rules:
 - MSDF shows holes or streaks with some fonts (overlapping shapes): the `Smooth letters` switch turns it off.
 - Emoji still jitter: MSDF can't draw colour glyphs. Accepted.
 
-## Word randomizer (`randomizer/`)
+## Word flash randomizer (`randomizer/`)
 
 | Piece              | Job                                                             |
 |--------------------|-----------------------------------------------------------------|
@@ -236,7 +236,7 @@ Rules:
 | 2    | `Start`: prepare a spin through `words` that ends on `winner` after `duration` seconds |
 | 3    | `Advance`: move it on; return true once settled                                        |
 | 4    | Call `ShowedWord(number, reveal)` per word, `reveal` for the winner                   |
-| 5    | With the second style: a `Style` setting in `RandomizerWidget`, saved as `style`, falling back to `flip` |
+| 5    | Use it from a widget; a second style in one widget needs a setting to choose it                       |
 
 The widget picks the winner, so every style has the same odds. The style brings the winner in as its last word; once `Advance` returns true, the widget hides the style and shows the winner in its own look, in the same place.
 

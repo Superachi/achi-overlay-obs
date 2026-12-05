@@ -33,6 +33,8 @@ public partial class RandomizerWidget
 		Words = file.GetValue(section, "words", Words).AsString();
 		RemoveWinner = file.GetValue(section, "remove_winner", RemoveWinner).AsBool();
 		Duration = file.GetValue(section, "duration", Duration).AsSingle();
+		DurationVariation = file.GetValue(section, "duration_variation", DurationVariation)
+			.AsSingle();
 		StartRate = file.GetValue(section, "start_rate", StartRate).AsSingle();
 		Style.Load(file, section, "text");
 		ShowBox = file.GetValue(section, "box", ShowBox).AsBool();
@@ -50,6 +52,7 @@ public partial class RandomizerWidget
 		file.SetValue(section, "words", Words);
 		file.SetValue(section, "remove_winner", RemoveWinner);
 		file.SetValue(section, "duration", Duration);
+		file.SetValue(section, "duration_variation", DurationVariation);
 		file.SetValue(section, "start_rate", StartRate);
 		Style.Save(file, section, "text");
 		file.SetValue(section, "box", ShowBox);
@@ -93,6 +96,9 @@ public partial class RandomizerWidget
 			new ConfigGroup("Spin", [
 				Number(actions, "Duration", "How many seconds a spin takes.",
 					PropertyName.Duration, MinDuration, MaxDuration, 0.5, DefaultDuration),
+				Number(actions, "Duration variation",
+					"Makes each spin up to this many seconds longer or shorter, at random.",
+					PropertyName.DurationVariation, 0, MaxDurationVariation, 0.1, 0),
 				Number(actions, "Words a second at the start",
 					"How fast the words pass when a spin begins.",
 					PropertyName.StartRate, MinStartRate, MaxStartRate, 1, DefaultStartRate),

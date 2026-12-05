@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-// Click it and it spins through your words and settles on one.
+// The word flash randomizer: click it and your words flash past until one stays.
 // Spec: https://github.com/Superachi/achi-overlay-obs/issues/15
 public partial class RandomizerWidget : BoxWidget
 {
@@ -17,12 +17,14 @@ public partial class RandomizerWidget : BoxWidget
 	private readonly MovingText _winner;
 	private float _duration = DefaultDuration;
 	private float _startRate = DefaultStartRate;
+	private float _durationVariation;
 	// The word being spun towards, or null while not spinning.
 	private string _target;
 
 	public const float MinDuration = 0.5f;
 	public const float MaxDuration = 20;
 	public const float DefaultDuration = 3;
+	public const float MaxDurationVariation = 5;
 	public const float MinStartRate = 2;
 	public const float MaxStartRate = 40;
 	public const float DefaultStartRate = 15;
@@ -55,6 +57,13 @@ public partial class RandomizerWidget : BoxWidget
 	{
 		get => _duration;
 		set => _duration = Mathf.Clamp(value, MinDuration, MaxDuration);
+	}
+
+	// Each spin adds a random number of seconds from minus to plus this to the duration.
+	public float DurationVariation
+	{
+		get => _durationVariation;
+		set => _durationVariation = Mathf.Clamp(value, 0, MaxDurationVariation);
 	}
 
 	// Words a second at the start of a spin.
@@ -162,7 +171,8 @@ public partial class RandomizerWidget : BoxWidget
 
 		// Picked here, so every style has the same odds.
 		_target = words[(int)(GD.Randi() % words.Count)];
-		_spin.Start(words, _target, Duration, StartRate);
+		float duration = Duration + (float)GD.RandRange(-DurationVariation, DurationVariation);
+		_spin.Start(words, _target, Mathf.Clamp(duration, MinDuration, MaxDuration), StartRate);
 		StopHighlight();
 		// Putting all words back is kept too.
 		SaveToState();
