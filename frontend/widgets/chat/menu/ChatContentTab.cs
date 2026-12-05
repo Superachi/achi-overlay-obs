@@ -63,7 +63,10 @@ public static class ChatContentTab
 				new TextProperty("Words", () => style.HighlightWords,
 					words => actions.SetSetting(widget, style, ChatStyle.PropertyName.HighlightWords,
 						words),
-					Multiline: true, Tooltip: "Separate words with commas, such as: hello, gg, good game"),
+					Multiline: true)
+				{
+					Tooltip = "Words to colour. Separate them with commas, such as: hello, gg, good game",
+				},
 				ChatRows.Colour(widget, actions, ChatStyle.PropertyName.HighlightColor,
 					ChatStyle.DefaultHighlightColor),
 			]),

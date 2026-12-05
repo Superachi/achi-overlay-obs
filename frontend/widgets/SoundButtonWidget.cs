@@ -64,7 +64,10 @@ public partial class SoundButtonWidget : OverlayWidget
 	{
 		return [
 			new TextProperty("Name", () => Title,
-				text => actions.SetSetting(this, this, PropertyName.Title, text.Trim())),
+				text => actions.SetSetting(this, this, PropertyName.Title, text.Trim()))
+			{
+				Tooltip = "The text on the button. Leave empty to show the sound's file name.",
+			},
 			.. base.Properties(actions),
 		];
 	}

@@ -7,6 +7,8 @@ public partial class Tooltip : CanvasLayer
 	private const double Delay = 0.5;
 	private const float CursorOffset = 10;
 	private const int AboveEverything = 100;
+	// Longer text wraps at this width.
+	private const float MaxWidth = 300;
 
 	// Looks defined in theme.tres. It must not catch the mouse.
 	private readonly PanelContainer _panel = new()
@@ -14,6 +16,7 @@ public partial class Tooltip : CanvasLayer
 		ThemeTypeVariation = "HoverTooltip",
 		MouseFilter = Control.MouseFilterEnum.Ignore,
 	};
+	private readonly Label _label = new();
 	private readonly Transition _transition;
 	private Control _target;
 	private bool _hovered;
@@ -25,7 +28,8 @@ public partial class Tooltip : CanvasLayer
 	private Tooltip(string text)
 	{
 		Layer = AboveEverything;
-		_panel.AddChild(new Label { Text = text });
+		_label.Text = text;
+		_panel.AddChild(_label);
 		AddChild(_panel);
 		_transition = Transition.Attach(_panel, TransitionStyle.Pop);
 	}
@@ -68,6 +72,7 @@ public partial class Tooltip : CanvasLayer
 	// Below and right of the cursor, or the other side where the screen ends.
 	private void Appear()
 	{
+		Wrap();
 		_panel.ResetSize();
 		Vector2 size = _panel.GetCombinedMinimumSize();
 		Vector2 mouse = _target.GetViewport().GetMousePosition();
@@ -82,6 +87,20 @@ public partial class Tooltip : CanvasLayer
 		// Grow out of the corner nearest the cursor.
 		_panel.PivotOffset = new Vector2(fitsRight ? 0 : size.X, fitsBelow ? 0 : size.Y);
 		_transition.Show();
+	}
+
+	// Short text is as wide as it is; long text wraps at MaxWidth.
+	private void Wrap()
+	{
+		_label.AutowrapMode = TextServer.AutowrapMode.Off;
+		_label.CustomMinimumSize = Vector2.Zero;
+		_label.ResetSize();
+
+		if (_label.GetCombinedMinimumSize().X <= MaxWidth)
+			return;
+
+		_label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+		_label.CustomMinimumSize = new Vector2(MaxWidth, 0);
 	}
 
 	private void Dismiss()

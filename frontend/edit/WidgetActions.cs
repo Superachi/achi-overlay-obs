@@ -90,7 +90,10 @@ public class WidgetActions
 		return new NumberProperty("Scale", OverlayWidget.MinScale, OverlayWidget.MaxScale, 0.01,
 			() => widget.Scale.X,
 			(value, scrolled) => _history.SetScale(widget, (float)value, scrolled),
-			Reset: 1, Preview: value => widget.Scale = Vector2.One * (float)value);
+			Reset: 1, Preview: value => widget.Scale = Vector2.One * (float)value)
+		{
+			Tooltip = "Makes the whole widget bigger or smaller. 1 is its normal size.",
+		};
 	}
 
 	public NumberProperty DimProperty(OverlayWidget widget)
@@ -99,7 +102,10 @@ public class WidgetActions
 			() => widget.Dim,
 			(value, scrolled) => _history.SetNumber(widget, OverlayWidget.PropertyName.Dim,
 				(float)value, scrolled),
-			Reset: 0, Preview: value => widget.Dim = (float)value);
+			Reset: 0, Preview: value => widget.Dim = (float)value)
+		{
+			Tooltip = "Darkens the widget. 0 is unchanged, 1 is completely black.",
+		};
 	}
 
 	// For a setting a widget keeps in an object of its own.
@@ -121,23 +127,29 @@ public class WidgetActions
 		{
 			return [
 				TransparencyProperty("Box transparency", clock, ClockWidget.PropertyName.BoxTransparency,
+					"How see-through the box behind the time is. 1 is invisible.",
 					ClockWidget.DefaultBoxTransparency),
-				TransparencyProperty("Text transparency", clock, ClockWidget.PropertyName.TextTransparency),
+				TransparencyProperty("Text transparency", clock, ClockWidget.PropertyName.TextTransparency,
+					"How see-through the time itself is. 1 is invisible."),
 			];
 		}
 
 		return widget.HasTransparency
-			? [TransparencyProperty("Transparency", widget, OverlayWidget.PropertyName.Transparency)]
+			? [TransparencyProperty("Transparency", widget, OverlayWidget.PropertyName.Transparency,
+				"How see-through the widget is. 0 is solid, 1 is invisible.")]
 			: [];
 	}
 
 	private NumberProperty TransparencyProperty(string label, OverlayWidget widget,
-		StringName property, float reset = 0)
+		StringName property, string tooltip, float reset = 0)
 	{
 		return new NumberProperty(label, 0, 1, 0.01,
 			() => widget.Get(property).AsSingle(),
 			(value, scrolled) => _history.SetNumber(widget, property, (float)value, scrolled),
-			Reset: reset, Preview: value => widget.Set(property, (float)value));
+			Reset: reset, Preview: value => widget.Set(property, (float)value))
+		{
+			Tooltip = tooltip,
+		};
 	}
 
 	public NumberProperty BlurProperty(ImageWidget widget)
@@ -146,7 +158,10 @@ public class WidgetActions
 			() => widget.Blur,
 			(value, scrolled) => _history.SetNumber(widget, ImageWidget.PropertyName.Blur,
 				(float)value, scrolled),
-			Reset: 0, Preview: value => widget.Blur = (float)value);
+			Reset: 0, Preview: value => widget.Blur = (float)value)
+		{
+			Tooltip = "Makes the picture hazy. 0 is sharp.",
+		};
 	}
 
 	// Width and height, for widgets with a box of their own.
@@ -156,11 +171,17 @@ public class WidgetActions
 			new NumberProperty("Width", BoxWidget.MinSide, BoxWidget.MaxWidth, 1,
 				() => widget.Width,
 				(value, _) => _history.Resize(widget, new Vector2((float)value, widget.Height)),
-				Reset: widget.DefaultSize.X),
+				Reset: widget.DefaultSize.X)
+			{
+				Tooltip = "How wide the widget's box is, in pixels.",
+			},
 			new NumberProperty("Height", BoxWidget.MinSide, BoxWidget.MaxHeight, 1,
 				() => widget.Height,
 				(value, _) => _history.Resize(widget, new Vector2(widget.Width, (float)value)),
-				Reset: widget.DefaultSize.Y),
+				Reset: widget.DefaultSize.Y)
+			{
+				Tooltip = "How tall the widget's box is, in pixels.",
+			},
 		];
 	}
 
@@ -174,7 +195,10 @@ public class WidgetActions
 				Log.Warning($"\"{text}\" is not a Twitch channel name.");
 			else
 				_history.SetChannel(_channel, name);
-		});
+		})
+		{
+			Tooltip = "The Twitch channel whose chat is shown. All chat widgets share it.",
+		};
 	}
 
 	public MenuEntry Transform(OverlayWidget widget)
