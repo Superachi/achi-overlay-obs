@@ -27,32 +27,41 @@ public static class ChatTestMessage
 	// One word in this many is an emote.
 	private const int EmoteOdds = 8;
 
-	public static ChatMessage Create()
+	// With the given text, or else a made-up one.
+	public static ChatMessage Create(string typed = null)
+	{
+		string text = typed ?? MakeText();
+		return new ChatMessage(Pick(Names), text, RandomColor(),
+			Pick(Enum.GetValues<ChatRole>()), FindEmotes(text));
+	}
+
+	private static string MakeText()
 	{
 		// Short messages as often as long ones that wrap.
 		int length = Random.Shared.Next(1, MaxWords + 1);
-		var words = new string[length];
-		var emotes = new List<EmoteRange>();
-		// Where the next word starts. All are ASCII, so chars count as characters.
+		return string.Join(" ", Enumerable.Range(0, length).Select(_ =>
+			Random.Shared.Next(EmoteOdds) == 0 ? Pick(Emotes).Word : Pick(Words)));
+	}
+
+	// Twitch says where the emotes are; here the words above are looked for.
+	private static List<EmoteRange> FindEmotes(string text)
+	{
+		var found = new List<EmoteRange>();
+		// Where the next word starts, in Unicode characters.
 		int start = 0;
-		for (int i = 0; i < length; i++)
+		foreach (string word in text.Split(' '))
 		{
-			if (Random.Shared.Next(EmoteOdds) == 0)
+			int length = word.EnumerateRunes().Count();
+			foreach ((string emote, string id) in Emotes)
 			{
-				(string word, string id) = Pick(Emotes);
-				words[i] = word;
-				emotes.Add(TwitchEmotes.Create(id, start, word.Length));
-			}
-			else
-			{
-				words[i] = Pick(Words);
+				if (word == emote)
+					found.Add(TwitchEmotes.Create(id, start, length));
 			}
 
-			start += words[i].Length + 1;
+			start += length + 1;
 		}
 
-		return new ChatMessage(Pick(Names), string.Join(" ", words), RandomColor(),
-			Pick(Enum.GetValues<ChatRole>()), emotes);
+		return found;
 	}
 
 	// Sometimes empty, as for a user who never picked a colour.
