@@ -70,14 +70,19 @@ public static class TopBarContent
 	// Only shown in edit mode. Starts as it was left.
 	private static ToggleButton CreateBoundsToggle(EditMode editMode, bool on)
 	{
+		bool saved = on;
 		var bounds = new ToggleButton(new MenuEntry("Show bounds",
 			Tooltip: "Outline every widget, also those with nothing to show"), show =>
 			{
 				editMode.ShowBounds = show;
+				if (show == saved)
+					return;
+
+				saved = show;
 				ConfigLoader.SaveShowBounds(show);
 			});
 		bounds.Visible = false;
-		// Calls the action above, as a click would.
+		// Calls the action above, as a click would, which then saves nothing.
 		if (on)
 			bounds.SwitchOn();
 
