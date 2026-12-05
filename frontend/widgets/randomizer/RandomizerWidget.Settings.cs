@@ -62,6 +62,9 @@ public partial class RandomizerWidget
 		SaveMotion(file, section);
 	}
 
+	// A kind's own settings of the spin, on the Words tab.
+	protected virtual WidgetProperty[] SpinRows(WidgetActions actions) => [];
+
 	// The same as a click outside edit mode.
 	private ButtonProperty TestSpinButton()
 	{
@@ -102,6 +105,7 @@ public partial class RandomizerWidget
 				Number(actions, "Words a second at the start",
 					"How fast the words pass when a spin begins.",
 					PropertyName.StartRate, MinStartRate, MaxStartRate, 1, DefaultStartRate),
+				.. SpinRows(actions),
 			]),
 		], "The words and how they spin");
 	}
