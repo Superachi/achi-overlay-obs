@@ -88,6 +88,9 @@ underline, strikethrough, outline (colour, thickness).
 | 3    | `Style.Load/Save(file, Name, "text")` in the widget's `Load` and `Save`              |
 | 4    | `TextStyleRows.Create(Style, (property, value, scrolled) => actions.SetSetting(this, Style, property, value, scrolled))` in a `ConfigGroup` |
 | 5    | Several styles: one `TextStyle` each, with its own key prefix and row prefix         |
+| 6    | Copy one onto another: `actions.SetSettings(this, target, source.Values())`, one undo step |
+
+`CenteredText` is a `StyledLabel` kept in the middle of its box.
 
 Example: `TextTestWidget` (`frontend/widgets/test/`).
 
@@ -95,7 +98,7 @@ Example: `TextTestWidget` (`frontend/widgets/test/`).
 
 | Topic       | Detail                                                                              |
 |-------------|-------------------------------------------------------------------------------------|
-| New option  | Add the property to `TextStyle` (also `Signature`, `Load`, `Save`) and a row to `TextStyleRows` |
+| New option  | Add the property to `TextStyle` (also `Signature`, `Values`, `Load`, `Save`) and a row to `TextStyleRows` |
 | Bold, italic| `ChatFont.Create(bold, italic, baseFont)`, a `FontVariation`                        |
 | Text        | Added with `AddText`, never read as BBCode                                          |
 | Lines       | Underline and strikethrough are drawn by `TextLines`, not by Godot; they follow `HorizontalAlignment` |
@@ -178,6 +181,15 @@ Use it in a widget:
 
 Try it: `Add widget` > `Test` > `Letter animation test` (`frontend/widgets/test/`).
 
+To animate only now and then, such as a winner:
+
+| On the `StyledLabel` | Does |
+|----------------------|------|
+| `Animate = false`    | Holds the effects off; the settings and font stay |
+| `RestartAnimation()` | Starts the effects over, from the first letter |
+
+`TextAnimationRows.Create(..., effectsOn: true)` for a widget that starts with every effect on: reset then switches on.
+
 ### Add an effect
 
 | Step | Do                                                                                                                  |
@@ -198,6 +210,31 @@ Rules:
 - Animated labels use an MSDF font (`SmoothFont`), or turning and scaling letters jitter.
 - MSDF shows holes or streaks with some fonts (overlapping shapes): the `Smooth letters` switch turns it off.
 - Emoji still jitter: MSDF can't draw colour glyphs. Accepted.
+
+## Word randomizer (`randomizer/`)
+
+| Piece              | Job                                                             |
+|--------------------|-----------------------------------------------------------------|
+| `RandomizerWidget` | Settings, click, picking the winner, highlight, sounds          |
+| `RandomizerPool`   | Which words are still in, and the last winner (state)           |
+| `SpinStyle`        | Base of how a spin looks                                        |
+| `FlipStyle`        | One word at a time, slowing down                                |
+
+### Add a spin style
+
+| Step | Do                                                                                     |
+|------|----------------------------------------------------------------------------------------|
+| 1    | A `SpinStyle` subclass with its own nodes, filling its box                             |
+| 2    | `Start`: prepare a spin through `words` that ends on `winner` after `duration` seconds |
+| 3    | `Advance`: move it on; return true once settled                                        |
+| 4    | Call `ShowedWord(number)` for each word that comes by, for the tick                    |
+| 5    | With the second style: a `Style` setting in `RandomizerWidget`, saved as `style`, falling back to `flip` |
+
+The widget picks the winner, so every style has the same odds. It shows the style only while spinning.
+
+## Every X (`frontend/audio/Every.cs`)
+
+`Every.Reached(from, to, every)`: whether a run of things (letters, words) passed one that gets a sound.
 
 ## Sprite sheets
 
