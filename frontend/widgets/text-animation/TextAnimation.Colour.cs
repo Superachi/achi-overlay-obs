@@ -15,8 +15,6 @@ public partial class TextAnimation
 	public static readonly Color DefaultShiftTo = new(0.3f, 0.7f, 1);
 
 	public bool ColourShift { get; set; }
-	public bool ShiftLetters { get; set; } = true;
-	public bool ShiftOutline { get; set; }
 	public int ShiftMode { get; set; }
 	// The two colours of a gradient.
 	public Color ShiftFrom { get; set; } = DefaultShiftFrom;
@@ -29,8 +27,6 @@ public partial class TextAnimation
 	private void LoadColour(ConfigFile file, string section, string start)
 	{
 		ColourShift = file.GetValue(section, start + "colour_shift", ColourShift).AsBool();
-		ShiftLetters = file.GetValue(section, start + "shift_letters", ShiftLetters).AsBool();
-		ShiftOutline = file.GetValue(section, start + "shift_outline", ShiftOutline).AsBool();
 		ShiftMode = Mathf.Clamp(file.GetValue(section, start + "shift_mode", ShiftMode).AsInt32(),
 			Rainbow, Gradient);
 		ShiftFrom = file.GetValue(section, start + "shift_from", ShiftFrom).AsColor();
@@ -42,8 +38,6 @@ public partial class TextAnimation
 	private void SaveColour(ConfigFile file, string section, string start)
 	{
 		file.SetValue(section, start + "colour_shift", ColourShift);
-		file.SetValue(section, start + "shift_letters", ShiftLetters);
-		file.SetValue(section, start + "shift_outline", ShiftOutline);
 		file.SetValue(section, start + "shift_mode", ShiftMode);
 		file.SetValue(section, start + "shift_from", ShiftFrom);
 		file.SetValue(section, start + "shift_to", ShiftTo);

@@ -215,7 +215,7 @@ A widget that starts differently passes `defaults:` (a `TextAnimation`, or a `Su
 Rules:
 
 - Add to `Offset` and `Transform`, never replace: effects combine.
-- `CharFXTransform.Outline` tells the outline pass apart, for colours.
+- Godot (4.6) ignores a `Color` set in the outline pass (`CharFXTransform.Outline`): effects can't colour outlines.
 - To ease towards a position instead of setting it, use `LetterEffect.Follow` (soft follow); its rate is a setting, 0 for off.
 - Time comes from `Age`, which the label owns, so new text doesn't restart effects.
 - Keep `ClipContents` off on the label, or hops are cut off.
