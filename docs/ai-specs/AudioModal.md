@@ -6,6 +6,7 @@ A modal for tweaking one sound, so audio settings don't crowd the properties men
 Used by every sound setting. Builds on [Audio.md](Audio.md), [Modal.md](Modal.md)
 and [ChatSound.md](ChatSound.md).
 The sound button no longer uses it: see [SoundButtonTabs.md](SoundButtonTabs.md).
+The chat's `Cooldown` is now a quiet time: see [issue 2](https://github.com/Superachi/achi-overlay-obs/issues/2).
 
 ## In the properties menu
 

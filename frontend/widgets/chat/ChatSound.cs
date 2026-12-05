@@ -4,24 +4,25 @@ using Godot;
 // layout file. A Godot object, so the edit history can change its properties by name.
 public partial class ChatSound : RefCounted
 {
-	public const float MaxCooldown = 300;
+	public const float MaxQuiet = 300;
 	public const int MaxLetterEvery = 20;
 
-	private float _cooldown;
+	private float _quiet;
 	private int _letterEvery = 1;
-	// When the message sound last played, in ms since the start, or null.
-	private ulong? _played;
+	// When the last message popped in, in ms since the start, or null.
+	private ulong? _lastMessage;
 
 	// For a message popping in.
 	public SoundSettings Enter { get; } = new("sound");
 	// For each letter the typewriter types.
 	public SoundSettings Letter { get; } = new("letter_sound");
 
-	// Seconds after the message sound in which it stays silent, or 0 for none.
-	public float Cooldown
+	// The message sound only plays this many seconds or more after the last message,
+	// or always with 0.
+	public float Quiet
 	{
-		get => _cooldown;
-		set => _cooldown = Mathf.Clamp(value, 0, MaxCooldown);
+		get => _quiet;
+		set => _quiet = Mathf.Clamp(value, 0, MaxQuiet);
 	}
 
 	// The letter sound plays for the first letter of a message, and each this many on.
@@ -35,12 +36,11 @@ public partial class ChatSound : RefCounted
 	public void PlayForMessage()
 	{
 		ulong now = Time.GetTicksMsec();
-		// Silent messages don't start the wait anew.
-		if (Enter.FileName == "" || (_played is ulong last && now - last < Cooldown * 1000))
-			return;
-
-		_played = now;
-		Sounds.Play(Enter);
+		bool wasQuiet = _lastMessage is not ulong last || now - last >= Quiet * 1000;
+		// Every message counts, also a silent one.
+		_lastMessage = now;
+		if (wasQuiet && Enter.FileName != "")
+			Sounds.Play(Enter);
 	}
 
 	// A message's typewriter got from one number of letters to another.
@@ -57,7 +57,7 @@ public partial class ChatSound : RefCounted
 	{
 		Enter.Load(file, section);
 		Letter.Load(file, section);
-		Cooldown = file.GetValue(section, "sound_cooldown", Cooldown).AsSingle();
+		Quiet = file.GetValue(section, "sound_quiet", Quiet).AsSingle();
 		LetterEvery = file.GetValue(section, "letter_sound_every", LetterEvery).AsInt32();
 	}
 
@@ -65,7 +65,11 @@ public partial class ChatSound : RefCounted
 	{
 		Enter.Save(file, section);
 		Letter.Save(file, section);
-		file.SetValue(section, "sound_cooldown", Cooldown);
+		file.SetValue(section, "sound_quiet", Quiet);
 		file.SetValue(section, "letter_sound_every", LetterEvery);
+
+		// The deprecated cooldown, still in older layout files.
+		if (file.HasSectionKey(section, "sound_cooldown"))
+			file.EraseSectionKey(section, "sound_cooldown");
 	}
 }
