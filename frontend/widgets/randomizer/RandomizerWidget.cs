@@ -2,9 +2,10 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-// The word flash randomizer: click it and your words flash past until one stays.
-// Spec: https://github.com/Superachi/achi-overlay-obs/issues/15
-public partial class RandomizerWidget : BoxWidget
+// Base of the word randomizers: click one and your words pass until one stays. Each
+// kind brings a SpinStyle, which is how the words pass.
+// Specs: https://github.com/Superachi/achi-overlay-obs/issues/15 and /25
+public abstract partial class RandomizerWidget : BoxWidget
 {
 	private const string DefaultWords = "Pizza\nTacos\nSushi\nBurgers";
 
@@ -28,8 +29,6 @@ public partial class RandomizerWidget : BoxWidget
 	public const float MinStartRate = 2;
 	public const float MaxStartRate = 40;
 	public const float DefaultStartRate = 15;
-
-	protected override string Type => "randomizer";
 
 	// Clicked outside edit mode, as the sound button is.
 	protected override bool TakesMouse => true;
@@ -73,10 +72,10 @@ public partial class RandomizerWidget : BoxWidget
 		set => _startRate = Mathf.Clamp(value, MinStartRate, MaxStartRate);
 	}
 
-	public RandomizerWidget() : base(600, 200)
+	protected RandomizerWidget(float width, float height) : base(width, height)
 	{
 		_box = new Surface(_boxStyle);
-		_spin = new FlipStyle(Style, WordEnter, WordExit);
+		_spin = CreateSpin();
 		_spin.WordShown += PlayTick;
 		_hint = new CenteredText(Style);
 		_winner = new MovingText(WinnerStyle, Letters);
@@ -113,6 +112,13 @@ public partial class RandomizerWidget : BoxWidget
 		ShowWords();
 	}
 
+	// How this kind's spin looks. Called by the constructor: only use what is set before
+	// it runs, such as fields with initializers.
+	protected abstract SpinStyle CreateSpin();
+
+	// Hands the style this kind's settings, as a spin is about to start.
+	protected virtual void PrepareSpin(SpinStyle spin) { }
+
 	// A new widget's box: see-through black with round corners. Also what reset gives.
 	private static SurfaceStyle DefaultBox() =>
 		new() { Color = Colors.Black, StartTransparency = 0.7f, Radius = 15 };
@@ -148,7 +154,7 @@ public partial class RandomizerWidget : BoxWidget
 		bool hint = !spinning && (empty || _pool.Winner == "");
 
 		_box.Visible = ShowBox;
-		_spin.Visible = spinning;
+		_spin.Visible = spinning || _spin.Lingers;
 		_hint.Visible = hint;
 		_winner.Visible = !spinning && !hint;
 		_hint.Value = empty ? "Add words in Properties" : "Click to spin";
@@ -165,8 +171,7 @@ public partial class RandomizerWidget : BoxWidget
 		// Picked here, so every style has the same odds.
 		_target = words[(int)(GD.Randi() % words.Count)];
 		float duration = Duration + (float)GD.RandRange(-DurationVariation, DurationVariation);
-		// Only what moves needs cutting off: long words show whole otherwise.
-		_spin.ClipPassing = ClipWords && (WordEnter.HasEffect || WordExit.HasEffect);
+		PrepareSpin(_spin);
 		_spin.Start(words, _target, Mathf.Clamp(duration, MinDuration, MaxDuration), StartRate);
 		StopHighlight();
 		// Putting all words back is kept too.
