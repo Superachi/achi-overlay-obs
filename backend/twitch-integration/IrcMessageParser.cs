@@ -83,6 +83,7 @@ public static class IrcMessageParser
 
 		string text = parts[3].StartsWith(':') ? parts[3][1..] : parts[3];
 		return new ChatMessage(username, RemoveActionMarkers(text),
-			ReadTag(tags, "color"), ReadRole(ReadTag(tags, "badges")));
+			ReadTag(tags, "color"), ReadRole(ReadTag(tags, "badges")),
+			TwitchEmotes.Parse(ReadTag(tags, "emotes")));
 	}
 }

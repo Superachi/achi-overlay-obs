@@ -32,8 +32,9 @@ public partial class DecodeEffect : RichTextEffect
 	public override bool _ProcessCustomFX(CharFXTransform charFX)
 	{
 		int index = (int)charFX.RelativeIndex;
-		// Spaces stay, so that the words keep their shape.
-		if (index < Typed || index >= _message.Length || Rune.IsWhiteSpace(_message[index]))
+		// Spaces stay, so that the words keep their shape. A picture has no font, so no
+		// letters to change: it stands in for itself (EmoteLetter).
+		if (index >= _message.Length || !IsMadeUp(index) || !charFX.Font.IsValid)
 			return true;
 
 		long glyph = TextServerManager.GetPrimaryInterface()
@@ -45,8 +46,14 @@ public partial class DecodeEffect : RichTextEffect
 		return true;
 	}
 
+	// Whether a made-up letter shows in this one's place, for now.
+	public bool IsMadeUp(int index)
+	{
+		return index >= Typed && !Rune.IsWhiteSpace(_message[index]);
+	}
+
 	// Looks random, but stays the same until the next change.
-	private char MadeUp(int index)
+	public char MadeUp(int index)
 	{
 		uint tick = (uint)(Age / ChangeSeconds);
 		uint hash = unchecked(((uint)index * 2654435761u) ^ (tick * 40503u));
