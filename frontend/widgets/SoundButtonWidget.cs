@@ -53,12 +53,7 @@ public partial class SoundButtonWidget : OverlayWidget
 		return [
 			new TextProperty("Name", () => Title,
 				text => actions.SetSetting(this, this, PropertyName.Title, text.Trim())),
-			new SoundProperty("Sound", Audio, file =>
-				actions.SetSetting(this, Audio, SoundSettings.PropertyName.FileName, file)),
-			new NumberProperty("Volume", 0, 1, 0.01, () => Audio.Volume,
-				(value, scrolled) => actions.SetSetting(this, Audio, SoundSettings.PropertyName.Volume,
-					(float)value, scrolled),
-				Reset: 1, Preview: value => Audio.Volume = (float)value),
+			SoundRow.Create(this, actions, "Sound", Audio),
 			.. base.Properties(actions),
 		];
 	}

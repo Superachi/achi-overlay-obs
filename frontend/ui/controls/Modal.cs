@@ -24,11 +24,18 @@ public partial class Modal : CanvasLayer
 	// The darkening only fades; the box slides down as well.
 	private readonly Transition _darkening;
 	private readonly Transition _sliding;
+	private bool _closing;
 
 	// Godot needs a constructor without parameters.
 	public Modal() { }
 
 	public Modal(string title, string message, params Control[] buttons)
+		: this(title, new Label { Text = message, AutowrapMode = TextServer.AutowrapMode.WordSmart },
+			buttons)
+	{
+	}
+
+	public Modal(string title, Control content, params Control[] buttons)
 	{
 		Layer = ModalLayer;
 
@@ -42,7 +49,7 @@ public partial class Modal : CanvasLayer
 		rows.AddThemeConstantOverride("separation", Padding);
 		rows.AddChild(CreateHeader(title));
 		rows.AddChild(new HSeparator());
-		rows.AddChild(new Label { Text = message, AutowrapMode = TextServer.AutowrapMode.WordSmart });
+		rows.AddChild(content);
 
 		if (buttons.Length > 0)
 			rows.AddChild(CreateButtonRow(buttons));
@@ -58,6 +65,12 @@ public partial class Modal : CanvasLayer
 
 	// Other parts of the overlay stop reacting while this is true.
 	public static bool IsOpen => _current is not null;
+
+	// Whether a modal keeps this node from being used, as it isn't part of it.
+	public static bool Blocks(Node node) => _current is not null && !_current.IsAncestorOf(node);
+
+	// Raised once, when closing starts, by whichever way.
+	public event Action Closing;
 
 	// A question with Cancel and a button that goes ahead.
 	public static Modal Confirm(string title, string message, string confirmLabel,
@@ -121,6 +134,11 @@ public partial class Modal : CanvasLayer
 	// Fades out first, and removes itself when it is gone.
 	public void Close()
 	{
+		if (_closing)
+			return;
+
+		_closing = true;
+		Closing?.Invoke();
 		_darkening.Hide();
 		_sliding.Hide();
 	}

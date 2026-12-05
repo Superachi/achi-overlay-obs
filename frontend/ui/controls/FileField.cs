@@ -3,7 +3,8 @@ using System.Linq;
 using Godot;
 
 // A zone that takes a dropped file and shows its name. Below it a small reset button,
-// a play button for files that can be played, and one to browse for a file.
+// a play button for files that can be played, one to browse for a file, and one to
+// configure it where there is more to set.
 public partial class FileField : VBoxContainer
 {
 	private readonly FileProperty _property;
@@ -52,6 +53,13 @@ public partial class FileField : VBoxContainer
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 		});
+		if (property.Configure is not null)
+		{
+			buttons.AddChild(new ActionButton(new MenuEntry("Configure", property.Configure))
+			{
+				SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			});
+		}
 
 		Show(property.Get());
 	}
@@ -70,7 +78,7 @@ public partial class FileField : VBoxContainer
 	// Follows changes, such as a drop or an undo.
 	public override void _Process(double delta)
 	{
-		_zone.Hovered = !Modal.IsOpen && FileDrag.Files is [string first, ..] && Takes(first)
+		_zone.Hovered = !Modal.Blocks(this) && FileDrag.Files is [string first, ..] && Takes(first)
 			&& IsOnZone(DropPoint.In(this));
 
 		if (_shown != _property.Get())
@@ -113,7 +121,7 @@ public partial class FileField : VBoxContainer
 	private void OnFilesDropped(string[] files)
 	{
 		// Only the first of several.
-		if (!Modal.IsOpen && files.Length > 0 && IsOnZone(DropPoint.In(this)))
+		if (!Modal.Blocks(this) && files.Length > 0 && IsOnZone(DropPoint.In(this)))
 			Import(files[0]);
 	}
 

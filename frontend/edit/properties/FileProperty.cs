@@ -4,7 +4,8 @@ using System;
 // on its zone or browsing
 // for it. Prompt is shown while there is none. Get gives the stored file's name, empty for none. Import is given the
 // chosen file's full path and may ignore one it can't use. Changing has to go
-// through the edit history. Play, if given, gets a button of its own.
+// through the edit history. Play and Configure, if given, get buttons of their own.
 public record FileProperty(string Label, string[] Extensions, Func<string> Get,
-	Action<string> Import, Action Reset, string Prompt, Action Play = null)
+	Action<string> Import, Action Reset, string Prompt, Action Play = null,
+	Action Configure = null)
 	: WidgetProperty(Label);

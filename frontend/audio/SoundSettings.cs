@@ -8,6 +8,12 @@ public partial class SoundSettings : RefCounted
 	public const float MaxPitch = 2;
 	public const int MostVoices = 16;
 
+	// Every property there is to change.
+	public static readonly StringName[] Changeable = [
+		PropertyName.FileName, PropertyName.Volume, PropertyName.Pitch,
+		PropertyName.RandomPitch, PropertyName.RandomVolume, PropertyName.MaxVoices,
+	];
+
 	// The keys in the layout file. The volume's is older than the others.
 	private readonly string _key;
 	private readonly string _volumeKey;

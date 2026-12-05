@@ -3,12 +3,14 @@ using System;
 // A sound among a widget's properties: drop or browse for a WAV or MP3, and play it.
 // SetFile is given the name of the stored copy, or empty for none, and has to go
 // through the edit history. Cleanup only keeps the keys it knows: see LayoutCleanup.
-public record SoundProperty(string Label, SoundSettings Sound, Action<string> SetFile)
+public record SoundProperty(string Label, SoundSettings Sound, Action<string> SetFile,
+	Action Configure = null)
 	: FileProperty(Label, ["wav", "mp3"], () => Sound.FileName,
 		source => CopyAndSet(source, SetFile),
 		() => SetFile(""),
 		"Drag a sound here",
-		() => Sounds.Play(Sound))
+		() => Sounds.Play(Sound),
+		Configure)
 {
 	// A file that can't be played is not copied, and the old sound stays.
 	private static void CopyAndSet(string source, Action<string> set)
