@@ -13,8 +13,10 @@ public static class ChatCardTab
 			new ConfigGroup("Time to live", [
 				TimeToLive(widget, actions),
 			]),
-			new ConfigGroup("Enter",
-				ChatMotionRows.Create(widget, actions, widget.Style.Enter, "Slide from")),
+			new ConfigGroup("Enter", [
+				.. ChatMotionRows.Create(widget, actions, widget.Style.Enter, "Slide from"),
+				.. ChatSoundRows.Enter(widget, actions),
+			]),
 			new ConfigGroup("Leave",
 				ChatMotionRows.Create(widget, actions, widget.Style.Leave, "Slide to")),
 		];

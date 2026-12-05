@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 // Draws one message: a box with the name and role icon above the text, or the name
@@ -34,11 +35,11 @@ public partial class ChatCard : PanelContainer
 	// Godot needs a constructor without parameters.
 	public ChatCard() { }
 
-	public ChatCard(ChatMessage message, ChatStyle style)
+	public ChatCard(ChatMessage message, ChatStyle style, Action<int, int> lettersTyped)
 	{
 		_message = message;
 		_style = style;
-		_text = new ChatText(style);
+		_text = new ChatText(style, lettersTyped);
 		ThemeTypeVariation = "ChatPanel";
 		var rows = new VBoxContainer();
 		AddChild(rows);

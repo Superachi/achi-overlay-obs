@@ -42,7 +42,7 @@ Changes go through the edit history (`WidgetActions`), so they can be undone.
 | `ButtonProperty`                | `ActionButton` | An action, nothing to undo  | No     |
 
 For a sound setting, use `SoundProperty`. Save its file under the key `sound` in
-`layout.cfg`, or extend `LayoutCleanup`: otherwise the sound is removed as unused.
+`layout.cfg`, or add its key to `LayoutCleanup`: otherwise the sound is removed as unused.
 
 A new kind needs a record, a control, and a line in `PropertyRow`. A control with
 a reset button starts its row with `FieldStart.AddTo`.

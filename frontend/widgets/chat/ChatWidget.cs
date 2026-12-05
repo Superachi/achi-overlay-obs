@@ -27,6 +27,8 @@ public partial class ChatWidget : BoxWidget
 	// Width is where text wraps. Beyond Height the oldest messages are removed.
 	public ChatStyle Style { get; } = new();
 
+	public ChatSound Sound { get; } = new();
+
 	// Seconds between automatic test messages, or 0 for none. A testing aid: it is not
 	// saved, so it is off again after a restart.
 	public double TestInterval
@@ -161,8 +163,18 @@ public partial class ChatWidget : BoxWidget
 		foreach (ChatEntry entry in _list.GetChildren().Cast<ChatEntry>())
 			entry.Wait();
 
-		_list.AddChild(new ChatEntry(message, Style) { AlignRight = FlipH });
+		_list.AddChild(new ChatEntry(message, Style, PlayLetterSounds) { AlignRight = FlipH });
 		_justAdded = true;
+
+		// A deleted chat is only hidden, and has to be silent.
+		if (!Deleted)
+			Sound.PlayForMessage();
+	}
+
+	private void PlayLetterSounds(int from, int to)
+	{
+		if (!Deleted)
+			Sound.PlayForLetters(from, to);
 	}
 
 	public override void Load(ConfigFile file)
@@ -170,6 +182,7 @@ public partial class ChatWidget : BoxWidget
 		base.Load(file);
 
 		Style.Load(file, Name);
+		Sound.Load(file, Name);
 	}
 
 	public override void Save(ConfigFile file)
@@ -177,6 +190,7 @@ public partial class ChatWidget : BoxWidget
 		base.Save(file);
 
 		Style.Save(file, Name);
+		Sound.Save(file, Name);
 	}
 
 	// A made-up message, for this widget only.

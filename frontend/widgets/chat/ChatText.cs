@@ -1,3 +1,6 @@
+using System;
+using System.Linq;
+using System.Text;
 using Godot;
 
 // A message's text, with the sender's name in front of it when the two go side by side.
@@ -14,14 +17,22 @@ public partial class ChatText : RichTextLabel
 	// Null without bobbing.
 	private readonly BobEffect _bob;
 	private double _age;
+	// Told as the typewriter gets to letters, at most once a frame: how many it had
+	// got to before, and has now. Spaces don't count.
+	private readonly Action<int, int> _lettersTyped;
+	private int _letterCount;
+	private Rune[] _letters = [];
+	// How many of them, spaces too, it has got to.
+	private int _typed;
 	// How many characters come before the message.
 	private int _start;
 
 	// Godot needs a constructor without parameters.
 	public ChatText() { }
 
-	public ChatText(ChatStyle style)
+	public ChatText(ChatStyle style, Action<int, int> lettersTyped)
 	{
+		_lettersTyped = lettersTyped;
 		ThemeTypeVariation = "ChatText";
 		FitContent = true;
 		// Or an outline is cut off at the edges.
@@ -64,6 +75,7 @@ public partial class ChatText : RichTextLabel
 		Font nameFont = null, int nameSize = 0)
 	{
 		Clear();
+		_letters = text.EnumerateRunes().ToArray();
 
 		if (name is not null)
 		{
@@ -120,6 +132,7 @@ public partial class ChatText : RichTextLabel
 			return;
 
 		int typed = (int)(_age * _typeSpeed);
+		Report(typed);
 		// Decoding shows the whole text, and tells the effect how far it is.
 		if (_decode is not null)
 		{
@@ -129,5 +142,19 @@ public partial class ChatText : RichTextLabel
 
 		int shown = _start + typed;
 		VisibleCharacters = shown < GetTotalCharacterCount() ? shown : -1;
+	}
+
+	private void Report(int typed)
+	{
+		int reached = Math.Min(typed, _letters.Length);
+		int before = _letterCount;
+		for (; _typed < reached; _typed++)
+		{
+			if (!Rune.IsWhiteSpace(_letters[_typed]))
+				_letterCount++;
+		}
+
+		if (_letterCount > before)
+			_lettersTyped(before, _letterCount);
 	}
 }

@@ -76,7 +76,9 @@ public static class LayoutCleanup
 		if (_keepSounds || !DirAccess.DirExistsAbsolute(Sounds.Folder))
 			return;
 
+		// Every key a widget saves a sound under.
 		HashSet<string> used = Used(file, "sound");
+		used.UnionWith(Used(file, "letter_sound"));
 		foreach (string sound in DirAccess.GetFilesAt(Sounds.Folder))
 		{
 			if (!used.Contains(sound))

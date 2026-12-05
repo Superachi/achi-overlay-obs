@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 // One message's place in the list. It is not a container, so the card inside can be
@@ -28,10 +29,15 @@ public partial class ChatEntry : Control
 	// Godot needs a constructor without parameters.
 	public ChatEntry() { }
 
-	public ChatEntry(ChatMessage message, ChatStyle style)
+	// lettersTyped is told as the typewriter gets to letters, until we leave.
+	public ChatEntry(ChatMessage message, ChatStyle style, Action<int, int> lettersTyped)
 	{
 		_style = style;
-		_card = new ChatCard(message, style);
+		_card = new ChatCard(message, style, (from, to) =>
+		{
+			if (!IsLeaving)
+				lettersTyped(from, to);
+		});
 		_motion = new ChatCardMotion(style);
 		_card.AddChild(_motion);
 		AddChild(_holder);

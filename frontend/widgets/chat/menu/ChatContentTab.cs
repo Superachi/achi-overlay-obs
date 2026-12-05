@@ -46,6 +46,7 @@ public static class ChatContentTab
 					choice => actions.SetSetting(widget, style,
 						ChatStyle.PropertyName.TypewriterUntyped, choice),
 					Reset: (int)Untyped.Hidden),
+				.. ChatSoundRows.Letter(widget, actions),
 			]),
 			new ConfigGroup("Bobbing", [
 				ChatRows.Number(widget, actions, style, "Height (0 is off)",
