@@ -12,8 +12,6 @@ public partial class MotionPlayer : Node
 	[Signal]
 	public delegate void FinishedEventHandler(bool entered);
 
-	private const float SwellShare = 0.3f;
-
 	private readonly Control _target;
 	private Motion _motion;
 	private bool _entering;
@@ -81,14 +79,14 @@ public partial class MotionPlayer : Node
 
 		// Progress of the motion itself: 0 at its start, 1 at its end.
 		float progress = _entering ? _presence : 1 - _presence;
-		float eased = Ease(progress, _entering);
+		float eased = Curves.EaseInOrOut(progress, _entering);
 		float shown = _entering ? eased : 1 - eased;
 
 		float alpha = _motion.Fade ? shown : _presence > 0 ? 1 : 0;
 		float scale = (SizeEffect)_motion.Size switch
 		{
 			SizeEffect.Grow => shown,
-			SizeEffect.Bulge => BulgeScale(progress),
+			SizeEffect.Bulge => Curves.Bulge(progress, _motion.BulgeAmount, _entering),
 			_ => _presence > 0 ? 1 : 0,
 		};
 		Show(alpha, scale, SlideOffset(shown));
@@ -114,39 +112,5 @@ public partial class MotionPlayer : Node
 			_ => Vector2.Zero,
 		};
 		return side * _motion.SlideDistance * (1 - shown);
-	}
-
-	// In: from 0 to past full size, then back to 1. Out: swells, then shrinks to 0.
-	private float BulgeScale(float progress)
-	{
-		float peak = 1 + _motion.BulgeAmount;
-		if (_entering)
-		{
-			float rise = 1 - SwellShare;
-			return progress < rise
-				? Interpolate(0, peak, progress / rise, Tween.TransitionType.Cubic, Tween.EaseType.Out)
-				: Interpolate(peak, 1, (progress - rise) / SwellShare, Tween.TransitionType.Sine,
-					Tween.EaseType.InOut);
-		}
-
-		return progress < SwellShare
-			? Interpolate(1, peak, progress / SwellShare, Tween.TransitionType.Sine,
-				Tween.EaseType.InOut)
-			: Interpolate(peak, 0, (progress - SwellShare) / (1 - SwellShare),
-				Tween.TransitionType.Cubic, Tween.EaseType.In);
-	}
-
-	// Fast then slow on the way in, slow then fast on the way out.
-	private static float Ease(float progress, bool entering)
-	{
-		return Interpolate(0, 1, progress, Tween.TransitionType.Cubic,
-			entering ? Tween.EaseType.Out : Tween.EaseType.In);
-	}
-
-	private static float Interpolate(float from, float to, float t, Tween.TransitionType transition,
-		Tween.EaseType ease)
-	{
-		return Tween.InterpolateValue(from, to - from, Mathf.Clamp(t, 0, 1), 1, transition, ease)
-			.AsSingle();
 	}
 }

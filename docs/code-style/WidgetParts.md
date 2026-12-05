@@ -92,6 +92,17 @@ duration and an optional sound.
 | Sounds | Saved as `enter_sound`, `exit_sound`: `LayoutCleanup` keeps any `*_sound` key   |
 | Turn around | Playing the other way mid-motion continues from where it is              |
 
+### Curves for other things
+
+`Curves` (`frontend/ui/animation/`) is the math alone, to animate something that
+isn't a whole control, such as a number or a drawn shape.
+
+| Function      | Gives                                                  |
+|---------------|--------------------------------------------------------|
+| `Interpolate` | A value between two, with Godot's easing equations     |
+| `EaseInOrOut` | 0 to 1: fast then slow coming in, the reverse going out |
+| `Bulge`       | A scale that overshoots 1 coming in, swells going out  |
+
 ### Adding an effect
 
 | Step | Do                                                                    |
