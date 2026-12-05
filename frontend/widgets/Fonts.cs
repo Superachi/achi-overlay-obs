@@ -29,7 +29,8 @@ public static class Fonts
 	// can't be read.
 	public static Font Get(string fileName)
 	{
-		if (fileName == "")
+		// A name with folders in it, as from an edited layout file, could lead outside.
+		if (fileName == "" || fileName != fileName.GetFile())
 			return null;
 
 		if (!Cache.TryGetValue(fileName, out Font font))
