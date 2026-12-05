@@ -159,8 +159,7 @@ public partial class RandomizerWidget : BoxWidget
 		SaveToState();
 	}
 
-	// The spin, a hint or the last winner. The spin stays under a new winner, for its
-	// last word to leave.
+	// One of the three at a time: the spin, a hint or the last winner.
 	private void ShowWords()
 	{
 		bool spinning = _target != null;
@@ -168,7 +167,7 @@ public partial class RandomizerWidget : BoxWidget
 		bool hint = !spinning && (empty || _pool.Winner == "");
 
 		_box.Visible = ShowBox;
-		_spin.Visible = !hint;
+		_spin.Visible = spinning;
 		_spin.ClipContents = ClipWords;
 		// Not once it is there, or the letter animations would be cut off.
 		_winner.ClipContents = ClipWords && _winner.IsMoving;

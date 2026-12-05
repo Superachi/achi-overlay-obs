@@ -52,7 +52,8 @@ public partial class FlipStyle : SpinStyle
 	{
 		_time += delta;
 		ShowDue();
-		return _next >= _sequence.Length;
+		// Settled once the winner has arrived and the word before it has left.
+		return _next >= _sequence.Length && !_text.IsMoving && !_other.IsMoving;
 	}
 
 	private MovingText AddText(TextStyle style)
@@ -79,7 +80,10 @@ public partial class FlipStyle : SpinStyle
 	// The word shown leaves as the next comes in, both within the time that one stays.
 	private void ShowNext()
 	{
-		float stays = (float)(TimeOf(_next + 1) - TimeOf(_next));
+		// The winner, the last one, takes its motions' own time.
+		float stays = _next == _sequence.Length - 1
+			? Motion.MaxDuration
+			: (float)(TimeOf(_next + 1) - TimeOf(_next));
 		if (_next > 0)
 			_text.Leave(_exit, stays);
 
@@ -93,14 +97,8 @@ public partial class FlipStyle : SpinStyle
 	{
 		while (_next < _sequence.Length && _time >= TimeOf(_next))
 		{
-			bool reveal = _next == _sequence.Length - 1;
-			if (reveal)
-				// The widget shows the winner; we only see the last word out.
-				_text.Leave(_exit);
-			else
-				ShowNext();
-
-			ShowedWord(_next, reveal);
+			ShowNext();
+			ShowedWord(_next, _next == _sequence.Length - 1);
 			_next++;
 		}
 	}

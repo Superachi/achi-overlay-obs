@@ -237,7 +237,7 @@ Rules:
 | 4    | Call `ShowedWord(number, reveal)` per word, `reveal` for the winner                   |
 | 5    | With the second style: a `Style` setting in `RandomizerWidget`, saved as `style`, falling back to `flip` |
 
-The widget picks the winner, so every style has the same odds. It shows the winner itself, on top of the style, which stays shown: at the reveal, clear the way.
+The widget picks the winner, so every style has the same odds. The style brings the winner in as its last word; once `Advance` returns true, the widget hides the style and shows the winner in its own look, in the same place.
 
 ## Every X (`frontend/audio/Every.cs`)
 
