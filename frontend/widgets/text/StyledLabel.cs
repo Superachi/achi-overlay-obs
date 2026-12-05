@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 // Plain text in a TextStyle. Follows the style as it changes, also by undo and redo.
@@ -82,10 +83,12 @@ public partial class StyledLabel : RichTextLabel
 		_style.Apply(this, smooth: Smooth);
 		Clear();
 		LetterEffect[] effects = Animated ? _effects : [];
+		// Characters, as the effects count them: an emoji is one, though two in Length.
+		int count = _value.EnumerateRunes().Count();
 		foreach (LetterEffect effect in effects)
 		{
 			effect.FontSize = _style.Size;
-			effect.Count = _value.Length;
+			effect.Count = count;
 			PushCustomfx(effect, []);
 		}
 
