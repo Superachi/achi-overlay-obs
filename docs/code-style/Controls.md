@@ -40,6 +40,8 @@ Changes go through the edit history (`WidgetActions`), so they can be undone.
 | `ColorProperty`                 | `ColorField`  | A solid colour               | Yes    |
 | `FileProperty`                  | `FileField`   | A file, dropped or browsed for; optional `Play` | Yes |
 | `SoundProperty`                 | `FileField`   | A sound: WAV or MP3, with `Play` | Yes |
+| `ImageFileProperty`             | `FileField`   | An image: PNG, JPG, GIF, ICO or SVG | Yes |
+| `FontFileProperty`              | `FileField`   | A font: TTF, OTF, WOFF or WOFF2 | Yes |
 | `ButtonProperty`                | `ActionButton` | An action, nothing to undo  | No     |
 
 A setting that depends on another gets `{ Shown = () => ... }`: its row is only
@@ -51,6 +53,32 @@ button's `Audio` tab.
 For a sound setting among others, use `SoundRow.Create` with a `SoundSettings`: it adds
 `Configure`, which opens the sound's modal. Save its file under the key `sound` in
 `layout.cfg`, or add its key to `LayoutCleanup`: otherwise the sound is removed as unused.
+
+### Images and fonts
+
+Both records take a `StoredFile` (a Godot object holding `FileName`, so the edit history can
+change it) and a `SetFile` that goes through `actions.SetSetting`. Draw with:
+
+| Kind  | Stored in         | Drawn with                         |
+|-------|-------------------|------------------------------------|
+| Image | `user://images/`  | `ImageContent.Create(path, out size)` |
+| Font  | `user://fonts/`   | `Fonts.Get(fileName)` (null: default font) |
+
+Cleanup removes stored files that no widget names. Save the file name under a key
+`LayoutCleanup` knows, per folder:
+
+| Folder   | Keys                       |
+|----------|----------------------------|
+| images   | `file`, `*_image`          |
+| sounds   | `sound`, `letter_sound`    |
+| fonts    | `*_font`                   |
+
+A key starting with `*` matches any key with that ending, so a widget's `banner_image`
+needs no change. An unknown key means its file is removed.
+
+A new image format is added to `ImageLoader` and `ImageContent.Extensions`; a new font
+format to `Fonts.Extensions`. SVG is rasterised once at 1024 px on its longest side.
+`FilesTestWidget` (`Add widget` > `Test`) shows both settings in use.
 
 A new kind needs a record, a control, and a line in `PropertyRow`. A control with
 a reset button starts its row with `FieldStart.AddTo`.

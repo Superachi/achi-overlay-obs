@@ -2,7 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 
-// Turns PNG, JPG and GIF files dropped onto the window into image widgets.
+// Turns PNG, JPG, GIF, ICO and SVG files dropped onto the window into image widgets.
 // Only in edit mode. New widgets are added next to this node, under the same parent.
 public partial class ImageDropHandler : Node
 {
