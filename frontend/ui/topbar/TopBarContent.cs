@@ -100,6 +100,10 @@ public static class TopBarContent
 				new MenuEntry("Image", () => ExplainImages(host)),
 				new MenuEntry("Sound button", () => editMode.AddWidget("sound_button")),
 				new MenuEntry("Game space", () => editMode.AddWidget("space")),
+				// Widgets to try a feature on, not for a stream.
+				new MenuEntry("Test", Children: [
+					new MenuEntry("Letter animation test", () => editMode.AddWidget("test_letters")),
+				]),
 			]));
 		add.Visible = false;
 		return add;
