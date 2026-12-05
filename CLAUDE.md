@@ -63,6 +63,7 @@ The last step of every spec, once all iterations are built:
 - It reviews everything the branch changes against `origin/main`, including uncommitted and new files.
 - It reads the spec issue, this file and `docs/code-style/`, and changes nothing.
 - Pass its findings on to the user in the format below. Fix only what the user chooses.
+- Also post the findings as a comment on the spec's issue, in the same format. When findings are addressed, update that comment (edit it, don't add a new one) to show what was fixed.
 
 Report a one-line verdict, then this table, ordered by severity, then what was checked and what was not:
 
