@@ -4,6 +4,8 @@ public partial class RandomizerWidget
 	public Motion WordEnter { get; } = new("word_enter");
 	public Motion WordExit { get; } = new("word_exit");
 	public Motion WinnerEnter { get; } = new("winner_enter");
+	// Played when the highlight's time is up.
+	public Motion WinnerExit { get; } = new("winner_exit");
 
 	// Whether moving words are cut off at the box's edges.
 	public bool ClipWords { get; set; } = true;
@@ -28,6 +30,7 @@ public partial class RandomizerWidget
 			Group("Word enter", WordEnter, "Slide from", shortened),
 			Group("Word leave", WordExit, "Slide to", shortened),
 			Group("Winner enter", WinnerEnter, "Slide from"),
+			Group("Winner leave (when Highlight ends is After a time)", WinnerExit, "Slide to"),
 		], "How the words come and go");
 	}
 
@@ -36,6 +39,7 @@ public partial class RandomizerWidget
 		WordEnter.Load(file, section);
 		WordExit.Load(file, section);
 		WinnerEnter.Load(file, section);
+		WinnerExit.Load(file, section);
 		ClipWords = file.GetValue(section, "clip_words", ClipWords).AsBool();
 	}
 
@@ -44,6 +48,7 @@ public partial class RandomizerWidget
 		WordEnter.Save(file, section);
 		WordExit.Save(file, section);
 		WinnerEnter.Save(file, section);
+		WinnerExit.Save(file, section);
 		file.SetValue(section, "clip_words", ClipWords);
 	}
 }

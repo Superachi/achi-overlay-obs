@@ -14,6 +14,8 @@ public partial class RandomizerWidget
 	private float _highlightTime = DefaultHighlightTime;
 	// Seconds the current highlight has lasted.
 	private double _highlighted;
+	// Whether a spin's winner is being highlighted, so its time can run out.
+	private bool _highlighting;
 
 	public TextStyle WinnerStyle { get; } = new();
 
@@ -35,20 +37,32 @@ public partial class RandomizerWidget
 	private void StartHighlight()
 	{
 		_highlighted = 0;
+		_highlighting = true;
 		_winner.Label.Animate = true;
 		_winner.Label.RestartAnimation();
 	}
 
 	private void StopHighlight()
 	{
+		_highlighting = false;
 		_winner.Label.Animate = false;
 	}
 
 	private void TimeHighlight(double delta)
 	{
 		_highlighted += delta;
-		if (HighlightEnds == AfterTime && _highlighted >= HighlightTime)
+		if (!_highlighting || HighlightEnds != AfterTime || _highlighted < HighlightTime)
+			return;
+
+		if (!WinnerExit.HasEffect)
+		{
 			StopHighlight();
+			return;
+		}
+
+		// It goes as it is, still animated, and stays away until the next spin.
+		_highlighting = false;
+		_winner.Leave(WinnerExit);
 	}
 
 	private ConfigTab WinnerTab(WidgetActions actions)
@@ -61,9 +75,10 @@ public partial class RandomizerWidget
 					choice => actions.SetSetting(this, this, PropertyName.HighlightEnds, choice),
 					Reset: OnNextClick)
 				{
-					Tooltip = "When the winner stops being animated.",
+					Tooltip = "When the highlight is over. The winner then leaves with the Winner leave " +
+						"motion, or without one stays, no longer animated.",
 				},
-				Number(actions, "Highlight time", "How many seconds the winner is animated.",
+				Number(actions, "Highlight time", "How many seconds the winner is highlighted.",
 					PropertyName.HighlightTime, MinHighlightTime, MaxHighlightTime, 0.5,
 					DefaultHighlightTime) with
 				{
