@@ -3,6 +3,31 @@ using Godot;
 // The settings rows of the letter animations, for any widget that has a TextAnimation.
 public static partial class TextAnimationRows
 {
+	private static ToggleProperty Switch(OverlayWidget widget, WidgetActions actions,
+		TextAnimation animation, string label, string tooltip, StringName property,
+		bool reset = false)
+	{
+		return new ToggleProperty(label, () => animation.Get(property).AsBool(),
+			on => actions.SetSetting(widget, animation, property, on), reset)
+		{
+			Tooltip = tooltip,
+		};
+	}
+
+	private static NumberProperty Number(OverlayWidget widget, WidgetActions actions,
+		TextAnimation animation, string label, string tooltip, StringName property, double min,
+		double max, double step, float reset)
+	{
+		return new NumberProperty(label, min, max, step,
+			() => animation.Get(property).AsSingle(),
+			(value, scrolled) => actions.SetSetting(widget, animation, property, (float)value,
+				scrolled),
+			Reset: reset, Preview: value => animation.Set(property, (float)value))
+		{
+			Tooltip = tooltip,
+		};
+	}
+
 	// One group per effect: its switch, then its numbers.
 	public static ConfigGroup[] Create(OverlayWidget widget, WidgetActions actions,
 		TextAnimation animation)
@@ -91,30 +116,5 @@ public static partial class TextAnimationRows
 					TextAnimation.PropertyName.Smooth, true),
 			]),
 		];
-	}
-
-	private static ToggleProperty Switch(OverlayWidget widget, WidgetActions actions,
-		TextAnimation animation, string label, string tooltip, StringName property,
-		bool reset = false)
-	{
-		return new ToggleProperty(label, () => animation.Get(property).AsBool(),
-			on => actions.SetSetting(widget, animation, property, on), reset)
-		{
-			Tooltip = tooltip,
-		};
-	}
-
-	private static NumberProperty Number(OverlayWidget widget, WidgetActions actions,
-		TextAnimation animation, string label, string tooltip, StringName property, double min,
-		double max, double step, float reset)
-	{
-		return new NumberProperty(label, min, max, step,
-			() => animation.Get(property).AsSingle(),
-			(value, scrolled) => actions.SetSetting(widget, animation, property, (float)value,
-				scrolled),
-			Reset: reset, Preview: value => animation.Set(property, (float)value))
-		{
-			Tooltip = tooltip,
-		};
 	}
 }

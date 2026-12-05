@@ -73,6 +73,12 @@ public partial class TextAnimation : RefCounted
 	// Whether any effect is on.
 	public bool Any => Hop || Wiggle || Bulge || Shake || Wobble || ColourShift;
 
+	private static float Number(ConfigFile file, string section, string key, float fallback,
+		float min, float max)
+	{
+		return Mathf.Clamp(file.GetValue(section, key, fallback).AsSingle(), min, max);
+	}
+
 	// Values missing from the file keep what is already here.
 	public void Load(ConfigFile file, string section)
 	{
@@ -134,11 +140,5 @@ public partial class TextAnimation : RefCounted
 
 		SaveColour(file, section);
 		file.SetValue(section, "smooth_letters", Smooth);
-	}
-
-	private static float Number(ConfigFile file, string section, string key, float fallback,
-		float min, float max)
-	{
-		return Mathf.Clamp(file.GetValue(section, key, fallback).AsSingle(), min, max);
 	}
 }
