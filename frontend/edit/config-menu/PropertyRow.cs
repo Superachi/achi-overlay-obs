@@ -2,7 +2,7 @@ using System;
 using Godot;
 
 // One setting: its name on a line of its own, above the controls that change it.
-// A button has no such line.
+// A button, also one that opens a window, has no such line.
 public static class PropertyRow
 {
 	// A small dot after the name of a setting that has a tooltip.
@@ -17,6 +17,12 @@ public static class PropertyRow
 		if (property is ButtonProperty button)
 		{
 			setting.AddChild(CreateButton(button));
+			return setting;
+		}
+
+		if (property is LinkedProperty linked)
+		{
+			setting.AddChild(CreateButton(linked));
 			return setting;
 		}
 
@@ -45,6 +51,14 @@ public static class PropertyRow
 	{
 		return new ActionButton(new MenuEntry(property.Label, property.Press,
 			Tooltip: property.Tooltip))
+		{
+			SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin,
+		};
+	}
+
+	private static LinkedButton CreateButton(LinkedProperty property)
+	{
+		return new LinkedButton(property.Label, property.Window, property.Tooltip)
 		{
 			SizeFlagsHorizontal = Control.SizeFlags.ShrinkBegin,
 		};

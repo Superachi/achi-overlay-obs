@@ -10,8 +10,8 @@ public partial class LinkedButton : ActionButton
 	// Godot needs a constructor without parameters.
 	public LinkedButton() { }
 
-	public LinkedButton(string label, LinkedWindow window)
-		: base(new MenuEntry(label, Icon: Icons.Load("window-restore")))
+	public LinkedButton(string label, LinkedWindow window, string tooltip = null)
+		: base(new MenuEntry(label, Icon: Icons.Load("window-restore"), Tooltip: tooltip))
 	{
 		_window = window;
 	}

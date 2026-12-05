@@ -48,7 +48,10 @@ A second panel that belongs to another one, joined to it by a dotted line. In
 | 3    | For settings, give a visible `ConfigPage` as content: `LinkedPanel` builds and sizes it |
 | 4    | Send every change through `WidgetActions`, so each is its own undo step              |
 
-References: `SoundWindow` (settings), `SystemFontPicker` (a list).
+Among a widget's settings, list a `LinkedProperty`: it makes the `LinkedButton`.
+Config search finds it by its label, not what is in its window.
+
+References: `SoundWindow` and `ChatMotionWindow` (settings), `SystemFontPicker` (a list).
 
 | Behaviour | Detail |
 |-----------|--------|
