@@ -5,9 +5,6 @@ public partial class RandomizerWidget
 	public Motion WordExit { get; } = new("word_exit");
 	public Motion WinnerEnter { get; } = new("winner_enter");
 
-	// Whether the word before the winner goes without the leave motion.
-	public bool SkipLastExit { get; set; }
-
 	// Whether moving words are cut off at the box's edges.
 	public bool ClipWords { get; set; } = true;
 
@@ -17,13 +14,6 @@ public partial class RandomizerWidget
 			new(title, MotionRows.Create(this, actions, motion, side, withSound: false,
 				durationNote: note));
 		const string shortened = " Shortened while words pass faster than that.";
-
-		var skipLast = new ToggleProperty("No motion for the last word", () => SkipLastExit,
-			on => actions.SetSetting(this, this, PropertyName.SkipLastExit, on), false)
-		{
-			Tooltip = "The word before the winner goes at once, without the leave motion.",
-		};
-		ConfigGroup leave = Group("Word leave", WordExit, "Slide to", shortened);
 
 		return new ConfigTab("Motion", [
 			new ConfigGroup(null, [
@@ -36,7 +26,7 @@ public partial class RandomizerWidget
 				},
 			]),
 			Group("Word enter", WordEnter, "Slide from", shortened),
-			leave with { Properties = [skipLast, .. leave.Properties] },
+			Group("Word leave", WordExit, "Slide to", shortened),
 			Group("Winner enter", WinnerEnter, "Slide from"),
 		], "How the words come and go");
 	}
@@ -47,7 +37,6 @@ public partial class RandomizerWidget
 		WordExit.Load(file, section);
 		WinnerEnter.Load(file, section);
 		ClipWords = file.GetValue(section, "clip_words", ClipWords).AsBool();
-		SkipLastExit = file.GetValue(section, "skip_last_exit", SkipLastExit).AsBool();
 	}
 
 	private void SaveMotion(Godot.ConfigFile file, string section)
@@ -56,6 +45,5 @@ public partial class RandomizerWidget
 		WordExit.Save(file, section);
 		WinnerEnter.Save(file, section);
 		file.SetValue(section, "clip_words", ClipWords);
-		file.SetValue(section, "skip_last_exit", SkipLastExit);
 	}
 }

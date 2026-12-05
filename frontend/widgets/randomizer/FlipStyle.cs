@@ -11,8 +11,6 @@ public partial class FlipStyle : SpinStyle
 	private MovingText _other;
 	private readonly Motion _enter;
 	private readonly Motion _exit;
-	// Whether the word before the winner goes at once, without the exit motion.
-	private readonly Func<bool> _skipLastExit;
 	// The words of this spin in order; the last is the winner.
 	private string[] _sequence = [];
 	private double _time;
@@ -20,14 +18,13 @@ public partial class FlipStyle : SpinStyle
 	private int _next;
 
 	// Godot needs a constructor without parameters.
-	public FlipStyle() : this(new TextStyle(), new Motion(), new Motion(), () => false) { }
+	public FlipStyle() : this(new TextStyle(), new Motion(), new Motion()) { }
 
-	public FlipStyle(TextStyle style, Motion enter, Motion exit, Func<bool> skipLastExit)
+	public FlipStyle(TextStyle style, Motion enter, Motion exit)
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
 		_enter = enter;
 		_exit = exit;
-		_skipLastExit = skipLastExit;
 		_text = AddText(style);
 		_other = AddText(style);
 	}
@@ -88,12 +85,7 @@ public partial class FlipStyle : SpinStyle
 			? Motion.MaxDuration
 			: (float)(TimeOf(_next + 1) - TimeOf(_next));
 		if (_next > 0)
-		{
-			if (_next == _sequence.Length - 1 && _skipLastExit())
-				_text.Clear();
-			else
-				_text.Leave(_exit, stays);
-		}
+			_text.Leave(_exit, stays);
 
 		(_text, _other) = (_other, _text);
 		_text.Value = _sequence[_next];
