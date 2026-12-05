@@ -4,13 +4,23 @@ using System.Linq;
 using Godot;
 
 // Turns soft deletes into real ones: removes the sections marked deleted from
-// the layout file, our copies of their images, and sounds no widget uses. Run at
-// the start and end of a session, when there is no history that could bring them back.
+// the layout file, and our copies of images, sounds and fonts that no widget uses.
+// Run at the start and end of a session, when there is no history that could bring
+// them back.
 public static class LayoutCleanup
 {
+	// The keys a widget saves a file under, per folder. A key starting with "*" matches
+	// any key ending the same, so a new widget's "banner_image" needs no entry here.
+	// A file under any other key is removed as unused.
+	private static readonly (string Folder, string[] Keys)[] Stored = [
+		(ImageWidget.Folder, new[] { "file", "*_image" }),
+		(Sounds.Folder, new[] { "sound", "letter_sound" }),
+		(Fonts.Folder, new[] { "*_font" }),
+	];
+
 	// Set once there was no readable layout. A default one may be written after
-	// that, which names none of the sounds, so they are kept until the next session.
-	private static bool _keepSounds;
+	// that, which names none of the files, so they are kept until the next session.
+	private static bool _keepFiles;
 
 	public static void Run()
 	{
@@ -19,81 +29,65 @@ public static class LayoutCleanup
 		// they would look unused.
 		if (file.Load(LayoutLoader.Path) != Error.Ok)
 		{
-			_keepSounds = true;
+			_keepFiles = true;
 			return;
 		}
 
 		string[] deleted = file.GetSections()
 			.Where(section => file.GetValue(section, "deleted", false).AsBool())
 			.ToArray();
-		if (deleted.Length == 0)
+		if (deleted.Length > 0)
 		{
-			// A replaced sound leaves no deleted widget.
-			RemoveUnusedSounds(file);
-			return;
+			foreach (string section in deleted)
+				file.EraseSection(section);
+
+			Error error = file.Save(LayoutLoader.Path);
+			if (error != Error.Ok)
+			{
+				// The sections are still there, so their files have to stay too.
+				Log.Error($"Could not clean up {LayoutLoader.Path}: {error}");
+				return;
+			}
+
+			Log.Info($"Removed for good: {string.Join(", ", deleted)}");
 		}
 
-		string[] images = deleted.Select(section => ImageOf(file, section)).ToArray();
-		foreach (string section in deleted)
-			file.EraseSection(section);
-
-		Error error = file.Save(LayoutLoader.Path);
-		if (error != Error.Ok)
-		{
-			// The sections are still there, so their images have to stay too.
-			Log.Error($"Could not clean up {LayoutLoader.Path}: {error}");
-			return;
-		}
-
-		Log.Info($"Removed for good: {string.Join(", ", deleted)}");
-		RemoveUnused(images, file);
-		RemoveUnusedSounds(file);
+		// Also after a replaced file, which leaves no deleted widget.
+		foreach ((string folder, string[] keys) in Stored)
+			RemoveUnused(folder, Used(file, keys));
 	}
 
-	private static string ImageOf(ConfigFile file, string section)
+	// Every file in the folder that no remaining widget names.
+	private static void RemoveUnused(string folder, HashSet<string> used)
 	{
-		return file.GetValue(section, "file", "").AsString();
-	}
-
-	// Keeps images that a remaining widget still uses.
-	private static void RemoveUnused(IEnumerable<string> images, ConfigFile file)
-	{
-		HashSet<string> used = Used(file, "file");
-
-		foreach (string image in images.Distinct(StringComparer.OrdinalIgnoreCase))
-		{
-			// Only a plain file name, so nothing outside our folder is ever removed.
-			if (image == "" || image != image.GetFile() || used.Contains(image))
-				continue;
-
-			Remove(ImageWidget.Folder + image);
-		}
-	}
-
-	// Every file in the sounds folder that no remaining widget names.
-	private static void RemoveUnusedSounds(ConfigFile file)
-	{
-		if (_keepSounds || !DirAccess.DirExistsAbsolute(Sounds.Folder))
+		if (_keepFiles || !DirAccess.DirExistsAbsolute(folder))
 			return;
 
-		// Every key a widget saves a sound under.
-		HashSet<string> used = Used(file, "sound");
-		used.UnionWith(Used(file, "letter_sound"));
-		foreach (string sound in DirAccess.GetFilesAt(Sounds.Folder))
+		foreach (string name in DirAccess.GetFilesAt(folder))
 		{
-			if (!used.Contains(sound))
-				Remove(Sounds.Folder + sound);
+			if (!used.Contains(name))
+				Remove(folder + name);
 		}
 	}
 
-	// The file names any widget has under that key.
-	private static HashSet<string> Used(ConfigFile file, string key)
+	// The file names any widget has under one of the keys.
+	private static HashSet<string> Used(ConfigFile file, string[] keys)
 	{
-		// Windows file names don't care about case.
-		return file.GetSections()
-			.Where(section => file.HasSectionKey(section, key))
-			.Select(section => file.GetValue(section, key).AsString())
-			.ToHashSet(StringComparer.OrdinalIgnoreCase);
+		var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+		foreach (string section in file.GetSections())
+		{
+			foreach (string key in file.GetSectionKeys(section).Where(key => Matches(key, keys)))
+				used.Add(file.GetValue(section, key).AsString());
+		}
+
+		return used;
+	}
+
+	private static bool Matches(string key, string[] keys)
+	{
+		return keys.Any(pattern => pattern.StartsWith('*')
+			? key.EndsWith(pattern[1..])
+			: key == pattern);
 	}
 
 	private static void Remove(string path)

@@ -33,8 +33,15 @@ public partial class TextStyle : RefCounted
 		Size = size;
 	}
 
+	// The font as the font setting reads it. Changed through FontName.
+	public StoredFile Font { get; } = new();
+
 	// A plain file name in Fonts.Folder, or empty for the default font.
-	public string FontName { get; set; } = "";
+	public string FontName
+	{
+		get => Font.FileName;
+		set => Font.FileName = value;
+	}
 
 	public int Size
 	{
@@ -69,7 +76,7 @@ public partial class TextStyle : RefCounted
 	// The font with bold and italic applied. The default font if none is set.
 	public Font CreateFont()
 	{
-		return ChatFont.Create(Bold, Italic, Fonts.Load(FontName));
+		return ChatFont.Create(Bold, Italic, Fonts.Get(FontName));
 	}
 
 	// Gives a Label or RichTextLabel this look, except underline and strikethrough,

@@ -1,6 +1,33 @@
 # Widget Parts
 
-Reusable pieces for widgets. Use them instead of making your own.
+Shared parts a widget can hold, instead of drawing or configuring things itself.
+
+## Surface
+
+A rectangle: filled or outline, rounded corners, see-through, two-stop gradient.
+
+| Piece | Job |
+|-------|-----|
+| `SurfaceStyle` | The settings. `Load`/`Save(file, section, prefix)`; raises `Changed` |
+| `Surface` | `ColorRect` that draws a `SurfaceStyle` with `surface.gdshader`; follows its size |
+| `SurfaceRows` | The `WidgetProperty` rows for a style, with an optional label prefix |
+
+Folder: `frontend/widgets/surface/`. A widget:
+
+| Step | Do |
+|------|----|
+| 1 | Hold a `SurfaceStyle` in a field |
+| 2 | In `_Ready`, add `new Surface(style)` to `Content`, full rect |
+| 3 | Add `SurfaceRows.Create(this, actions, style)` to `Properties` |
+| 4 | Call `style.Load/Save(file, Name, "prefix")` in `Load`/`Save`; use another prefix per surface |
+
+| Good to know | Detail |
+|--------------|--------|
+| Units | Radius and outline width are in widget pixels, so scaling the widget scales them |
+| Radius | Clamped to half the shortest side |
+| Transparency | Its own number (the colour has no alpha); the end's 1 fades the box out |
+| Modulate | The shader multiplies the incoming colour, so the widget's `Dim` and `Transparency` work |
+| New effect | Add it to `SurfaceStyle`, the shader and `SurfaceRows` only |
 
 ## Text style (`frontend/widgets/text/`)
 
@@ -12,7 +39,7 @@ underline, strikethrough, outline (colour, thickness).
 | `TextStyle`     | The settings. `Load`/`Save(file, section, prefix)`, `Apply(Control)`, `CreateFont()` |
 | `TextStyleRows` | The rows for the config menu. `Create(style, set, prefix)`                |
 | `StyledLabel`   | Shows plain text in a `TextStyle`; follows changes, also undo and redo    |
-| `Fonts`         | Loads the stored font files (`user://fonts/`)                             |
+| `Fonts`         | Loads font files (`frontend/widgets/`, shared with the font setting)      |
 
 ### Using it in a widget
 
@@ -33,6 +60,14 @@ Example: `TextTestWidget` (`frontend/widgets/test/`).
 | New option  | Add the property to `TextStyle` (also `Changeable`, `Signature`, `Load`, `Save`) and a row to `TextStyleRows` |
 | Bold, italic| `ChatFont.Create(bold, italic, baseFont)`, a `FontVariation`                        |
 | Text        | Added with `AddText`, never read as BBCode                                          |
-| Fonts       | Copied by `FileStore.CopyIn`; unlike sounds, unused ones are not removed            |
+| Fonts       | Saved as `prefix_font`, so unused copies are removed (see [Controls.md](Controls.md)) |
 | Transparency| Of the text only: a widget using a style sets `HasTransparency => false`            |
 | Not yet     | The chat keeps its own `ChatStyle`                                                  |
+
+## Test widgets
+
+| Rule | Detail |
+|------|--------|
+| Where | `frontend/widgets/test/`, under `Add widget` > `Test` |
+| Purpose | Try a shared part before a real widget uses it; real widgets can start from it |
+| Examples | `SurfaceTestWidget` (`test_surface`), `TextTestWidget` (`test_text`) |

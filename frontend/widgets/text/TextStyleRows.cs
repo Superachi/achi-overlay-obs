@@ -15,11 +15,11 @@ public static class TextStyleRows
 		string of = prefix == "" ? "" : $"{prefix.ToLowerInvariant()} ";
 
 		return [
-			new FontFileProperty(Name("Font"), () => style.FontName,
+			new FontFileProperty(Name("Font"), style.Font,
 				file => set(TextStyle.PropertyName.FontName, file, false))
 			{
-				Tooltip = $"The font of the {of}text (TTF or OTF). Drop it here or browse for it. " +
-					"Reset gives the default font.",
+				Tooltip = $"The font of the {of}text (TTF, OTF, WOFF or WOFF2). Drop it here, " +
+					"browse for it or pick an installed one. Reset gives the default font.",
 			},
 			new NumberProperty(Name("Size"), TextStyle.MinSize, TextStyle.MaxSize, 1, () => style.Size,
 				(value, scrolled) => set(TextStyle.PropertyName.Size, (int)value, scrolled),

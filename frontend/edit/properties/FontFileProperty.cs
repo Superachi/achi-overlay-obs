@@ -1,20 +1,24 @@
 using System;
 
-// A font among a widget's properties: drop or browse for a TTF or OTF. SetFile is given
-// the name of the stored copy, or empty for the default font, and has to go through the
-// edit history. Stored fonts are never cleaned up.
-public record FontFileProperty(string Label, Func<string> Current, Action<string> SetFile)
-	: FileProperty(Label, ["ttf", "otf"], Current,
+// A font among a widget's properties: drop or browse for a TTF, OTF, WOFF or WOFF2, or
+// pick an installed one.
+// SetFile is given the name of the stored copy, or empty for none, and has to go
+// through the edit history. Save the name under a key LayoutCleanup knows
+// (such as "*_font"), or the copy is removed as unused. Draw it with Fonts.Get.
+public record FontFileProperty(string Label, StoredFile Font, Action<string> SetFile)
+	: FileProperty(Label, Fonts.Extensions, () => Font.FileName,
 		source => CopyAndSet(source, SetFile),
 		() => SetFile(""),
-		"Drag a font here")
+		"Drag a font here",
+		PickInstalled: host => SystemFontPicker.Open(host,
+			source => CopyAndSet(source, SetFile)))
 {
-	// A file that is not a font is not copied, and the old font stays.
+	// A file that isn't a font is not copied, and the old font stays.
 	private static void CopyAndSet(string source, Action<string> set)
 	{
-		if (Fonts.Read(source) is null)
+		if (Fonts.Load(source) is null)
 		{
-			Log.Warning($"\"{source}\" is not a readable TTF or OTF.");
+			Log.Warning($"\"{source}\" is not a readable TTF, OTF, WOFF or WOFF2 font.");
 			return;
 		}
 
