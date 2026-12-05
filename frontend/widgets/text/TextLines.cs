@@ -40,12 +40,11 @@ public partial class TextLines : Node2D
 		for (int line = 0; line < _label.GetLineCount(); line++)
 		{
 			float width = _label.GetLineWidth(line);
-			// Godot draws no paragraph that starts below the label, so it gets no lines either.
-			int paragraph = _label.GetCharacterParagraph(_label.GetLineRange(line).X);
-			if (width <= 0 || _label.GetParagraphOffset(paragraph) >= _label.Size.Y)
+			float top = _label.GetLineOffset(line);
+			// Godot draws no text that starts below the label, so it gets no lines either.
+			if (width <= 0 || top >= _label.Size.Y)
 				continue;
 
-			float top = _label.GetLineOffset(line);
 			if (_style.Underline)
 			{
 				float baseline = top + font.GetAscent(_style.Size);
