@@ -27,7 +27,13 @@ public partial class SpriteTestWidget : OverlayWidget
 			Rebuild();
 
 		if (_sprite is not null)
+		{
 			_sprite.SpeedScale = Sprite.IsGif ? Sprite.Speed : 1;
+			_sprite.TextureFilter = Sprite.Pixelated
+				? CanvasItem.TextureFilterEnum.Nearest
+				: CanvasItem.TextureFilterEnum.ParentNode;
+		}
+
 		if (_sprite is not null && !Sprite.IsGif)
 			_sprite.SpriteFrames.SetAnimationSpeed(GifSprite.Animation, Sprite.Fps);
 	}

@@ -37,6 +37,11 @@ public static class SpriteSheetRows
 				Tooltip = "How fast the GIF plays. 1 is as the file says.",
 				Shown = () => sheet.IsGif,
 			},
+			new ChoiceProperty("Filtering", ["Smooth", "Pixelated"], () => sheet.Pixelated ? 1 : 0,
+				choice => set(SpriteSheet.PropertyName.Pixelated, choice == 1, false), Reset: 0)
+			{
+				Tooltip = "How it looks when scaled. Pixelated keeps pixel art sharp.",
+			},
 		];
 	}
 

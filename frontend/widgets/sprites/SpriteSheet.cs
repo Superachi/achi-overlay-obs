@@ -64,6 +64,9 @@ public partial class SpriteSheet : RefCounted
 		set => _speed = Mathf.Clamp(value, MinSpeed, MaxSpeed);
 	}
 
+	// Hard-edged pixels when scaled, instead of smoothed ones.
+	public bool Pixelated { get; set; }
+
 	// The size of the loaded file in pixels, zero until it is loaded.
 	public Vector2I ImageSize { get; set; }
 
@@ -91,6 +94,7 @@ public partial class SpriteSheet : RefCounted
 		Frames = file.GetValue(section, $"{_key}_frames", Frames).AsInt32();
 		Fps = file.GetValue(section, $"{_key}_fps", Fps).AsInt32();
 		Speed = file.GetValue(section, $"{_key}_speed", Speed).AsSingle();
+		Pixelated = file.GetValue(section, $"{_key}_pixelated", Pixelated).AsBool();
 	}
 
 	public void Save(ConfigFile file, string section)
@@ -101,5 +105,6 @@ public partial class SpriteSheet : RefCounted
 		file.SetValue(section, $"{_key}_frames", Frames);
 		file.SetValue(section, $"{_key}_fps", Fps);
 		file.SetValue(section, $"{_key}_speed", Speed);
+		file.SetValue(section, $"{_key}_pixelated", Pixelated);
 	}
 }

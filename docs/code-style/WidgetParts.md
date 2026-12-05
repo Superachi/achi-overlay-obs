@@ -183,6 +183,7 @@ All are in `frontend/widgets/sprites/`.
 | Frames              | PNG | 0 = all cells   | 0           | `sprite_frames`  |
 | Frames per second   | PNG | 1-60            | 8           | `sprite_fps`     |
 | Speed               | GIF | 0.1-5           | 1           | `sprite_speed`   |
+| Filtering           | Both | Smooth, Pixelated | Smooth   | `sprite_pixelated` |
 
 - Cells run left to right, then top to bottom.
 - A cell size that doesn't divide the image: the remainder is ignored.
@@ -195,7 +196,7 @@ All are in `frontend/widgets/sprites/`.
 | 2    | `Load` and `Save` it in the widget's own `Load` and `Save`                          |
 | 3    | Add `SpriteSheetRows.Create(label, sheet, set)` to the properties; `set` calls `actions.SetSetting` |
 | 4    | Build an `AnimatedSprite2D` from `Build`; rebuild when the file or cutting changes  |
-| 5    | Apply `Fps` and `Speed` without rebuilding, as `SpriteTestWidget._Process` does     |
+| 5    | Apply `Fps`, `Speed` and `Pixelated` without rebuilding, as `SpriteTestWidget._Process` does     |
 
 `LayoutCleanup` keeps stored images named under `sprite` or `*_sprite`, so give another
 sheet a key ending in `_sprite`.

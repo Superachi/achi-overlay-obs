@@ -69,7 +69,7 @@ Cleanup removes stored files that no widget names. Save the file name under a ke
 
 | Folder   | Keys                       |
 |----------|----------------------------|
-| images   | `file`, `*_image`          |
+| images   | `file`, `*_image`, `sprite`, `*_sprite` |
 | sounds   | `sound`, `letter_sound`    |
 | fonts    | `*_font`                   |
 
