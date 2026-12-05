@@ -20,6 +20,9 @@ public abstract partial class FloatingPanel : PanelContainer
 	public Func<Rect2> FreeArea { get; }
 	// True from the moment it is told to close, also while still fading out.
 	public bool IsClosing { get; private set; }
+	// True until we start to appear, also while being built and sized, and again
+	// once faded out. Visible doesn't tell: sizing needs us Visible but see-through.
+	protected bool IsUnseen => !_transition.IsShowing && _transition.Shown == 0;
 
 	// Godot needs a constructor without parameters.
 	protected FloatingPanel() { }
@@ -32,6 +35,8 @@ public abstract partial class FloatingPanel : PanelContainer
 		_stillWanted = stillWanted;
 		_transition = Transition.Attach(this, TransitionStyle.Pop);
 		_transition.Hidden += QueueFree;
+		// Clicks pass us until we are shown, which switches this back.
+		MouseBehaviorRecursive = MouseBehaviorRecursiveEnum.Disabled;
 		// Looks defined in theme.tres.
 		ThemeTypeVariation = "ModalPanel";
 
@@ -97,7 +102,7 @@ public abstract partial class FloatingPanel : PanelContainer
 	{
 		IsClosing = true;
 		// Never shown, so there is nothing to fade and no end of it to wait for.
-		if (!_transition.IsShowing && _transition.Shown == 0)
+		if (IsUnseen)
 			QueueFree();
 		else
 			_transition.Hide();

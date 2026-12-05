@@ -36,6 +36,15 @@ public partial class LinkedPanel : FloatingPanel
 	{
 		base._Ready();
 		Frost.Apply(this);
+	}
+
+	// A page of settings is built first, and pops in along with us.
+	protected override async void Open()
+	{
+		if (_page is not null && !await Prepare(new Vector2(Width, 0), _page))
+			return;
+
+		base.Open();
 		if (_page is not null)
 			PopInSequence.Play(_page);
 	}

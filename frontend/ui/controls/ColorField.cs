@@ -30,7 +30,8 @@ public partial class ColorField : HBoxContainer
 		_set = set;
 		_preview = preview;
 		_swatch.Color = get();
-		Trim(_swatch.GetPicker());
+		// Made on the first press: a picker is the costliest part of a colour setting.
+		_swatch.PickerCreated += () => Trim(_swatch.GetPicker());
 		_swatch.ColorChanged += Pick;
 		_swatch.PopupClosed += Commit;
 

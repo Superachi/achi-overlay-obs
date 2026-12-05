@@ -10,12 +10,26 @@ the chat widget's (tabs).
 | Settings | Described as `WidgetProperty` records in `ConfigGroup`s, shown by `ConfigPage` |
 | Never | Add `PropertyRow`s straight to the panel: it stretches to the screen's height |
 | One page | At least 340 x 160, height follows the settings (`FitHeight`) |
-| Tabs | As high as the tallest one, worked out once (`FitPages`), as `ConfigMenu` does |
+| Tabs | As high as the tallest one, worked out once (`FitPages`, in `Prepare`) |
 | Size | Never fixed: width follows the content; by itself no higher than 60% of the window |
 | Spacing | A separator below the title, `Padding / 2` below the list |
-| Animation | `PopInSequence.Play` on the page |
+| Opening | Override `Open`: `await Prepare(...)`, stop if false, then `base.Open()` (see below) |
+| Animation | `PopInSequence.Play` on the page, after `base.Open()` |
 | Closing | The close button and Escape |
 | Check | Look at it in the game next to a widget's menu |
+
+## Building rows over frames
+
+A `ConfigPage` starts empty, so that opening a big menu doesn't freeze the overlay.
+
+| Rule | Detail |
+|------|--------|
+| Who builds | `FloatingPanel.Prepare`: rows for 8 ms per frame (`RowBudget`), then `FitPages`. A page without it stays empty |
+| Meanwhile | Clicks and drops pass the panel by; skip its shortcuts while `IsUnseen` (`Visible` is true during sizing) |
+| Closed meanwhile | `Prepare` returns false: don't show |
+| Rows | Don't expect them in the constructor or `_Ready` |
+| Cheap fields | A row is the smallest step: make costly parts on first use, as `ColorField` does its picker |
+| Other long lists | `FrameBudget.Run`, as `SystemFontPicker` does |
 
 ## Linked windows
 
@@ -31,7 +45,7 @@ A second panel that belongs to another one, joined to it by a dotted line. In
 |------|--------------------------------------------------------------------------------------|
 | 1    | Describe it: `new LinkedWindow(title, () => content)`                                |
 | 2    | Open it only with a `LinkedButton`, which adds the window icon and toggles the window |
-| 3    | For settings, give a visible `ConfigPage` as content: the height follows its rows     |
+| 3    | For settings, give a visible `ConfigPage` as content: `LinkedPanel` builds and sizes it |
 | 4    | Send every change through `WidgetActions`, so each is its own undo step              |
 
 References: `SoundWindow` (settings), `SystemFontPicker` (a list).
