@@ -85,9 +85,12 @@ public partial class MotionPlayer : Node
 		float shown = _entering ? eased : 1 - eased;
 
 		float alpha = _motion.Fade ? shown : _presence > 0 ? 1 : 0;
-		float scale = _motion.Bulge ? BulgeScale(progress)
-			: _motion.Grow ? shown
-			: _presence > 0 ? 1 : 0;
+		float scale = (SizeEffect)_motion.Size switch
+		{
+			SizeEffect.Grow => shown,
+			SizeEffect.Bulge => BulgeScale(progress),
+			_ => _presence > 0 ? 1 : 0,
+		};
 		Show(alpha, scale, SlideOffset(shown));
 	}
 

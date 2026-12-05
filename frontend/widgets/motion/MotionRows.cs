@@ -18,15 +18,17 @@ public static class MotionRows
 				Motion.DefaultDuration),
 			Toggle(widget, actions, motion, "Fade", "Fades between invisible and solid.",
 				Motion.PropertyName.Fade),
-			Toggle(widget, actions, motion, "Grow", "Grows from nothing, or shrinks away.",
-				Motion.PropertyName.Grow),
-			Toggle(widget, actions, motion, "Bulge",
-				"Overshoots its size on the way in and then settles. On the way out it swells, " +
-				"then shrinks away. Takes over from Grow.", Motion.PropertyName.Bulge),
+			new ChoiceProperty("Size", Enum.GetNames<SizeEffect>(), () => motion.Size,
+				size => actions.SetSetting(widget, motion, Motion.PropertyName.Size, size),
+				Reset: (int)SizeEffect.None)
+			{
+				Tooltip = "Grow: grows from nothing, or shrinks away. Bulge: overshoots its size " +
+					"on the way in and then settles; on the way out it swells, then shrinks away.",
+			},
 			Number(widget, actions, motion, "Bulge amount",
 				"How much bigger than normal it gets at most. 0.2 is a fifth bigger.",
 				Motion.PropertyName.BulgeAmount, Motion.MinBulge, Motion.MaxBulge, 0.05,
-				Motion.DefaultBulge) with { Shown = () => motion.Bulge },
+				Motion.DefaultBulge) with { Shown = () => motion.Size == (int)SizeEffect.Bulge },
 			new ChoiceProperty(sideLabel, Enum.GetNames<SlideSide>(), () => motion.SlideFrom,
 				side => actions.SetSetting(widget, motion, Motion.PropertyName.SlideFrom, side),
 				Reset: (int)SlideSide.None)

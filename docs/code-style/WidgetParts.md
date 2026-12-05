@@ -67,7 +67,7 @@ Example: `TextTestWidget` (`frontend/widgets/test/`).
 
 ## Enter and exit motion (`frontend/widgets/motion/`)
 
-One shared way for something to come and go: fade, grow, slide, bulge, with a
+One shared way for something to come and go: fade, grow or bulge, slide, with a
 duration and an optional sound.
 
 | Piece          | Job                                                                 |
