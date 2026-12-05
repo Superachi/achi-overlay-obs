@@ -7,15 +7,11 @@ public partial class ClockWidget : OverlayWidget
 
 	// Looks defined in theme.tres. Solid there: its see-through comes from us.
 	private readonly Panel _box = new() { ThemeTypeVariation = "ClockPanel" };
-	// Looks defined in theme.tres.
-	private readonly Label _time = new()
-	{
-		ThemeTypeVariation = "ClockLabel",
-		HorizontalAlignment = HorizontalAlignment.Center,
-		VerticalAlignment = VerticalAlignment.Center
-	};
+	private readonly CenteredText _time;
 	private float _boxTransparency;
-	private float _textTransparency;
+
+	// How the time looks, and how its digits move.
+	public TextStyle Style { get; } = new();
 
 	public const string TypeId = "clock";
 	protected override string Type => TypeId;
@@ -28,6 +24,10 @@ public partial class ClockWidget : OverlayWidget
 	{
 		Size = new Vector2(200, 80);
 		BoxTransparency = DefaultBoxTransparency;
+		_time = new CenteredText(Style);
+		// Or a big size breaks the time over two lines: it sticks out on both sides instead.
+		_time.Label.AutowrapMode = TextServer.AutowrapMode.Off;
+		_time.GrowHorizontal = GrowDirection.Both;
 	}
 
 	// The box and the text each have their own, instead of one for the widget.
@@ -41,16 +41,6 @@ public partial class ClockWidget : OverlayWidget
 		{
 			_boxTransparency = Mathf.Clamp(value, 0, 1);
 			_box.Modulate = new Color(1, 1, 1, 1 - _boxTransparency);
-		}
-	}
-
-	public float TextTransparency
-	{
-		get => _textTransparency;
-		set
-		{
-			_textTransparency = Mathf.Clamp(value, 0, 1);
-			_time.Modulate = new Color(1, 1, 1, 1 - _textTransparency);
 		}
 	}
 
@@ -69,11 +59,23 @@ public partial class ClockWidget : OverlayWidget
 		ShowTime();
 	}
 
-	// The label only redraws when the text differs, so every frame is fine.
+	// Only a different time builds the text again, so every frame is fine.
 	private void ShowTime()
 	{
 		// "HH:MM:SS" without the seconds.
-		_time.Text = Time.GetTimeStringFromSystem()[..5];
+		_time.Value = Time.GetTimeStringFromSystem()[..5];
+	}
+
+	public override ConfigTab[] ConfigTabs(WidgetActions actions)
+	{
+		return [
+			new ConfigTab("Text", [
+				new ConfigGroup(null, TextStyleRows.Create(Style, (property, value, scrolled) =>
+					actions.SetSetting(this, Style, property, value, scrolled))),
+			], "How the time looks"),
+			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))],
+				"The widget itself"),
+		];
 	}
 
 	public override void Load(ConfigFile file)
@@ -82,7 +84,7 @@ public partial class ClockWidget : OverlayWidget
 
 		string section = Name;
 		BoxTransparency = file.GetValue(section, "box_transparency", BoxTransparency).AsSingle();
-		TextTransparency = file.GetValue(section, "text_transparency", TextTransparency).AsSingle();
+		Style.Load(file, section, "text");
 	}
 
 	public override void Save(ConfigFile file)
@@ -91,6 +93,6 @@ public partial class ClockWidget : OverlayWidget
 
 		string section = Name;
 		file.SetValue(section, "box_transparency", BoxTransparency);
-		file.SetValue(section, "text_transparency", TextTransparency);
+		Style.Save(file, section, "text");
 	}
 }

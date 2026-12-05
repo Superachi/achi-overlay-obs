@@ -135,14 +135,13 @@ public class WidgetActions
 	// One for the whole widget, or the kind's own.
 	public NumberProperty[] TransparencyProperties(OverlayWidget widget)
 	{
+		// The clock's is for its box only: its text has one in the text style.
 		if (widget is ClockWidget clock)
 		{
 			return [
 				TransparencyProperty("Box transparency", clock, ClockWidget.PropertyName.BoxTransparency,
 					"How see-through the box behind the time is. 1 is invisible.",
 					ClockWidget.DefaultBoxTransparency),
-				TransparencyProperty("Text transparency", clock, ClockWidget.PropertyName.TextTransparency,
-					"How see-through the time itself is. 1 is invisible."),
 			];
 		}
 
