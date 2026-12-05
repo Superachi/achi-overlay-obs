@@ -41,6 +41,7 @@ public static class LayerListTools
 				Add("Letter animation test", "test_letters"),
 				Add("Motion test", "test_motion"),
 				Add("Sprite test", "test_sprite"),
+				Add("State test", "test_state"),
 				Add("Surface test", "test_surface"),
 				Add("Text test", "test_text"),
 			]),

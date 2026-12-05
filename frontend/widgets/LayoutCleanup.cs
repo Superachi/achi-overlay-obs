@@ -4,7 +4,7 @@ using System.Linq;
 using Godot;
 
 // Turns soft deletes into real ones: removes the sections marked deleted from
-// the layout file, and our copies of images, sounds and fonts that no widget uses.
+// the layout file, the state of widgets that are gone, and our copies of images, sounds and fonts that no widget uses.
 // Run at the start and end of a session, when there is no history that could bring
 // them back.
 public static class LayoutCleanup
@@ -36,6 +36,11 @@ public static class LayoutCleanup
 		string[] deleted = file.GetSections()
 			.Where(section => file.GetValue(section, "deleted", false).AsBool())
 			.ToArray();
+		// State first: an id is free again once its section is gone, and a new widget
+		// must not get the old one's state. If that fails, the sections stay for now.
+		if (!WidgetState.Prune(file.GetSections().Except(deleted).ToHashSet()))
+			return;
+
 		if (deleted.Length > 0)
 		{
 			foreach (string section in deleted)
