@@ -3,11 +3,71 @@
 ## Working style
 
 - Work in small iterations that a human can follow.
-- Spec first: write a spec in `docs/ai-specs/` and get it agreed before implementing.
-- Every spec has a "Maintainability and reusability" section: what existing code it reuses, what new parts others can reuse, and how it stays easy to change.
-- Before specifying or building anything, check `docs/` for specs and notes on existing features, and reuse them (e.g. buttons are `ActionButton`).
+- Spec first: write a spec as a GitHub issue (see Specs) and get it agreed before implementing.
+- Every spec has a "Maintainability and reusability" section: what existing code it reuses, what new parts others can reuse, how it stays easy to change, and how it gets documented.
+- Before specifying or building anything, check the spec issues and `docs/` for specs and notes on existing features, and reuse them (e.g. buttons are `ActionButton`).
 - In a spec's iterations table, mark the current iteration with ➡️ in the `#` column: the one being built or checked, or else the next one. Move it when an iteration is done; remove it when all are.
 - Keep files small, ideally under 200 lines.
+
+## Specs
+
+Specs are issues in `Superachi/achi-overlay-obs`, tracked on the [OBS overlay project board](https://github.com/users/Superachi/projects/9/views/1). Use the `gh` CLI.
+
+- One issue per spec, with the spec as its body. Add every issue to the board.
+- Title: a short description of the feature, without a "Spec:" prefix.
+- Keep the body up to date as the spec changes, including the iterations table.
+- `docs/ai-specs/` holds older specs: read them, but don't add new ones. A change to one gets a new issue that links to it.
+
+Order the body like this:
+
+| # | Part              | Holds                                                           |
+|---|-------------------|-----------------------------------------------------------------|
+| 1 | Summary (top)     | What and why, briefly, easy for humans to understand            |
+| 2 | Open questions    | What still needs deciding                                       |
+| 3 | Iterations        | The proposed iterations, with the current one marked            |
+| 4 | Testing           | The feature's behaviour, written as what the user should test   |
+| 5 | Technical details | Everything else, including "Maintainability and reusability"    |
+
+When an open question is answered, remove it and work the answer into the rest of the spec. Drop the section once it is empty.
+
+The Testing table replaces a separate behaviour section. Per case: the iteration it can be tested after, what to do (concrete steps in the game) and what the user should see.
+
+Move the issue's Status as work goes:
+
+| Status      | When                                  |
+|-------------|---------------------------------------|
+| Backlog     | Spec written, not yet agreed          |
+| Ready       | Agreed, not started                   |
+| In progress | Being built                           |
+| In review   | All iterations built: testing and code review |
+| Done        | Tested by the user and review accepted; close the issue |
+
+## Branches
+
+Unless the user says otherwise, build each spec on its own branch, made from an up to date `origin/main`:
+
+```
+git fetch origin
+git switch --no-track -c feature/<feature-name> origin/main
+```
+
+`<feature-name>` is short, lowercase and hyphenated.
+
+No pull requests: this is a solo project. When the user approves closing a spec's issue, commit on its branch, merge it into `main` locally and push `main`.
+
+## Code review
+
+The last step of every spec, once all iterations are built:
+
+- An independent agent reviews the code: a new one, not a fork, so it doesn't share the builder's context or assumptions.
+- It reviews everything the branch changes against `origin/main`, including uncommitted and new files.
+- It reads the spec issue, this file and `docs/code-style/`, and changes nothing.
+- Pass its findings on to the user in the format below. Fix only what the user chooses.
+
+Report a one-line verdict, then this table, ordered by severity, then what was checked and what was not:
+
+| # | Severity | What you'd notice | Confidence | Suggested fix |
+|---|----------|-------------------|------------|---------------|
 
 ## Code style
 
@@ -37,4 +97,4 @@ If the game is already running, don't ask to restart it after a change: the user
 ## Documentation
 
 - Keep it concise.
-- Favour tables and diagrams over paragraphs.
+- Favour bullet points, diagrams and tables over paragraphs.
