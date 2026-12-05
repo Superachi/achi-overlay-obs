@@ -14,6 +14,8 @@ public static class SpriteSheetRows
 				file => set(SpriteSheet.PropertyName.FileName, file, false))
 			{
 				Tooltip = "A PNG sheet of equal cells, or a GIF. Drop it here or browse for it.",
+				Extensions = ["png", "gif"],
+				Prompt = "Drag a PNG or GIF here",
 			},
 			Number("Cell width", 1, SpriteSheet.MaxCell, () => sheet.EffectiveCellWidth, null,
 				SpriteSheet.PropertyName.CellWidth, set, v => sheet.CellWidth = v,

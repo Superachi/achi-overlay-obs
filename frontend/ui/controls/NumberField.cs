@@ -44,7 +44,7 @@ public partial class NumberField : HBoxContainer
 		_box.ValueChanged += OnValueChanged;
 
 		if (reset is double value)
-			FieldStart.AddTo(this, () => set(value, false), $"Reset to {value}");
+			FieldStart.AddTo(this, () => set(value, false), $"Reset to {value:0.####}");
 		else
 			FieldStart.AddTo(this, resetSpace: resetSpace);
 

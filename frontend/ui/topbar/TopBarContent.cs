@@ -100,8 +100,14 @@ public static class TopBarContent
 				new MenuEntry("Image", () => ExplainImages(host)),
 				new MenuEntry("Sound button", () => editMode.AddWidget("sound_button")),
 				new MenuEntry("Game space", () => editMode.AddWidget("space")),
+				// Widgets for trying out shared parts. More are added by the specs that need them.
 				new MenuEntry("Test", Children: [
+					new MenuEntry("Files test", () => editMode.AddWidget("test_files")),
+					new MenuEntry("Letter animation test", () => editMode.AddWidget("test_letters")),
+					new MenuEntry("Motion test", () => editMode.AddWidget("test_motion")),
 					new MenuEntry("Sprite test", () => editMode.AddWidget("test_sprite")),
+					new MenuEntry("Surface test", () => editMode.AddWidget("test_surface")),
+					new MenuEntry("Text test", () => editMode.AddWidget("test_text")),
 				]),
 			]));
 		add.Visible = false;
@@ -115,7 +121,7 @@ public static class TopBarContent
 		var ok = new ActionButton(new MenuEntry("OK", () => modal.Close()));
 
 		modal = new Modal("Add an image",
-			"Drag PNG, JPG or GIF files from a folder onto the overlay " +
+			"Drag PNG, JPG, GIF, ICO or SVG files from a folder onto the overlay " +
 			"while edit mode is on.", ok);
 		host.AddChild(modal);
 	}

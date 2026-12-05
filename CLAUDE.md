@@ -25,7 +25,8 @@ Order the body like this:
 
 | # | Part              | Holds                                                           |
 |---|-------------------|-----------------------------------------------------------------|
-| 1 | Summary (top)     | What and why, briefly, easy for humans to understand            |
+| 0 | Branch (first line) | ``**Branch:** `<branch-name>` ``, so it can be checked out by hand. The planned name until built; then the branch actually used |
+| 1 | Summary           | What and why, briefly, easy for humans to understand            |
 | 2 | Open questions    | What still needs deciding                                       |
 | 3 | Iterations        | The proposed iterations, with the current one marked            |
 | 4 | Testing           | The feature's behaviour, written as what the user should test   |
