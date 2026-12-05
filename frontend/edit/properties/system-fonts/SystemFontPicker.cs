@@ -11,7 +11,7 @@ public partial class SystemFontPicker : VBoxContainer
 {
 	private const float ListHeight = 360;
 	// The time per frame for making rows, in microseconds.
-	private const ulong FrameBudget = 4000;
+	private const ulong RowBudget = 4000;
 	// All of them, once a list has been through the whole lot.
 	private static (string Name, string Path)[] _fonts;
 
@@ -77,7 +77,7 @@ public partial class SystemFontPicker : VBoxContainer
 		MarkCurrent();
 
 		if (_drawn && _pending is not null)
-			AddRows();
+			FrameBudget.Run(RowBudget, AddNextRow);
 
 		_drawn = true;
 	}
@@ -101,21 +101,18 @@ public partial class SystemFontPicker : VBoxContainer
 			row.ShowState(IsStoredCopy(current, row.Path));
 	}
 
-	// As many as fit in this frame's time.
-	private void AddRows()
+	// False once all fonts have a row.
+	private bool AddNextRow()
 	{
-		ulong start = Time.GetTicksUsec();
-		while (Time.GetTicksUsec() - start < FrameBudget)
+		if (!_pending.MoveNext())
 		{
-			if (!_pending.MoveNext())
-			{
-				_pending = null;
-				_loading.Visible = false;
-				return;
-			}
-
-			AddRow(_pending.Current.Name, _pending.Current.Path);
+			_pending = null;
+			_loading.Visible = false;
+			return false;
 		}
+
+		AddRow(_pending.Current.Name, _pending.Current.Path);
+		return true;
 	}
 
 	private void AddRow(string name, string path)

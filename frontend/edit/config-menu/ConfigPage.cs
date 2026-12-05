@@ -3,7 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// One page of the config menu: its groups of settings, in a list that scrolls.
+// One page of the config menu: its groups of settings, in a list that scrolls. The
+// rows are built one at a time, by BuildNext.
 public partial class ConfigPage : SmoothScroll
 {
 	// Between settings, which are two lines each.
@@ -12,31 +13,29 @@ public partial class ConfigPage : SmoothScroll
 	// What a search and the settings' conditions hide and show, per group.
 	private readonly List<Group> _groups = [];
 	private string _search = "";
+	// The rows still to be built.
+	private readonly IEnumerator<bool> _pending;
 
 	// Godot needs a constructor without parameters.
 	public ConfigPage() { }
 
-	// Hidden at first. Each text area is handed to onTextArea.
+	// Hidden and empty at first. Each text area is handed to onTextArea.
 	public ConfigPage(ConfigTab tab, Action<TextArea> onTextArea)
 	{
 		Visible = false;
 		SizeFlagsVertical = SizeFlags.ExpandFill;
 		HorizontalScrollMode = ScrollMode.Disabled;
 
-
 		var rows = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
 		rows.AddThemeConstantOverride("separation", SettingGap);
-		foreach (ConfigGroup group in tab.Groups)
-		{
-			HSeparator separator = null;
-			if (group != tab.Groups[0])
-				rows.AddChild(separator = new HSeparator());
-
-			_groups.Add(AddGroup(rows, group, separator, onTextArea));
-		}
-
 		AddPadded(rows);
-		Refresh();
+		_pending = Build(rows, tab, onTextArea).GetEnumerator();
+	}
+
+	// Builds the next setting's row. False once there are none left.
+	public bool BuildNext()
+	{
+		return _pending.MoveNext();
 	}
 
 	// Conditions can change at any time, also by an undo.
@@ -81,36 +80,44 @@ public partial class ConfigPage : SmoothScroll
 		return anyAbove;
 	}
 
-	// A faded title if it has one, then each setting with its name above its controls.
-	private static Group AddGroup(VBoxContainer rows, ConfigGroup group, HSeparator separator,
-		Action<TextArea> onTextArea)
+	// Per group a line between it and the one above, a faded title if it has one,
+	// then each setting with its name above its controls. Yields after each setting.
+	private IEnumerable<bool> Build(VBoxContainer rows, ConfigTab tab, Action<TextArea> onTextArea)
 	{
-		PopInSlot titleSlot = null;
-		if (group.Title is not null)
+		foreach (ConfigGroup group in tab.Groups)
 		{
-			var title = new Label { Text = group.Title, ThemeTypeVariation = "GroupTitle" };
-			rows.AddChild(titleSlot = new PopInSlot(title));
+			HSeparator separator = null;
+			if (group != tab.Groups[0])
+				rows.AddChild(separator = new HSeparator());
+
+			PopInSlot titleSlot = null;
+			if (group.Title is not null)
+			{
+				var title = new Label { Text = group.Title, ThemeTypeVariation = "GroupTitle" };
+				rows.AddChild(titleSlot = new PopInSlot(title));
+			}
+
+			var settings = new List<(WidgetProperty, Control)>();
+			_groups.Add(new Group(group.Title, separator, titleSlot, settings));
+
+			// Without any reset button, the number boxes start at the left edge.
+			bool resetSpace = group.Properties.Any(property => property is NumberProperty { Reset: not null });
+			foreach (WidgetProperty property in group.Properties)
+			{
+				Control setting = PropertyRow.Create(property, resetSpace);
+				// The controls come last. Asked before the slot adds a node of its own.
+				if (setting.GetChild(-1) is TextArea area)
+					onTextArea(area);
+
+				var slot = new PopInSlot(setting);
+				rows.AddChild(slot);
+				settings.Add((property, slot));
+				yield return true;
+			}
 		}
 
-		var settings = new List<(WidgetProperty, Control)>();
-
-		// Without any reset button, the number boxes start at the left edge.
-		bool resetSpace = group.Properties.Any(property => property is NumberProperty { Reset: not null });
-		foreach (WidgetProperty property in group.Properties)
-		{
-			ulong before = Time.GetTicksUsec();
-			Control setting = PropertyRow.Create(property, resetSpace);
-			// The controls come last. Asked before the slot adds a node of its own.
-			if (setting.GetChild(-1) is TextArea area)
-				onTextArea(area);
-
-			MenuTiming.Row(property, before);
-			var slot = new PopInSlot(setting);
-			rows.AddChild(slot);
-			settings.Add((property, slot));
-		}
-
-		return new Group(group.Title, separator, titleSlot, settings);
+		// Before we are measured.
+		Refresh();
 	}
 
 	// A group's controls. The separator above it and its title can be null.

@@ -64,19 +64,15 @@ public partial class ConfigMenu : FloatingPanel
 		Frost.Apply(this);
 	}
 
-	// Measures the tabs first. The open page's settings pop in along with the menu.
+	// Builds the settings first. The open page's ones pop in along with the menu.
 	protected override async void Open()
 	{
-		SmoothScroll[] pages = Rows.GetChildren().OfType<SmoothScroll>().ToArray();
-		if (pages.Length > 1)
-			await FitPages(pages, Smallest);
-
-		// We may have been closed while measuring.
-		if (!IsInstanceValid(this) || IsQueuedForDeletion())
+		ConfigPage[] pages = Rows.GetChildren().OfType<ConfigPage>().ToArray();
+		if (!await Prepare(Smallest, pages))
 			return;
 
 		base.Open();
-		foreach (SmoothScroll page in pages)
+		foreach (ConfigPage page in pages)
 		{
 			if (page.Visible)
 				PopInSequence.Play(page);
@@ -103,7 +99,8 @@ public partial class ConfigMenu : FloatingPanel
 	// panel's.
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
-		if (_search is not null && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F } key
+		// Not while we are still being built.
+		if (Visible && _search is not null && @event is InputEventKey { Pressed: true, Echo: false, Keycode: Key.F } key
 			&& key.IsCommandOrControlPressed())
 		{
 			GetViewport().SetInputAsHandled();

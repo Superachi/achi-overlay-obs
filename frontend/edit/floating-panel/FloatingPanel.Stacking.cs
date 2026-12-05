@@ -35,7 +35,7 @@ public abstract partial class FloatingPanel
 	public static bool Covers(SceneTree tree, Vector2 point)
 	{
 		return tree.GetNodesInGroup(Group).OfType<FloatingPanel>()
-			.Any(panel => panel.GetGlobalRect().HasPoint(point));
+			.Any(panel => panel.Visible && panel.GetGlobalRect().HasPoint(point));
 	}
 
 	// Whether a panel in front of the one the control is on is over that point.

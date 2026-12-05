@@ -33,6 +33,15 @@ public partial class BackgroundPanel : FloatingPanel
 	{
 		base._Ready();
 		Frost.Apply(this);
+	}
+
+	// Builds the settings first, which pop in along with us.
+	protected override async void Open()
+	{
+		if (!await Prepare(SmallestSize, _page))
+			return;
+
+		base.Open();
 		PopInSequence.Play(_page);
 	}
 
