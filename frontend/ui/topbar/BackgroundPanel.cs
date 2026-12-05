@@ -42,16 +42,6 @@ public partial class BackgroundPanel : FloatingPanel
 		base._Process(delta);
 	}
 
-	// Escape that nothing else wanted, such as a box being typed in.
-	public override void _UnhandledKeyInput(InputEvent @event)
-	{
-		if (!@event.IsActionPressed("ui_cancel"))
-			return;
-
-		GetViewport().SetInputAsHandled();
-		Close();
-	}
-
 	// Top left of the free area, below the top bar and its button.
 	protected override void Place()
 	{

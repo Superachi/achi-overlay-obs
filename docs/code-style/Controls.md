@@ -15,6 +15,7 @@ Never a plain Godot `Button`: ours animate and have our tooltips.
 | `ToggleButton` | On or off, radio buttons, tabs   | Pulses while on; one `ButtonGroup` allows only one |
 | `Dropdown`     | A button that opens a menu       | Entries are `MenuEntry` children, at any depth |
 | `PopupList`    | The menu itself                  | Used by `Dropdown` and the right-click widget menu |
+| `LinkedButton` | Opening and closing a linked window | Always has the window icon; in `frontend/edit/floating-panel/`, see [ConfigPanels.md](ConfigPanels.md#linked-windows) |
 
 All are described by a `MenuEntry`: text, action, children, tooltip, icon, style.
 
@@ -51,7 +52,7 @@ there while that is true, in any menu.
 button's `Audio` tab.
 
 For a sound setting among others, use `SoundRow.Create` with a `SoundSettings`: it adds
-`Configure`, which opens the sound's modal. Save its file under the key `sound` in
+`Configure`, which opens the sound's linked window. Save its file under the key `sound` in
 `layout.cfg`, or add its key to `LayoutCleanup`: otherwise the sound is removed as unused.
 
 ### Images and fonts

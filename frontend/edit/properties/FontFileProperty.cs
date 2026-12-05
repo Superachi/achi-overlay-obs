@@ -10,8 +10,8 @@ public record FontFileProperty(string Label, StoredFile Font, Action<string> Set
 		source => CopyAndSet(source, SetFile),
 		() => SetFile(""),
 		"Drag a font here",
-		PickInstalled: host => SystemFontPicker.Open(host,
-			source => CopyAndSet(source, SetFile)))
+		PickInstalled: new LinkedWindow("System fonts", () => new SystemFontPicker(
+			() => Font.FileName, source => CopyAndSet(source, SetFile))))
 {
 	// A file that isn't a font is not copied, and the old font stays.
 	private static void CopyAndSet(string source, Action<string> set)

@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// A modal listing the installed fonts, with a box to search them. A name is shown in
-// its own font, with a checkmark, once hovered. Choosing one only gives its file's path to the caller.
-public static partial class SystemFontPicker
+// A list of the installed fonts, with a box to search them, as the content of a
+// linked window. A name is shown in its own font, with a checkmark, once hovered.
+// The picked font's name is in the accent colour. Choosing one only gives its
+// file's path to the caller.
+public partial class SystemFontPicker : VBoxContainer
 {
 	private const float ListHeight = 360;
 	// Every row keeps these, whatever its font and with or without the checkmark.
@@ -14,43 +16,77 @@ public static partial class SystemFontPicker
 	// Found the first time the list is opened: name and file of each usable font.
 	private static (string Name, string Path)[] _fonts;
 
-	public static void Open(Node host, Action<string> choose)
+	private readonly LineEdit _search = new()
 	{
+		PlaceholderText = "Search",
+		ClearButtonEnabled = true,
+	};
+	private readonly List<FontRow> _rows = [];
+	// The stored file's name of the font in use, empty for none.
+	private readonly Func<string> _current;
+	// What is marked now, or null before the first time.
+	private string _marked;
+
+	// Godot needs a constructor without parameters.
+	public SystemFontPicker() { }
+
+	public SystemFontPicker(Func<string> current, Action<string> choose)
+	{
+		_current = current;
 		_fonts ??= Find();
 
-		var search = new LineEdit { PlaceholderText = "Search", ClearButtonEnabled = true };
-		var rows = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
+		var rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		var scroll = new SmoothScroll
 		{
 			CustomMinimumSize = new Vector2(0, ListHeight),
 			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
 		};
 		scroll.AddChild(rows);
+		AddChild(_search);
+		AddChild(scroll);
 
-		var content = new VBoxContainer();
-		content.AddChild(search);
-		content.AddChild(scroll);
-		var modal = new Modal("System fonts", content);
-
-		var buttons = _fonts.Select(font => (font.Name, Button: new FontRow(font.Name, font.Path, () =>
+		foreach ((string name, string path) in _fonts)
 		{
-			modal.Close();
-			choose(font.Path);
-		}))).ToArray();
+			var row = new FontRow(name, path, () => choose(path));
+			_rows.Add(row);
+			rows.AddChild(row);
+		}
 
-		foreach (var row in buttons)
-			rows.AddChild(row.Button);
-
-		search.TextChanged += text =>
+		_search.TextChanged += text =>
 		{
-			foreach (var row in buttons)
-				row.Button.Visible = row.Name.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase);
+			foreach (FontRow row in _rows)
+				row.Visible = row.FontName.Contains(text.Trim(), StringComparison.OrdinalIgnoreCase);
 
 			scroll.ScrollVertical = 0;
 		};
+	}
 
-		host.GetTree().Root.AddChild(modal);
-		search.GrabFocus();
+	public override void _Ready()
+	{
+		// Later, as the window around us is not shown yet.
+		Callable.From(() => _search.GrabFocus()).CallDeferred();
+	}
+
+	// Follows the font in use, such as after an undo or a drop.
+	public override void _Process(double delta)
+	{
+		string current = _current();
+		if (current == _marked)
+			return;
+
+		_marked = current;
+		foreach (FontRow row in _rows)
+			row.Picked = IsStoredCopy(current, row.Path);
+	}
+
+	// Whether the stored file is a copy of that one. FileStore keeps the name, at
+	// most with a number added, so only then are the contents compared.
+	private static bool IsStoredCopy(string stored, string path)
+	{
+		return stored != ""
+			&& stored.GetExtension() == path.GetExtension()
+			&& stored.GetBaseName().StartsWith(path.GetFile().GetBaseName())
+			&& FileAccess.GetMd5(Fonts.Folder + stored) == FileAccess.GetMd5(path);
 	}
 
 	// Fonts in a file we can't load, such as a .ttc collection, are left out.
@@ -71,24 +107,37 @@ public static partial class SystemFontPicker
 	// One font's button, which takes on that font when first hovered.
 	private partial class FontRow : ActionButton
 	{
-		private readonly string _path;
 		// The name is a child, not the button's text, so its font can't resize the button.
 		private readonly Label _name = new()
 		{
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Center,
-			// A long name is cut off, so it never widens the modal.
+			// A long name is cut off, so it never widens the window.
 			ClipText = true,
 			GrowVertical = GrowDirection.Both,
 		};
 		private bool _previewed;
+
+		public string Path { get; }
+		public string FontName => _name.Text;
+
+		public bool Picked
+		{
+			set
+			{
+				if (value)
+					_name.AddThemeColorOverride("font_color", Palette.Accent);
+				else
+					_name.RemoveThemeColorOverride("font_color");
+			}
+		}
 
 		// Godot needs a constructor without parameters.
 		public FontRow() { }
 
 		public FontRow(string name, string path, Action press) : base(new MenuEntry("", press))
 		{
-			_path = path;
+			Path = path;
 			_name.Text = name;
 			Button.CustomMinimumSize = new Vector2(0, RowHeight);
 			Button.ClipContents = true;
@@ -106,7 +155,7 @@ public static partial class SystemFontPicker
 				return;
 
 			_previewed = true;
-			Font font = Fonts.Load(_path);
+			Font font = Fonts.Load(Path);
 			if (font is null)
 				return;
 

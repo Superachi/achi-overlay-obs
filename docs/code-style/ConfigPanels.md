@@ -16,6 +16,32 @@ the chat widget's (tabs).
 | Closing | The close button and Escape |
 | Check | Look at it in the game next to a widget's menu |
 
+## Linked windows
+
+A second panel that belongs to another one, joined to it by a dotted line. In
+`frontend/edit/floating-panel/`.
+
+| Use a        | When                                                                      |
+|--------------|---------------------------------------------------------------------------|
+| Linked window | Extensive settings or a long list; the rest of the overlay stays usable  |
+| `Modal`      | A question that has to be answered first                                  |
+
+| Step | Do                                                                                   |
+|------|--------------------------------------------------------------------------------------|
+| 1    | Describe it: `new LinkedWindow(title, () => content)`                                |
+| 2    | Open it only with a `LinkedButton`, which adds the window icon and toggles the window |
+| 3    | For settings, give a visible `ConfigPage` as content: the height follows its rows     |
+| 4    | Send every change through `WidgetActions`, so each is its own undo step              |
+
+References: `SoundWindow` (settings), `SystemFontPicker` (a list).
+
+| Behaviour | Detail |
+|-----------|--------|
+| Closing | With its owner, by its close button, `Escape`, or its button |
+| Order | The panel last clicked is in front, and gets `Escape` first |
+| Dropped files | A `FileField` under another panel takes none |
+| Line | Its look is only in `LinkLine` |
+
 ## Tooltips on settings
 
 Every `WidgetProperty` has a compulsory `Tooltip` (`required`, so a setting without one doesn't compile).
