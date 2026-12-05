@@ -69,7 +69,7 @@ public partial class StyledLabel : RichTextLabel
 		_shown = _style.Signature();
 		_built = true;
 
-		_style.Apply(this);
+		_style.Apply(this, smooth: _effects.Length > 0);
 		Clear();
 		foreach (LetterEffect effect in _effects)
 		{

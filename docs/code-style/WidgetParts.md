@@ -155,6 +155,7 @@ Rules:
 - Time comes from `Age`, which the label owns, so new text doesn't restart effects.
 - Keep `ClipContents` off on the label, or hops are cut off.
 - Underline and strikethrough don't move with the letters.
+- Animated labels use an MSDF font (`SmoothFont`), or turning and scaling letters jitter.
 
 ## Test widgets
 
