@@ -15,7 +15,8 @@ public abstract partial class SpinStyle : Control
 	public bool ClipPassing { get; set; }
 
 	// Starts a spin of this many seconds through the words, ending on the winner.
-	// startRate is how many words a second pass at the start.
+	// startRate is how many words a second pass at the start. Called during a spin, it
+	// starts over from what is on screen.
 	public abstract void Start(IReadOnlyList<string> words, string winner, float duration,
 		float startRate);
 

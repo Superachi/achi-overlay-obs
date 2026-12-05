@@ -155,12 +155,9 @@ public partial class RandomizerWidget : BoxWidget
 		_winner.Value = _pool.Winner;
 	}
 
-	// Starts a spin, unless one is going or there are no words.
+	// Starts a spin, or starts one that is going over again, with a new pick.
 	public void Spin()
 	{
-		if (_target != null)
-			return;
-
 		List<string> words = _pool.Draw(Words, RemoveWinner);
 		if (words.Count == 0)
 			return;

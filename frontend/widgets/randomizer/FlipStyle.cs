@@ -16,6 +16,8 @@ public partial class FlipStyle : SpinStyle
 	private double _time;
 	private double _duration;
 	private int _next;
+	// Whether this spin took over from one still going.
+	private bool _carryOn;
 
 	// Godot needs a constructor without parameters.
 	public FlipStyle() : this(new TextStyle(), new Motion(), new Motion()) { }
@@ -32,6 +34,7 @@ public partial class FlipStyle : SpinStyle
 	public override void Start(IReadOnlyList<string> words, string winner, float duration,
 		float startRate)
 	{
+		_carryOn = _next > 0 && _next < _sequence.Length;
 		// Slowing down evenly to a stop covers half the words the start speed would.
 		int steps = Math.Max(1, Mathf.RoundToInt(startRate * duration / 2));
 		_sequence = new string[steps + 1];
@@ -39,12 +42,19 @@ public partial class FlipStyle : SpinStyle
 		// Backwards from the winner, so no word comes twice in a row.
 		for (int i = steps - 1; i >= 0; i--)
 			_sequence[i] = Other(words, _sequence[i + 1]);
+		// Nor the word on screen again.
+		if (_carryOn && _sequence[0] == _text.Value)
+			_sequence[0] = Other(words, _text.Value);
 
 		_duration = duration;
 		_time = 0;
 		_next = 0;
-		_text.Clear();
-		_other.Clear();
+		if (!_carryOn)
+		{
+			_text.Clear();
+			_other.Clear();
+		}
+
 		ShowDue();
 	}
 
@@ -84,7 +94,7 @@ public partial class FlipStyle : SpinStyle
 		float stays = _next == _sequence.Length - 1
 			? Motion.MaxDuration
 			: (float)(TimeOf(_next + 1) - TimeOf(_next));
-		if (_next > 0)
+		if (_next > 0 || _carryOn)
 			_text.Leave(_exit, stays);
 
 		(_text, _other) = (_other, _text);
