@@ -1,6 +1,6 @@
 using Godot;
 
-// Shows a PNG, JPG or GIF from user://images/.
+// Shows a PNG, JPG, GIF, ICO or SVG from user://images/.
 public partial class ImageWidget : OverlayWidget
 {
 	public const string Folder = "user://images/";
