@@ -8,6 +8,7 @@ public partial class ReelRandomizerWidget : RandomizerWidget
 {
 	private int _wordsShown = ReelStyle.DefaultShown;
 	private int _direction = ReelStyle.Down;
+	private int _tickStagger;
 
 	public int WordsShown
 	{
@@ -22,6 +23,13 @@ public partial class ReelRandomizerWidget : RandomizerWidget
 		set => _direction = Math.Clamp(value, ReelStyle.Down, ReelStyle.Right);
 	}
 
+	// Frames the reel holds at each tick, 0 for none.
+	public int TickStagger
+	{
+		get => _tickStagger;
+		set => _tickStagger = Math.Clamp(value, 0, ReelStyle.MaxStagger);
+	}
+
 	protected override string Type => "reel_randomizer";
 
 	public ReelRandomizerWidget() : base(600, 400) { }
@@ -33,6 +41,7 @@ public partial class ReelRandomizerWidget : RandomizerWidget
 		string section = Name;
 		WordsShown = file.GetValue(section, "reel_words", WordsShown).AsInt32();
 		Direction = file.GetValue(section, "reel_direction", Direction).AsInt32();
+		TickStagger = file.GetValue(section, "reel_stagger", TickStagger).AsInt32();
 	}
 
 	public override void Save(ConfigFile file)
@@ -42,6 +51,7 @@ public partial class ReelRandomizerWidget : RandomizerWidget
 		string section = Name;
 		file.SetValue(section, "reel_words", WordsShown);
 		file.SetValue(section, "reel_direction", Direction);
+		file.SetValue(section, "reel_stagger", TickStagger);
 	}
 
 	protected override SpinStyle CreateSpin() => new ReelStyle(Style);
@@ -51,6 +61,7 @@ public partial class ReelRandomizerWidget : RandomizerWidget
 		var reel = (ReelStyle)spin;
 		reel.Shown = WordsShown;
 		reel.Direction = Direction;
+		reel.Stagger = TickStagger;
 	}
 
 	protected override WidgetProperty[] SpinRows(WidgetActions actions)
@@ -69,6 +80,15 @@ public partial class ReelRandomizerWidget : RandomizerWidget
 				Reset: ReelStyle.Down)
 			{
 				Tooltip = "Which way the words roll. For Left and Right, a wide box keeps them apart.",
+			},
+			new NumberProperty("Tick stagger", 0, ReelStyle.MaxStagger, 1,
+				() => TickStagger,
+				(value, scrolled) => actions.SetSetting(this, this, PropertyName.TickStagger,
+					(int)value, scrolled),
+				Reset: 0, Preview: value => TickStagger = (int)value)
+			{
+				Tooltip = "Frames (at 60 a second) the reel catches at each tick, like a "
+					+ "physical wheel. 0 rolls smoothly.",
 			},
 		];
 	}

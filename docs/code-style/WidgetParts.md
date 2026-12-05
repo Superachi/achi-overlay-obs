@@ -226,11 +226,12 @@ Two widgets: `Word flash randomizer` (type `randomizer`) and `Word reel randomiz
 |-------------------------|----------------------------------------------------------------------|
 | `RandomizerWidget`      | Base: words, box, click, picking the winner, highlight, sounds, state |
 | `FlashRandomizerWidget` | The base with `FlipStyle`, plus the word motions                     |
-| `ReelRandomizerWidget`  | The base with `ReelStyle`, plus `Words shown` and `Direction`        |
+| `ReelRandomizerWidget`  | The base with `ReelStyle`, plus `Words shown`, `Direction`, `Tick stagger` |
 | `RandomizerPool`        | Which words are still in, and the last winner (state)                |
 | `SpinStyle`             | Base of how a spin looks                                             |
 | `FlipStyle`             | One word at a time, slowing down                                     |
 | `ReelStyle`             | Several words rolling past, fainter towards the edges                |
+| `ReelRoll`              | Where the reel is over time: slowing down, catching at each tick     |
 | `MovingText`            | A centred text that enters and leaves with a `Motion`                |
 
 ### Add a randomizer
