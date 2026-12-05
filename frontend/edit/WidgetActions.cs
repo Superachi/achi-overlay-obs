@@ -30,8 +30,8 @@ public class WidgetActions
 	// The menu every widget gets, unless its class changes it.
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
-		return [DeleteEntry(widget), DuplicateEntry(widget), Transform(widget), Ordering(widget),
-			PropertiesEntry(widget)];
+		return [DeleteEntry(widget), DuplicateEntry(widget), HideEntry(widget), Transform(widget),
+			Ordering(widget), PropertiesEntry(widget)];
 	}
 
 	public MenuEntry DeleteEntry(OverlayWidget widget)
@@ -43,6 +43,14 @@ public class WidgetActions
 	public void Delete(OverlayWidget widget)
 	{
 		_history.Delete(widget);
+	}
+
+	// Says what a click does, as the menu is made anew each time it opens.
+	public MenuEntry HideEntry(OverlayWidget widget)
+	{
+		bool hidden = widget.IsHidden;
+		return new MenuEntry(hidden ? "Show" : "Hide", () => _history.SetHidden(widget, !hidden),
+			Icon: Icons.Load(hidden ? "eye" : "eye-slash"));
 	}
 
 	public MenuEntry DuplicateEntry(OverlayWidget widget)
