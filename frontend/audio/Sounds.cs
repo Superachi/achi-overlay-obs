@@ -6,6 +6,8 @@ using Godot;
 public partial class Sounds : Node
 {
 	public const string Folder = "user://sounds/";
+	// The audio bus of every sound, in default_bus_layout.tres.
+	private const string Bus = "Sounds";
 	// How many plays of all sounds together may overlap.
 	private const int AllVoices = 128;
 
@@ -13,7 +15,8 @@ public partial class Sounds : Node
 	// One player for everything: it takes a pitch and volume for each play.
 	private readonly AudioStreamPlayer _player = new()
 	{
-		Stream = new AudioStreamPolyphonic { Polyphony = AllVoices }
+		Stream = new AudioStreamPolyphonic { Polyphony = AllVoices },
+		Bus = Bus
 	};
 	private readonly Dictionary<string, AudioStream> _streams = new();
 	// The plays of each sound that may still be going, oldest first.
@@ -79,7 +82,7 @@ public partial class Sounds : Node
 			SoundSettings.MinPitch, SoundSettings.MaxPitch);
 		long started = playback.PlayStream(stream,
 			volumeDb: Mathf.LinearToDb(Mathf.Max(volume, 0.00001f)),
-			pitchScale: pitch);
+			pitchScale: pitch, bus: Bus);
 		if (started != AudioStreamPlaybackPolyphonic.InvalidId)
 			voices.Add(started);
 	}

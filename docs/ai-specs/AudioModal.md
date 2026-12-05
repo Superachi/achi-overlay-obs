@@ -1,6 +1,6 @@
 # Spec: Audio Modal
 
-Status: iterations 1 to 7 done.
+Status: all iterations done.
 
 A modal for tweaking one sound, so audio settings don't crowd the properties menu.
 Used by every sound setting. Builds on [Audio.md](Audio.md), [Modal.md](Modal.md)
@@ -186,7 +186,7 @@ The audio system comes first: no UI for a setting until it can be played.
 | 5    | Random on or off in `SoundSettings` and `Sounds`. No new UI | Set by hand in `layout.cfg`: on uses the range only, off the number only |
 | 6    | `Shown` conditions; the two switches in the modal | Rows swap on switching and on undo; both values survive a restart |
 | 7    | Variation sliders replace the random switches and ranges, in `SoundSettings`, `Sounds` and the modal | `Play` varies around the base; 0 doesn't vary; survives a restart |
-| ➡️ 8 | Dedicated `Sounds` bus                                       | Sounds are as loud as before; muting the bus silences them all |
+| 8    | Dedicated `Sounds` bus                                       | Sounds are as loud as before; muting the bus silences them all |
 
 ## Not included
 
