@@ -104,8 +104,8 @@ public partial class ConfigPage : SmoothScroll
 			if (setting.GetChild(-1) is TextArea area)
 				onTextArea(area);
 
+			MenuTiming.Row(property, before);
 			var slot = new PopInSlot(setting);
-			MenuTiming.Row(property, slot, before);
 			rows.AddChild(slot);
 			settings.Add((property, slot));
 		}
