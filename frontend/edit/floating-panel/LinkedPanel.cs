@@ -40,11 +40,12 @@ public partial class LinkedPanel : FloatingPanel
 
 		// Beside the owner, and so drawn and given input in the order of the two.
 		Node parent = owner.GetParent();
-		// The line goes before the owner. Panels only ever move to the end, so it
-		// stays behind both.
+		// The line goes before every panel. They only ever move to the end, so it
+		// stays behind them all.
 		var line = new LinkLine(owner, panel);
+		int first = parent.GetChildren().OfType<FloatingPanel>().First().GetIndex();
 		parent.AddChild(line);
-		parent.MoveChild(line, owner.GetIndex());
+		parent.MoveChild(line, first);
 		parent.AddChild(panel);
 		return panel;
 	}

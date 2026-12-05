@@ -2,7 +2,7 @@ using Godot;
 
 // The dotted line between a linked panel and its owner, from the side of one to the
 // side of the other that face each other. Its look is only here. It has to share
-// their parent, before both, and removes itself with the linked panel.
+// their parent, before all panels, and removes itself with the linked panel.
 public partial class LinkLine : Control
 {
 	private const float Thickness = 2;
