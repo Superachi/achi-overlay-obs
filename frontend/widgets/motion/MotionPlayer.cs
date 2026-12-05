@@ -15,6 +15,7 @@ public partial class MotionPlayer : Node
 	private readonly Control _target;
 	private Motion _motion;
 	private bool _entering;
+	private float _duration;
 	private float _presence = 1;
 
 	public MotionPlayer(Control target)
@@ -35,10 +36,12 @@ public partial class MotionPlayer : Node
 	// Whether a motion is under way.
 	public bool IsPlaying => IsProcessing();
 
-	// Starts entering or leaving, with a sound if the motion has one.
-	public void Play(Motion motion, bool entering)
+	// Starts entering or leaving, with a sound if the motion has one. A duration in
+	// seconds can be given instead of the motion's own.
+	public void Play(Motion motion, bool entering, float? duration = null)
 	{
 		_motion = motion;
+		_duration = duration ?? motion.Duration;
 		_entering = entering;
 		Sounds.Play(motion.Sound);
 		SetProcess(true);
@@ -56,7 +59,7 @@ public partial class MotionPlayer : Node
 
 	public override void _Process(double delta)
 	{
-		float step = (float)delta / _motion.Duration;
+		float step = (float)delta / _duration;
 		_presence = Mathf.Clamp(_presence + (_entering ? step : -step), 0, 1);
 		Apply();
 

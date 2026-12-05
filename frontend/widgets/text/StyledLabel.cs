@@ -16,9 +16,12 @@ public partial class StyledLabel : RichTextLabel
 	// What the label was last built for.
 	private int _shown;
 	private bool _built;
+	private bool _animate = true;
 
-	private bool Animated => _animation?.Any ?? false;
-	private bool Smooth => Animated && _animation.Smooth;
+	private bool Animated => Animate && HasEffects;
+	// Also while the effects are held off, so the font doesn't change when they start.
+	private bool Smooth => HasEffects && _animation.Smooth;
+	private bool HasEffects => _animation?.Any ?? false;
 
 	// Godot needs a constructor without parameters.
 	public StyledLabel() : this(new TextStyle()) { }
@@ -43,6 +46,20 @@ public partial class StyledLabel : RichTextLabel
 			AddChild(lines);
 		// The lines follow whatever redraws the text, such as another width or alignment.
 		Draw += RedrawLines;
+	}
+
+	// False holds the effects off, without changing their settings.
+	public bool Animate
+	{
+		get => _animate;
+		set
+		{
+			if (_animate == value)
+				return;
+
+			_animate = value;
+			Rebuild();
+		}
 	}
 
 	// The text shown.
@@ -70,6 +87,14 @@ public partial class StyledLabel : RichTextLabel
 		// Only the look: a new Value rebuilds by itself.
 		if (!_built || Look() != _shown)
 			Rebuild();
+	}
+
+	// Starts the effects over, from the first letter.
+	public void RestartAnimation()
+	{
+		_age = 0;
+		foreach (LetterEffect effect in _effects)
+			effect.Restart();
 	}
 
 	// Changes whenever the label must be built again.

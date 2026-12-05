@@ -4,7 +4,7 @@ using Godot;
 public static partial class TextAnimationRows
 {
 	private static ConfigGroup ColourShift(OverlayWidget widget, WidgetActions actions,
-		TextAnimation animation)
+		TextAnimation animation, TextAnimation defaults)
 	{
 		ColorProperty Colour(string label, string tooltip, StringName property, Color reset) =>
 			new(label, () => animation.Get(property).AsColor(),
@@ -17,7 +17,7 @@ public static partial class TextAnimationRows
 
 		return new ConfigGroup("Colour shift", [
 			Switch(widget, actions, animation, "Colour shift", "Colours travel along the text.",
-				TextAnimation.PropertyName.ColourShift),
+				TextAnimation.PropertyName.ColourShift, defaults.ColourShift),
 			Switch(widget, actions, animation, "Letters", "Shifts the colour of the letters.",
 				TextAnimation.PropertyName.ShiftLetters, true),
 			Switch(widget, actions, animation, "Outline",

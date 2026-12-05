@@ -88,6 +88,9 @@ underline, strikethrough, outline (colour, thickness).
 | 3    | `Style.Load/Save(file, Name, "text")` in the widget's `Load` and `Save`              |
 | 4    | `TextStyleRows.Create(Style, (property, value, scrolled) => actions.SetSetting(this, Style, property, value, scrolled))` in a `ConfigGroup` |
 | 5    | Several styles: one `TextStyle` each, with its own key prefix and row prefix         |
+| 6    | Copy one onto another: `actions.SetSettings(this, target, source.Values())`, one undo step |
+
+`CenteredText` is a `StyledLabel` kept in the middle of its box.
 
 Example: `TextTestWidget` (`frontend/widgets/test/`).
 
@@ -95,7 +98,7 @@ Example: `TextTestWidget` (`frontend/widgets/test/`).
 
 | Topic       | Detail                                                                              |
 |-------------|-------------------------------------------------------------------------------------|
-| New option  | Add the property to `TextStyle` (also `Signature`, `Load`, `Save`) and a row to `TextStyleRows` |
+| New option  | Add the property to `TextStyle` (also `Signature`, `Values`, `Load`, `Save`) and a row to `TextStyleRows` |
 | Bold, italic| `ChatFont.Create(bold, italic, baseFont)`, a `FontVariation`                        |
 | Text        | Added with `AddText`, never read as BBCode                                          |
 | Lines       | Underline and strikethrough are drawn by `TextLines`, not by Godot; they follow `HorizontalAlignment` |
@@ -124,9 +127,16 @@ duration and an optional sound.
 | 4    | `player.Snap(true/false)` to jump to shown or gone                                   |
 | 5    | Put `MotionRows.Create(widget, actions, motion, "Slide from")` in a `ConfigTab`      |
 
+| Also | Detail |
+|------|--------|
+| Own timing | `player.Play(motion, entering, seconds)` |
+| No sound rows | `MotionRows.Create(..., withSound: false)` |
+| No effect set | `motion.HasEffect` is false: `Snap` instead, or a leaving control lingers |
+
 | Rule  | Detail                                                                        |
 |-------|-------------------------------------------------------------------------------|
 | Target | Animate `Content` or a child, never the widget: its position and scale are saved |
+| Containers | Don't animate one that grows with its content: move a plain `Control` around it, or its size sticks |
 | Sounds | Saved as `enter_sound`, `exit_sound`: `LayoutCleanup` keeps any `*_sound` key   |
 | Turn around | Playing the other way mid-motion continues from where it is              |
 
@@ -178,6 +188,15 @@ Use it in a widget:
 
 Try it: `Add widget` > `Test` > `Letter animation test` (`frontend/widgets/test/`).
 
+To animate only now and then, such as a winner:
+
+| On the `StyledLabel` | Does |
+|----------------------|------|
+| `Animate = false`    | Holds the effects off; the settings and font stay |
+| `RestartAnimation()` | Starts the effects over, from the first letter |
+
+A widget that starts differently passes `defaults:` (a `TextAnimation`, or a `SurfaceStyle` for `SurfaceRows`), so reset gives its own start.
+
 ### Add an effect
 
 | Step | Do                                                                                                                  |
@@ -198,6 +217,32 @@ Rules:
 - Animated labels use an MSDF font (`SmoothFont`), or turning and scaling letters jitter.
 - MSDF shows holes or streaks with some fonts (overlapping shapes): the `Smooth letters` switch turns it off.
 - Emoji still jitter: MSDF can't draw colour glyphs. Accepted.
+
+## Word flash randomizer (`randomizer/`)
+
+| Piece              | Job                                                             |
+|--------------------|-----------------------------------------------------------------|
+| `RandomizerWidget` | Settings, click, picking the winner, highlight, sounds          |
+| `RandomizerPool`   | Which words are still in, and the last winner (state)           |
+| `SpinStyle`        | Base of how a spin looks                                        |
+| `FlipStyle`        | One word at a time, slowing down                                |
+| `MovingText`       | A centred text that enters and leaves with a `Motion`           |
+
+### Add a spin style
+
+| Step | Do                                                                                     |
+|------|----------------------------------------------------------------------------------------|
+| 1    | A `SpinStyle` subclass with its own nodes, filling its box                             |
+| 2    | `Start`: prepare a spin through `words` that ends on `winner` after `duration` seconds |
+| 3    | `Advance`: move it on; return true once settled                                        |
+| 4    | Call `ShowedWord(number, reveal)` per word, `reveal` for the winner                   |
+| 5    | Use it from a widget; a second style in one widget needs a setting to choose it                       |
+
+The widget picks the winner, so every style has the same odds. The style brings the winner in as its last word; once `Advance` returns true, the widget hides the style and shows the winner in its own look, in the same place.
+
+## Every X (`frontend/audio/Every.cs`)
+
+`Every.Reached(from, to, every)`: whether a run of things (letters, words) passed one that gets a sound.
 
 ## Sprite sheets
 

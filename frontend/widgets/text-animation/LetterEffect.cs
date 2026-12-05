@@ -16,6 +16,13 @@ public abstract partial class LetterEffect : RichTextEffect
 	// The label's font size, to find the middle of a letter.
 	public int FontSize { get; set; } = 16;
 
+	// Back to the start, as in a new label.
+	public void Restart()
+	{
+		Age = 0;
+		ForgetFollowed();
+	}
+
 	public sealed override bool _ProcessCustomFX(CharFXTransform charFX)
 	{
 		Apply(charFX);

@@ -114,6 +114,21 @@ public partial class TextStyle : RefCounted
 		return hash.ToHashCode();
 	}
 
+	// Every setting by property name, to copy this look onto another style.
+	public (StringName Property, Variant Value)[] Values() => [
+		(PropertyName.FontName, FontName),
+		(PropertyName.Size, Size),
+		(PropertyName.Colour, Colour),
+		(PropertyName.Transparency, Transparency),
+		(PropertyName.Bold, Bold),
+		(PropertyName.Italic, Italic),
+		(PropertyName.Underline, Underline),
+		(PropertyName.Strikethrough, Strikethrough),
+		(PropertyName.Outline, Outline),
+		(PropertyName.OutlineColour, OutlineColour),
+		(PropertyName.OutlineThickness, OutlineThickness),
+	];
+
 	// The keys in the layout file are prefix_font, prefix_size and so on.
 	// Values missing from the file keep what is already here.
 	public void Load(ConfigFile file, string section, string prefix)

@@ -30,13 +30,15 @@ public static partial class TextAnimationRows
 
 	// One group per effect: its switch, then its numbers.
 	public static ConfigGroup[] Create(OverlayWidget widget, WidgetActions actions,
-		TextAnimation animation)
+		TextAnimation animation, TextAnimation defaults = null)
 	{
+		// What reset gives the switches and the bulge amount, for a widget with its own start.
+		defaults ??= new TextAnimation();
 		const float max = TextAnimation.MaxSpeed;
 		return [
 			new ConfigGroup("Hop", [
 				Switch(widget, actions, animation, "Hop", "Letters hop one after another.",
-					TextAnimation.PropertyName.Hop),
+					TextAnimation.PropertyName.Hop, defaults.Hop),
 				Number(widget, actions, animation, "Height", "How high a letter hops, in pixels.",
 					TextAnimation.PropertyName.HopHeight, 0, TextAnimation.MaxHeight, 1,
 					TextAnimation.DefaultHopHeight),
@@ -54,7 +56,7 @@ public static partial class TextAnimationRows
 			new ConfigGroup("Wiggle", [
 				Switch(widget, actions, animation, "Wiggle",
 					"Letters rock a little, around their own middle.",
-					TextAnimation.PropertyName.Wiggle),
+					TextAnimation.PropertyName.Wiggle, defaults.Wiggle),
 				Number(widget, actions, animation, "Angle",
 					"How far a letter turns to each side, in degrees.",
 					TextAnimation.PropertyName.WiggleAngle, 0, TextAnimation.MaxAngle, 1,
@@ -69,11 +71,11 @@ public static partial class TextAnimationRows
 			]),
 			new ConfigGroup("Bulge", [
 				Switch(widget, actions, animation, "Bulge", "Letters swell and shrink.",
-					TextAnimation.PropertyName.Bulge),
+					TextAnimation.PropertyName.Bulge, defaults.Bulge),
 				Number(widget, actions, animation, "Amount",
 					"How much a letter grows and shrinks. 0.3 is 30% either way.",
 					TextAnimation.PropertyName.BulgeAmount, 0, TextAnimation.MaxAmount, 0.01,
-					TextAnimation.DefaultBulgeAmount),
+					defaults.BulgeAmount),
 				Number(widget, actions, animation, "Speed", "How many swells a second.",
 					TextAnimation.PropertyName.BulgeSpeed, 0.1, max, 0.1,
 					TextAnimation.DefaultBulgeSpeed),
@@ -84,7 +86,7 @@ public static partial class TextAnimationRows
 			]),
 			new ConfigGroup("Shake", [
 				Switch(widget, actions, animation, "Shake", "Letters jitter, each on its own.",
-					TextAnimation.PropertyName.Shake),
+					TextAnimation.PropertyName.Shake, defaults.Shake),
 				Number(widget, actions, animation, "Strength",
 					"The furthest a letter jumps from its place, in pixels.",
 					TextAnimation.PropertyName.ShakeStrength, 0, TextAnimation.MaxDistance, 1,
@@ -99,7 +101,7 @@ public static partial class TextAnimationRows
 			new ConfigGroup("Wobble", [
 				Switch(widget, actions, animation, "Wobble",
 					"Letters drift smoothly around their place.",
-					TextAnimation.PropertyName.Wobble),
+					TextAnimation.PropertyName.Wobble, defaults.Wobble),
 				Number(widget, actions, animation, "Radius",
 					"The furthest a letter drifts from its place, in pixels.",
 					TextAnimation.PropertyName.WobbleRadius, 0, TextAnimation.MaxDistance, 1,
@@ -115,7 +117,7 @@ public static partial class TextAnimationRows
 					"How fast letters ease towards where they should be. Lower is lazier; 0 is off.",
 					TextAnimation.PropertyName.WobbleFollow, 0, TextAnimation.MaxFollow, 0.5, 0),
 			]),
-			ColourShift(widget, actions, animation),
+			ColourShift(widget, actions, animation, defaults),
 			new ConfigGroup("Drawing", [
 				Switch(widget, actions, animation, "Smooth letters",
 					"Stops moving letters from jittering. Switch off if the font shows holes or streaks.",
