@@ -33,7 +33,7 @@ public static class LayoutCleanup
 			return;
 		}
 
-		string[] images = deleted.Select(section => ImageOf(file, section)).ToArray();
+		string[] images = deleted.SelectMany(section => ImagesOf(file, section)).ToArray();
 		foreach (string section in deleted)
 			file.EraseSection(section);
 
@@ -50,15 +50,17 @@ public static class LayoutCleanup
 		RemoveUnusedSounds(file);
 	}
 
-	private static string ImageOf(ConfigFile file, string section)
+	// An image widget's file, or a sprite sheet's.
+	private static string[] ImagesOf(ConfigFile file, string section)
 	{
-		return file.GetValue(section, "file", "").AsString();
+		return [file.GetValue(section, "file", "").AsString(), file.GetValue(section, "sprite", "").AsString()];
 	}
 
 	// Keeps images that a remaining widget still uses.
 	private static void RemoveUnused(IEnumerable<string> images, ConfigFile file)
 	{
 		HashSet<string> used = Used(file, "file");
+		used.UnionWith(Used(file, "sprite"));
 
 		foreach (string image in images.Distinct(StringComparer.OrdinalIgnoreCase))
 		{

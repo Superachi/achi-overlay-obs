@@ -100,6 +100,9 @@ public static class TopBarContent
 				new MenuEntry("Image", () => ExplainImages(host)),
 				new MenuEntry("Sound button", () => editMode.AddWidget("sound_button")),
 				new MenuEntry("Game space", () => editMode.AddWidget("space")),
+				new MenuEntry("Test", Children: [
+					new MenuEntry("Sprite test", () => editMode.AddWidget("test_sprite")),
+				]),
 			]));
 		add.Visible = false;
 		return add;

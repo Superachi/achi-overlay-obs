@@ -1,0 +1,113 @@
+using Godot;
+
+// Builds the frames of a sprite sheet. Keeps the file it loaded last, so changing the
+// cell size, which happens often while dragging a slider, doesn't read it again.
+public class SpriteSheetFrames
+{
+	private string _loaded;
+	private ImageTexture _texture;
+	private SpriteFrames _gif;
+	private Vector2I _size;
+
+	// Frames for the sheet as it is now, or null, after logging why, if its file can't
+	// be used. Sets the sheet's ImageSize, and size to what one frame covers.
+	// A PNG's cells run left to right, then top to bottom; the remainder is ignored.
+	public SpriteFrames Build(SpriteSheet sheet, out Vector2 size)
+	{
+		size = Vector2.Zero;
+		if (sheet.FileName == "")
+			return null;
+
+		if (_loaded != sheet.FileName && !Load(sheet.FileName))
+			return null;
+
+		sheet.ImageSize = _size;
+
+		if (_gif is not null)
+		{
+			size = _size;
+			return _gif;
+		}
+
+		int width = sheet.EffectiveCellWidth;
+		int height = sheet.EffectiveCellHeight;
+		size = new Vector2(width, height);
+		return Cut(sheet, width, height);
+	}
+
+	private SpriteFrames Cut(SpriteSheet sheet, int width, int height)
+	{
+		int columns = _size.X / width;
+		int total = columns * (_size.Y / height);
+		int count = sheet.Frames == 0 ? total : Mathf.Min(sheet.Frames, total);
+
+		var frames = new SpriteFrames();
+		frames.SetAnimationSpeed(GifSprite.Animation, sheet.Fps);
+		frames.SetAnimationLoop(GifSprite.Animation, true);
+
+		for (int i = 0; i < count; i++)
+		{
+			var cell = new AtlasTexture
+			{
+				Atlas = _texture,
+				Region = new Rect2(i % columns * width, i / columns * height, width, height),
+			};
+			frames.AddFrame(GifSprite.Animation, cell);
+		}
+
+		return frames;
+	}
+
+	// Remembers nothing of the old file if the new one fails.
+	private bool Load(string fileName)
+	{
+		_loaded = null;
+		_texture = null;
+		_gif = null;
+
+		string path = ImageWidget.Folder + fileName;
+		if (!FileAccess.FileExists(path))
+		{
+			Log.Warning($"Sprite file \"{path}\" does not exist.");
+			return false;
+		}
+
+		bool loaded = fileName.GetExtension().ToLowerInvariant() == "gif"
+			? LoadGif(path)
+			: LoadPng(path);
+
+		if (loaded)
+			_loaded = fileName;
+
+		return loaded;
+	}
+
+	private bool LoadGif(string path)
+	{
+		// SkiaSharp doesn't understand "user://" paths.
+		GifAnimation gif = GifDecoder.Decode(ProjectSettings.GlobalizePath(path), out string error);
+		if (gif == null)
+		{
+			Log.Warning($"Could not decode \"{path}\": {error}.");
+			return false;
+		}
+
+		_gif = GifSprite.CreateFrames(gif);
+		_size = new Vector2I(gif.Width, gif.Height);
+		return true;
+	}
+
+	private bool LoadPng(string path)
+	{
+		Image image = path.GetExtension().ToLowerInvariant() == "png" ? Image.LoadFromFile(path) : null;
+		if (image == null || image.IsEmpty())
+		{
+			Log.Warning($"\"{path}\" is not a readable PNG or GIF.");
+			return false;
+		}
+
+		_size = image.GetSize();
+		_texture = ImageBlur.CreateTexture(image);
+		return true;
+	}
+}

@@ -40,6 +40,7 @@ Changes go through the edit history (`WidgetActions`), so they can be undone.
 | `ColorProperty`                 | `ColorField`  | A solid colour               | Yes    |
 | `FileProperty`                  | `FileField`   | A file, dropped or browsed for; optional `Play` | Yes |
 | `SoundProperty`                 | `FileField`   | A sound: WAV or MP3, with `Play` | Yes |
+| `ImageFileProperty`             | `FileField`   | An image: PNG or GIF, checked before it is copied | Yes |
 | `ButtonProperty`                | `ActionButton` | An action, nothing to undo  | No     |
 
 A setting that depends on another gets `{ Shown = () => ... }`: its row is only
