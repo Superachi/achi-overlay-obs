@@ -38,7 +38,7 @@ public static class TopBarContent
 		if (EditModeNote.Take())
 			Callable.From(edit.SwitchOn).CallDeferred();
 
-		bar = new TopBar(left: [view, edit, background, list], right: CreateWindowButtons(host, editMode));
+		bar = new TopBar(left: [view, background, edit, list], right: CreateWindowButtons(host, editMode));
 		return bar;
 	}
 
