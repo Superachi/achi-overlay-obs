@@ -22,7 +22,13 @@ public partial class MotionPlayer : Node
 	public MotionPlayer(Control target)
 	{
 		_target = target;
-		SetProcess(false);
+	}
+
+	// Godot turns processing on when a node with _Process gets ready, so turning it
+	// off any earlier doesn't hold. Only a motion that was already started runs.
+	public override void _Ready()
+	{
+		SetProcess(_motion is not null);
 	}
 
 	// Where the target is at rest, which slides are measured from.
