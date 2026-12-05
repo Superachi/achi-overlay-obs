@@ -8,7 +8,7 @@ public static class TopBarContent
 	private const string Danger = "DangerButton";
 
 	// The host is any node in the game, used to reach the window.
-	public static TopBar Create(Node host, EditMode editMode, BackgroundConfig settings)
+	public static TopBar Create(Node host, EditMode editMode, AppConfig config)
 	{
 		var view = new Dropdown(new MenuEntry("View", Tooltip: "View options", Icon: Icons.Load("eye"), Children: [
 			new MenuEntry("Say hello", () => Log.Info("hello from the menu"),
@@ -22,22 +22,24 @@ public static class TopBarContent
 			]),
 		]));
 		Dropdown add = CreateAddMenu(host, editMode);
+		ToggleButton bounds = CreateBoundsToggle(editMode, config.Edit.ShowBounds);
 		var edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
 			Icon: Icons.Load("pen-to-square")), on =>
 			{
 				editMode.Set(on);
 				add.SetShown(on);
+				bounds.SetShown(on);
 			});
 
 		// The bar doesn't exist yet when the button that needs it is made.
 		TopBar bar = null;
-		ActionButton background = CreateBackgroundButton(host, settings, () => bar.FreeArea);
+		ActionButton background = CreateBackgroundButton(host, config.Background, () => bar.FreeArea);
 
 		// Deferred, so the whole bar is on screen when it is switched on.
 		if (EditModeNote.Take())
 			Callable.From(edit.SwitchOn).CallDeferred();
 
-		bar = new TopBar(left: [view, edit, background, add], right: CreateWindowButtons(host, editMode));
+		bar = new TopBar(left: [view, edit, background, add, bounds], right: CreateWindowButtons(host, editMode));
 		return bar;
 	}
 
@@ -63,6 +65,23 @@ public static class TopBarContent
 			panel = new BackgroundPanel(background, freeArea);
 			layer.AddChild(panel);
 		}, Tooltip: "What is behind the widgets"));
+	}
+
+	// Only shown in edit mode. Starts as it was left.
+	private static ToggleButton CreateBoundsToggle(EditMode editMode, bool on)
+	{
+		var bounds = new ToggleButton(new MenuEntry("Show bounds",
+			Tooltip: "Outline every widget, also those with nothing to show"), show =>
+			{
+				editMode.ShowBounds = show;
+				ConfigLoader.SaveShowBounds(show);
+			});
+		bounds.Visible = false;
+		// Calls the action above, as a click would.
+		if (on)
+			bounds.SwitchOn();
+
+		return bounds;
 	}
 
 	// Only shown in edit mode.

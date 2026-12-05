@@ -12,6 +12,9 @@ public static class Palette
 	public static readonly Color Danger = new(0.698f, 0.18f, 0.19f);
 	public static readonly Color DangerDark = new(0.541f, 0.13f, 0.14f);
 
+	// The see-through grey around widgets in edit mode, with Show bounds on.
+	public static readonly Color Bounds = new(0.6f, 0.6f, 0.6f, 0.5f);
+
 	public static void Apply(Theme theme)
 	{
 		Fill(theme, "Button", "hover", Accent);

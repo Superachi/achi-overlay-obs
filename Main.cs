@@ -42,7 +42,7 @@ public partial class Main : Node
 		// After the saved widgets, so dropped images join them.
 		AddChild(new ImageDropHandler(editMode));
 		AddChild(editMode);
-		TopBar topBar = TopBarContent.Create(this, editMode, config.Background);
+		TopBar topBar = TopBarContent.Create(this, editMode, config);
 		// Anything but "bottom" means the top.
 		topBar.AtBottom = config.TopBar.Edge == "bottom";
 		AddChild(topBar);

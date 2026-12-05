@@ -13,6 +13,7 @@ public partial class EditMode : CanvasLayer
 	// Covers the screen and gets the clicks the top bar and modals leave.
 	private readonly Control _catcher = new() { Visible = false };
 	private readonly Selection _box = new();
+	private readonly BoundsOutlines _bounds;
 	private readonly EditHistory _history = new();
 	private readonly KeyRepeat _repeat = new();
 	private readonly WidgetMenu _menu = new();
@@ -27,10 +28,18 @@ public partial class EditMode : CanvasLayer
 
 	public EditMode(TwitchChannel channel)
 	{
+		_bounds = new BoundsOutlines(Widgets) { Visible = false };
 		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel);
 	}
 
 	public bool IsOn => _catcher.Visible;
+
+	// Whether every widget gets an outline while we are on.
+	public bool ShowBounds
+	{
+		get => _bounds.Visible;
+		set => _bounds.Visible = value;
+	}
 
 	// While this returns true, clicks leave the selection alone.
 	public Func<bool> IsBlocked { get; set; } = () => false;
@@ -45,6 +54,8 @@ public partial class EditMode : CanvasLayer
 		AddChild(_catcher);
 		_catcher.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		_catcher.GuiInput += OnMouse;
+		// Before the selection, which draws over it.
+		_catcher.AddChild(_bounds);
 		_catcher.AddChild(_box);
 		AddChild(_history);
 		AddChild(_repeat);

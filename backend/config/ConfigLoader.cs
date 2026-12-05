@@ -18,6 +18,7 @@ public static class ConfigLoader
 			file.SetValue("twitch", "channel", config.Twitch.Channel);
 			file.SetValue("topbar", "edge", config.TopBar.Edge);
 			SetBackground(file, config.Background);
+			file.SetValue("edit", "show_bounds", config.Edit.ShowBounds);
 			error = file.Save(Path);
 		}
 
@@ -30,6 +31,8 @@ public static class ConfigLoader
 		config.Twitch.Channel = file.GetValue("twitch", "channel", config.Twitch.Channel).AsString();
 		config.TopBar.Edge = file.GetValue("topbar", "edge", config.TopBar.Edge).AsString();
 		LoadBackground(file, config.Background);
+		config.Edit.ShowBounds =
+			file.GetValue("edit", "show_bounds", config.Edit.ShowBounds).AsBool();
 		return config;
 	}
 
@@ -41,6 +44,11 @@ public static class ConfigLoader
 	public static void SaveTopBarEdge(string edge)
 	{
 		Save(file => file.SetValue("topbar", "edge", edge), "[topbar] edge");
+	}
+
+	public static void SaveShowBounds(bool show)
+	{
+		Save(file => file.SetValue("edit", "show_bounds", show), "[edit] show_bounds");
 	}
 
 	public static void SaveBackground(BackgroundConfig background)
