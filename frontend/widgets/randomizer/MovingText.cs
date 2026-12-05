@@ -13,7 +13,7 @@ public partial class MovingText : Control
 	public MovingText(TextStyle style, TextAnimation animation = null)
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
-		// The holder moves, not us, so that we can cut the text off at our edges. Nor the
+		// The holder moves, not us, so that our edges can cut the text off. Nor the
 		// text itself: placing it would keep the size a tall text once gave it.
 		var holder = new Control { MouseFilter = MouseFilterEnum.Ignore };
 		AddChild(holder);

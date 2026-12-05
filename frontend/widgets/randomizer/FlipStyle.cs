@@ -89,6 +89,8 @@ public partial class FlipStyle : SpinStyle
 
 		(_text, _other) = (_other, _text);
 		_text.Value = _sequence[_next];
+		// The word leaving keeps its own.
+		_text.ClipContents = ClipPassing && _next < _sequence.Length - 1;
 		_text.Enter(_enter, stays);
 	}
 

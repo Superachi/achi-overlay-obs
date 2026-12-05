@@ -11,6 +11,9 @@ public abstract partial class SpinStyle : Control
 	// being revealed.
 	public event Action<int, bool> WordShown;
 
+	// Whether passing words are cut off at the box's edges. The winner never is.
+	public bool ClipPassing { get; set; }
+
 	// Starts a spin of this many seconds through the words, ending on the winner.
 	// startRate is how many words a second pass at the start.
 	public abstract void Start(IReadOnlyList<string> words, string winner, float duration,

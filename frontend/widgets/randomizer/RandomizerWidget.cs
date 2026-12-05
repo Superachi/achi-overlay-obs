@@ -149,10 +149,6 @@ public partial class RandomizerWidget : BoxWidget
 
 		_box.Visible = ShowBox;
 		_spin.Visible = spinning;
-		// Only what moves needs cutting off: long words show whole otherwise.
-		_spin.ClipContents = ClipWords && (WordEnter.HasEffect || WordExit.HasEffect);
-		// Not once it is there, or the letter animations would be cut off.
-		_winner.ClipContents = ClipWords && _winner.IsMoving;
 		_hint.Visible = hint;
 		_winner.Visible = !spinning && !hint;
 		_hint.Value = empty ? "Add words in Properties" : "Click to spin";
@@ -172,6 +168,8 @@ public partial class RandomizerWidget : BoxWidget
 		// Picked here, so every style has the same odds.
 		_target = words[(int)(GD.Randi() % words.Count)];
 		float duration = Duration + (float)GD.RandRange(-DurationVariation, DurationVariation);
+		// Only what moves needs cutting off: long words show whole otherwise.
+		_spin.ClipPassing = ClipWords && (WordEnter.HasEffect || WordExit.HasEffect);
 		_spin.Start(words, _target, Mathf.Clamp(duration, MinDuration, MaxDuration), StartRate);
 		StopHighlight();
 		// Putting all words back is kept too.
