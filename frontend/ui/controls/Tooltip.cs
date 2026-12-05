@@ -99,8 +99,12 @@ public partial class Tooltip : CanvasLayer
 		if (_label.GetCombinedMinimumSize().X <= MaxWidth)
 			return;
 
+		// A wrapping label only knows its height once it has been laid out, which is
+		// too late to size the panel: measure the wrapped text ourselves.
+		Vector2 wrapped = _label.GetThemeFont("font").GetMultilineStringSize(_label.Text,
+			HorizontalAlignment.Left, MaxWidth, _label.GetThemeFontSize("font_size"));
 		_label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-		_label.CustomMinimumSize = new Vector2(MaxWidth, 0);
+		_label.CustomMinimumSize = new Vector2(MaxWidth, Mathf.Ceil(wrapped.Y));
 		_label.ResetSize();
 	}
 
