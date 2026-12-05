@@ -11,7 +11,6 @@ public partial class ReelStyle : SpinStyle
 	public const int MinShown = 3;
 	public const int MaxShown = 9;
 	public const int DefaultShown = 5;
-	public const int MaxStagger = 12;
 
 	// The values of Direction: which way the words roll.
 	public const int Down = 0;
@@ -43,8 +42,6 @@ public partial class ReelStyle : SpinStyle
 
 	public int Shown { get; set; } = DefaultShown;
 	public int Direction { get; set; } = Down;
-	// Frames of 1/60 s the reel holds at each tick; 0 rolls smoothly.
-	public int Stagger { get; set; }
 
 	public override bool Lingers => _fading > 0;
 
@@ -106,10 +103,13 @@ public partial class ReelStyle : SpinStyle
 	public override bool Advance(double delta)
 	{
 		_time += delta;
-		_position = ReelRoll.Position(_from, _last, _duration, _time, Stagger / 60.0);
+		// Slowing down evenly to a stop.
+		double left = 1 - Math.Min(1, _time / _duration);
+		_position = _from + (_last - _from) * (1 - left * left);
 		bool done = _time >= _duration;
 		if (done)
 		{
+			_position = _last;
 			_spinning = false;
 			_fading = FadeTime;
 		}
