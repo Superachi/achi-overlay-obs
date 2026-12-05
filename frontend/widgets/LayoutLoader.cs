@@ -19,6 +19,7 @@ public static class LayoutLoader
 			"space" => new SpaceWidget(),
 			"test_files" => new FilesTestWidget(),
 			"test_surface" => new SurfaceTestWidget(),
+			"test_text" => new TextTestWidget(),
 			_ => null
 		};
 	}

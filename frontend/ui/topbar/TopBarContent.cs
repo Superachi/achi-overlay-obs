@@ -104,6 +104,7 @@ public static class TopBarContent
 				new MenuEntry("Test", Children: [
 					new MenuEntry("Files test", () => editMode.AddWidget("test_files")),
 					new MenuEntry("Surface test", () => editMode.AddWidget("test_surface")),
+					new MenuEntry("Text test", () => editMode.AddWidget("test_text")),
 				]),
 			]));
 		add.Visible = false;
