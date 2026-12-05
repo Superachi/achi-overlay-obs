@@ -26,7 +26,7 @@ public partial class ImageWidget : OverlayWidget
 		set
 		{
 			_blur = Mathf.Clamp(value, 0, MaxBlur);
-			ApplyBlur();
+			ApplyLook();
 		}
 	}
 
@@ -37,7 +37,7 @@ public partial class ImageWidget : OverlayWidget
 		set
 		{
 			_pixelated = value;
-			ApplyBlur();
+			ApplyLook();
 		}
 	}
 
@@ -61,7 +61,7 @@ public partial class ImageWidget : OverlayWidget
 		Size = size;
 		_content = content;
 		ApplyFlip();
-		ApplyBlur();
+		ApplyLook();
 	}
 
 	public override WidgetProperty[] Properties(WidgetActions actions)
@@ -100,9 +100,9 @@ public partial class ImageWidget : OverlayWidget
 		file.SetValue(Name, "pixelated", Pixelated);
 	}
 
-	// Loading comes before _Ready, when there is nothing to blur yet.
-	// Also applies the filtering, as both set the texture filter. A blur wins.
-	private void ApplyBlur()
+	// Blur and filtering together, as both set the texture filter: a blur wins.
+	// Loading comes before _Ready, when there is nothing to apply them to yet.
+	private void ApplyLook()
 	{
 		if (_content is null)
 			return;
