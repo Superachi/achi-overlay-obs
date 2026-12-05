@@ -4,6 +4,7 @@
 
 - Work in small iterations that a human can follow.
 - Spec first: write a spec in `docs/ai-specs/` and get it agreed before implementing.
+- Every spec has a "Maintainability and reusability" section: what existing code it reuses, what new parts others can reuse, and how it stays easy to change.
 - Before specifying or building anything, check `docs/` for specs and notes on existing features, and reuse them (e.g. buttons are `ActionButton`).
 - In a spec's iterations table, mark the current iteration with ➡️ in the `#` column: the one being built or checked, or else the next one. Move it when an iteration is done; remove it when all are.
 - Keep files small, ideally under 200 lines.
