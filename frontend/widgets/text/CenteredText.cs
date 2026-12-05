@@ -11,6 +11,8 @@ public partial class CenteredText : VBoxContainer
 		MouseFilter = MouseFilterEnum.Ignore;
 		// The label gets our width, and none of its own to hold us to.
 		Alignment = AlignmentMode.Center;
+		// A text taller than we are sticks out above and below alike.
+		GrowVertical = GrowDirection.Both;
 		Label = new StyledLabel(style, animation)
 		{
 			FitContent = true,
