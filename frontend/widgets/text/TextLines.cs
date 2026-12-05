@@ -40,7 +40,9 @@ public partial class TextLines : Node2D
 		for (int line = 0; line < _label.GetLineCount(); line++)
 		{
 			float width = _label.GetLineWidth(line);
-			if (width <= 0)
+			// Godot draws no paragraph that starts below the label, so it gets no lines either.
+			int paragraph = _label.GetCharacterParagraph(_label.GetLineRange(line).X);
+			if (width <= 0 || _label.GetParagraphOffset(paragraph) >= _label.Size.Y)
 				continue;
 
 			float top = _label.GetLineOffset(line);
