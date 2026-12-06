@@ -6,4 +6,5 @@ public class AppConfig
 	public BackgroundConfig Background { get; } = new();
 	public EditConfig Edit { get; } = new();
 	public LayerListConfig LayerList { get; } = new();
+	public LogConfig Log { get; } = new();
 }

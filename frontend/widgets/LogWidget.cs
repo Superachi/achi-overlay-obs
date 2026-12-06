@@ -37,13 +37,23 @@ public partial class LogWidget : BoxWidget
 		foreach (LogLine line in Log.Recent)
 			Add(line);
 
-		Log.Added += Add;
+		Log.Added += OnAdded;
 	}
 
 	public override void _ExitTree()
 	{
 		// Log outlives this node, so unsubscribe.
-		Log.Added -= Add;
+		Log.Added -= OnAdded;
+	}
+
+	// Lines can come from other threads, but the label is only for the main one.
+	private void OnAdded(LogLine line)
+	{
+		Callable.From(() =>
+		{
+			if (IsInstanceValid(this))
+				Add(line);
+		}).CallDeferred();
 	}
 
 	// Text is never mirrored: flipping aligns it to the right instead.

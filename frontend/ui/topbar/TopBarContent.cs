@@ -10,7 +10,7 @@ public static class TopBarContent
 	// The host is any node in the game, used to reach the window.
 	public static TopBar Create(Node host, EditMode editMode, AppConfig config, TwitchAuth auth)
 	{
-		Dropdown debug = CreateDebugMenu();
+		Dropdown debug = CreateDebugMenu(host);
 		ToggleButton list = LayerListToggle.Create(host, editMode, config);
 		var edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
 			Icon: Icons.Load("pen-to-square")), on =>
@@ -33,13 +33,16 @@ public static class TopBarContent
 	}
 
 	// Tools for developing the overlay. More are added as entries here.
-	private static Dropdown CreateDebugMenu()
+	private static Dropdown CreateDebugMenu(Node host)
 	{
 		return new Dropdown(new MenuEntry("Debug", Tooltip: "Developer tools",
 			Icon: Icons.Load("bug"), Children: [
 				new MenuEntry("Open game files", OpenGameFiles,
 					Tooltip: "Show the folder with the saved layout, settings and files",
 					Icon: Icons.Load("file")),
+				new MenuEntry("Logging", () => LogMenu.Open(host),
+					Tooltip: "Choose which categories and levels are logged",
+					Icon: Icons.Load("wrench")),
 			]));
 	}
 

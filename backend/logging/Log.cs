@@ -2,61 +2,111 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.CompilerServices;
 
-public enum LogLevel { Info, Warning, Error }
-
-public record LogLine(LogLevel Level, string Text);
-
-// The one place that logs, so the logic can be changed later.
+// The one place that logs, so the logic can be changed later. Safe to call from any thread.
+//
+//   Log.Info("text")                       an old-style call: category App, no properties
+//   private static readonly Logger _log = Log.For("Layout");
+//   _log.Info("Saved slot {Slot} with {Count} widgets", name, count);
+//
 // The compiler fills in "file" and "line": don't pass them yourself.
 public static class Log
 {
-	private const int Kept = 100;
-	private static readonly Queue<LogLine> _recent = new();
+	public const string DefaultCategory = "App";
 
-	// Raised for every new line.
+	private const int Kept = 100;
+	private static readonly object Lock = new();
+	private static readonly Queue<LogLine> _recent = new();
+	private static readonly HashSet<string> _categories = [DefaultCategory, LogFilter.DataCategory];
+
+	// Raised for every new line, on the thread that logged it.
 	public static event Action<LogLine> Added;
 
 	// The last lines, oldest first, for whoever starts listening late.
-	public static IReadOnlyCollection<LogLine> Recent => _recent;
-
-	private static void Keep(LogLevel level, string text)
+	public static IReadOnlyCollection<LogLine> Recent
 	{
-		var line = new LogLine(level, text);
-		_recent.Enqueue(line);
-		if (_recent.Count > Kept)
-			_recent.Dequeue();
-
-		Added?.Invoke(line);
+		get { lock (Lock) return _recent.ToArray(); }
 	}
 
-	private static string Format(string message, string file, int line)
+	// Every category that has a logger so far, sorted.
+	public static string[] Categories
 	{
-		return $"{DateTime.Now:HH:mm:ss} [{Path.GetFileName(file)}:{line}] {message}";
+		get { lock (Lock) return _categories.Order(StringComparer.Ordinal).ToArray(); }
 	}
+
+	public static Logger For(string category)
+	{
+		lock (Lock)
+			_categories.Add(category);
+
+		return new Logger(category);
+	}
+
+	// Starts a scope: every line logged until it is disposed gets this property.
+	public static LogScope Scope(string name, object value) => new(name, value);
+
+	// Marks a value that must not be written: it shows as *** and is never stored.
+	public static LogSecret Secret(object value) => new();
 
 	public static void Info(string message,
 		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
-		string text = Format(message, file, line);
-		GD.Print(text);
-		Keep(LogLevel.Info, text);
+		Write(LogLevel.Info, DefaultCategory, message, null, file, line);
 	}
 
 	public static void Warning(string message,
 		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
-		string text = Format(message, file, line);
-		GD.PushWarning(text);
-		Keep(LogLevel.Warning, text);
+		Write(LogLevel.Warning, DefaultCategory, message, null, file, line);
 	}
 
 	public static void Error(string message,
 		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
-		string text = Format(message, file, line);
-		GD.PushError(text);
-		Keep(LogLevel.Error, text);
+		Write(LogLevel.Error, DefaultCategory, message, null, file, line);
+	}
+
+	// Called by Logger. Builds nothing when the line is filtered out.
+	internal static void Write(LogLevel level, string category, string template,
+		object[] args, string file, int sourceLine)
+	{
+		if (!LogFilter.Allows(category, level))
+			return;
+
+		(string message, Dictionary<string, object> properties) = LogTemplate.Render(template, args);
+		LogScope.AddTo(properties);
+
+		DateTime now = DateTime.Now;
+		string text = $"{now:HH:mm:ss} [{Path.GetFileName(file)}:{sourceLine}] {message}";
+		var line = new LogLine(level, category, template, properties, text, now);
+
+		Print(level, text);
+		Keep(line);
+		Added?.Invoke(line);
+	}
+
+	private static void Print(LogLevel level, string text)
+	{
+		switch (level)
+		{
+			case LogLevel.Warning: GD.PushWarning(text); break;
+			case LogLevel.Error: GD.PushError(text); break;
+			default: GD.Print(text); break;
+		}
+	}
+
+	private static void Keep(LogLine line)
+	{
+		// One at a time, so the buffer and the file stay in order.
+		lock (Lock)
+		{
+			_recent.Enqueue(line);
+			if (_recent.Count > Kept)
+				_recent.Dequeue();
+
+			LogFile.Write(line);
+		}
 	}
 }

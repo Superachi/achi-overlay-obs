@@ -10,6 +10,7 @@ public partial class Main : Node
 		Palette.Apply(ThemeDB.GetProjectTheme());
 		AddChild(new FocusGlow());
 		AppConfig config = ConfigLoader.Load();
+		LogSettings.Start(config.Log);
 
 		// The user's Twitch login, for reading their channel's events (issue #31).
 		var auth = new TwitchAuth(new PlainFileTokenStore());

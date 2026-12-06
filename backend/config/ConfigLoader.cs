@@ -40,7 +40,18 @@ public static class ConfigLoader
 			config.LayerList.Position = file.GetValue("layer_list", "position").AsVector2();
 		if (file.HasSectionKey("layer_list", "size"))
 			config.LayerList.Size = file.GetValue("layer_list", "size").AsVector2();
+		config.Log.Level = file.GetValue("log", "level", config.Log.Level).AsString();
+		config.Log.Disabled = file.GetValue("log", "disabled", config.Log.Disabled).AsStringArray();
 		return config;
+	}
+
+	public static void SaveLog(LogConfig log)
+	{
+		Save(file =>
+		{
+			file.SetValue("log", "level", log.Level);
+			file.SetValue("log", "disabled", log.Disabled);
+		}, "[log]");
 	}
 
 	public static void SaveChannel(string channel)
