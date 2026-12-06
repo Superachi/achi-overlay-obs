@@ -19,7 +19,13 @@ public static class Log
 	private const int Kept = 1000;
 	private static readonly object Lock = new();
 	private static readonly Queue<LogLine> _recent = new();
-	private static readonly HashSet<string> _categories = [DefaultCategory, LogFilter.DataCategory];
+
+	// The categories the game logs in, so the switches list them before their classes have
+	// run. A new category works without being added here, but only shows once it logs.
+	private static readonly HashSet<string> _categories = [
+		DefaultCategory, LogFilter.DataCategory,
+		"Audio", "Chat", "Config", "Edit", "Font", "Image", "Layout", "Log", "Twitch", "Window",
+	];
 
 	// Raised for every new line, on the thread that logged it.
 	public static event Action<LogLine> Added;
@@ -30,7 +36,7 @@ public static class Log
 		get { lock (Lock) return _recent.ToArray(); }
 	}
 
-	// Every category that has a logger so far, sorted.
+	// The known categories and every one that has a logger so far, sorted.
 	public static string[] Categories
 	{
 		get { lock (Lock) return _categories.Order(StringComparer.Ordinal).ToArray(); }

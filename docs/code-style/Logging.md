@@ -75,7 +75,7 @@ _log.Info("Saved slot {Slot} with {Count} widgets", name, count);
 |-----------|------------------------------------------------------------------------|
 | Switches  | `Debug > Logging`: lowest level and one toggle per category. Kept in `[log]` of `config.cfg` |
 | Dropped   | A line that is switched off is never built, so it costs almost nothing |
-| New category | Is on, and appears in the panel once its logger exists              |
+| New category | Is on. Add it to the list in `Log.cs` to have its switch in the panel from the start; otherwise it appears once its logger exists |
 | File      | `user://logs/overlay-YYYY-MM-DD.jsonl`, one JSON object per line in the shape of Seq's CLEF (`@t`, `@mt`, `@l`), the newest 7 kept |
 | Added by the file | `Category`, `Session` (per start), `Version`, and scope properties |
 
