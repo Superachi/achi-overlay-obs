@@ -101,7 +101,7 @@ public partial class SelectionBox : Control
 
 	private void Follow()
 	{
-		Rect2 bounds = Target.Bounds;
+		Rect2 bounds = Target.Bounds.Grow(Target.SelectionPadding);
 		Position = bounds.Position;
 		Size = bounds.Size;
 		_tag.ShowAt(WidgetTitle.Of(Target.Name), bounds.Position);

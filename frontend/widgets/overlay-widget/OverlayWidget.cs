@@ -52,6 +52,10 @@ public abstract partial class OverlayWidget : Control
 		_appearance.Snap(true);
 	}
 
+	// How far, in pixels, the selection outline sits outside the widget's real bounds, so
+	// the edges of what is drawn stay visible. Clicks and bounds are unchanged.
+	public virtual float SelectionPadding => 0;
+
 	// Whether edit mode has it selected, for a widget that shows helpers then.
 	public bool IsSelected { get; set; }
 

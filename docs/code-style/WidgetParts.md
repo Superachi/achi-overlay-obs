@@ -307,7 +307,7 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 |---|---|
 | 1 | Hold a `SpriteSheet` (key `sprite`, or one ending in `_sprite`) and a `NineSliceStyle` |
 | 2 | In `_Ready`, add `new NineSlice(sheet, style)` to `Content`, full rect; pass flips on in `ApplyFlip` |
-| 3 | Override `ConfigTabs`: `NineSliceRows.Image` and `NineSliceRows.Slicing` each in a tab, as `ImageFrameWidget` does |
+| 3 | Override `ConfigTabs`: `NineSliceRows.Image` (groups) and `NineSliceRows.Slicing` each in a tab, as `ImageFrameWidget` does |
 | 4 | `Load`/`Save` both; the style with its own key prefix |
 
 | Good to know | Detail |
@@ -318,7 +318,8 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 | Cells | `SpriteSheetFrames.Build(..., ownTextures: true)` gives each PNG cell its own texture, so smooth filtering and tiling don't bleed into neighbours |
 | Playback | `NineSlice` swaps the texture itself, as `NinePatchRect` has no player |
 | No image | A placeholder says so; a PNG or GIF dropped on it in edit mode fills it (`IImageDropTarget`, any widget can take drops this way) |
-| Guides | While the widget is selected in edit mode (`OverlayWidget.IsSelected`), lines show where the borders cut the picture |
+| Guides | While the widget is selected in edit mode (`OverlayWidget.IsSelected`) and its Slicing tab is open (`ConfigTab.Showing`), lines show where the borders cut the picture |
+| Padding | `OverlayWidget.SelectionPadding` draws the selection outline that many pixels outside the real bounds, so the picture's edges stay visible; clicks and bounds are unchanged |
 | New image | The box takes the image's size (one picture of a sheet), scaled down to fit the canvas; Undo needs a step for the size and one for the image |
 | Flip | Mirrors the picture within the box |
 

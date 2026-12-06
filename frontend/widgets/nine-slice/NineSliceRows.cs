@@ -5,16 +5,23 @@ using Godot;
 // drawn), each for a tab of its own.
 public static class NineSliceRows
 {
+	// The groups of the Image tab: the file and filtering, then the animation.
 	// newImage is called after a file is chosen.
-	public static WidgetProperty[] Image(OverlayWidget widget, WidgetActions actions,
+	public static ConfigGroup[] Image(OverlayWidget widget, WidgetActions actions,
 		SpriteSheet sheet, System.Action newImage = null)
 	{
-		return SpriteSheetRows.Create("Image", sheet, (property, value, scrolled) =>
+		void Set(StringName property, Variant value, bool scrolled)
 		{
 			actions.SetSetting(widget, sheet, property, value, scrolled);
 			if (property == SpriteSheet.PropertyName.FileName && sheet.FileName != "")
 				newImage?.Invoke();
-		});
+		}
+
+		return [
+			new ConfigGroup(null, [.. SpriteSheetRows.File("Image", sheet, Set),
+				.. SpriteSheetRows.Filtering(sheet, Set)]),
+			new ConfigGroup("Animation", SpriteSheetRows.Animation(sheet, Set)),
+		];
 	}
 
 	public static WidgetProperty[] Slicing(OverlayWidget widget, WidgetActions actions,

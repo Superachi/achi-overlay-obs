@@ -10,6 +10,11 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 	private NineSlice _slice;
 	// Set while a newly chosen image is waiting to be measured.
 	private WidgetActions _fitting;
+	// Whether the Slicing tab is showing, which is when the guides are.
+	private bool _slicingOpen;
+
+	// Room around the box in edit mode, so the picture's edges can be seen.
+	public override float SelectionPadding => 12;
 
 	public const string TypeId = "image_frame";
 	protected override string Type => TypeId;
@@ -30,8 +35,8 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 	// Once the new image is measured, the box takes its size.
 	public override void _Process(double delta)
 	{
-		// Lines at the borders, while selected in edit mode.
-		_slice.ShowGuides = IsSelected;
+		// Lines at the borders, while selected and on the Slicing tab.
+		_slice.ShowGuides = IsSelected && _slicingOpen;
 
 		if (_fitting is null || _slice.BuiltFile != Sprite.FileName)
 			return;
@@ -44,11 +49,10 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 	public override ConfigTab[] ConfigTabs(WidgetActions actions)
 	{
 		return [
-			new ConfigTab("Image", [new ConfigGroup(null,
-				NineSliceRows.Image(this, actions, Sprite, () => _fitting = actions))],
+			new ConfigTab("Image", NineSliceRows.Image(this, actions, Sprite, () => _fitting = actions),
 				"The picture and how it plays"),
 			new ConfigTab("Slicing", [new ConfigGroup(null, NineSliceRows.Slicing(this, actions, Style))],
-				"How the picture is cut into 9 and drawn"),
+				"How the picture is cut into 9 and drawn", on => _slicingOpen = on),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
 	}

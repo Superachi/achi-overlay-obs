@@ -6,7 +6,15 @@ using Godot;
 // property, its value, and whether it is part of a run of scrolling.
 public static class SpriteSheetRows
 {
+	// All of them, for one page.
 	public static WidgetProperty[] Create(string label, SpriteSheet sheet,
+		Action<StringName, Variant, bool> set)
+	{
+		return [.. File(label, sheet, set), .. Animation(sheet, set), .. Filtering(sheet, set)];
+	}
+
+	// The file row.
+	public static WidgetProperty[] File(string label, SpriteSheet sheet,
 		Action<StringName, Variant, bool> set)
 	{
 		return [
@@ -17,6 +25,13 @@ public static class SpriteSheetRows
 				Extensions = ["png", "gif"],
 				Prompt = "Drag a PNG or GIF here",
 			},
+		];
+	}
+
+	// How a sheet is cut and plays, each row only shown for its kind of file.
+	public static WidgetProperty[] Animation(SpriteSheet sheet, Action<StringName, Variant, bool> set)
+	{
+		return [
 			Number("Cell width", 1, SpriteSheet.MaxCell, () => sheet.EffectiveCellWidth, null,
 				SpriteSheet.PropertyName.CellWidth, set, v => sheet.CellWidth = v,
 				"The width of one picture in the sheet, in pixels.", sheet, png: true),
@@ -37,6 +52,12 @@ public static class SpriteSheetRows
 				Tooltip = "How fast the GIF plays. 1 is as the file says.",
 				Shown = () => sheet.IsGif,
 			},
+		];
+	}
+
+	public static WidgetProperty[] Filtering(SpriteSheet sheet, Action<StringName, Variant, bool> set)
+	{
+		return [
 			new ChoiceProperty("Filtering", ["Smooth", "Pixelated"], () => sheet.Pixelated ? 1 : 0,
 				choice => set(SpriteSheet.PropertyName.Pixelated, choice == 1, false), Reset: 0)
 			{

@@ -24,7 +24,11 @@ public class ConfigTabBar
 		{
 			var page = new ConfigPage(tab, onTextArea);
 			var button = new ToggleButton(new MenuEntry(tab.Name, Tooltip: tab.Tooltip),
-				on => page.Visible = on, hasDot: false)
+				on =>
+				{
+					page.Visible = on;
+					tab.Showing?.Invoke(on);
+				}, hasDot: false)
 			{ Group = group };
 
 			_buttons.AddChild(button);
