@@ -80,9 +80,11 @@ public partial class Surface
 		layer.Style = style;
 		if (IsInsideTree() && style != null)
 			style.Changed += Apply;
-		SetProcess(Picture != null || Mask != null);
 		Apply();
 	}
+
+	// Only an image has anything to do every frame: it may scroll, or have to be loaded.
+	private static bool HasImage(TextureStyle style) => style is { FileName: not "" };
 
 	// Only followed while in the tree, as the surface's own style is.
 	private void FollowPictures(bool follow)

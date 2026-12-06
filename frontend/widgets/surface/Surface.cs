@@ -81,5 +81,6 @@ public partial class Surface : ColorRect
 		_material.SetShaderParameter("direction",
 			look.Gradient ? new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) : Vector2.Zero);
 		ApplyPictures();
+		SetProcess(HasImage(Picture) || HasImage(Mask));
 	}
 }
