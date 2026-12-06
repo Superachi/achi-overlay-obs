@@ -86,12 +86,12 @@ public partial class LogPanel : FloatingPanel
 	private static void SetEnabled(string category, bool on)
 	{
 		if (!on)
-			_log.Info("Category {Category} switched off", category);
+			_log.Info("Category {Name} switched off", category);
 
 		LogFilter.SetEnabled(category, on);
 
 		if (on)
-			_log.Info("Category {Category} switched on", category);
+			_log.Info("Category {Name} switched on", category);
 	}
 
 	private static void SetLevel(LogLevel level)
