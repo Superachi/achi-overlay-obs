@@ -40,6 +40,9 @@ public partial class EventSubChatSource : Node, IChatSource
 	// Raised with the channel (also through Unavailable) when no such account exists.
 	public event Action<string> ChannelNotFound;
 
+	// Raised with the channel when Twitch has accepted the subscription: chat is coming in.
+	public event Action<string> Listening;
+
 	public override void _Ready()
 	{
 		_events.NotificationReceived += OnNotification;
@@ -155,6 +158,7 @@ public partial class EventSubChatSource : Node, IChatSource
 			case SubscribeResult.Created:
 			case SubscribeResult.AlreadyThere:
 				Log.Info($"Listening for chat of {channel} through EventSub.");
+				Listening?.Invoke(channel);
 				break;
 			case SubscribeResult.TokenRejected:
 				// Renew the token, and start over on a new connection.
