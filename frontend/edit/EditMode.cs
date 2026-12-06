@@ -125,8 +125,14 @@ public partial class EditMode : CanvasLayer
 		if (!CanUseHistory())
 			return;
 
-		if (@event is not InputEventKey { Pressed: true, Echo: false, CtrlPressed: true } key)
+		if (@event is not InputEventKey { Pressed: true, Echo: false } key)
 			return;
+
+		if (!key.CtrlPressed)
+		{
+			StartNudge(key);
+			return;
+		}
 
 		// The widget may be about to change under its menu.
 		_menu.Close();
@@ -138,6 +144,19 @@ public partial class EditMode : CanvasLayer
 		else
 			return;
 
+		GetViewport().SetInputAsHandled();
+	}
+
+	// WASD and the arrows move the selection, as one history step per press.
+	private void StartNudge(InputEventKey key)
+	{
+		OverlayWidget widget = _box.Target;
+		Vector2I direction = NudgeKeys.Direction(key.Keycode);
+		if (widget is null || direction == Vector2I.Zero || key.AltPressed || key.MetaPressed)
+			return;
+
+		_menu.Close();
+		_history.Move(widget, widget.Position, NudgeKeys.Stepped(widget, direction, false));
 		GetViewport().SetInputAsHandled();
 	}
 
