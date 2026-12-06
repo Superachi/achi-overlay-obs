@@ -25,6 +25,9 @@ public partial class EventSubSource
 			case EventSubMessageType.Revocation:
 				Log.Warning($"Twitch stopped sending {message.SubscriptionType}: {message.Status}.");
 				SubscriptionRevoked?.Invoke(message.SubscriptionType);
+				// The user took the app's access away: find out now, not at the hourly check.
+				if (message.Status is "authorization_revoked" or "user_removed")
+					_auth.RecheckToken();
 				break;
 		}
 	}

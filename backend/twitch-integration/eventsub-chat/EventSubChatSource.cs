@@ -59,8 +59,12 @@ public partial class EventSubChatSource : Node, IChatSource
 
 	private void OnRevoked(string type)
 	{
-		if (type == ChatType && _channel != "")
-			Unavailable?.Invoke(_channel, false);
+		if (type != ChatType || _channel == "")
+			return;
+
+		// Gone at Twitch: nothing to end later (and a revoked login couldn't).
+		_subscriptions.Remove(_channel);
+		Unavailable?.Invoke(_channel, false);
 	}
 
 	public void JoinChannel(string channel)
@@ -112,6 +116,15 @@ public partial class EventSubChatSource : Node, IChatSource
 				: await TwitchUsers.IdOf(this, channel, _auth.AccessToken);
 			if (join != _join)
 				return;
+
+			// No answer: the token may be the problem, so check it, and try again later.
+			if (broadcasterId is null)
+			{
+				Log.Warning($"Twitch chat: could not look up the channel {channel}.");
+				_auth.RecheckToken();
+				Unavailable?.Invoke(channel, true);
+				return;
+			}
 
 			if (broadcasterId == "")
 			{

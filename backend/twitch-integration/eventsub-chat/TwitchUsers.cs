@@ -6,7 +6,8 @@ using Godot;
 // Looks up Twitch accounts (issue #31). EventSub asks for a channel by its number.
 public static class TwitchUsers
 {
-	// The user ID of a login name, or "" when there is no such account or no answer.
+	// The user ID of a login name, "" when there is no such account, and null when there was
+	// no usable answer (offline, or the token was refused).
 	public static async Task<string> IdOf(Node host, string login, string accessToken)
 	{
 		HttpReply reply = await TwitchHttp.Send(host,
@@ -14,7 +15,7 @@ public static class TwitchUsers
 			HttpClient.Method.Get,
 			[$"Authorization: Bearer {accessToken}", $"Client-Id: {TwitchApp.ClientId}"]);
 		if (!reply.Sent || reply.Code != 200)
-			return "";
+			return null;
 
 		try
 		{
@@ -25,7 +26,7 @@ public static class TwitchUsers
 		catch (Exception e) when (e is JsonException or System.Collections.Generic.KeyNotFoundException
 			or InvalidOperationException)
 		{
-			return "";
+			return null;
 		}
 	}
 }
