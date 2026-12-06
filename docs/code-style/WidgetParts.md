@@ -91,6 +91,32 @@ Folder: `frontend/widgets/surface/`. A widget:
 | In a `PanelContainer` | Give the panel an empty stylebox and put the margins in a `MarginContainer`, so the surface fills the box: see `ChatCard` |
 | New effect | Add it to `SurfaceStyle`, the shader and `SurfaceRows` only |
 
+### Texture on a surface (issue #13)
+
+Give a `Surface` a `TextureStyle` (`surface.Picture = style`) and it fills the box with an image instead of a colour. Example: `TextureRectangleWidget` (type `texture_rectangle`).
+
+| Piece | Job |
+|---|---|
+| `TextureStyle` | Image, filtering, fit (Stretch/Fill), tiling per axis, scale, scroll speed and direction, tint, invert (masks). `Load`/`Save(file, section, prefix)`: the image is `{prefix}_image` |
+| `TextureLayout` | Where one picture sits in the box and how big (`Place`), and the wrap length of scrolling (`Period`) |
+| `TextureSource` | Loads a stored image as one texture; a GIF gives its first frame |
+| `PictureLayer` | One image of a surface: its texture, scroll and shader inputs. Loads on file change (also undo) |
+| `TextureRows` | `Image(..., mask)` (the texture's rows, or a mask image's), `Gradient` (the surface style's gradient as a see-through mask, and the tint) |
+| `Surface.Picture`, `Surface.Mask` | The two layers; `_Process` advances their scroll |
+
+The offset (`OffsetX/Y`, in pixels of the image itself) has limits that follow the loaded image: `TextureStyle.ImageSize` is set by the `PictureLayer`, and the rows use `NumberProperty.CurrentMin/CurrentMax`.
+
+A **mask image** (`surface.Mask = style`, widget prefix `mask`) cuts the box into the shape of another image: it shows where the image is opaque, or where it is see-through with `Invert`. It tiles and scrolls on its own, works with or without a `Picture`, and combines with the gradient mask (both multiply).
+
+| Good to know | Detail |
+|---|---|
+| Mask and tint | The surface style's gradient colours multiply into the image: white unless `Tint`, see-through only while `Gradient` (the mask) is on. They don't scroll |
+| Corners | `SurfaceRows.Create(..., cornersOnly: true)` |
+| Tiling | The sampler repeats; `textureGrad` keeps the seams away. An axis that doesn't tile draws the image once, and shows nothing outside it |
+| Flip | The widget flips a holder around the `Surface` with a negative scale, so image, masks and corners mirror together; the placeholder stays outside it |
+| Filtering | Each layer has two samplers (`filter_linear_mipmap`, `filter_nearest`) set to the same texture; `_sharp` picks one |
+| No image | `Surface.PictureMissing`; the widget shows the `NineSlicePlaceholder` in edit mode |
+
 ## Text style (`frontend/widgets/text/`)
 
 One shared set of text settings: font, size, colour, transparency, bold, italic,

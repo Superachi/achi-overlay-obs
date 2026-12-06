@@ -1,0 +1,124 @@
+using System;
+using Godot;
+
+// How an image fills a Surface: how it fits, tiles, scrolls and is tinted. A Godot
+// object, so the edit history can change its properties by name. The corners, the
+// mask and the tint colours are the surface's own SurfaceStyle: the mask is its
+// gradient's see-through ends, the tint its colours.
+public partial class TextureStyle : RefCounted
+{
+	public const float MinScale = 0.05f;
+	public const float MaxScale = 10;
+	public const float MaxScrollSpeed = 2000;
+	// The most an offset can be, whatever the image: its rows narrow it to the image's size.
+	public const float MaxOffset = 16384;
+
+	public const int Stretch = 0;
+	public const int Fill = 1;
+
+	private int _fit = Fill;
+	private bool _tileH;
+	private bool _tileV;
+	private float _scale = 1;
+	private float _scrollSpeed;
+	private float _scrollDirection;
+	private bool _tint;
+	private bool _pixelated;
+	private bool _invert;
+	private float _offsetX;
+	private float _offsetY;
+
+	// Told after any value changed, by the user, by undo or by loading.
+	public event Action Changed;
+
+	// A plain file name in the images folder, or empty for none.
+	public string FileName { get => _file; set => Set(ref _file, value ?? ""); }
+	private string _file = "";
+
+	// Without tiling: Stretch fits the box exactly, Fill covers it, cropping, keeping proportions.
+	public int Fit { get => _fit; set => Set(ref _fit, Math.Clamp(value, Stretch, Fill)); }
+	public bool TileHorizontally { get => _tileH; set => Set(ref _tileH, value); }
+	public bool TileVertically { get => _tileV; set => Set(ref _tileV, value); }
+	public bool Tiling => _tileH || _tileV;
+
+	// Of the picture's own size. Only while tiling: otherwise Fit decides.
+	public float Scale { get => _scale; set => Set(ref _scale, Mathf.Clamp(value, MinScale, MaxScale)); }
+
+	// Moves the image from where it would be, in pixels of the image itself (so scaling
+	// moves it along): right and down are positive. Up to one image either way.
+	public float OffsetX { get => _offsetX; set => Set(ref _offsetX, Mathf.Clamp(value, -MaxOffset, MaxOffset)); }
+	public float OffsetY { get => _offsetY; set => Set(ref _offsetY, Mathf.Clamp(value, -MaxOffset, MaxOffset)); }
+	public Vector2 Offset => new(_offsetX, _offsetY);
+
+	// The size of the image loaded, in pixels, which the offset's limits follow. Zero without
+	// one. Set by the surface that draws it; not saved, and no change.
+	public Vector2 ImageSize { get; set; }
+
+	// In pixels per second, along the direction in degrees: 0 is rightward, 90 downward.
+	public float ScrollSpeed { get => _scrollSpeed; set => Set(ref _scrollSpeed, Mathf.Clamp(value, 0, MaxScrollSpeed)); }
+	public float ScrollDirection { get => _scrollDirection; set => Set(ref _scrollDirection, Mathf.PosMod(value, 360)); }
+
+	// The way it scrolls as a unit vector. A side that is only a rounding error is exactly 0,
+	// so it doesn't scroll at all.
+	public Vector2 ScrollVector
+	{
+		get
+		{
+			float angle = Mathf.DegToRad(_scrollDirection);
+			var run = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+			return new Vector2(Mathf.Abs(run.X) < 1e-3f ? 0 : run.X, Mathf.Abs(run.Y) < 1e-3f ? 0 : run.Y);
+		}
+	}
+
+	// Only for a mask: cuts where the image is see-through, instead of where it is opaque.
+	public bool Invert { get => _invert; set => Set(ref _invert, value); }
+
+	// Hard-edged pixels when scaled, instead of smoothed ones.
+	public bool Pixelated { get => _pixelated; set => Set(ref _pixelated, value); }
+
+	// Colours the picture with the surface's colours, which are white otherwise.
+	public bool Tint { get => _tint; set => Set(ref _tint, value); }
+
+	// Values missing from the file keep what is already here. The file is saved as
+	// "{prefix}_image", which LayoutCleanup knows.
+	public void Load(ConfigFile file, string section, string prefix)
+	{
+		FileName = file.GetValue(section, $"{prefix}_image", FileName).AsString();
+		Fit = file.GetValue(section, $"{prefix}_fit", Fit).AsInt32();
+		TileHorizontally = file.GetValue(section, $"{prefix}_tile_h", TileHorizontally).AsBool();
+		TileVertically = file.GetValue(section, $"{prefix}_tile_v", TileVertically).AsBool();
+		Scale = file.GetValue(section, $"{prefix}_scale", Scale).AsSingle();
+		ScrollSpeed = file.GetValue(section, $"{prefix}_scroll_speed", ScrollSpeed).AsSingle();
+		ScrollDirection = file.GetValue(section, $"{prefix}_scroll_direction", ScrollDirection).AsSingle();
+		Tint = file.GetValue(section, $"{prefix}_tint", Tint).AsBool();
+		Pixelated = file.GetValue(section, $"{prefix}_pixelated", Pixelated).AsBool();
+		Invert = file.GetValue(section, $"{prefix}_invert", Invert).AsBool();
+		OffsetX = file.GetValue(section, $"{prefix}_offset_x", OffsetX).AsSingle();
+		OffsetY = file.GetValue(section, $"{prefix}_offset_y", OffsetY).AsSingle();
+	}
+
+	public void Save(ConfigFile file, string section, string prefix)
+	{
+		file.SetValue(section, $"{prefix}_image", FileName);
+		file.SetValue(section, $"{prefix}_fit", Fit);
+		file.SetValue(section, $"{prefix}_tile_h", TileHorizontally);
+		file.SetValue(section, $"{prefix}_tile_v", TileVertically);
+		file.SetValue(section, $"{prefix}_scale", Scale);
+		file.SetValue(section, $"{prefix}_scroll_speed", ScrollSpeed);
+		file.SetValue(section, $"{prefix}_scroll_direction", ScrollDirection);
+		file.SetValue(section, $"{prefix}_tint", Tint);
+		file.SetValue(section, $"{prefix}_pixelated", Pixelated);
+		file.SetValue(section, $"{prefix}_invert", Invert);
+		file.SetValue(section, $"{prefix}_offset_x", OffsetX);
+		file.SetValue(section, $"{prefix}_offset_y", OffsetY);
+	}
+
+	private void Set<T>(ref T field, T value)
+	{
+		if (Equals(field, value))
+			return;
+
+		field = value;
+		Changed?.Invoke();
+	}
+}

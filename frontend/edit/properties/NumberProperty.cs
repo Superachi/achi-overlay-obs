@@ -11,4 +11,7 @@ public record NumberProperty(string Label, double Min, double Max, double Step,
 	// If given, the largest value as it is now, for a row whose limit changes, such as
 	// with the loaded image. Max is then only the most it can ever be.
 	public Func<double> CurrentMax { get; init; }
+
+	// The same for the smallest value.
+	public Func<double> CurrentMin { get; init; }
 }

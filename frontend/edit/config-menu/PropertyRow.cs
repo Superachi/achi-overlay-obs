@@ -72,6 +72,7 @@ public static class PropertyRow
 				number.Get, number.Set, number.Reset, number.Preview, resetSpace)
 			{
 				CurrentMax = number.CurrentMax,
+				CurrentMin = number.CurrentMin,
 			},
 			RangeProperty range => new RangeField(range),
 			TextProperty { Multiline: true } area => new TextArea(area.Get, area.Set),

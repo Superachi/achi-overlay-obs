@@ -22,6 +22,7 @@ public static class LayoutLoader
 			ReelRandomizerWidget.TypeId => new ReelRandomizerWidget(),
 			SoundButtonWidget.TypeId => new SoundButtonWidget(),
 			SpaceWidget.TypeId => new SpaceWidget(),
+			TextureRectangleWidget.TypeId => new TextureRectangleWidget(),
 			FilesTestWidget.TypeId => new FilesTestWidget(),
 			SurfaceTestWidget.TypeId => new SurfaceTestWidget(),
 			TextTestWidget.TypeId => new TextTestWidget(),
