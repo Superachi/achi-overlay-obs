@@ -30,6 +30,9 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 	// Once the new image is measured, the box takes its size.
 	public override void _Process(double delta)
 	{
+		// Lines at the borders, while selected in edit mode.
+		_slice.ShowGuides = IsSelected;
+
 		if (_fitting is null || _slice.BuiltFile != Sprite.FileName)
 			return;
 

@@ -52,6 +52,9 @@ public abstract partial class OverlayWidget : Control
 		_appearance.Snap(true);
 	}
 
+	// Whether edit mode has it selected, for a widget that shows helpers then.
+	public bool IsSelected { get; set; }
+
 	// What flipping looks like is up to each kind, in ApplyFlip.
 	public bool FlipH
 	{

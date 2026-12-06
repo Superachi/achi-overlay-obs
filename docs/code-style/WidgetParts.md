@@ -318,6 +318,7 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 | Cells | `SpriteSheetFrames.Build(..., ownTextures: true)` gives each PNG cell its own texture, so smooth filtering and tiling don't bleed into neighbours |
 | Playback | `NineSlice` swaps the texture itself, as `NinePatchRect` has no player |
 | No image | A placeholder says so; a PNG or GIF dropped on it in edit mode fills it (`IImageDropTarget`, any widget can take drops this way) |
+| Guides | While the widget is selected in edit mode (`OverlayWidget.IsSelected`), lines show where the borders cut the picture |
 | New image | The box takes the image's size (one picture of a sheet), scaled down to fit the canvas; Undo needs a step for the size and one for the image |
 | Flip | Mirrors the picture within the box |
 

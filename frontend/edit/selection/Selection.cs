@@ -16,10 +16,13 @@ public partial class Selection : Control
 			if (value == Target)
 				return;
 
+			Deselect();
 			_current?.End();
 			_current = null;
 			if (value is null)
 				return;
+
+			value.IsSelected = true;
 
 			// This widget may still have one on its way out.
 			foreach (SelectionBox old in Boxes().Where(box => box.Target == value))
@@ -39,10 +42,17 @@ public partial class Selection : Control
 	// Selects nothing, without animating.
 	public void Clear()
 	{
+		Deselect();
 		foreach (SelectionBox box in Boxes())
 			box.QueueFree();
 
 		_current = null;
+	}
+
+	private void Deselect()
+	{
+		if (Target is { } selected && IsInstanceValid(selected))
+			selected.IsSelected = false;
 	}
 
 	public bool IsOnHandle(Vector2 point) => Target is not null && _current.IsOnHandle(point);

@@ -12,6 +12,8 @@ public partial class NineSlice : Control
 	private readonly NinePatchRect _patch = new() { MouseFilter = MouseFilterEnum.Ignore };
 	private readonly Control _placeholder = new() { MouseFilter = MouseFilterEnum.Ignore };
 
+	private static readonly Color GuideColor = new(1, 0.3f, 0.85f);
+
 	private SpriteFrames _frames;
 	// The size of one picture of the sheet, in pixels.
 	private Vector2 _cell;
@@ -19,6 +21,9 @@ public partial class NineSlice : Control
 	private string _built;
 	private int _index;
 	private double _time;
+	private readonly Control _guides = new() { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+	// The borders as drawn, in pixels of the image: left, top, right, bottom.
+	private Vector4 _borders;
 	private bool _flipH;
 	private bool _flipV;
 
@@ -29,6 +34,14 @@ public partial class NineSlice : Control
 		MouseFilter = MouseFilterEnum.Ignore;
 		BuildPlaceholder();
 		Resized += Apply;
+		_guides.Draw += DrawGuides;
+	}
+
+	// Draws lines where the borders cut the picture, to help setting them. For edit mode.
+	public bool ShowGuides
+	{
+		get => _guides.Visible;
+		set => _guides.Visible = value;
 	}
 
 	// Mirrors the picture within the box.
@@ -54,6 +67,8 @@ public partial class NineSlice : Control
 	{
 		AddChild(_patch);
 		AddChild(_placeholder);
+		AddChild(_guides);
+		_guides.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		Rebuild();
 	}
 
@@ -105,6 +120,35 @@ public partial class NineSlice : Control
 		_patch.Size = Size / scale;
 		_patch.Scale = new Vector2(_flipH ? -scale : scale, _flipV ? -scale : scale);
 		_patch.Position = new Vector2(_flipH ? Size.X : 0, _flipV ? Size.Y : 0);
+
+		if (_guides.Visible)
+			_guides.QueueRedraw();
+	}
+
+	private void DrawGuides()
+	{
+		if (_frames is null)
+			return;
+
+		// Lines stay a pixel of the screen thick, however the widget is scaled.
+		Vector2 pixel = Vector2.One / GetGlobalTransform().Scale.Abs().Max(new Vector2(0.01f, 0.01f));
+		float scale = _style.ImageScale;
+		float[] xs = [_borders.X * scale, Size.X - _borders.Z * scale];
+		float[] ys = [_borders.Y * scale, Size.Y - _borders.W * scale];
+
+		foreach (float x in xs)
+		{
+			float at = Mathf.Clamp(_flipH ? Size.X - x : x, 0, Size.X);
+			_guides.DrawLine(new Vector2(at, 0), new Vector2(at, Size.Y), Colors.Black, pixel.X * 3);
+			_guides.DrawLine(new Vector2(at, 0), new Vector2(at, Size.Y), GuideColor, pixel.X);
+		}
+
+		foreach (float y in ys)
+		{
+			float at = Mathf.Clamp(_flipV ? Size.Y - y : y, 0, Size.Y);
+			_guides.DrawLine(new Vector2(0, at), new Vector2(Size.X, at), Colors.Black, pixel.Y * 3);
+			_guides.DrawLine(new Vector2(0, at), new Vector2(Size.X, at), GuideColor, pixel.Y);
+		}
 	}
 
 	// Tile fits whole tiles to the space, so none is cut off at the end.
@@ -122,6 +166,7 @@ public partial class NineSlice : Control
 		_patch.PatchMarginRight = right;
 		_patch.PatchMarginTop = top;
 		_patch.PatchMarginBottom = bottom;
+		_borders = new Vector4(left, top, right, bottom);
 	}
 
 	private static (int, int) Fit(int start, int end, float whole)
