@@ -17,6 +17,8 @@ public partial class LogView : RichTextLabel
 	// Lines that matched while a selection was held, in order.
 	private readonly List<LogLine> _held = [];
 	private LogQuery _query = LogQuery.Everything;
+	private bool _underline;
+	private bool _strikethrough;
 	// Whether anything is shown yet, to know when a new line needs a line break.
 	private bool _any;
 
@@ -65,6 +67,21 @@ public partial class LogView : RichTextLabel
 		// Whatever waited comes first.
 		Flush();
 		Show(line);
+	}
+
+	// Gives the text this look. Font, size, colour and outline are theme overrides;
+	// underline and strikethrough are drawn by the label per line, so the lines are
+	// added again when they change.
+	public void ApplyStyle(TextStyle style)
+	{
+		style.Apply(this);
+
+		bool changed = _underline != style.Underline || _strikethrough != style.Strikethrough;
+		_underline = style.Underline;
+		_strikethrough = style.Strikethrough;
+
+		if (changed)
+			Rebuild();
 	}
 
 	// Shows only the lines that match. Also clears a selection.
@@ -124,10 +141,16 @@ public partial class LogView : RichTextLabel
 
 		if (colour is Color c)
 			PushColor(c);
+		if (_underline)
+			PushUnderline();
+		if (_strikethrough)
+			PushStrikethrough();
 
 		AddText(line.Text);
 
-		if (colour is not null)
+		// Each push is ended in turn, the last one first.
+		int open = (colour is null ? 0 : 1) + (_underline ? 1 : 0) + (_strikethrough ? 1 : 0);
+		for (int i = 0; i < open; i++)
 			Pop();
 
 		while (GetParagraphCount() > MaxShown)

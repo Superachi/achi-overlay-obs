@@ -61,7 +61,7 @@ public partial class LogWidget : BoxWidget
 		rows.AddChild(_view);
 
 		_bar.Changed += text => _view.SetQuery(LogQuery.Parse(text));
-		Style.Apply(_view);
+		_view.ApplyStyle(Style);
 		_styledFor = Style.Signature();
 
 		// Lines from before we existed, then every new one.
@@ -80,7 +80,7 @@ public partial class LogWidget : BoxWidget
 		// Undo and redo change the style without telling us.
 		if (_styledFor != Style.Signature())
 		{
-			Style.Apply(_view);
+			_view.ApplyStyle(Style);
 			_styledFor = Style.Signature();
 		}
 
