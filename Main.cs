@@ -16,6 +16,10 @@ public partial class Main : Node
 		var channel = new TwitchChannel(chatSource, config.Twitch.Channel);
 		AddChild(channel);
 
+		// The user's Twitch login, for reading their channel's events (issue #31).
+		var auth = new TwitchAuth(new PlainFileTokenStore());
+		AddChild(auth);
+
 		// Before the widgets that play through it.
 		AddChild(new Sounds());
 		AddChild(new EmoteCache());
@@ -43,7 +47,7 @@ public partial class Main : Node
 		// After the saved widgets, so dropped images join them.
 		AddChild(new ImageDropHandler(editMode));
 		AddChild(editMode);
-		TopBar topBar = TopBarContent.Create(this, editMode, config);
+		TopBar topBar = TopBarContent.Create(this, editMode, config, auth);
 		// Anything but "bottom" means the top.
 		topBar.AtBottom = config.TopBar.Edge == "bottom";
 		AddChild(topBar);

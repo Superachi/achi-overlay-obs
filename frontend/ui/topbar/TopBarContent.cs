@@ -8,7 +8,7 @@ public static class TopBarContent
 	private const string Danger = "DangerButton";
 
 	// The host is any node in the game, used to reach the window.
-	public static TopBar Create(Node host, EditMode editMode, AppConfig config)
+	public static TopBar Create(Node host, EditMode editMode, AppConfig config, TwitchAuth auth)
 	{
 		Dropdown debug = CreateDebugMenu();
 		ToggleButton list = LayerListToggle.Create(host, editMode, config);
@@ -28,7 +28,7 @@ public static class TopBarContent
 		if (EditModeNote.Take())
 			Callable.From(edit.SwitchOn).CallDeferred();
 
-		bar = new TopBar(left: [debug, background, edit, list], right: CreateWindowButtons(host, editMode));
+		bar = new TopBar(left: [debug, background, edit, list, TwitchButton.Create(host, auth)], right: CreateWindowButtons(host, editMode));
 		return bar;
 	}
 
