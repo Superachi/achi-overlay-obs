@@ -8,11 +8,16 @@ public enum AuthState { Disconnected, LoggingIn, Connected, NeedsReconnect }
 // device code flow, keeps the token in an ITokenStore and says in what state it is.
 public partial class TwitchAuth : Node
 {
+	// An hour, as Twitch asks.
+	private const double CheckEverySeconds = 3600;
+
 	private readonly ITokenStore _store;
 	private TwitchToken _token;
 	// Counts logins. Cancel and Disconnect move it on, so a login still waiting can tell it
 	// has been ended, even if another one has started since.
 	private int _attempt;
+	// Whether a check is under way, so two never run at once: a refresh token works once.
+	private bool _checking;
 
 	// Godot needs a constructor without parameters.
 	public TwitchAuth() { }
@@ -34,37 +39,19 @@ public partial class TwitchAuth : Node
 
 	public override void _Ready()
 	{
-		Restore();
-	}
-
-	// Takes the kept login back, if it still works.
-	private async void Restore()
-	{
-		_token = _store.Load();
-		if (_token is null)
-			return;
-
-		ValidationResult result = await TokenValidation.Validate(this, _token.AccessToken);
-		if (!IsInstanceValid(this) || State != AuthState.Disconnected)
-			return;
-
-		switch (result.Check)
+		// Twitch requires checking the token when starting and every hour after.
+		var hourly = new Timer { WaitTime = CheckEverySeconds, Autostart = true };
+		hourly.Timeout += () =>
 		{
-			case TokenCheck.Valid:
-				SetState(AuthState.Connected);
-				Log.Info($"Connected to Twitch as {_token.Login}.");
-				break;
-			case TokenCheck.Invalid:
-				// Refreshing comes later (issue #31, iteration 3).
-				SetState(AuthState.NeedsReconnect);
-				Log.Warning("The Twitch login has expired. Connect again.");
-				break;
-			default:
-				// Offline, say: it may well work once there is a connection.
-				SetState(AuthState.Connected);
-				Log.Warning("Could not check the Twitch login. Assuming it still works.");
-				break;
-		}
+			// A login that has to be redone is not asked about again.
+			if (State == AuthState.Connected)
+				CheckToken();
+		};
+		AddChild(hourly);
+
+		_token = _store.Load();
+		if (_token is not null)
+			CheckToken();
 	}
 
 	private void SetState(AuthState state)

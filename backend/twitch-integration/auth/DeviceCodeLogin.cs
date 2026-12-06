@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Godot;
@@ -83,7 +82,12 @@ public static class DeviceCodeLogin
 				continue;
 
 			if (reply.Code == 200)
-				return Read(reply.Body);
+			{
+				TokenGrant grant = TokenGrantReader.Read(reply.Body);
+				return grant is null
+					? new LoginOutcome(null, "The token could not be read.")
+					: new LoginOutcome(grant);
+			}
 
 			string message = ReadMessage(reply.Body);
 			if (message != Pending)
@@ -91,23 +95,6 @@ public static class DeviceCodeLogin
 		}
 
 		return new LoginOutcome(null, "The code expired.");
-	}
-
-	private static LoginOutcome Read(string body)
-	{
-		try
-		{
-			using JsonDocument json = JsonDocument.Parse(body);
-			JsonElement root = json.RootElement;
-			string[] scopes = root.GetProperty("scope").EnumerateArray()
-				.Select(scope => scope.GetString()).ToArray();
-			return new LoginOutcome(new TokenGrant(root.GetProperty("access_token").GetString(),
-				root.GetProperty("refresh_token").GetString(), scopes));
-		}
-		catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException)
-		{
-			return new LoginOutcome(null, "The token could not be read.");
-		}
 	}
 
 	// Twitch's errors look like {"status":400,"message":"authorization_pending"}.
