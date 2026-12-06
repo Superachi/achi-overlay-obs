@@ -92,7 +92,9 @@ public partial class Surface : ColorRect
 		_material.SetShaderParameter("end_color", end);
 		_material.SetShaderParameter("direction",
 			look.Gradient ? new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) : Vector2.Zero);
-		ApplyPictures();
+		// Textures are only held while in the tree: entering it applies again.
+		if (IsInsideTree())
+			ApplyPictures();
 		SetProcess(HasImage(Picture) || HasImage(Mask));
 	}
 }
