@@ -71,10 +71,13 @@ public partial class NineSliceGuides : Control
 		int grabbed = nearest;
 		float scale = _style.ImageScale;
 		float direction = Inward(grabbed);
-		int first = _style.Get(Properties[grabbed]).AsInt32();
-		return new SettingDrag(widget, _style, Properties[grabbed], first,
+		// From where the line is drawn, which is less than the setting if it was shrunk to fit,
+		// so the line doesn't jump.
+		int drawn = Mathf.RoundToInt(_borders[grabbed]);
+		int saved = _style.Get(Properties[grabbed]).AsInt32();
+		return new SettingDrag(widget, _style, Properties[grabbed], saved,
 			position => Mathf.Clamp(Mathf.RoundToInt(
-				first + direction * (Along(grabbed, ToLocal(position)) - Along(grabbed, start)) / scale),
+				drawn + direction * (Along(grabbed, ToLocal(position)) - Along(grabbed, start)) / scale),
 				0, Mathf.RoundToInt(Along(grabbed, _cell))));
 	}
 
