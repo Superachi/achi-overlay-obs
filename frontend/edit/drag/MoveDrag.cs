@@ -20,14 +20,13 @@ public class MoveDrag : WidgetDrag
 	public override void Update(Vector2 mouse)
 	{
 		Vector2 wanted = mouse + _grabOffset;
-		if (Input.IsKeyPressed(Key.Shift))
-		{
-			wanted = DragConstraints.LockToAxis(_start, wanted, _horizontal);
-			_horizontal = DragConstraints.IsHorizontal(_start, wanted);
-		}
+		bool locked = Input.IsKeyPressed(Key.Shift);
+		if (locked)
+			wanted = DragConstraints.LockToAxis(_start, wanted, _horizontal, out _horizontal);
 
+		// With a line lock, only the axis that moves is on the grid.
 		if (Input.IsKeyPressed(Key.Ctrl))
-			wanted = DragConstraints.SnapToGrid(wanted, GridSize);
+			wanted = DragConstraints.SnapToGrid(wanted, GridSize, !locked || _horizontal, !locked || !_horizontal);
 
 		// The screen's limit wins over the grid. Whole pixels, so images stay sharp.
 		Widget.Position = Widget.KeepOnScreen(wanted).Round();

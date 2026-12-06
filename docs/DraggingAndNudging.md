@@ -9,7 +9,7 @@ How to place widgets exactly in edit mode. Spec: issue #44. Older notes: [EditMo
 | Drag | Moves the widget, whole pixels, at least 20 px stays on screen |
 | `Shift` + drag | Keeps it on a horizontal or vertical line: the way the mouse moved further from where the drag began. Follows the mouse, so moving back past the start switches |
 | `Ctrl` + drag | Snaps the top-left corner (the widget's `Position`) to a 32 px grid from the screen's top-left |
-| `Shift` + `Ctrl` + drag | The line first, then the grid |
+| `Shift` + `Ctrl` + drag | The line first, then the grid along that line only (the other axis keeps its value) |
 | `W` `A` `S` `D` / arrows | Nudge the selection 1 px. Hold to repeat |
 | `Shift` + nudge key | 10 px steps |
 | `Ctrl` + `Z` / `Y` | Undo / redo (so `Ctrl` never nudges) |
