@@ -163,7 +163,7 @@ public partial class EditMode : CanvasLayer
 		_menu.Open(entries, new Vector2(at.Position.X, at.End.Y), FreeArea());
 	}
 
-	// A new widget with default settings, such as "chat" or "log".
+	// A new widget with default settings, such as ChatWidget.TypeId.
 	public void AddWidget(string type)
 	{
 		_menu.Close();

@@ -32,9 +32,11 @@ public static class LayoutLoader
 	}
 
 	// Used on first run: writes a layout with only the chat.
+	private const string DefaultChatId = "chat_stream_1";
+
 	private static List<OverlayWidget> CreateDefault()
 	{
-		var chat = new ChatWidget { Name = ChatWidget.TypeId };
+		var chat = new ChatWidget { Name = DefaultChatId };
 		var file = new ConfigFile();
 		chat.Save(file);
 
@@ -58,7 +60,7 @@ public static class LayoutLoader
 		{
 			// The file is left alone, so a typo doesn't lose the layout.
 			Log.Error($"Could not read {Path}: {error}. Using the default layout.");
-			return new List<OverlayWidget> { new ChatWidget { Name = ChatWidget.TypeId } };
+			return new List<OverlayWidget> { new ChatWidget { Name = DefaultChatId } };
 		}
 
 		var widgets = new List<OverlayWidget>();
@@ -116,9 +118,7 @@ public static class LayoutLoader
 
 		string section = original.Name;
 		string type = saved.GetValue(section, "type").AsString();
-		// Named like the original, without its number.
-		string name = original.Name;
-		string id = NextId(name[..name.LastIndexOf('_')]);
+		string id = NextId(IdPrefix(type));
 
 		var renamed = new ConfigFile();
 		foreach (string key in saved.GetSectionKeys(section))
