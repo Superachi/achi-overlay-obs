@@ -27,16 +27,28 @@ public partial class EventSubChatSource : Node, IChatSource
 
 	public event Action<ChatMessage> MessageReceived;
 
+	// Raised with the channel when EventSub can't give its chat (no such channel, refused,
+	// or banned there), so the caller can read it another way.
+	public event Action<string> Unavailable;
+
 	public override void _Ready()
 	{
 		_events.NotificationReceived += OnNotification;
 		_events.SessionStarted += OnSessionStarted;
+		_events.SubscriptionRevoked += OnRevoked;
 	}
 
 	public override void _ExitTree()
 	{
 		_events.NotificationReceived -= OnNotification;
 		_events.SessionStarted -= OnSessionStarted;
+		_events.SubscriptionRevoked -= OnRevoked;
+	}
+
+	private void OnRevoked(string type)
+	{
+		if (type == ChatType && _channel != "")
+			Unavailable?.Invoke(_channel);
 	}
 
 	public void JoinChannel(string channel)
@@ -75,6 +87,7 @@ public partial class EventSubChatSource : Node, IChatSource
 			if (broadcasterId == "")
 			{
 				Log.Warning($"Twitch chat: could not find the channel {channel}.");
+				Unavailable?.Invoke(channel);
 				return;
 			}
 
@@ -100,6 +113,7 @@ public partial class EventSubChatSource : Node, IChatSource
 					break;
 				default:
 					Log.Warning($"Twitch chat of {channel} not available: {reason}");
+					Unavailable?.Invoke(channel);
 					break;
 			}
 		}
@@ -121,8 +135,6 @@ public partial class EventSubChatSource : Node, IChatSource
 				return;
 
 			ChatMessage message = EventSubChatParser.Parse(notification.EventJson);
-			Log.Info($"Chat (EventSub) {message.Username} [{message.Role}]: {message.Text}"
-				+ $" ({message.Emotes.Count} emotes)");
 			MessageReceived?.Invoke(message);
 		}
 		catch (JsonException)

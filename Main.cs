@@ -11,11 +11,6 @@ public partial class Main : Node
 		AddChild(new FocusGlow());
 		AppConfig config = ConfigLoader.Load();
 
-		var chatSource = new AnonymousIrcChatSource();
-		AddChild(chatSource);
-		var channel = new TwitchChannel(chatSource, config.Twitch.Channel);
-		AddChild(channel);
-
 		// The user's Twitch login, for reading their channel's events (issue #31).
 		var auth = new TwitchAuth(new PlainFileTokenStore());
 		AddChild(auth);
@@ -23,10 +18,13 @@ public partial class Main : Node
 		var events = new EventSubSource(auth);
 		AddChild(events);
 		AddChild(new StreamEventLogger(events));
-		// For now only logs the channel's chat; the widgets still read IRC (iteration 7 swaps).
-		var eventSubChat = new EventSubChatSource(auth, events);
-		AddChild(eventSubChat);
-		channel.Joined += eventSubChat.JoinChannel;
+
+		// Chat comes through EventSub while logged in, and through IRC otherwise.
+		var chatSource = new SwitchingChatSource(new AnonymousIrcChatSource(),
+			new EventSubChatSource(auth, events), auth);
+		AddChild(chatSource);
+		var channel = new TwitchChannel(chatSource, config.Twitch.Channel);
+		AddChild(channel);
 
 		// Before the widgets that play through it.
 		AddChild(new Sounds());

@@ -32,6 +32,9 @@ public partial class EventSubSource : Node
 	// Raised for every event Twitch sends.
 	public event Action<EventSubNotification> NotificationReceived;
 
+	// Raised with the type when Twitch ends a subscription, a banned chat for one.
+	public event Action<string> SubscriptionRevoked;
+
 	// The connection to ask for events on, or "" while there is none.
 	public string SessionId => _sessionId;
 

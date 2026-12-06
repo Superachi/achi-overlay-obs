@@ -24,6 +24,7 @@ public partial class EventSubSource
 				break;
 			case EventSubMessageType.Revocation:
 				Log.Warning($"Twitch stopped sending {message.SubscriptionType}: {message.Status}.");
+				SubscriptionRevoked?.Invoke(message.SubscriptionType);
 				break;
 		}
 	}
