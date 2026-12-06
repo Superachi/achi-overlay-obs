@@ -34,7 +34,8 @@ public partial class EditMode : CanvasLayer
 	public EditMode(TwitchChannel channel, TwitchAuth auth)
 	{
 		_bounds = new BoundsOutlines(() => Widgets().Where(widget => !widget.IsHidden)) { Visible = false };
-		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel, auth);
+		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel, auth,
+			modal => AddChild(modal));
 	}
 
 	// Whether the widget list window is there while we are on.
