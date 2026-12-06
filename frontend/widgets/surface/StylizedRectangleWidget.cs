@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 // A box that is a plain colour or an image, with corners, outline, gradient, tint, a mask
@@ -59,7 +60,12 @@ public partial class StylizedRectangleWidget : BoxWidget
 	public override ConfigTab[] ConfigTabs(WidgetActions actions)
 	{
 		return [
-			.. RectangleRows.Tabs(this, actions, _style, extras: actions.TransparencyProperties(this)),
+			.. RectangleRows.Tabs(this, actions, _style, extras: [.. actions.TransparencyProperties(this)
+				.Select(row => row with
+				{
+					Label = "Widget transparency",
+					Tooltip = "How see-through the whole widget is, image and colour alike. 0 is solid, 1 is invisible.",
+				})]),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
 	}

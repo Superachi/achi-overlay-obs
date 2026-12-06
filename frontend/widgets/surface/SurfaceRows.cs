@@ -57,7 +57,7 @@ public static class SurfaceRows
 			},
 			Colour("Colour", "The colour of the box, or where the gradient starts.",
 				SurfaceStyle.PropertyName.Color, defaults.Color),
-			Number("Transparency", "How see-through the box is. 0 is solid, 1 is invisible.",
+			Number("Colour transparency", "How see-through the colour is. 0 is solid, 1 is invisible.",
 				SurfaceStyle.PropertyName.StartTransparency, 1, 0.01, defaults.StartTransparency) with
 			{
 				Shown = () => !style.Gradient,
