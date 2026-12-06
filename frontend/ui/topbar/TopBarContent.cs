@@ -10,7 +10,9 @@ public static class TopBarContent
 	// The host is any node in the game, used to reach the window.
 	public static TopBar Create(Node host, EditMode editMode, AppConfig config, TwitchAuth auth)
 	{
-		Dropdown debug = CreateDebugMenu(host);
+		// The bar doesn't exist yet when the buttons that need it are made.
+		TopBar bar = null;
+		Dropdown debug = CreateDebugMenu(editMode.Panels, () => bar.FreeArea);
 		ToggleButton list = LayerListToggle.Create(host, editMode, config);
 		var edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
 			Icon: Icons.Load("pen-to-square")), on =>
@@ -19,8 +21,6 @@ public static class TopBarContent
 				list.SetShown(on);
 			});
 
-		// The bar doesn't exist yet when the button that needs it is made.
-		TopBar bar = null;
 		ActionButton background = CreateBackgroundButton(host, editMode.Panels, config.Background,
 			() => bar.FreeArea);
 
@@ -33,17 +33,32 @@ public static class TopBarContent
 	}
 
 	// Tools for developing the overlay. More are added as entries here.
-	private static Dropdown CreateDebugMenu(Node host)
+	private static Dropdown CreateDebugMenu(Control panels, Func<Rect2> freeArea)
 	{
 		return new Dropdown(new MenuEntry("Debug", Tooltip: "Developer tools",
 			Icon: Icons.Load("bug"), Children: [
 				new MenuEntry("Open game files", OpenGameFiles,
 					Tooltip: "Show the folder with the saved layout, settings and files",
 					Icon: Icons.Load("file")),
-				new MenuEntry("Logging", () => LogMenu.Open(host),
+				new MenuEntry("Logging", () => ToggleLogPanel(panels, freeArea),
 					Tooltip: "Choose which categories and levels are logged",
 					Icon: Icons.Load("wrench")),
 			]));
+	}
+
+	private static LogPanel _logPanel;
+
+	// Opens the logging panel, or closes it.
+	private static void ToggleLogPanel(Control panels, Func<Rect2> freeArea)
+	{
+		if (GodotObject.IsInstanceValid(_logPanel) && !_logPanel.IsClosing)
+		{
+			_logPanel.Close();
+			return;
+		}
+
+		_logPanel = new LogPanel(freeArea);
+		panels.AddChild(_logPanel);
 	}
 
 	// The user:// folder, in the system's file manager.
