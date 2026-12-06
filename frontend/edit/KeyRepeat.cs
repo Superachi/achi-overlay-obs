@@ -65,7 +65,8 @@ public partial class KeyRepeat : Node
 		return RequiredModifier == Key.None || Input.IsKeyPressed(RequiredModifier);
 	}
 
-	private void Stop()
+	// Ends the repeat now, which calls Ended.
+	public void Stop()
 	{
 		if (_key == Key.None)
 			return;

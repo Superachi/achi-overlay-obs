@@ -13,10 +13,10 @@ public static class NudgeKeys
 	{
 		return key switch
 		{
-			Key.W or Key.Up => Vector2I.Up,
-			Key.S or Key.Down => Vector2I.Down,
-			Key.A or Key.Left => Vector2I.Left,
-			Key.D or Key.Right => Vector2I.Right,
+			Key.Up => Vector2I.Up,
+			Key.Down => Vector2I.Down,
+			Key.Left => Vector2I.Left,
+			Key.Right => Vector2I.Right,
 			_ => Vector2I.Zero,
 		};
 	}

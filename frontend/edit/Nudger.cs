@@ -12,6 +12,8 @@ public partial class Nudger : Node
 	// Where the widget was when the hold began.
 	private OverlayWidget _widget;
 	private Vector2 _from;
+	// Where our last step put it: not read from the widget, which a drag may have moved.
+	private Vector2 _to;
 
 	// Godot needs a constructor without parameters.
 	public Nudger() { }
@@ -43,8 +45,18 @@ public partial class Nudger : Node
 		return true;
 	}
 
+	// Ends a hold now, so its move is in the history before anything else is.
+	public void End() => _repeat.Stop();
+
 	private void Step(OverlayWidget widget, Vector2I direction)
 	{
+		// Deleted during the hold.
+		if (!IsInstanceValid(widget))
+		{
+			_repeat.Stop();
+			return;
+		}
+
 		// Shift makes it a big step, read at each step. The first step of a hold sets up.
 		if (_widget is null)
 		{
@@ -52,7 +64,8 @@ public partial class Nudger : Node
 			_from = widget.Position;
 		}
 
-		widget.Position = NudgeKeys.Stepped(widget, direction, big: Input.IsKeyPressed(Key.Shift));
+		_to = NudgeKeys.Stepped(widget, direction, big: Input.IsKeyPressed(Key.Shift));
+		widget.Position = _to;
 	}
 
 	// One history step for the whole hold. It also saves the widget.
@@ -66,6 +79,6 @@ public partial class Nudger : Node
 		if (!IsInstanceValid(widget))
 			return;
 
-		_history.Move(widget, _from, widget.Position);
+		_history.Move(widget, _from, _to);
 	}
 }

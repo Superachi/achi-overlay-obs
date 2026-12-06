@@ -141,6 +141,8 @@ public partial class EditMode : CanvasLayer
 			return;
 		}
 
+		// A held nudge is in the history before the undo or redo.
+		_nudger.End();
 		// The widget may be about to change under its menu.
 		_menu.Close();
 
@@ -276,6 +278,9 @@ public partial class EditMode : CanvasLayer
 		// A click that closes the widget menu does nothing else.
 		if (IsBlocked() || _menu.ClosedByClick)
 			return;
+
+		// A held nudge ends here, not a frame later, so a drag can't be part of it.
+		_nudger.End();
 
 		// Before the widgets, so another widget can't cover a handle.
 		_drag = HandleDrag(mouse);
