@@ -12,8 +12,9 @@ public partial class LinkedPanel : FloatingPanel
 	private const float Width = 340;
 
 	private readonly FloatingPanel _owner;
-	// Null for content that isn't a page of settings.
-	private readonly ConfigPage _page;
+	// Empty for content that isn't settings. A page, or a container of pages as a
+	// ConfigTabBar makes, of which one is shown.
+	private readonly ConfigPage[] _pages;
 
 	// Godot needs a constructor without parameters.
 	public LinkedPanel() { }
@@ -22,7 +23,7 @@ public partial class LinkedPanel : FloatingPanel
 		: base(title, () => IsInstanceValid(owner) && !owner.IsClosing, owner.FreeArea)
 	{
 		_owner = owner;
-		_page = content as ConfigPage;
+		_pages = content is ConfigPage page ? [page] : [.. content.GetChildren().OfType<ConfigPage>()];
 		// Its colour's alpha is how strongly the glass is tinted.
 		ThemeTypeVariation = "FrostedPanel";
 		CustomMinimumSize = new Vector2(Width, 0);
@@ -41,19 +42,22 @@ public partial class LinkedPanel : FloatingPanel
 	// A page of settings is built first, and pops in along with us.
 	protected override async void Open()
 	{
-		if (_page is not null && !await Prepare(new Vector2(Width, 0), _page))
+		if (_pages.Length > 0 && !await Prepare(new Vector2(Width, 0), _pages))
 			return;
 
 		base.Open();
-		if (_page is not null)
-			PopInSequence.Play(_page);
+		if (Shown() is { } page)
+			PopInSequence.Play(page);
 	}
+
+	// The page that is on, if there are pages.
+	private ConfigPage Shown() => _pages.FirstOrDefault(page => page.Visible);
 
 	public override void _Process(double delta)
 	{
 		// Every frame, as heights are only known after layout.
-		if (_page is not null)
-			FitHeight(_page, new Vector2(Width, 0));
+		if (Shown() is { } page)
+			FitHeight(page, new Vector2(Width, 0));
 
 		base._Process(delta);
 	}

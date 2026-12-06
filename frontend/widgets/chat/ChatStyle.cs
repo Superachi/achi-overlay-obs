@@ -12,10 +12,10 @@ public partial class ChatStyle : RefCounted
 	public int MaxMessages { get; set; } = DefaultMaxMessages;
 
 	// The box around each message.
-	public SurfaceStyle Card { get; } = NewCard();
+	public RectangleStyle Card { get; } = NewCard();
 
-	public static SurfaceStyle NewCard() =>
-		new() { Color = Color.FromHtml("#1F1F21"), StartTransparency = 0.15f, Radius = 4 };
+	public static RectangleStyle NewCard() =>
+		new(new SurfaceStyle { Color = Color.FromHtml("#1F1F21"), StartTransparency = 0.15f, Radius = 4 });
 
 	public const float MaxTimeToLive = 600;
 
@@ -86,11 +86,11 @@ public partial class ChatStyle : RefCounted
 	public Color HighlightColor { get; set; } = DefaultHighlightColor;
 
 	// The box behind the messages, which leaves the messages themselves alone.
-	public SurfaceStyle Background { get; } = NewBackground();
+	public RectangleStyle Background { get; } = NewBackground();
 
 	// Invisible to start with.
-	public static SurfaceStyle NewBackground() =>
-		new() { Color = Colors.White, StartTransparency = 1 };
+	public static RectangleStyle NewBackground() =>
+		new(new SurfaceStyle { Color = Colors.White, StartTransparency = 1 });
 	// 1 turns that box black.
 	public float BackgroundDim { get; set; }
 

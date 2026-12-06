@@ -1,10 +1,10 @@
 using Godot;
 
-// A box drawn with a SurfaceStyle, to try the style out. Not a real widget: the ones
-// that use surfaces (rectangles, goal bar) copy what it does.
+// A box drawn with a RectangleStyle, to try the style and its linked window out. Not a real
+// widget: the ones that use rectangles (the stylized rectangle, clock, chat) copy what it does.
 public partial class SurfaceTestWidget : BoxWidget
 {
-	private readonly SurfaceStyle _style = new();
+	private readonly RectangleStyle _style = new();
 
 	public const string TypeId = "test_surface";
 	protected override string Type => TypeId;
@@ -20,7 +20,11 @@ public partial class SurfaceTestWidget : BoxWidget
 
 	public override WidgetProperty[] Properties(WidgetActions actions)
 	{
-		return [.. base.Properties(actions), .. SurfaceRows.Create(this, actions, _style)];
+		return [
+			.. base.Properties(actions),
+			RectangleWindow.Create(this, actions, _style, "Rectangle",
+				"Colour or texture, corners and mask, in a window of its own."),
+		];
 	}
 
 	public override void Load(ConfigFile file)

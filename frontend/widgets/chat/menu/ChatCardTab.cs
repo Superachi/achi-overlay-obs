@@ -4,8 +4,11 @@ public static class ChatCardTab
 	public static ConfigGroup[] Create(ChatWidget widget, WidgetActions actions)
 	{
 		return [
-			new ConfigGroup("Box", SurfaceRows.Create(widget, actions, widget.Style.Card,
-				defaults: ChatStyle.NewCard())),
+			new ConfigGroup("Box", [
+				RectangleWindow.Create(widget, actions, widget.Style.Card, "Card box",
+					"Colour or texture, corners and mask of the box around each message, in a window of its own.",
+					ChatStyle.NewCard()),
+			]),
 			new ConfigGroup("Time to live", [
 				TimeToLive(widget, actions),
 			]),

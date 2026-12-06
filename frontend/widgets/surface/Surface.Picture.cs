@@ -55,6 +55,10 @@ public partial class Surface
 			return (new Color(style.Color, 1 - style.StartTransparency),
 				new Color(style.EndColor, 1 - style.EndTransparency));
 
+		// Nothing to show yet: the widget's drop zone is there instead.
+		if (PictureMissing)
+			return (Colors.Transparent, Colors.Transparent);
+
 		Color start = picture.Tint ? style.Color : Colors.White;
 		Color end = picture.Tint && style.Gradient ? style.EndColor : start;
 		return (new Color(start, style.Gradient ? 1 - style.StartTransparency : 1),

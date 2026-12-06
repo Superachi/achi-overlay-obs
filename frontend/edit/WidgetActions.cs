@@ -189,14 +189,14 @@ public class WidgetActions
 	public NumberProperty[] SizeProperties(BoxWidget widget)
 	{
 		return [
-			new NumberProperty("Width", BoxWidget.MinSide, BoxWidget.MaxWidth, 1,
+			new NumberProperty("Width", widget.SmallestSide, BoxWidget.MaxWidth, 1,
 				() => widget.Width,
 				(value, _) => _history.Resize(widget, new Vector2((float)value, widget.Height)),
 				Reset: widget.DefaultSize.X)
 			{
 				Tooltip = "How wide the widget's box is, in pixels.",
 			},
-			new NumberProperty("Height", BoxWidget.MinSide, BoxWidget.MaxHeight, 1,
+			new NumberProperty("Height", widget.SmallestSide, BoxWidget.MaxHeight, 1,
 				() => widget.Height,
 				(value, _) => _history.Resize(widget, new Vector2(widget.Width, (float)value)),
 				Reset: widget.DefaultSize.Y)
