@@ -11,6 +11,7 @@ public partial class NineSlice : Control
 	private readonly SpriteSheetFrames _builder = new();
 	private readonly NinePatchRect _patch = new() { MouseFilter = MouseFilterEnum.Ignore };
 	private readonly Control _placeholder = new() { MouseFilter = MouseFilterEnum.Ignore };
+	private readonly DropZone _zone = new();
 
 	private SpriteFrames _frames;
 	// The size of one picture of the sheet, in pixels.
@@ -78,6 +79,7 @@ public partial class NineSlice : Control
 
 		Apply();
 		Play(delta);
+		ShowDropHint();
 	}
 
 	// What needs new frames: the file and the cutting. The rest is applied as it is.
@@ -202,24 +204,43 @@ public partial class NineSlice : Control
 		_patch.Texture = _frames.GetFrameTexture(GifSprite.Animation, _index);
 	}
 
-	// Says there is no picture yet, so an empty box isn't taken for a bug.
+	// Says there is no picture yet, as the image fields of menus do: a drop zone.
 	private void BuildPlaceholder()
 	{
-		var fill = new ColorRect { Color = new Color(0, 0, 0, 0.4f), MouseFilter = MouseFilterEnum.Ignore };
-		_placeholder.AddChild(fill);
-		fill.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		_placeholder.ClipContents = true;
+		_placeholder.AddChild(_zone);
+		_zone.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		_zone.MouseFilter = MouseFilterEnum.Ignore;
 
-		var label = new Label
+		var icon = new TextureRect
 		{
-			Text = "Image frame\nDrop a PNG or GIF here, or choose one in the properties",
-			HorizontalAlignment = HorizontalAlignment.Center,
-			VerticalAlignment = VerticalAlignment.Center,
-			// A small box cuts the text off instead of growing around it.
-			ClipText = true,
+			Texture = Icons.Load("upload"),
+			StretchMode = TextureRect.StretchModeEnum.KeepCentered,
 			MouseFilter = MouseFilterEnum.Ignore,
 		};
-		_placeholder.AddChild(label);
-		label.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		var text = new Label
+		{
+			Text = "Drag a PNG or GIF here",
+			HorizontalAlignment = HorizontalAlignment.Center,
+			// Wraps in a narrow box instead of being cut off.
+			AutowrapMode = TextServer.AutowrapMode.WordSmart,
+			MouseFilter = MouseFilterEnum.Ignore,
+		};
+		var rows = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+		rows.AddChild(icon);
+		rows.AddChild(text);
+		_zone.AddChild(rows);
+		_zone.Tinted = [icon, text];
 		_placeholder.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+	}
+
+	// Lights up while a file this takes is dragged over it.
+	private void ShowDropHint()
+	{
+		_zone.Hovered = _placeholder.Visible && !Modal.Blocks(this)
+			&& FileDrag.Files is [string first, ..]
+			&& first.GetExtension().ToLowerInvariant() is "png" or "gif"
+			&& _zone.GetGlobalRect().HasPoint(DropPoint.In(this))
+			&& !FloatingPanel.Hides(this, DropPoint.In(this));
 	}
 }
