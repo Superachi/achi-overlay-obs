@@ -24,6 +24,9 @@ public partial class NumberField : HBoxContainer
 	// The value when the slider was grabbed.
 	private double _slideStart;
 
+	// If given, asked every frame for the largest value, which the box and slider follow.
+	public Func<double> CurrentMax { get; init; }
+
 	// Godot needs a constructor without parameters.
 	public NumberField() { }
 
@@ -77,6 +80,9 @@ public partial class NumberField : HBoxContainer
 	// Follows changes made elsewhere, such as an undo, but not while typing.
 	public override void _Process(double delta)
 	{
+		if (CurrentMax is not null && CurrentMax() != _box.MaxValue)
+			_box.MaxValue = CurrentMax();
+
 		if (Text.HasFocus() || _sliding)
 			return;
 

@@ -124,7 +124,7 @@ public partial class NineSlice : Control
 		_patch.Scale = new Vector2(_flipH ? -scale : scale, _flipV ? -scale : scale);
 		_patch.Position = new Vector2(_flipH ? Size.X : 0, _flipV ? Size.Y : 0);
 
-		_guides.Update(_borders, _flipH, _flipV, _frames is not null);
+		_guides.Update(_borders, _flipH, _flipV, _frames is not null, _cell);
 	}
 
 	// Tile fits whole tiles to the space, so none is cut off at the end.

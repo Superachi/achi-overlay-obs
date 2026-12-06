@@ -314,7 +314,7 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 |---|---|
 | Image scale | The inner `NinePatchRect` is smaller and scaled up, so borders thicken but the box keeps its size. Not resampled |
 | Tile | Godot's `TileFit`: no cut-off tiles |
-| Borders | Left + right wider than the picture shrink to fit, likewise top + bottom |
+| Borders | Each goes up to the size of one picture (`NumberProperty.CurrentMax`, follows the loaded image; 4096 while there is none). Left + right wider than the picture shrink to fit, likewise top + bottom |
 | Cells | `SpriteSheetFrames.Build(..., ownTextures: true)` gives each PNG cell its own texture, so smooth filtering and tiling don't bleed into neighbours |
 | Playback | `NineSlice` swaps the texture itself, as `NinePatchRect` has no player |
 | No image | A drop zone (as in the menus' image fields) says so, lighting up while a PNG or GIF is dragged over it; a PNG or GIF dropped on it in edit mode fills it (`IImageDropTarget`, any widget can take drops this way) |

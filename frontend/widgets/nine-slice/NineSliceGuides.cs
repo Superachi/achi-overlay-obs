@@ -21,6 +21,7 @@ public partial class NineSliceGuides : Control
 	private bool _flipH;
 	private bool _flipV;
 	private bool _hasPicture;
+	private Vector2 _cell;
 
 	public NineSliceGuides(NineSliceStyle style)
 	{
@@ -31,8 +32,10 @@ public partial class NineSliceGuides : Control
 
 	// What is drawn now: the borders in pixels of the image, the flips, and whether
 	// there is a picture at all (there is nothing to cut without one).
-	public void Update(Vector4 borders, bool flipH, bool flipV, bool hasPicture)
+	// cell is the size of one picture, which is the most a border can be.
+	public void Update(Vector4 borders, bool flipH, bool flipV, bool hasPicture, Vector2 cell)
 	{
+		_cell = cell;
 		_borders = borders;
 		_flipH = flipH;
 		_flipV = flipV;
@@ -70,8 +73,9 @@ public partial class NineSliceGuides : Control
 		float direction = Inward(grabbed);
 		int first = _style.Get(Properties[grabbed]).AsInt32();
 		return new SettingDrag(widget, _style, Properties[grabbed], first,
-			position => Mathf.RoundToInt(
-				first + direction * (Along(grabbed, ToLocal(position)) - Along(grabbed, start)) / scale));
+			position => Mathf.Clamp(Mathf.RoundToInt(
+				first + direction * (Along(grabbed, ToLocal(position)) - Along(grabbed, start)) / scale),
+				0, Mathf.RoundToInt(Along(grabbed, _cell))));
 	}
 
 	public override void _Draw()
