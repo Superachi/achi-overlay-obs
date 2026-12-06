@@ -26,10 +26,12 @@ public static class LogLookRows
 			new ConfigGroup("Level colours", [
 				Colour(look, set, "Debug colour", LogLook.PropertyName.DebugColour, defaults.DebugColour,
 					"The colour of Debug lines."),
+				Colour(look, set, "Info colour", LogLook.PropertyName.InfoColour, defaults.InfoColour,
+					"The colour of Info lines, the normal ones."),
 				Colour(look, set, "Warning colour", LogLook.PropertyName.WarningColour,
 					defaults.WarningColour, "The colour of warnings."),
 				Colour(look, set, "Error colour", LogLook.PropertyName.ErrorColour, defaults.ErrorColour,
-					"The colour of errors. Info lines use the colour on the Text tab."),
+					"The colour of errors."),
 			]),
 		];
 	}

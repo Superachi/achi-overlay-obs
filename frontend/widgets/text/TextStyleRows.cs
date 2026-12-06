@@ -32,8 +32,10 @@ public static class TextStyleRows
 			{
 				Tooltip = $"How big the {of}letters are.",
 			},
-			Colour(Name("Colour"), options.ColourTooltip ?? $"The colour of the {of}text.", style, set,
-				TextStyle.PropertyName.Colour, defaults.Colour),
+			.. options.Colour ?
+				[Colour(Name("Colour"), options.ColourTooltip ?? $"The colour of the {of}text.", style, set,
+					TextStyle.PropertyName.Colour, defaults.Colour)]
+				: Array.Empty<WidgetProperty>(),
 			new NumberProperty(Name("Transparency"), 0, 1, 0.01, () => style.Transparency,
 				(value, scrolled) => set(TextStyle.PropertyName.Transparency, value, scrolled),
 				Reset: 0, Preview: value => style.Transparency = (float)value)

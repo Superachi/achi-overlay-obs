@@ -14,18 +14,17 @@ public partial class LogLook : RefCounted
 	public bool ShowFile { get; set; } = true;
 	public bool ShowLine { get; set; } = true;
 
-	// Info has no colour of its own: it takes the text colour of the Text tab.
 	public Color DebugColour { get; set; } = new(0.6f, 0.6f, 0.65f);
+	public Color InfoColour { get; set; } = new(0.875f, 0.875f, 0.875f);
 	public Color WarningColour { get; set; } = new(1, 0.8f, 0.2f);
 	public Color ErrorColour { get; set; } = new(1, 0.35f, 0.3f);
 
-	// The colour of a level, or null for the text colour.
-	public Color? ColourOf(LogLevel level) => level switch
+	public Color ColourOf(LogLevel level) => level switch
 	{
 		LogLevel.Debug => DebugColour,
+		LogLevel.Info => InfoColour,
 		LogLevel.Warning => WarningColour,
-		LogLevel.Error => ErrorColour,
-		_ => null
+		_ => ErrorColour
 	};
 
 	// The line as the widget shows it: the chosen parts, then the message.
@@ -52,7 +51,7 @@ public partial class LogLook : RefCounted
 
 	// Changes whenever the look does, to notice undo and redo.
 	public int Signature() => HashCode.Combine(ShowTime, ShowLevel, ShowCategory, ShowFile,
-		ShowLine, HashCode.Combine(DebugColour, WarningColour, ErrorColour));
+		ShowLine, HashCode.Combine(DebugColour, InfoColour, WarningColour, ErrorColour));
 
 	public void Load(ConfigFile file, string section, string prefix)
 	{
@@ -66,6 +65,7 @@ public partial class LogLook : RefCounted
 		ShowFile = Get("show_file", ShowFile);
 		ShowLine = Get("show_line", ShowLine);
 		DebugColour = GetColour("debug_colour", DebugColour);
+		InfoColour = GetColour("info_colour", InfoColour);
 		WarningColour = GetColour("warning_colour", WarningColour);
 		ErrorColour = GetColour("error_colour", ErrorColour);
 	}
@@ -78,6 +78,7 @@ public partial class LogLook : RefCounted
 		file.SetValue(section, $"{prefix}_show_file", ShowFile);
 		file.SetValue(section, $"{prefix}_show_line", ShowLine);
 		file.SetValue(section, $"{prefix}_debug_colour", DebugColour);
+		file.SetValue(section, $"{prefix}_info_colour", InfoColour);
 		file.SetValue(section, $"{prefix}_warning_colour", WarningColour);
 		file.SetValue(section, $"{prefix}_error_colour", ErrorColour);
 	}

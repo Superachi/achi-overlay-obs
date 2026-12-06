@@ -138,8 +138,8 @@ public partial class LogWidget : BoxWidget
 			new ConfigTab("Text", [
 				new ConfigGroup(null, TextStyleRows.Create(Style, (property, value, scrolled) =>
 					actions.SetSetting(this, Style, property, value, scrolled),
-					options: new TextStyleRowOptions(Defaults: NewStyle()))),
-			], "How the lines look"),
+					options: new TextStyleRowOptions(Defaults: NewStyle(), Colour: false))),
+			], "How the lines look; their colours are on the Lines tab"),
 			new ConfigTab("Lines", LogLookRows.Create(Look, (property, value) =>
 				actions.SetSetting(this, Look, property, value)), "What each line shows"),
 			new ConfigTab("Widget", [new ConfigGroup(null, [search, .. Properties(actions)])],

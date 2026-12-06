@@ -136,11 +136,7 @@ public partial class LogView : RichTextLabel
 
 		_any = true;
 
-		// Info keeps the colour of the text style.
-		Color? colour = _look.ColourOf(line.Level);
-
-		if (colour is Color c)
-			PushColor(c);
+		PushColor(_look.ColourOf(line.Level));
 		if (_underline)
 			PushUnderline();
 		if (_strikethrough)
@@ -149,7 +145,7 @@ public partial class LogView : RichTextLabel
 		AddText(_look.Format(line));
 
 		// Each push is ended in turn, the last one first.
-		int open = (colour is null ? 0 : 1) + (_underline ? 1 : 0) + (_strikethrough ? 1 : 0);
+		int open = 1 + (_underline ? 1 : 0) + (_strikethrough ? 1 : 0);
 		for (int i = 0; i < open; i++)
 			Pop();
 
