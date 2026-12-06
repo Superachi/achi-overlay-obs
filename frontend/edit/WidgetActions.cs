@@ -215,6 +215,8 @@ public class WidgetActions
 		return new ButtonProperty("Use my channel", UseMyChannel)
 		{
 			Tooltip = "Sets the channel to the Twitch account you connected in the top bar.",
+			// Only there once there is an account. The message in UseMyChannel is a backup.
+			Shown = () => _auth.Login != "",
 		};
 	}
 
