@@ -32,6 +32,8 @@ public partial class NineSlice : Control
 	private Vector4 _borders;
 	private bool _flipH;
 	private bool _flipV;
+	// What Apply last did it for.
+	private (bool, bool, bool, bool, int, int, int, int, int, bool, bool, Vector2, Vector2, SpriteFrames)? _applied;
 
 	public NineSlice(SpriteSheet sheet, NineSliceStyle style)
 	{
@@ -134,11 +136,19 @@ public partial class NineSlice : Control
 		Apply();
 	}
 
+	// Only does anything once something it depends on changed.
 	private void Apply()
 	{
 		if (!IsInsideTree())
 			return;
 
+		var look = (_sheet.Pixelated, _style.DrawCenter, _style.TileHorizontal, _style.TileVertical,
+			_style.BorderLeft, _style.BorderTop, _style.BorderRight, _style.BorderBottom,
+			_style.ImageScale, _flipH, _flipV, Size, _cell, _frames);
+		if (look.Equals(_applied))
+			return;
+
+		_applied = look;
 		_patch.TextureFilter = _sheet.Pixelated ? TextureFilterEnum.Nearest : TextureFilterEnum.ParentNode;
 		_patch.DrawCenter = _style.DrawCenter;
 		_patch.AxisStretchHorizontal = Mode(_style.TileHorizontal);
@@ -196,7 +206,7 @@ public partial class NineSlice : Control
 			return;
 
 		int count = _frames.GetFrameCount(GifSprite.Animation);
-		if (!_sheet.IsGif)
+		if (!_sheet.IsGif && _frames.GetAnimationSpeed(GifSprite.Animation) != _sheet.Fps)
 			_frames.SetAnimationSpeed(GifSprite.Animation, _sheet.Fps);
 
 		double speed = _frames.GetAnimationSpeed(GifSprite.Animation) * (_sheet.IsGif ? _sheet.Speed : 1);
