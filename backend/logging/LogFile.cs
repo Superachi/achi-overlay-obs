@@ -21,15 +21,25 @@ public static class LogFile
 	// Tells the lines of one run apart.
 	private static readonly string Session = Guid.NewGuid().ToString("N")[..8];
 	private static readonly string Version = FindVersion();
-	private static readonly Logger _log = Log.For("Log");
-	private static readonly Logger _data = Log.For(LogFilter.DataCategory);
+	// Made in Start, not here: Log.For takes Log's lock, and this class is used with it held.
+	private static Logger _log;
+	private static Logger _data;
+
+	// Failed writes in a row before the file is given up for this session.
+	private const int MaxFailures = 5;
 
 	private static string _folder;
+	private static StreamWriter _writer;
+	private static string _writerDay;
+	private static int _failures;
 	private static bool _failed;
 
 	// Removes the oldest files. Called once, at start.
 	public static void Start()
 	{
+		_log = Log.For("Log");
+		_data = Log.For(LogFilter.DataCategory);
+
 		string[] files = Directory.Exists(FolderPath()) ? Directory.GetFiles(FolderPath(), Prefix + "*" + Extension) : [];
 
 		// The date is in the name, so name order is age order.
@@ -56,21 +66,45 @@ public static class LogFile
 
 		try
 		{
-			Directory.CreateDirectory(FolderPath());
-			string file = Path.Combine(FolderPath(), $"{Prefix}{line.Time:yyyy-MM-dd}{Extension}");
+			string day = $"{line.Time:yyyy-MM-dd}";
+			if (_writer is null || _writerDay != day)
+				OpenWriter(day);
 
-			// Sharing allowed, so a second instance doesn't stop the first.
-			using var stream = new FileStream(file, FileMode.Append, System.IO.FileAccess.Write, FileShare.ReadWrite);
-			byte[] bytes = Encoding.UTF8.GetBytes(ToJson(line) + "\n");
-			stream.Write(bytes);
-			// Closing flushes it, so a crash loses nothing.
+			// Flushed per line, so a crash loses nothing.
+			_writer.Write(ToJson(line) + "\n");
+			_failures = 0;
 		}
 		catch (Exception e)
 		{
-			// Once, and only to the output: logging this would come back here.
+			// Try again on the next line, with a fresh file handle.
+			CloseWriter();
+			if (++_failures < MaxFailures)
+				return;
+
+			// Only to the output: logging this would come back here.
 			_failed = true;
 			GD.PushWarning($"Log file disabled: {e.Message}");
 		}
+	}
+
+	private static void OpenWriter(string day)
+	{
+		CloseWriter();
+		Directory.CreateDirectory(FolderPath());
+		string file = Path.Combine(FolderPath(), $"{Prefix}{day}{Extension}");
+
+		// Sharing allowed, so a second instance doesn't stop the first.
+		var stream = new FileStream(file, FileMode.Append, System.IO.FileAccess.Write, FileShare.ReadWrite);
+		_writer = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true };
+		_writerDay = day;
+	}
+
+	private static void CloseWriter()
+	{
+		try { _writer?.Dispose(); }
+		catch (Exception) { }
+
+		_writer = null;
 	}
 
 	private static string FindVersion()
