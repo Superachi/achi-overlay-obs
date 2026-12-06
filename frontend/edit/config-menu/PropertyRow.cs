@@ -69,7 +69,10 @@ public static class PropertyRow
 		return property switch
 		{
 			NumberProperty number => new NumberField(number.Min, number.Max, number.Step,
-				number.Get, number.Set, number.Reset, number.Preview, resetSpace),
+				number.Get, number.Set, number.Reset, number.Preview, resetSpace)
+			{
+				CurrentMax = number.CurrentMax,
+			},
 			RangeProperty range => new RangeField(range),
 			TextProperty { Multiline: true } area => new TextArea(area.Get, area.Set),
 			TextProperty text => new TextField(text.Get, text.Set),

@@ -6,4 +6,9 @@ using System;
 // it gets a slider. Set is told when a change is part of a run of scrolling.
 public record NumberProperty(string Label, double Min, double Max, double Step,
 	Func<double> Get, Action<double, bool> Set, double? Reset = null,
-	Action<double> Preview = null) : WidgetProperty(Label);
+	Action<double> Preview = null) : WidgetProperty(Label)
+{
+	// If given, the largest value as it is now, for a row whose limit changes, such as
+	// with the loaded image. Max is then only the most it can ever be.
+	public Func<double> CurrentMax { get; init; }
+}

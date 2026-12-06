@@ -68,6 +68,9 @@ public partial class EditMode : CanvasLayer
 
 	public bool IsOn => _catcher.Visible;
 
+	// Whether edit mode is on, for what only belongs there, such as a widget's hints.
+	public static bool Editing { get; private set; }
+
 	// Every FloatingPanel goes in here: only siblings can be in front of or behind
 	// each other.
 	public Control Panels => _panels;
@@ -139,6 +142,7 @@ public partial class EditMode : CanvasLayer
 	public void Set(bool on)
 	{
 		_catcher.Visible = on;
+		Editing = on;
 		EndDrag();
 		_menu.Close();
 		_box.Clear();
@@ -164,6 +168,17 @@ public partial class EditMode : CanvasLayer
 	{
 		_menu.Close();
 		_actions.AddNew(type);
+	}
+
+	// A file dropped at a point goes to the widget there if it wants it. Whether it did.
+	public bool DropOnWidget(Vector2 point, string source)
+	{
+		if (Under(point) is not IImageDropTarget target || !target.TakeDroppedImage(source, _actions))
+			return false;
+
+		// As after any drop: an open widget menu would show the old image.
+		_menu.Close();
+		return true;
 	}
 
 	// Images that were just dropped onto the overlay.
@@ -246,7 +261,11 @@ public partial class EditMode : CanvasLayer
 			return new ScaleDrag(_box.Target, mouse);
 
 		Vector2I side = _box.EdgeAt(mouse);
-		return side == Vector2I.Zero ? null : new ResizeDrag((BoxWidget)_box.Target, side, mouse);
+		if (side != Vector2I.Zero)
+			return new ResizeDrag((BoxWidget)_box.Target, side, mouse);
+
+		// Guide lines, such as an image frame's borders.
+		return (_box.Target as IGuideDraggable)?.GuideDragAt(mouse);
 	}
 
 	// Selects the right-clicked widget and shows its options.

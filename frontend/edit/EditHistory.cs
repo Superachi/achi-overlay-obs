@@ -212,6 +212,30 @@ public partial class EditHistory : Node
 		RecordResize(widget, old, widget.Position, size, position);
 	}
 
+	// As Resize, but as part of the last action, so one undo takes back both. For a size
+	// that follows from what that action did, such as a new image setting the size.
+	public void ResizeWithLast(BoxWidget widget, Vector2 size)
+	{
+		if (!_actions.HasUndo())
+		{
+			Resize(widget, size);
+			return;
+		}
+
+		var old = new Vector2(widget.Width, widget.Height);
+		if (size == old)
+			return;
+
+		Vector2 position = widget.KeepOnScreen(widget.Position, newSize: size).Round();
+		// Actions of the same name merge, with this mode.
+		_actions.CreateAction(_actions.GetActionName(_actions.GetCurrentAction()), UndoRedo.MergeMode.All);
+		Add(widget,
+			new Change(BoxWidget.PropertyName.Width, old.X, size.X),
+			new Change(BoxWidget.PropertyName.Height, old.Y, size.Y),
+			new Change(Control.PropertyName.Position, widget.Position, position));
+		_actions.CommitAction();
+	}
+
 	// After a drag on an edge: the widget already has its new size and position.
 	public void Resized(BoxWidget widget, Vector2 fromSize, Vector2 fromPosition)
 	{

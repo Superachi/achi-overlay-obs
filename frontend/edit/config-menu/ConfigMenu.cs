@@ -18,6 +18,7 @@ public partial class ConfigMenu : FloatingPanel
 	private readonly ConfigSearch _search;
 	// Switches the search on and off, on the title bar.
 	private readonly ToggleButton _searchButton;
+	private readonly ConfigTab[] _tabs;
 	// Where the mouse was when we were asked for, as building takes a while.
 	private Vector2 _askedAt;
 
@@ -29,6 +30,7 @@ public partial class ConfigMenu : FloatingPanel
 		: base($"{WidgetTitle.Of(widget.Name)} - Properties", stillWanted, freeArea)
 	{
 		_widget = widget;
+		_tabs = tabs;
 		// Its colour's alpha is how strongly the glass is tinted.
 		ThemeTypeVariation = "FrostedPanel";
 		CustomMinimumSize = Smallest;
@@ -58,6 +60,13 @@ public partial class ConfigMenu : FloatingPanel
 			_fitted = null;
 			ResizeTo(corner);
 		}));
+	}
+
+	public override void _ExitTree()
+	{
+		// Tabs that show something outside the menu stop showing it.
+		foreach (ConfigTab tab in _tabs ?? [])
+			tab.Showing?.Invoke(false);
 	}
 
 	public override void _Ready()
@@ -159,6 +168,8 @@ public partial class ConfigMenu : FloatingPanel
 		_fitted = new ConfigPage(tab, GrowWith);
 		_fitted.Visible = true;
 		Rows.AddChild(_fitted);
+		// The only tab is on from the start.
+		tab.Showing?.Invoke(true);
 	}
 
 	private static ConfigPage PageOf(Node node)

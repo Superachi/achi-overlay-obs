@@ -53,6 +53,10 @@ public partial class ImageDropHandler : Node
 				continue;
 			}
 
+			// An empty widget that takes images, such as an image frame, gets it instead.
+			if (_editMode.DropOnWidget(position, source))
+				continue;
+
 			ImageWidget widget = AddImage(source, position);
 			if (widget is null)
 				continue;

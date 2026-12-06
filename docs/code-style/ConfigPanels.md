@@ -72,3 +72,7 @@ Every `WidgetProperty` has a compulsory `Tooltip` (`required`, so a setting with
 | Shown | On the name, after a small dot (`·`); on a button, without the dot |
 | Not for | Group titles, the top bar, the right-click menu |
 | Long text | `Tooltip` wraps it at about 300 px |
+
+## Showing something while a tab is open
+
+`ConfigTab.Showing(bool)` is told when the tab comes on or goes off, also when the menu closes. A menu with one tab tells it `true` when it opens. Use it for helpers drawn outside the menu, such as the image frame's guide lines.

@@ -48,6 +48,7 @@ Example: `StateTestWidget` (`test_state`).
 | Letter animations | Clock (whole text), chat (names and highlighted words) |
 | Enter and exit motion | Chat cards (`ChatCardMotion`) |
 | Surface | Clock box, chat cards and background |
+| 9-slice frame | `ImageFrameWidget` |
 
 ## Changing saved settings
 
@@ -290,6 +291,43 @@ The widget picks the winner, so every style has the same odds. The style must en
 ## Every X (`frontend/audio/Every.cs`)
 
 `Every.Reached(from, to, every)`: whether a run of things (letters, words) passed one that gets a sound.
+
+## 9-slice frame (`frontend/widgets/nine-slice/`)
+
+An image drawn as a 9-slice: corners keep their shape, edges and middle stretch or tile. Still, PNG sprite sheet or GIF; can be scaled up (issue #30).
+
+| Piece | Job |
+|---|---|
+| `NineSliceStyle` | Borders, image scale, tile per axis, draw center. `Load`/`Save(file, section, prefix)`; no change event, `NineSlice` looks every frame |
+| `NineSlice` | `Control` holding a `NinePatchRect`; takes a `SpriteSheet` and a `NineSliceStyle`; plays the frames; follows its size |
+| `NineSliceClip` | Plays the frames of the sheet for `NineSlice` |
+| `NineSliceGuides` | The red, draggable border lines |
+| `NineSlicePlaceholder` | The edit-mode drop zone while there is no picture |
+| `NineSliceRows` | The rows: `Image` (the sprite rows) and `Slicing` (the style's) |
+| `ImageFrameWidget` | Type `image_frame`: a `BoxWidget` around a `NineSlice` |
+
+| Step | Do |
+|---|---|
+| 1 | Hold a `SpriteSheet` (key `sprite`, or one ending in `_sprite`) and a `NineSliceStyle` |
+| 2 | In `_Ready`, add `new NineSlice(sheet, style)` to `Content`, full rect; pass flips on in `ApplyFlip` |
+| 3 | Override `ConfigTabs`: `NineSliceRows.Image` (groups) and `NineSliceRows.Slicing` each in a tab, as `ImageFrameWidget` does |
+| 4 | `Load`/`Save` both; the style with its own key prefix |
+
+| Good to know | Detail |
+|---|---|
+| Image scale | The inner `NinePatchRect` is smaller and scaled up, so borders thicken but the box keeps its size. Not resampled |
+| Tile | Godot's `TileFit`: no cut-off tiles |
+| Borders | Each goes up to the size of one picture (`NumberProperty.CurrentMax`, follows the loaded image; 4096 while there is none). Left + right wider than the picture shrink to fit, likewise top + bottom |
+| Cells | `SpriteSheetFrames.Build(..., ownTextures: true)` gives each PNG cell its own texture, so smooth filtering and tiling don't bleed into neighbours |
+| Playback | `NineSlice` swaps the texture itself, as `NinePatchRect` has no player |
+| No image | In edit mode (`EditMode.Editing`) a drop zone (as in the menus' image fields) says so, lighting up while a PNG or GIF is dragged over it; a PNG or GIF dropped on it in edit mode fills it (`IImageDropTarget`: any widget can take drops this way, but only the topmost one at the drop point, so a new image widget can't be dropped onto an empty frame) |
+| Guides | While the widget is selected in edit mode (`OverlayWidget.IsSelected`) and its Slicing tab is open (`ConfigTab.Showing`), lines show where the borders cut the picture |
+| Dragging guides | `IGuideDraggable.GuideDragAt` gives `EditMode` a `SettingDrag`: the setting follows the mouse, then one undo step |
+| Padding | `OverlayWidget.SelectionPadding` draws the selection outline that many pixels outside the real bounds, so the picture's edges stay visible; clicks and bounds are unchanged |
+| New image | The cell size and frames start over (whole image), in the same undo step. The box takes the image's size (one picture of a sheet), scaled down to fit the canvas; one undo takes back both |
+| Flip | Mirrors the picture within the box |
+
+Try it: `Add widget` > `Image frame`.
 
 ## Sprite sheets
 

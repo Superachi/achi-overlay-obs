@@ -6,19 +6,24 @@ public class SpriteSheetFrames
 {
 	private string _loaded;
 	private ImageTexture _texture;
+	private Image _image;
 	private SpriteFrames _gif;
 	private Vector2I _size;
 
 	// Frames for the sheet as it is now, or null, after logging why, if its file can't
 	// be used. Sets the sheet's ImageSize, and size to what one frame covers.
 	// A PNG's cells run left to right, then top to bottom; the remainder is ignored.
-	public SpriteFrames Build(SpriteSheet sheet, out Vector2 size)
+	// ownTextures gives each cell a texture of its own instead of a region of the sheet,
+	// for drawing that would otherwise bleed into the next cell (smooth filtering, tiling).
+	public SpriteFrames Build(SpriteSheet sheet, out Vector2 size, bool ownTextures = false)
 	{
 		size = Vector2.Zero;
 		if (sheet.FileName == "")
 			return null;
 
-		if (_loaded != sheet.FileName && !Load(sheet.FileName))
+		// A copy of the image is only kept for cutting out cells of their own.
+		bool needsImage = ownTextures && sheet.FileName.GetExtension().ToLowerInvariant() != "gif";
+		if ((_loaded != sheet.FileName || needsImage && _image is null) && !Load(sheet.FileName, ownTextures))
 			return null;
 
 		sheet.ImageSize = _size;
@@ -32,10 +37,10 @@ public class SpriteSheetFrames
 		int width = sheet.EffectiveCellWidth;
 		int height = sheet.EffectiveCellHeight;
 		size = new Vector2(width, height);
-		return Cut(sheet, width, height);
+		return Cut(sheet, width, height, ownTextures);
 	}
 
-	private SpriteFrames Cut(SpriteSheet sheet, int width, int height)
+	private SpriteFrames Cut(SpriteSheet sheet, int width, int height, bool ownTextures)
 	{
 		int columns = _size.X / width;
 		int total = columns * (_size.Y / height);
@@ -47,11 +52,10 @@ public class SpriteSheetFrames
 
 		for (int i = 0; i < count; i++)
 		{
-			var cell = new AtlasTexture
-			{
-				Atlas = _texture,
-				Region = new Rect2(i % columns * width, i / columns * height, width, height),
-			};
+			var region = new Rect2I(i % columns * width, i / columns * height, width, height);
+			Texture2D cell = ownTextures
+				? ImageBlur.CreateTexture(_image.GetRegion(region))
+				: new AtlasTexture { Atlas = _texture, Region = region };
 			frames.AddFrame(GifSprite.Animation, cell);
 		}
 
@@ -59,10 +63,11 @@ public class SpriteSheetFrames
 	}
 
 	// Remembers nothing of the old file if the new one fails.
-	private bool Load(string fileName)
+	private bool Load(string fileName, bool keepImage)
 	{
 		_loaded = null;
 		_texture = null;
+		_image = null;
 		_gif = null;
 
 		string path = ImageWidget.Folder + fileName;
@@ -74,7 +79,7 @@ public class SpriteSheetFrames
 
 		bool loaded = fileName.GetExtension().ToLowerInvariant() == "gif"
 			? LoadGif(path)
-			: LoadPng(path);
+			: LoadPng(path, keepImage);
 
 		if (loaded)
 			_loaded = fileName;
@@ -97,7 +102,7 @@ public class SpriteSheetFrames
 		return true;
 	}
 
-	private bool LoadPng(string path)
+	private bool LoadPng(string path, bool keepImage)
 	{
 		Image image = path.GetExtension().ToLowerInvariant() == "png" ? Image.LoadFromFile(path) : null;
 		if (image == null || image.IsEmpty())
@@ -107,6 +112,8 @@ public class SpriteSheetFrames
 		}
 
 		_size = image.GetSize();
+		// Kept without mipmaps, for cutting cells out of.
+		_image = keepImage ? (Image)image.Duplicate() : null;
 		_texture = ImageBlur.CreateTexture(image);
 		return true;
 	}

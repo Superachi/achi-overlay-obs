@@ -17,12 +17,17 @@ public partial class NumberField : HBoxContainer
 	// The second value is true for changes that belong to one run of scrolling.
 	private readonly Action<double, bool> _set;
 	private bool _scrolling;
+	// While the range is being changed, which the box answers by clamping its value.
+	private bool _changingRange;
 	// Null without a slider.
 	private readonly Action<double> _preview;
 	private HSlider _slider;
 	private bool _sliding;
 	// The value when the slider was grabbed.
 	private double _slideStart;
+
+	// If given, asked every frame for the largest value, which the box and slider follow.
+	public Func<double> CurrentMax { get; init; }
 
 	// Godot needs a constructor without parameters.
 	public NumberField() { }
@@ -77,6 +82,15 @@ public partial class NumberField : HBoxContainer
 	// Follows changes made elsewhere, such as an undo, but not while typing.
 	public override void _Process(double delta)
 	{
+		if (CurrentMax is not null && CurrentMax() != _box.MaxValue)
+		{
+			// The box clamps its value to the new range and says so: that isn't a change
+			// of the user's, so it isn't recorded. The setting itself is left alone.
+			_changingRange = true;
+			_box.MaxValue = CurrentMax();
+			_changingRange = false;
+		}
+
 		if (Text.HasFocus() || _sliding)
 			return;
 
@@ -138,6 +152,9 @@ public partial class NumberField : HBoxContainer
 
 	private void OnValueChanged(double value)
 	{
+		if (_changingRange)
+			return;
+
 		if (_sliding)
 			_preview(value);
 		else
