@@ -23,6 +23,9 @@ public partial class LogWidget : BoxWidget
 	// The font, size, colour and outline of the lines. A new one looks as the log always did.
 	public TextStyle Style { get; } = NewStyle();
 
+	// Which parts of each line show, and the colours of the levels.
+	public LogLook Look { get; } = new();
+
 	// Whether the search bar stays visible, instead of appearing with Ctrl+F.
 	public bool SearchAlways
 	{
@@ -61,8 +64,8 @@ public partial class LogWidget : BoxWidget
 		rows.AddChild(_view);
 
 		_bar.Changed += text => _view.SetQuery(LogQuery.Parse(text));
-		_view.ApplyStyle(Style);
-		_styledFor = Style.Signature();
+		_view.ApplyStyle(Style, Look);
+		_styledFor = StyleSignature();
 
 		// Lines from before we existed, then every new one.
 		_view.Load(Log.Recent);
@@ -78,10 +81,10 @@ public partial class LogWidget : BoxWidget
 	public override void _Process(double delta)
 	{
 		// Undo and redo change the style without telling us.
-		if (_styledFor != Style.Signature())
+		if (_styledFor != StyleSignature())
 		{
-			_view.ApplyStyle(Style);
-			_styledFor = Style.Signature();
+			_view.ApplyStyle(Style, Look);
+			_styledFor = StyleSignature();
 		}
 
 		// Edit mode takes the mouse and the keys, so the search ends there.
@@ -90,6 +93,8 @@ public partial class LogWidget : BoxWidget
 
 		_wasEditing = EditMode.Editing;
 	}
+
+	private int StyleSignature() => System.HashCode.Combine(Style.Signature(), Look.Signature());
 
 	// Ctrl+F while the mouse is over the widget.
 	public override void _UnhandledKeyInput(InputEvent @event)
@@ -135,6 +140,8 @@ public partial class LogWidget : BoxWidget
 					actions.SetSetting(this, Style, property, value, scrolled),
 					options: new TextStyleRowOptions(Defaults: NewStyle()))),
 			], "How the lines look"),
+			new ConfigTab("Lines", LogLookRows.Create(Look, (property, value) =>
+				actions.SetSetting(this, Look, property, value)), "What each line shows"),
 			new ConfigTab("Widget", [new ConfigGroup(null, [search, .. Properties(actions)])],
 				"The widget itself"),
 		];
@@ -147,6 +154,7 @@ public partial class LogWidget : BoxWidget
 		string section = Name;
 		SearchAlways = file.GetValue(section, "search_always", SearchAlways).AsBool();
 		Style.Load(file, section, "text");
+		Look.Load(file, section, "look");
 	}
 
 	public override void Save(ConfigFile file)
@@ -156,5 +164,6 @@ public partial class LogWidget : BoxWidget
 		string section = Name;
 		file.SetValue(section, "search_always", SearchAlways);
 		Style.Save(file, section, "text");
+		Look.Save(file, section, "look");
 	}
 }

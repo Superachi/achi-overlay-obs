@@ -10,15 +10,15 @@ public partial class LogView : RichTextLabel
 	private const int Kept = 1000;
 	private const int MaxShown = 500;
 
-	private static readonly Color WarningColour = new(1, 0.8f, 0.2f);
-	private static readonly Color ErrorColour = new(1, 0.35f, 0.3f);
-
 	private readonly List<LogLine> _lines = [];
 	// Lines that matched while a selection was held, in order.
 	private readonly List<LogLine> _held = [];
 	private LogQuery _query = LogQuery.Everything;
 	private bool _underline;
 	private bool _strikethrough;
+	private LogLook _look = new();
+	// What the shown lines were last built for.
+	private int _lookShown;
 	// Whether anything is shown yet, to know when a new line needs a line break.
 	private bool _any;
 
@@ -69,16 +69,21 @@ public partial class LogView : RichTextLabel
 		Show(line);
 	}
 
-	// Gives the text this look. Font, size, colour and outline are theme overrides;
-	// underline and strikethrough are drawn by the label per line, so the lines are
-	// added again when they change.
-	public void ApplyStyle(TextStyle style)
+	// Gives the text its look. Font, size, colour and outline are theme overrides;
+	// underline, strikethrough, the parts of each line and the level colours are added per
+	// line, so the lines are built again when they change.
+	public void ApplyStyle(TextStyle style, LogLook look)
 	{
 		style.Apply(this);
 
-		bool changed = _underline != style.Underline || _strikethrough != style.Strikethrough;
+		int signature = look.Signature();
+		bool changed = _underline != style.Underline || _strikethrough != style.Strikethrough
+			|| _look != look || _lookShown != signature;
+
 		_underline = style.Underline;
 		_strikethrough = style.Strikethrough;
+		_look = look;
+		_lookShown = signature;
 
 		if (changed)
 			Rebuild();
@@ -132,12 +137,7 @@ public partial class LogView : RichTextLabel
 		_any = true;
 
 		// Info keeps the colour of the text style.
-		Color? colour = line.Level switch
-		{
-			LogLevel.Warning => WarningColour,
-			LogLevel.Error => ErrorColour,
-			_ => null
-		};
+		Color? colour = _look.ColourOf(line.Level);
 
 		if (colour is Color c)
 			PushColor(c);
@@ -146,7 +146,7 @@ public partial class LogView : RichTextLabel
 		if (_strikethrough)
 			PushStrikethrough();
 
-		AddText(line.Text);
+		AddText(_look.Format(line));
 
 		// Each push is ended in turn, the last one first.
 		int open = (colour is null ? 0 : 1) + (_underline ? 1 : 0) + (_strikethrough ? 1 : 0);

@@ -79,22 +79,15 @@ public static class Log
 		LogScope.AddTo(properties);
 
 		DateTime now = DateTime.Now;
-		string text = $"{now:HH:mm:ss} {Tag(level)} {category} [{Path.GetFileName(file)}:{sourceLine}] {message}";
-		var line = new LogLine(level, category, template, properties, text, now);
+		string fileName = Path.GetFileName(file);
+		string text = $"{now:HH:mm:ss} {LogLine.Tag(level)} {category} [{fileName}:{sourceLine}] {message}";
+		var line = new LogLine(level, category, template, properties, text, now,
+			message, fileName, sourceLine);
 
 		Print(level, text);
 		Keep(line);
 		Added?.Invoke(line);
 	}
-
-	// Three letters, so lines line up and the level shows in the widget too.
-	private static string Tag(LogLevel level) => level switch
-	{
-		LogLevel.Debug => "DBG",
-		LogLevel.Info => "INF",
-		LogLevel.Warning => "WRN",
-		_ => "ERR",
-	};
 
 	private static void Print(LogLevel level, string text)
 	{
