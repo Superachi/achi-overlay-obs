@@ -48,6 +48,16 @@ public partial class LinkedPanel : FloatingPanel
 		base.Open();
 		if (Shown() is { } page)
 			PopInSequence.Play(page);
+
+		// From now on, each time another tab is selected.
+		foreach (ConfigPage tab in _pages)
+		{
+			tab.VisibilityChanged += () =>
+			{
+				if (tab.Visible)
+					PopInSequence.Play(tab);
+			};
+		}
 	}
 
 	// The page that is on, if there are pages.
