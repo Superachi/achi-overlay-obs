@@ -20,8 +20,7 @@ public static class LogFile
 
 	// Tells the lines of one run apart.
 	private static readonly string Session = Guid.NewGuid().ToString("N")[..8];
-	private static readonly string Version = ProjectSettings
-		.GetSetting("application/config/version", "dev").AsString();
+	private static readonly string Version = FindVersion();
 	private static readonly Logger _log = Log.For("Log");
 	private static readonly Logger _data = Log.For(LogFilter.DataCategory);
 
@@ -72,6 +71,12 @@ public static class LogFile
 			_failed = true;
 			GD.PushWarning($"Log file disabled: {e.Message}");
 		}
+	}
+
+	private static string FindVersion()
+	{
+		string version = ProjectSettings.GetSetting("application/config/version", "").AsString();
+		return version != "" ? version : typeof(Log).Assembly.GetName().Version?.ToString() ?? "dev";
 	}
 
 	private static string FolderPath() => _folder ??= ProjectSettings.GlobalizePath(Folder);

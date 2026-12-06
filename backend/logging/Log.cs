@@ -51,19 +51,19 @@ public static class Log
 	public static LogSecret Secret(object value) => new();
 
 	public static void Info(string message,
-		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+		LogGuard _ = default, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
 		Write(LogLevel.Info, DefaultCategory, message, null, file, line);
 	}
 
 	public static void Warning(string message,
-		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+		LogGuard _ = default, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
 		Write(LogLevel.Warning, DefaultCategory, message, null, file, line);
 	}
 
 	public static void Error(string message,
-		[CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
+		LogGuard _ = default, [CallerFilePath] string file = "", [CallerLineNumber] int line = 0)
 	{
 		Write(LogLevel.Error, DefaultCategory, message, null, file, line);
 	}
