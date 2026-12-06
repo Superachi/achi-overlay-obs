@@ -166,6 +166,12 @@ public partial class EditMode : CanvasLayer
 		_actions.AddNew(type);
 	}
 
+	// A file dropped at a point goes to the widget there if it wants it. Whether it did.
+	public bool DropOnWidget(Vector2 point, string source)
+	{
+		return Under(point) is IImageDropTarget target && target.TakeDroppedImage(source, _actions);
+	}
+
 	// Images that were just dropped onto the overlay.
 	public void RecordDrop(IReadOnlyList<OverlayWidget> widgets)
 	{

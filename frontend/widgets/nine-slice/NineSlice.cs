@@ -163,7 +163,7 @@ public partial class NineSlice : Control
 
 		var label = new Label
 		{
-			Text = "Image frame\nChoose an image in the properties",
+			Text = "Image frame\nDrop a PNG or GIF here, or choose one in the properties",
 			HorizontalAlignment = HorizontalAlignment.Center,
 			VerticalAlignment = VerticalAlignment.Center,
 			// A small box cuts the text off instead of growing around it.

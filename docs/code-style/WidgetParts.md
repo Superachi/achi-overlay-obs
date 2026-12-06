@@ -317,7 +317,7 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 | Borders | Left + right wider than the picture shrink to fit, likewise top + bottom |
 | Cells | `SpriteSheetFrames.Build(..., ownTextures: true)` gives each PNG cell its own texture, so smooth filtering and tiling don't bleed into neighbours |
 | Playback | `NineSlice` swaps the texture itself, as `NinePatchRect` has no player |
-| No image | A placeholder says so |
+| No image | A placeholder says so; a PNG or GIF dropped on it in edit mode fills it (`IImageDropTarget`, any widget can take drops this way) |
 | Flip | Mirrors the picture within the box |
 
 Try it: `Add widget` > `Image frame`.

@@ -18,14 +18,20 @@ public record ImageFileProperty(string Label, Func<string> Get, Action<string> S
 	// A file that can't be drawn is not copied, and the old image stays.
 	private static void CopyAndSet(string source, Action<string> set)
 	{
+		string fileName = Copy(source);
+		if (fileName is not null)
+			set(fileName);
+	}
+
+	// The name of the stored copy of a file, or null, copying nothing, if it can't be drawn.
+	public static string Copy(string source)
+	{
 		// Loading it first means broken files are never copied.
 		CanvasItem content = ImageContent.Create(source, out _);
 		if (content is null)
-			return;
+			return null;
 
 		content.Free();
-		string fileName = FileStore.CopyIn(source, ImageWidget.Folder);
-		if (fileName is not null)
-			set(fileName);
+		return FileStore.CopyIn(source, ImageWidget.Folder);
 	}
 }
