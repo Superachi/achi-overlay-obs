@@ -12,6 +12,16 @@ uniform vec4 start_color : source_color = vec4(1.0);
 uniform vec4 end_color : source_color = vec4(1.0);
 // Where the colour runs to, as a unit vector. Zero means no gradient.
 uniform vec2 direction = vec2(0.0);
+// A picture the colours are multiplied into: the colours then are its mask and tint.
+uniform bool textured = false;
+uniform sampler2D picture : source_color, filter_linear_mipmap, repeat_enable;
+// Where one picture starts and how big it is drawn, in box pixels.
+uniform vec2 picture_origin = vec2(0.0);
+uniform vec2 picture_extent = vec2(1.0);
+// 1 on an axis where the picture repeats, 0 where it is drawn once.
+uniform vec2 tile = vec2(0.0);
+// 1 on an axis where the picture is mirrored in the box. The colours stay.
+uniform vec2 flip = vec2(0.0);
 
 // Distance to the edge in pixels: negative inside.
 float box_distance(vec2 p, vec2 half_size, vec4 r) {
@@ -44,6 +54,26 @@ void fragment() {
 		vec4 mixed = mix(vec4(start_color.rgb * start_color.a, start_color.a),
 			vec4(end_color.rgb * end_color.a, end_color.a), t);
 		base = vec4(mixed.a > 0.0 ? mixed.rgb / mixed.a : vec3(0.0), mixed.a);
+	}
+
+	if (textured) {
+		vec2 mirrored = p * mix(vec2(1.0), vec2(-1.0), flip);
+		vec2 uv = (mirrored + half_size - picture_origin) / picture_extent;
+		// Repeating is left to the sampler, which keeps the mipmap choice seamless. An axis
+		// that doesn't tile shows nothing outside the picture, and keeps off the far edge.
+		vec2 texel = 0.5 / vec2(textureSize(picture, 0));
+		vec2 inside = vec2(1.0);
+		vec2 at = uv;
+		if (tile.x < 0.5) {
+			inside.x = step(0.0, uv.x) * step(uv.x, 1.0);
+			at.x = clamp(uv.x, texel.x, 1.0 - texel.x);
+		}
+		if (tile.y < 0.5) {
+			inside.y = step(0.0, uv.y) * step(uv.y, 1.0);
+			at.y = clamp(uv.y, texel.y, 1.0 - texel.y);
+		}
+		vec4 pic = textureGrad(picture, at, dFdx(uv), dFdy(uv));
+		base = vec4(base.rgb * pic.rgb, base.a * pic.a * inside.x * inside.y);
 	}
 
 	// The incoming COLOR carries the widget's Modulate, so it is multiplied in.

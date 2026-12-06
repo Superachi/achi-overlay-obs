@@ -12,6 +12,8 @@ public partial class Surface : ColorRect
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
 		Material = _material;
+		// Only a surface with a picture has anything to do every frame.
+		SetProcess(false);
 		Style = style;
 		Resized += Apply;
 	}
@@ -36,12 +38,16 @@ public partial class Surface : ColorRect
 	public override void _EnterTree()
 	{
 		_style.Changed += Apply;
+		if (_picture != null)
+			_picture.Changed += Apply;
 		Apply();
 	}
 
 	public override void _ExitTree()
 	{
 		_style.Changed -= Apply;
+		if (_picture != null)
+			_picture.Changed -= Apply;
 	}
 
 	private void Apply()
@@ -54,8 +60,7 @@ public partial class Surface : ColorRect
 		radii = new Vector4(Mathf.Min(radii.X, most), Mathf.Min(radii.Y, most),
 			Mathf.Min(radii.Z, most), Mathf.Min(radii.W, most));
 
-		var start = new Color(style.Color, 1 - style.StartTransparency);
-		var end = new Color(style.EndColor, 1 - style.EndTransparency);
+		(Color start, Color end) = Colours(style);
 		// A direction of 0 degrees is left to right, 90 top to bottom.
 		float angle = Mathf.DegToRad(style.Direction);
 
@@ -67,5 +72,6 @@ public partial class Surface : ColorRect
 		_material.SetShaderParameter("end_color", end);
 		_material.SetShaderParameter("direction",
 			style.Gradient ? new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) : Vector2.Zero);
+		ApplyPicture();
 	}
 }

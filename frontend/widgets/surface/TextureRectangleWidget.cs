@@ -1,0 +1,77 @@
+using Godot;
+
+// A rectangle filled with an image: rounded corners, tiling, scrolling, see-through, and
+// a gradient mask and tint over it. Looks live in the surface (see Surface.Picture).
+// Spec: https://github.com/Superachi/achi-overlay-obs/issues/13
+public partial class TextureRectangleWidget : BoxWidget
+{
+	// Keys in the layout file: "texture_image", which LayoutCleanup knows, and "surface_*".
+	private const string TexturePrefix = "texture";
+	private const string SurfacePrefix = "surface";
+
+	private readonly SurfaceStyle _style = NewStyle();
+	private readonly TextureStyle _texture = new();
+	private readonly NineSlicePlaceholder _placeholder = new();
+	private Surface _surface;
+
+	public const string TypeId = "texture_rectangle";
+	protected override string Type => TypeId;
+
+	public TextureRectangleWidget() : base(400, 300) { }
+
+	// White, so the tint starts as no tint, and what reset gives.
+	private static SurfaceStyle NewStyle() => new() { Color = Colors.White, EndColor = Colors.White };
+
+	public override void _Ready()
+	{
+		_surface = new Surface(_style) { Picture = _texture };
+		Content.AddChild(_surface);
+		_surface.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+		Content.AddChild(_placeholder);
+		ApplyFlip();
+	}
+
+	public override void _Process(double delta)
+	{
+		_placeholder.Empty = _surface.PictureMissing;
+	}
+
+	public override ConfigTab[] ConfigTabs(WidgetActions actions)
+	{
+		return [
+			new ConfigTab("Texture", [new ConfigGroup(null, TextureRows.Image(this, actions, _texture))],
+				"The image and how it fills the box"),
+			new ConfigTab("Look", [
+				new ConfigGroup("Mask and tint", TextureRows.Mask(this, actions, _texture, _style, NewStyle())),
+				new ConfigGroup("Corners", SurfaceRows.Create(this, actions, _style, defaults: NewStyle(),
+					cornersOnly: true)),
+			], "Fading, colouring and rounding the texture"),
+			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
+		];
+	}
+
+	public override void Load(ConfigFile file)
+	{
+		base.Load(file);
+		_style.Load(file, Name, SurfacePrefix);
+		_texture.Load(file, Name, TexturePrefix);
+	}
+
+	public override void Save(ConfigFile file)
+	{
+		base.Save(file);
+		_style.Save(file, Name, SurfacePrefix);
+		_texture.Save(file, Name, TexturePrefix);
+	}
+
+	// Mirrors the texture, not the mask.
+	protected override void ApplyFlip()
+	{
+		if (_surface is null)
+			return;
+
+		_surface.FlipPictureH = FlipH;
+		_surface.FlipPictureV = FlipV;
+	}
+}

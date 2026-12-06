@@ -17,6 +17,7 @@ public static class AddWidgetEntries
 				Add("Reserved space", SpaceWidget.TypeId),
 				new MenuEntry("Image", () => ExplainImages(host)),
 				Add("Image frame", ImageFrameWidget.TypeId),
+				Add("Textured rectangle", TextureRectangleWidget.TypeId),
 			]),
 			new MenuEntry("Interactive", Children: [
 				new MenuEntry("Word randomizer", Children: [

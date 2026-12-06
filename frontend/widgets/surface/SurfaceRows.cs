@@ -2,10 +2,12 @@ using Godot;
 
 // The settings rows of a SurfaceStyle, for any widget that holds one. The prefix goes
 // in front of each label, such as "Box " when a widget has more than one surface.
+// cornersOnly gives just the corner rows, for a surface that is filled otherwise (a texture).
 public static class SurfaceRows
 {
 	public static WidgetProperty[] Create(OverlayWidget widget, WidgetActions actions,
-		SurfaceStyle style, string prefix = "", SurfaceStyle defaults = null)
+		SurfaceStyle style, string prefix = "", SurfaceStyle defaults = null,
+		bool cornersOnly = false)
 	{
 		// What reset gives, for a widget whose surface starts out differently.
 		defaults ??= new SurfaceStyle();
@@ -40,7 +42,7 @@ public static class SurfaceRows
 				Tooltip = tooltip,
 			};
 
-		return [
+		WidgetProperty[] fill = [
 			new ChoiceProperty(prefix + "Style", ["Filled", "Outline"],
 				() => style.Outline ? 1 : 0,
 				choice => actions.SetSetting(widget, style, SurfaceStyle.PropertyName.Outline, choice == 1),
@@ -82,6 +84,9 @@ public static class SurfaceRows
 			{
 				Shown = () => style.Gradient,
 			},
+		];
+
+		WidgetProperty[] corners = [
 			Number("Corner radius", "How round the corners are, in pixels. The most is half the shortest side.",
 				SurfaceStyle.PropertyName.Radius, SurfaceStyle.MaxRadius, 1, defaults.Radius) with
 			{
@@ -98,5 +103,7 @@ public static class SurfaceRows
 			Radius("Bottom left radius", "How round the bottom left corner is, in pixels.",
 				SurfaceStyle.PropertyName.BottomLeft),
 		];
+
+		return cornersOnly ? corners : [.. fill, .. corners];
 	}
 }

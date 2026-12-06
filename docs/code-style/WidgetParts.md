@@ -91,6 +91,26 @@ Folder: `frontend/widgets/surface/`. A widget:
 | In a `PanelContainer` | Give the panel an empty stylebox and put the margins in a `MarginContainer`, so the surface fills the box: see `ChatCard` |
 | New effect | Add it to `SurfaceStyle`, the shader and `SurfaceRows` only |
 
+### Texture on a surface (issue #13)
+
+Give a `Surface` a `TextureStyle` (`surface.Picture = style`) and it fills the box with an image instead of a colour. Example: `TextureRectangleWidget` (type `texture_rectangle`).
+
+| Piece | Job |
+|---|---|
+| `TextureStyle` | Image, fit (Stretch/Fill), tiling per axis, scale, scroll speed and direction, tint on/off. `Load`/`Save(file, section, prefix)`: the image is `{prefix}_image` |
+| `TextureLayout` | Where one picture sits in the box and how big (`Place`), and the wrap length of scrolling (`Period`) |
+| `TextureSource` | Loads a stored image as one texture; a GIF gives its first frame |
+| `TextureRows` | `Image` (the texture's rows) and `Mask` (the surface style's gradient as a mask, and the tint) |
+| `Surface.Picture` | Loads on file change (also undo), accumulates and wraps the scroll in `_Process` |
+
+| Good to know | Detail |
+|---|---|
+| Mask and tint | The surface style's gradient colours multiply into the image: white unless `Tint`, see-through only while `Gradient` (the mask) is on. They don't scroll |
+| Corners | `SurfaceRows.Create(..., cornersOnly: true)` |
+| Tiling | The sampler repeats; `textureGrad` keeps the seams away. An axis that doesn't tile draws the image once, and shows nothing outside it |
+| Flip | `FlipPictureH/V` mirror the image, not the mask |
+| No image | `Surface.PictureMissing`; the widget shows the `NineSlicePlaceholder` in edit mode |
+
 ## Text style (`frontend/widgets/text/`)
 
 One shared set of text settings: font, size, colour, transparency, bold, italic,
