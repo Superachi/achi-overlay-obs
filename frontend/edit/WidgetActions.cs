@@ -77,15 +77,15 @@ public class WidgetActions
 		_history.Duplicate(widget, copy);
 	}
 
-	// A widget with default settings, in the middle of the screen and on top.
-	public void AddNew(string type)
+	// A widget with default settings, on top and centred on a point, or on the screen.
+	public void AddNew(string type, Vector2? centre = null)
 	{
 		OverlayWidget widget = LayoutLoader.New(type);
 		widget.ZIndex = TopLayer();
 
 		_add(widget);
 		// Only known once it is on the overlay, as that gives it its size.
-		widget.Position = widget.CenteredPosition();
+		widget.Position = centre is Vector2 point ? widget.PositionAround(point) : widget.CenteredPosition();
 		_history.AddNew(widget);
 	}
 

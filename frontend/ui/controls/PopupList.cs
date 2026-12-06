@@ -6,6 +6,9 @@ using Godot;
 // An entry with children opens another PopupList next to it, at any depth.
 public partial class PopupList : PanelContainer
 {
+	// The MenuEntry style of a title line.
+	public const string HeadingStyle = "PopupListHeading";
+
 	private readonly Transition _transition;
 	private readonly VBoxContainer _rows = new();
 	// Submenus are made the first time their row is hovered.
@@ -85,7 +88,13 @@ public partial class PopupList : PanelContainer
 			Alignment = HorizontalAlignment.Left,
 		};
 
-		if (hasSubmenu)
+		if (entry.Style == HeadingStyle)
+		{
+			// A title line: it can't be chosen, so a click on it does nothing.
+			row.Disabled = true;
+			row.MouseEntered += CloseSubmenu;
+		}
+		else if (hasSubmenu)
 		{
 			row.MouseEntered += () => OpenSubmenu(row, entry.Children);
 		}

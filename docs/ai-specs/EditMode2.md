@@ -25,6 +25,7 @@ Adding widgets and typing exact values. Builds on [EditMode.md](EditMode.md).
 | Add chat, log or space  | New widget in the screen centre, on top, selected; one undoable action |
 | Add `Image`             | Modal: drag PNG, JPG or GIF files onto the overlay. Button: `OK` |
 | Widget under the bar    | Can't be clicked there; drag it by a part below the bar         |
+| Right-click empty space | Same list at the mouse; see [#36](https://github.com/Superachi/achi-overlay-obs/issues/36) |
 
 **Screen centre:** one method on `OverlayWidget` returns the centred, whole-pixel position.
 Adding and `Center on screen` both use it.
