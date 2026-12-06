@@ -39,7 +39,10 @@ public partial class StreamEventLogger : Node
 			if (streamEvent is null)
 				_log.Warning("Twitch event of an unknown type: {Type}", notification.Type);
 			else
-				_log.Info("{Event}", streamEvent.Describe());
+			{
+				_log.Info("{Event}", streamEvent.DescribeWithoutMessage());
+				_log.Debug("{Event}", streamEvent.Describe());
+			}
 		}
 		catch (JsonException)
 		{
