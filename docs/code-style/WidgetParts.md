@@ -298,7 +298,7 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 
 | Piece | Job |
 |---|---|
-| `NineSliceStyle` | Borders, image scale, tile per axis, draw center. `Load`/`Save(file, section, prefix)`; raises `Changed` |
+| `NineSliceStyle` | Borders, image scale, tile per axis, draw center. `Load`/`Save(file, section, prefix)`; no change event, `NineSlice` looks every frame |
 | `NineSlice` | `Control` holding a `NinePatchRect`; takes a `SpriteSheet` and a `NineSliceStyle`; plays the frames; follows its size |
 | `NineSliceRows` | The rows: `Image` (the sprite rows) and `Slicing` (the style's) |
 | `ImageFrameWidget` | Type `image_frame`: a `BoxWidget` around a `NineSlice` |
