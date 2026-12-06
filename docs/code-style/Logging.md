@@ -33,7 +33,7 @@ _log.Info("Saved slot {Slot} with {Count} widgets", name, count);
 | Line            | Why                                                         |
 |-----------------|-------------------------------------------------------------|
 | Warning, Error  | Switches only affect Debug and Info                         |
-| `Data` category | Operations that create, change or delete user data, and changes to the logging switches. Always written to the file |
+| `Data` category | Operations that create, change or delete user data, and changes to the logging switches. Its Info lines pass whatever the switches say, so log them at Info, not Debug |
 
 ## Property names
 
@@ -63,7 +63,19 @@ _log.Info("Saved slot {Slot} with {Count} widgets", name, count);
 |------------------------------------------------|----------------------------------|
 | Twitch tokens, client secrets, device codes, or a URL that holds them | `Log.Secret(value)`: shows `***`, never stored |
 | Full chat message text above Debug             | Username and length              |
+| A viewer's message inside an event (cheer, resub) | Info: `DescribeWithoutMessage()`, with the length. Debug: the full `Describe()`. Do the same for any new event type that carries chat |
 | Absolute paths with the user's name            | `user://` paths                  |
+
+## Changing the logging code
+
+| Rule | Why |
+|------|-----|
+| `Log` holds its lock while it writes to the file. Code it calls (`LogFile`, `Log.Added` handlers' own state) never calls `Log.For` or logs from inside that lock | A logger made there waits for the lock it is already in. `LogFile` makes its loggers in `Start` for this reason |
+| Handlers of `Log.Added` run on the logging thread. Hand work to the main thread (`CallDeferred`), as `LogWidget` does | Lines come from network threads |
+| A listener that also reads `Log.Recent` subscribes first, then reads, and skips lines it got twice | A line logged in between would be lost or shown twice |
+| A listener subscribes in `_EnterTree` and unsubscribes in `_ExitTree` | The pair stays balanced if the node moves |
+| `LogFile` keeps one open writer per day and gives up after 5 failed writes in a row | A locked file shouldn't stop the trail, and a dead disk shouldn't cost time per line |
+| Show a line in the widget as one paragraph (line breaks become spaces) | The cap on shown lines counts paragraphs |
 
 ## Scopes
 
