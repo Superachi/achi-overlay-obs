@@ -5,6 +5,7 @@
 - Work in small iterations that a human can follow.
 - Spec first: write a spec as a GitHub issue (see Specs) and get it agreed before implementing.
 - Every spec has a "Maintainability and reusability" section: what existing code it reuses, what new parts others can reuse, how it stays easy to change, and how it gets documented.
+- Every spec has a "Logging" part in its technical details: which events and failures it logs, in which category, at which level (see `docs/code-style/Logging.md`).
 - Before specifying or building anything, check the spec issues and `docs/` for specs and notes on existing features, and reuse them (e.g. buttons are `ActionButton`).
 - In a spec's iterations table, mark the current iteration with ➡️ in the `#` column: the one being built or checked, or else the next one. Move it when an iteration is done; remove it when all are.
 - Keep files small, ideally under 200 lines.
@@ -90,6 +91,13 @@ Report a one-line verdict, then this table, ordered by severity, then what was c
 ## Code style
 
 - When writing code, check `docs/code-style/` for a relevant doc and follow it.
+
+## Logging
+
+- Every feature logs through `Log.For("Category")`, never `GD.Print`. Read `docs/code-style/Logging.md` first.
+- Log events and failures: what was loaded, saved, connected, skipped or failed, and every change to user data (`Data` category).
+- Never log secrets, full chat text above Debug, or absolute paths.
+- A new category goes in the list in `Log.cs`.
 
 ## Shell commands
 
