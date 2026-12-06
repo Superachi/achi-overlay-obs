@@ -54,7 +54,7 @@ public partial class TwitchAuth
 				break;
 			case UpkeepResult.Expired:
 				// No message box: this can happen while streaming, and it would show on stream.
-				Log.Warning("The Twitch login has expired. Connect again.");
+				Log.Warning("The Twitch login expired or was revoked. Connect again.");
 				SetState(AuthState.NeedsReconnect);
 				break;
 			default:
