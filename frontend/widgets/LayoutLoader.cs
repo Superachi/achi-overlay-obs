@@ -1,12 +1,12 @@
 using Godot;
 using System.Collections.Generic;
 
-// Creates the widgets listed in user://layout.cfg, one per section.
+// Creates the widgets listed in the autosave (see LayoutFiles), one per section.
 public static class LayoutLoader
 {
 	private static readonly Logger _log = Log.For("Layout");
 
-	public const string Path = "user://layout.cfg";
+	public static string Path => LayoutFiles.AutosavePath;
 
 	// New kinds of widget are added here.
 	private static OverlayWidget Create(string type)

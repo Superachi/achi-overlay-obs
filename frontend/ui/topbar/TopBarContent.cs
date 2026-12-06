@@ -16,21 +16,28 @@ public static class TopBarContent
 		TopBar bar = null;
 		Dropdown debug = CreateDebugMenu(editMode.Panels, () => bar.FreeArea);
 		ToggleButton list = LayerListToggle.Create(host, editMode, config);
+		ActionButton background = CreateBackgroundButton(host, editMode.Panels, config.Background,
+			() => bar.FreeArea);
+
+		// Only in edit mode: a layout switch would show on the stream.
+		ActionButton layouts = CreateLayoutsButton(host, editMode, () => bar.FreeArea);
+		layouts.Visible = false;
+
 		var edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
 			Icon: Icons.Load("pen-to-square")), on =>
 			{
 				editMode.Set(on);
 				list.SetShown(on);
+				layouts.SetShown(on);
 			});
-
-		ActionButton background = CreateBackgroundButton(host, editMode.Panels, config.Background,
-			() => bar.FreeArea);
 
 		// Deferred, so the whole bar is on screen when it is switched on.
 		if (EditModeNote.Take())
 			Callable.From(edit.SwitchOn).CallDeferred();
 
-		bar = new TopBar(left: [debug, background, edit, list, TwitchButton.Create(host, auth)], right: CreateWindowButtons(host, editMode));
+		// Twitch is on the right, where nothing appears or disappears next to it.
+		Control[] right = [TwitchButton.Create(host, auth), .. CreateWindowButtons(host, editMode)];
+		bar = new TopBar(left: [debug, background, edit, list, layouts], right: right);
 		return bar;
 	}
 
@@ -91,6 +98,24 @@ public static class TopBarContent
 			panel = new BackgroundPanel(background, freeArea);
 			panels.AddChild(panel);
 		}, Tooltip: "What is behind the widgets"));
+	}
+
+	// Opens the layouts panel, or closes it.
+	private static ActionButton CreateLayoutsButton(Node host, EditMode editMode, Func<Rect2> freeArea)
+	{
+		LayoutsPanel panel = null;
+
+		return new ActionButton(new MenuEntry("Layouts", () =>
+		{
+			if (GodotObject.IsInstanceValid(panel) && !panel.IsClosing)
+			{
+				panel.Close();
+				return;
+			}
+
+			panel = new LayoutsPanel(host, editMode, freeArea);
+			editMode.Panels.AddChild(panel);
+		}, Tooltip: "Save, load, rename and delete layouts"));
 	}
 
 	private static Control[] CreateWindowButtons(Node host, EditMode editMode)

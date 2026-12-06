@@ -12,13 +12,13 @@ Shared parts a widget can hold, instead of drawing or configuring things itself.
 
 ## Widget state
 
-What happens while the overlay is used goes in `user://state.cfg`, apart from the settings.
+What happens while the overlay is used goes in the autosave's state file (`user://layouts/autosave.state.cfg`, see [Layouts](../Layouts.md)), apart from the settings.
 
 | | Setting | State |
 |-|---------|-------|
 | Is | What you configure | What happened |
 | Examples | Colour, a goal's target | A goal's count, ticked quests |
-| File | `layout.cfg` | `state.cfg` |
+| File | `autosave.cfg` | `autosave.state.cfg` |
 | Override | `Load` / `Save` | `LoadState` / `SaveState` |
 | Written | By the edit history | When you call `SaveToState()` |
 | Undo | Yes | No, also when changed in properties |
@@ -34,7 +34,7 @@ What happens while the overlay is used goes in `user://state.cfg`, apart from th
 |------|--------|
 | File | Only `WidgetState` (`frontend/widgets/`) reads and writes it |
 | Unreadable | Widgets start fresh, with a warning; the file is not overwritten, and cleanup waits |
-| Writing | To `state.cfg.tmp`, then renamed over the file |
+| Writing | To a `.tmp` file, then renamed over the file |
 | Cleanup | `LayoutCleanup` removes the state of widgets that are gone |
 | Stored files | `LayoutCleanup` doesn't look here: don't name images, sounds or fonts in state |
 
