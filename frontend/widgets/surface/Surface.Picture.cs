@@ -101,6 +101,7 @@ public partial class Surface
 			_scroll = Vector2.Zero;
 		}
 
+		TextureFilter = _picture.Pixelated ? TextureFilterEnum.Nearest : TextureFilterEnum.LinearWithMipmaps;
 		_material.SetShaderParameter("textured", _texture != null);
 		if (_texture == null)
 			return;

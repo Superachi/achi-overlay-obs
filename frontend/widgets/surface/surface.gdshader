@@ -14,7 +14,8 @@ uniform vec4 end_color : source_color = vec4(1.0);
 uniform vec2 direction = vec2(0.0);
 // A picture the colours are multiplied into: the colours then are its mask and tint.
 uniform bool textured = false;
-uniform sampler2D picture : source_color, filter_linear_mipmap, repeat_enable;
+// Its filtering is the surface's TextureFilter: smooth with mipmaps, or pixelated.
+uniform sampler2D picture : source_color, repeat_enable;
 // Where one picture starts and how big it is drawn, in box pixels.
 uniform vec2 picture_origin = vec2(0.0);
 uniform vec2 picture_extent = vec2(1.0);

@@ -29,6 +29,12 @@ public static class TextureRows
 			{
 				Tooltip = "The image that fills the box (PNG, JPG, GIF, ICO or SVG). A GIF shows its first frame.",
 			},
+			new ChoiceProperty("Filtering", ["Smooth", "Pixelated"], () => texture.Pixelated ? 1 : 0,
+				choice => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Pixelated, choice == 1),
+				Reset: 0)
+			{
+				Tooltip = "How the image looks when scaled. Pixelated keeps pixel art sharp.",
+			},
 			new ChoiceProperty("Fit", ["Stretch", "Fill"], () => texture.Fit,
 				choice => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Fit, choice),
 				Reset: TextureStyle.Fill)

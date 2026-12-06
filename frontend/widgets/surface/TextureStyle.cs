@@ -21,6 +21,7 @@ public partial class TextureStyle : RefCounted
 	private float _scrollSpeed;
 	private float _scrollDirection;
 	private bool _tint;
+	private bool _pixelated;
 
 	// Told after any value changed, by the user, by undo or by loading.
 	public event Action Changed;
@@ -42,6 +43,9 @@ public partial class TextureStyle : RefCounted
 	public float ScrollSpeed { get => _scrollSpeed; set => Set(ref _scrollSpeed, Mathf.Clamp(value, 0, MaxScrollSpeed)); }
 	public float ScrollDirection { get => _scrollDirection; set => Set(ref _scrollDirection, Mathf.PosMod(value, 360)); }
 
+	// Hard-edged pixels when scaled, instead of smoothed ones.
+	public bool Pixelated { get => _pixelated; set => Set(ref _pixelated, value); }
+
 	// Colours the picture with the surface's colours, which are white otherwise.
 	public bool Tint { get => _tint; set => Set(ref _tint, value); }
 
@@ -57,6 +61,7 @@ public partial class TextureStyle : RefCounted
 		ScrollSpeed = file.GetValue(section, $"{prefix}_scroll_speed", ScrollSpeed).AsSingle();
 		ScrollDirection = file.GetValue(section, $"{prefix}_scroll_direction", ScrollDirection).AsSingle();
 		Tint = file.GetValue(section, $"{prefix}_tint", Tint).AsBool();
+		Pixelated = file.GetValue(section, $"{prefix}_pixelated", Pixelated).AsBool();
 	}
 
 	public void Save(ConfigFile file, string section, string prefix)
@@ -69,6 +74,7 @@ public partial class TextureStyle : RefCounted
 		file.SetValue(section, $"{prefix}_scroll_speed", ScrollSpeed);
 		file.SetValue(section, $"{prefix}_scroll_direction", ScrollDirection);
 		file.SetValue(section, $"{prefix}_tint", Tint);
+		file.SetValue(section, $"{prefix}_pixelated", Pixelated);
 	}
 
 	private void Set<T>(ref T field, T value)
