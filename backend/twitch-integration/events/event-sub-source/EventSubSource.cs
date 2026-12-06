@@ -68,6 +68,7 @@ public partial class EventSubSource : Node
 		if (_next is not null)
 			Pump(_next);
 
+		PollClosing();
 		CheckKeepalive();
 	}
 
@@ -91,12 +92,12 @@ public partial class EventSubSource : Node
 	{
 		_wanted = false;
 		_retry.Cancel();
-		_socket?.Close();
-		_next?.Close();
+		CloseSocket(_socket);
+		CloseSocket(_next);
 		_socket = null;
 		_next = null;
-		_sessionId = "";
-		SetProcess(false);
+		ClearSession();
+		SetProcess(_closing.Count > 0);
 		Log.Info("Stopped listening for Twitch events.");
 	}
 
@@ -105,8 +106,8 @@ public partial class EventSubSource : Node
 		if (!_wanted)
 			return;
 
-		_socket?.Close();
-		_sessionId = "";
+		CloseSocket(_socket);
+		ClearSession();
 		_socket = new WebSocketPeer();
 		Error error = _socket.ConnectToUrl(Url);
 		if (error != Error.Ok)
@@ -152,12 +153,12 @@ public partial class EventSubSource : Node
 		{
 			Log.Info($"Twitch events connection closed (code {socket.GetCloseCode()}).");
 			_socket = null;
-			_sessionId = "";
+			ClearSession();
 			ScheduleRetry();
 		}
 
 		if (_socket is null && _next is null)
-			SetProcess(false);
+			SetProcess(_closing.Count > 0);
 	}
 
 	// Twitch says to treat a connection as lost when it has sent nothing for longer than
@@ -177,9 +178,12 @@ public partial class EventSubSource : Node
 
 	private void DropConnection()
 	{
-		_socket?.Close();
+		CloseSocket(_socket);
+		// A move that was under way is over too.
+		CloseSocket(_next);
 		_socket = null;
-		_sessionId = "";
+		_next = null;
+		ClearSession();
 		ScheduleRetry();
 	}
 }

@@ -21,7 +21,7 @@ public partial class Main : Node
 
 		// Chat comes through EventSub while logged in, and through IRC otherwise.
 		var chatSource = new SwitchingChatSource(new AnonymousIrcChatSource(),
-			new EventSubChatSource(auth, events), auth);
+			new EventSubChatSource(auth, events), events, auth);
 		AddChild(chatSource);
 		var channel = new TwitchChannel(chatSource, config.Twitch.Channel);
 		AddChild(channel);

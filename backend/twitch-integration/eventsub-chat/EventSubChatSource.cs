@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using Godot;
 
 // Reads a channel's chat through EventSub instead of IRC, while the user is logged in
 // (issue #31). It asks for "channel.chat.message" on the connection EventSubSource keeps.
+// Whoever uses it joins again when a new connection starts: see SwitchingChatSource.
 public partial class EventSubChatSource : Node, IChatSource
 {
 	private const string ChatType = "channel.chat.message";
@@ -15,6 +17,9 @@ public partial class EventSubChatSource : Node, IChatSource
 	private string _channel = "";
 	// Moves on at every join, so a lookup for a channel left behind is dropped.
 	private int _join;
+	// The subscription of each channel, to end it when the channel is left. They belong
+	// to one connection, and are forgotten with it.
+	private readonly Dictionary<string, string> _subscriptions = [];
 
 	// Godot needs a constructor without parameters.
 	public EventSubChatSource() { }
@@ -27,46 +32,64 @@ public partial class EventSubChatSource : Node, IChatSource
 
 	public event Action<ChatMessage> MessageReceived;
 
-	// Raised with the channel when EventSub can't give its chat (no such channel, refused,
-	// or banned there), so the caller can read it another way.
-	public event Action<string> Unavailable;
+	// Raised with the channel when EventSub can't give its chat, so the caller can read it
+	// another way. Retryable: it may work on a new connection (a failed call, a token that
+	// ran out). Otherwise Twitch said no: no such channel, refused, or banned there.
+	public event Action<string, bool> Unavailable;
 
 	public override void _Ready()
 	{
 		_events.NotificationReceived += OnNotification;
-		_events.SessionStarted += OnSessionStarted;
+		_events.SessionLost += _subscriptions.Clear;
 		_events.SubscriptionRevoked += OnRevoked;
 	}
 
 	public override void _ExitTree()
 	{
 		_events.NotificationReceived -= OnNotification;
-		_events.SessionStarted -= OnSessionStarted;
+		_events.SessionLost -= _subscriptions.Clear;
 		_events.SubscriptionRevoked -= OnRevoked;
 	}
 
 	private void OnRevoked(string type)
 	{
 		if (type == ChatType && _channel != "")
-			Unavailable?.Invoke(_channel);
+			Unavailable?.Invoke(_channel, false);
 	}
 
 	public void JoinChannel(string channel)
 	{
 		_channel = channel;
 		_join++;
+		EndOldSubscriptions();
 		Subscribe();
 	}
 
-	// The subscription stays at Twitch until the connection ends; messages of a channel
-	// left behind are ignored in OnNotification.
 	public void Leave()
 	{
 		_channel = "";
 		_join++;
+		EndOldSubscriptions();
 	}
 
-	private void OnSessionStarted(string sessionId) => Subscribe();
+	// Ends the subscriptions of every channel but the current one.
+	private async void EndOldSubscriptions()
+	{
+		foreach (string channel in _subscriptions.Keys.Where(c => c != _channel).ToList())
+		{
+			string id = _subscriptions[channel];
+			_subscriptions.Remove(channel);
+			try
+			{
+				if (!await EventSubSubscriber.Delete(this, id, _auth.AccessToken))
+					Log.Warning($"Could not end the Twitch chat subscription of {channel}.");
+			}
+			catch (Exception e)
+			{
+				Log.Error($"Ending a Twitch chat subscription failed: {e.Message}");
+			}
+		}
+	}
 
 	private async void Subscribe()
 	{
@@ -87,39 +110,63 @@ public partial class EventSubChatSource : Node, IChatSource
 			if (broadcasterId == "")
 			{
 				Log.Warning($"Twitch chat: could not find the channel {channel}.");
-				Unavailable?.Invoke(channel);
+				Unavailable?.Invoke(channel, false);
 				return;
 			}
 
-			var (result, reason) = await EventSubSubscriber.Subscribe(this, ChatType, "1",
+			var (result, reason, id) = await EventSubSubscriber.Subscribe(this, ChatType, "1",
 				new Dictionary<string, string>
 				{
 					["broadcaster_user_id"] = broadcasterId,
 					["user_id"] = _auth.UserId,
 				}, sessionId, _auth.AccessToken);
 
-			if (join != _join)
+			// On the connection it was made on, or it is gone with it.
+			if (sessionId != _events.SessionId)
 				return;
 
-			switch (result)
+			if (id != "")
+				_subscriptions[channel] = id;
+
+			// Left in the meantime: the subscription just made is for a channel left behind.
+			if (join != _join)
 			{
-				case SubscribeResult.Created:
-				case SubscribeResult.AlreadyThere:
-					Log.Info($"Listening for chat of {channel} through EventSub.");
-					break;
-				case SubscribeResult.TokenRejected:
-					Log.Warning($"Twitch rejected the login: {reason}");
-					_auth.RecheckToken();
-					break;
-				default:
-					Log.Warning($"Twitch chat of {channel} not available: {reason}");
-					Unavailable?.Invoke(channel);
-					break;
+				EndOldSubscriptions();
+				return;
 			}
+
+			Report(channel, result, reason);
 		}
 		catch (Exception e)
 		{
 			Log.Error($"Reading Twitch chat through EventSub failed: {e.Message}");
+			Unavailable?.Invoke(channel, true);
+		}
+	}
+
+	private void Report(string channel, SubscribeResult result, string reason)
+	{
+		switch (result)
+		{
+			case SubscribeResult.Created:
+			case SubscribeResult.AlreadyThere:
+				Log.Info($"Listening for chat of {channel} through EventSub.");
+				break;
+			case SubscribeResult.TokenRejected:
+				// Renew the token, and start over on a new connection.
+				Log.Warning($"Twitch rejected the login: {reason}");
+				_auth.RecheckToken();
+				Unavailable?.Invoke(channel, true);
+				_events.Reconnect();
+				break;
+			case SubscribeResult.Refused:
+				Log.Warning($"Twitch chat of {channel} not available: {reason}");
+				Unavailable?.Invoke(channel, false);
+				break;
+			default:
+				Log.Warning($"Could not get Twitch chat of {channel}: {reason}");
+				Unavailable?.Invoke(channel, true);
+				break;
 		}
 	}
 
@@ -134,8 +181,7 @@ public partial class EventSubChatSource : Node, IChatSource
 			if (EventSubChatParser.ChannelOf(notification.EventJson) != _channel)
 				return;
 
-			ChatMessage message = EventSubChatParser.Parse(notification.EventJson);
-			MessageReceived?.Invoke(message);
+			MessageReceived?.Invoke(EventSubChatParser.Parse(notification.EventJson));
 		}
 		catch (JsonException)
 		{

@@ -42,7 +42,7 @@ public partial class EventSubSource
 			_socket = _next;
 			_next = null;
 			_sessionId = message.SessionId;
-			old?.Close();
+			CloseSocket(old);
 			Log.Info("Moved to a new Twitch events connection.");
 			return;
 		}
@@ -92,7 +92,7 @@ public partial class EventSubSource
 					continue;
 				}
 
-				var (result, reason) = await EventSubSubscriber.Subscribe(this, topic, sessionId,
+				var (result, reason, _) = await EventSubSubscriber.Subscribe(this, topic, sessionId,
 					token, userId);
 
 				// Logged out, or on another connection by now.

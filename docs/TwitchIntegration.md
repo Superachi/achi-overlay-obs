@@ -34,7 +34,7 @@ TwitchButton (top bar) ──► TwitchAuth ──► ITokenStore (PlainFileToke
 | Disconnected | No token | Connect Twitch |
 | LoggingIn | Waiting for the user to approve the code | Connecting |
 | Connected | Token works | Connected as name |
-| NeedsReconnect | Token expired, revoked, or lacks a scope | Reconnect Twitch |
+| NeedsReconnect | Token expired, revoked, or lacks a scope | Reconnect Twitch (asks: Reconnect or Disconnect) |
 
 - Token checked at start and every hour (Twitch requires it), refreshed when it runs out.
 - Public-client refresh tokens last 30 days: re-login about monthly.
@@ -70,7 +70,10 @@ To add an event: add an `EventSubTopic`, a record in `StreamEvent.cs` and a case
 
 - `EventSubChatParser` builds `ChatMessage`: text from the fragments, emote positions in Unicode characters, role from `ChatRoles`.
 - Other channels need a Helix users lookup (`TwitchUsers`).
-- Not done: removing a subscription for a channel left behind. It stays until the connection ends; its messages are ignored.
+- Leaving a channel deletes its subscription (Helix delete by the id from the create reply).
+- IRC is used whenever EventSub isn't: no login, no chat permission, no connection (also while it reconnects), or a channel Twitch won't give.
+  - Refused or not found: IRC until another channel is joined or the user logs out.
+  - A failed call or a token that ran out: IRC until the next connection, then EventSub again.
 
 ## Tested and not
 

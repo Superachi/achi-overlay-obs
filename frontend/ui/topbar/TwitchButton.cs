@@ -36,8 +36,37 @@ public static class TwitchButton
 		return button;
 	}
 
+	// The login no longer works: connect again, or forget it.
+	private static Modal ReconnectChoice(TwitchAuth auth)
+	{
+		Modal modal = null;
+		var cancel = new ActionButton(new MenuEntry("Cancel", () => modal.Close()));
+		var forget = new ActionButton(new MenuEntry("Disconnect", () =>
+		{
+			modal.Close();
+			auth.Disconnect();
+		}, Tooltip: "Forget the login"));
+		var reconnect = new ActionButton(new MenuEntry("Reconnect", () =>
+		{
+			modal.Close();
+			auth.StartLogin();
+		}));
+
+		modal = new Modal("Reconnect Twitch",
+			$"The login for {auth.Login} expired, was revoked, or needs a new permission. " +
+			"Connect again, or forget the login. Chat keeps working.",
+			cancel, forget, reconnect);
+		return modal;
+	}
+
 	private static void Press(Node host, TwitchAuth auth)
 	{
+		if (auth.State == AuthState.NeedsReconnect)
+		{
+			host.AddChild(ReconnectChoice(auth));
+			return;
+		}
+
 		if (auth.State != AuthState.Connected)
 		{
 			auth.StartLogin();
