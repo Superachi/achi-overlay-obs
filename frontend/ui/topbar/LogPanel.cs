@@ -8,6 +8,8 @@ public partial class LogPanel : FloatingPanel
 {
 	private static readonly Vector2 SmallestSize = new(340, 160);
 
+	private static readonly Logger _log = Log.For("Log");
+
 	private readonly ConfigPage _page;
 
 	// Godot needs a constructor without parameters.
@@ -61,7 +63,7 @@ public partial class LogPanel : FloatingPanel
 	{
 		return new ChoiceProperty("Lowest level", ["Debug", "Info"],
 			() => LogFilter.MinLevel <= LogLevel.Debug ? 0 : 1,
-			choice => LogFilter.SetMinLevel(choice == 0 ? LogLevel.Debug : LogLevel.Info), Reset: 1)
+			choice => SetLevel(choice == 0 ? LogLevel.Debug : LogLevel.Info), Reset: 1)
 		{
 			Tooltip = "Debug adds detail for finding bugs. Warnings and errors always show.",
 		};
@@ -72,11 +74,31 @@ public partial class LogPanel : FloatingPanel
 	{
 		return Log.Categories.Where(name => name != LogFilter.DataCategory)
 			.Select(name => (WidgetProperty)new ToggleProperty(name,
-				() => LogFilter.IsEnabled(name), on => LogFilter.SetEnabled(name, on), Reset: true)
+				() => LogFilter.IsEnabled(name), on => SetEnabled(name, on), Reset: true)
 			{
 				Tooltip = $"Whether the {name} category logs its Debug and Info lines. " +
 					"Its warnings and errors always show.",
 			}).ToArray();
+	}
+
+	// Logged while the line still passes: switching off comes first, so it is the last
+	// line of that category, and switching on comes after, so it is the first.
+	private static void SetEnabled(string category, bool on)
+	{
+		if (!on)
+			_log.Info("Category {Category} switched off", category);
+
+		LogFilter.SetEnabled(category, on);
+
+		if (on)
+			_log.Info("Category {Category} switched on", category);
+	}
+
+	private static void SetLevel(LogLevel level)
+	{
+		LogFilter.SetMinLevel(level);
+		// Info shows at both choices.
+		_log.Info("Lowest level set to {Level}", level);
 	}
 
 	private static WidgetProperty TestProperty()
