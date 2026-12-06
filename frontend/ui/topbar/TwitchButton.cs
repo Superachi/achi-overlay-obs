@@ -48,8 +48,10 @@ public static class TwitchButton
 		}, Tooltip: "Forget the login"));
 		var reconnect = new ActionButton(new MenuEntry("Reconnect", () =>
 		{
+			// The login window can't open while this one is still fading out: it would
+			// take the login for blocked, and cancel it.
+			modal.TreeExited += auth.StartLogin;
 			modal.Close();
-			auth.StartLogin();
 		}));
 
 		modal = new Modal("Reconnect Twitch",
