@@ -45,14 +45,14 @@ public partial class Nudger : Node
 
 	private void Step(OverlayWidget widget, Vector2I direction)
 	{
-		// The first step of a hold.
+		// Shift makes it a big step, read at each step. The first step of a hold sets up.
 		if (_widget is null)
 		{
 			_widget = widget;
 			_from = widget.Position;
 		}
 
-		widget.Position = NudgeKeys.Stepped(widget, direction, big: false);
+		widget.Position = NudgeKeys.Stepped(widget, direction, big: Input.IsKeyPressed(Key.Shift));
 	}
 
 	// One history step for the whole hold. It also saves the widget.
