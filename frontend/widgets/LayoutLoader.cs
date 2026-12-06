@@ -4,6 +4,8 @@ using System.Collections.Generic;
 // Creates the widgets listed in user://layout.cfg, one per section.
 public static class LayoutLoader
 {
+	private static readonly Logger _log = Log.For("Layout");
+
 	public const string Path = "user://layout.cfg";
 
 	// New kinds of widget are added here.
@@ -42,7 +44,7 @@ public static class LayoutLoader
 
 		Error error = file.Save(Path);
 		if (error != Error.Ok)
-			Log.Error($"Could not create {Path}: {error}");
+			_log.Error("Could not create {Path}: {Error}", Path, error);
 
 		return new List<OverlayWidget> { chat };
 	}
@@ -59,7 +61,7 @@ public static class LayoutLoader
 		if (error != Error.Ok)
 		{
 			// The file is left alone, so a typo doesn't lose the layout.
-			Log.Error($"Could not read {Path}: {error}. Using the default layout.");
+			_log.Error("Could not read {Path}: {Error}. Using the default layout.", Path, error);
 			return new List<OverlayWidget> { new ChatWidget { Name = DefaultChatId } };
 		}
 
@@ -72,7 +74,7 @@ public static class LayoutLoader
 
 			if (widget == null)
 			{
-				Log.Warning($"Skipped [{section}] in {Path}: unknown type \"{type}\".");
+				_log.Warning("Skipped [{Section}] in {Path}: unknown type \"{Type}\".", section, Path, type);
 				continue;
 			}
 
@@ -158,6 +160,6 @@ public static class LayoutLoader
 		}
 
 		if (error != Error.Ok)
-			Log.Error($"Could not save [{widget.Name}] to {Path}: {error}");
+			_log.Error("Could not save [{Widget}] to {Path}: {Error}", widget.Name, Path, error);
 	}
 }

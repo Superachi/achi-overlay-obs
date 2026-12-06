@@ -7,6 +7,8 @@ using Godot;
 // read by the widget's SaveState and LoadState. Not part of the edit history.
 public static class WidgetState
 {
+	private static readonly Logger _log = Log.For("Layout");
+
 	private const string Path = "user://state.cfg";
 
 	// Gives loaded widgets their state back. Without it they start fresh.
@@ -21,7 +23,7 @@ public static class WidgetState
 
 		if (error != Error.Ok)
 		{
-			Log.Warning($"Could not read {Path}: {error}. Widgets start fresh.");
+			_log.Warning("Could not read {Path}: {Error}. Widgets start fresh.", Path, error);
 			return;
 		}
 
@@ -43,7 +45,7 @@ public static class WidgetState
 		}
 
 		if (error != Error.Ok)
-			Log.Warning($"Could not save the state of [{widget.Name}] to {Path}: {error}");
+			_log.Warning("Could not save the state of [{Widget}] to {Path}: {Error}", widget.Name, Path, error);
 	}
 
 	// Whether there is state under this id, so it isn't given to a new widget.
@@ -64,7 +66,7 @@ public static class WidgetState
 
 		if (error != Error.Ok)
 		{
-			Log.Warning($"Could not read {Path}: {error}. Deleted widgets are kept for now.");
+			_log.Warning("Could not read {Path}: {Error}. Deleted widgets are kept for now.", Path, error);
 			return false;
 		}
 
@@ -77,7 +79,7 @@ public static class WidgetState
 
 		error = Write(file);
 		if (error != Error.Ok)
-			Log.Error($"Could not clean up {Path}: {error}");
+			_log.Error("Could not clean up {Path}: {Error}", Path, error);
 
 		return error == Error.Ok;
 	}

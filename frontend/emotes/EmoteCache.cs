@@ -6,6 +6,8 @@ using Godot;
 // downloaded once (issue #27). One of these is added by Main.
 public partial class EmoteCache : Node
 {
+	private static readonly Logger _log = Log.For("Chat");
+
 	private const string Folder = "user://emotes/";
 	private const double TimeoutSeconds = 20;
 	// How long after a failure an emote is asked for again.
@@ -102,7 +104,7 @@ public partial class EmoteCache : Node
 	private void Fail(EmoteRange emote, string reason)
 	{
 		_unavailable[emote.Key] = Time.GetTicksMsec() + RetryMs;
-		Log.Warning($"Could not get emote {emote.Key}: {reason}");
+		_log.Warning("Could not get emote {Emote}: {Reason}", emote.Key, reason);
 	}
 
 	// Null if the file is not a readable image.
@@ -115,7 +117,7 @@ public partial class EmoteCache : Node
 		}
 		catch (Exception e)
 		{
-			Log.Warning($"Could not read {path}: {e.Message}");
+			_log.Warning("Could not read {Path}: {Reason}", path, e.Message);
 			return null;
 		}
 	}

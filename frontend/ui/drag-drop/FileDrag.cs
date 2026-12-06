@@ -7,6 +7,8 @@ using Godot;
 // still arrive through Window.FilesDropped. Windows only; elsewhere Files stays null.
 public partial class FileDrag : Node
 {
+	private static readonly Logger _log = Log.For("Window");
+
 	// Where Windows keeps the drop target a window has registered.
 	private const string TargetProperty = "OleDropTargetInterface";
 
@@ -25,7 +27,7 @@ public partial class FileDrag : Node
 		IntPtr registered = _window == IntPtr.Zero ? IntPtr.Zero : GetProp(_window, TargetProperty);
 		if (registered == IntPtr.Zero)
 		{
-			Log.Warning("Files hovering over the window can't be seen: no drop target found.");
+			_log.Warning("Files hovering over the window can't be seen: no drop target found.");
 			return;
 		}
 
@@ -49,7 +51,7 @@ public partial class FileDrag : Node
 		if (result == 0)
 			return;
 
-		Log.Warning($"Could not watch for dragged files, error {result:X8}.");
+		_log.Warning("Could not watch for dragged files, error {Error}.", result.ToString("X8"));
 		if (target != _godot)
 			RegisterDragDrop(_window, _godot);
 	}

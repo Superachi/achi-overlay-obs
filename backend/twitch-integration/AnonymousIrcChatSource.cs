@@ -4,6 +4,8 @@ using System;
 // Reads Twitch chat over IRC without logging in to an account.
 public partial class AnonymousIrcChatSource : Node, IChatSource
 {
+	private static readonly Logger _log = Log.For("Twitch");
+
 	private const string Url = "wss://irc-ws.chat.twitch.tv:443";
 	// Twitch accepts "justinfan" followed by digits as an anonymous user.
 	private const string Nickname = "justinfan12345";
@@ -40,7 +42,7 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 
 		if (state == WebSocketPeer.State.Closed)
 		{
-			Log.Info($"Twitch connection closed (code {_socket.GetCloseCode()}).");
+			_log.Info("Twitch connection closed (code {Code}).", _socket.GetCloseCode());
 			// Nothing left to poll until the next Connect.
 			SetProcess(false);
 
@@ -56,7 +58,7 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 		Error error = _socket.ConnectToUrl(Url);
 		if (error != Error.Ok)
 		{
-			Log.Error($"Could not connect to Twitch: {error}");
+			_log.Error("Could not connect to Twitch: {Error}", error);
 			SetProcess(false);
 			ScheduleReconnect();
 			return;
@@ -68,7 +70,7 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 	private void ScheduleReconnect()
 	{
 		double delay = _reconnectTimer.Schedule();
-		Log.Info($"Reconnecting to Twitch in {delay} s.");
+		_log.Info("Reconnecting to Twitch in {Delay} s.", delay);
 	}
 
 	private void LogIn()
@@ -83,7 +85,7 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 	private void SendJoin()
 	{
 		if (_channel == "")
-			Log.Warning("No Twitch channel set in user://config.cfg.");
+			_log.Warning("No Twitch channel set in user://config.cfg.");
 		else
 			_socket.SendText($"JOIN #{_channel}");
 	}
@@ -113,7 +115,8 @@ public partial class AnonymousIrcChatSource : Node, IChatSource
 		if (message != null)
 			MessageReceived?.Invoke(message);
 		else
-			Log.Info(line);
+			// Raw IRC lines hold chat text, so only at Debug.
+			_log.Debug("IRC: {Line}", line);
 	}
 
 	// Can be called again to switch to another channel.

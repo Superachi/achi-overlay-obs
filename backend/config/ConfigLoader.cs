@@ -4,6 +4,7 @@ using Godot;
 // Fills an AppConfig from user://config.cfg, using Godot's ConfigFile.
 public static class ConfigLoader
 {
+	private static readonly Logger _log = Log.For("Config");
 	private const string Path = "user://config.cfg";
 
 	// Creates the file with default values if it doesn't exist.
@@ -25,7 +26,7 @@ public static class ConfigLoader
 
 		if (error != Error.Ok)
 		{
-			Log.Error($"Could not read or create {Path}: {error}");
+			_log.Error("Could not read or create {Path}: {Error}", Path, error);
 			return config;
 		}
 
@@ -122,6 +123,6 @@ public static class ConfigLoader
 		}
 
 		if (error != Error.Ok)
-			Log.Error($"Could not save {what} to {Path}: {error}");
+			_log.Error("Could not save {What} to {Path}: {Error}", what, Path, error);
 	}
 }

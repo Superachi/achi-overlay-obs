@@ -9,6 +9,10 @@ using Godot;
 // them back.
 public static class LayoutCleanup
 {
+	private static readonly Logger _log = Log.For("Layout");
+	// Removing anything the user made is always on record.
+	private static readonly Logger _data = Log.For(LogFilter.DataCategory);
+
 	// The keys a widget saves a file under, per folder. A key starting with "*" matches
 	// any key ending the same, so a new widget's "banner_image" needs no entry here.
 	// A file under any other key is removed as unused.
@@ -50,11 +54,11 @@ public static class LayoutCleanup
 			if (error != Error.Ok)
 			{
 				// The sections are still there, so their files have to stay too.
-				Log.Error($"Could not clean up {LayoutLoader.Path}: {error}");
+				_log.Error("Could not clean up {Path}: {Error}", LayoutLoader.Path, error);
 				return;
 			}
 
-			Log.Info($"Removed for good: {string.Join(", ", deleted)}");
+			_data.Info("Removed for good: {Widgets}", string.Join(", ", deleted));
 		}
 
 		// Also after a replaced file, which leaves no deleted widget.
@@ -102,6 +106,8 @@ public static class LayoutCleanup
 
 		Error error = DirAccess.RemoveAbsolute(path);
 		if (error != Error.Ok)
-			Log.Warning($"Could not remove \"{path}\": {error}");
+			_log.Warning("Could not remove \"{Path}\": {Error}", path, error);
+		else
+			_data.Info("Removed unused file {Path}", path);
 	}
 }

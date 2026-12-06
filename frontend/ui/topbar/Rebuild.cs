@@ -7,6 +7,8 @@ using Godot;
 // Windows only.
 public static class Rebuild
 {
+	private static readonly Logger _log = Log.For("Window");
+
 	private const string Script = "res://scripts/run-game/restart-game.ps1";
 
 	public static bool IsSupported => OperatingSystem.IsWindows();
@@ -40,7 +42,7 @@ public static class Rebuild
 		// Its own console window, and it keeps running after we quit.
 		if (OS.CreateProcess("powershell.exe", arguments.ToArray(), openConsole: true) == -1)
 		{
-			Log.Warning("Could not start the restart script");
+			_log.Warning("Could not start the restart script");
 			return false;
 		}
 

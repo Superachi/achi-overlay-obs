@@ -23,7 +23,7 @@ public partial class EventSubSource
 				OnReconnect(message);
 				break;
 			case EventSubMessageType.Revocation:
-				Log.Warning($"Twitch stopped sending {message.SubscriptionType}: {message.Status}.");
+				_log.Warning("Twitch stopped sending {Type}: {Status}.", message.SubscriptionType, message.Status);
 				SubscriptionRevoked?.Invoke(message.SubscriptionType);
 				// The user took the app's access away: find out now, not at the hourly check.
 				if (message.Status is "authorization_revoked" or "user_removed")
@@ -46,7 +46,7 @@ public partial class EventSubSource
 			_next = null;
 			_sessionId = message.SessionId;
 			CloseSocket(old);
-			Log.Info("Moved to a new Twitch events connection.");
+			_log.Info("Moved to a new Twitch events connection.");
 			return;
 		}
 
@@ -70,7 +70,7 @@ public partial class EventSubSource
 		Error error = _next.ConnectToUrl(message.ReconnectUrl);
 		if (error != Error.Ok)
 		{
-			Log.Error($"Could not move to the new Twitch events connection: {error}");
+			_log.Error("Could not move to the new Twitch events connection: {Error}", error);
 			_next = null;
 		}
 	}
@@ -91,7 +91,7 @@ public partial class EventSubSource
 			{
 				if (topic.Scope != "" && !scopes.Contains(topic.Scope))
 				{
-					Log.Warning($"Not listening for {topic.Type}: the Twitch login lacks {topic.Scope}.");
+					_log.Warning("Not listening for {Type}: the Twitch login lacks {Scope}.", topic.Type, topic.Scope);
 					continue;
 				}
 
@@ -107,19 +107,19 @@ public partial class EventSubSource
 					case SubscribeResult.Created:
 					case SubscribeResult.AlreadyThere:
 						created++;
-						Log.Info($"Listening for {topic.Type}.");
+						_log.Info("Listening for {Type}.", topic.Type);
 						break;
 					case SubscribeResult.TokenRejected:
-						Log.Warning($"Twitch rejected the login: {reason}");
+						_log.Warning("Twitch rejected the login: {Reason}", reason);
 						_auth.RecheckToken();
 						DropConnection();
 						return;
 					case SubscribeResult.Refused:
-						Log.Warning($"Twitch refused {topic.Type}: {reason}");
+						_log.Warning("Twitch refused {Type}: {Reason}", topic.Type, reason);
 						refused = true;
 						break;
 					default:
-						Log.Warning($"Could not listen for {topic.Type}: {reason}");
+						_log.Warning("Could not listen for {Type}: {Reason}", topic.Type, reason);
 						break;
 				}
 			}
@@ -127,13 +127,13 @@ public partial class EventSubSource
 			// Asking again won't help: wait for the next login.
 			if (created == 0 && refused)
 			{
-				Log.Warning("Twitch refused every event. Connect Twitch again to try anew.");
+				_log.Warning("Twitch refused every event. Connect Twitch again to try anew.");
 				Stop();
 			}
 		}
 		catch (Exception e)
 		{
-			Log.Error($"Listening for Twitch events failed: {e.Message}");
+			_log.Error("Listening for Twitch events failed: {Reason}", e.Message);
 		}
 	}
 }

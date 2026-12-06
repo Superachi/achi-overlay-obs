@@ -5,6 +5,8 @@ using Godot;
 // see GifDecoder. A new format is added here and to ImageContent.Extensions.
 public static class ImageLoader
 {
+	private static readonly Logger _log = Log.For("Image");
+
 	// The longest side an SVG is rasterised at, once, so it stays reasonably sharp
 	// when the widget is scaled up.
 	private const int SvgLongestSide = 1024;
@@ -55,7 +57,7 @@ public static class ImageLoader
 		GifAnimation ico = GifDecoder.Decode(ProjectSettings.GlobalizePath(path), out string error);
 		if (ico == null)
 		{
-			Log.Warning($"Could not decode \"{path}\": {error}.");
+			_log.Warning("Could not decode \"{Path}\": {Reason}.", path, error);
 			return null;
 		}
 

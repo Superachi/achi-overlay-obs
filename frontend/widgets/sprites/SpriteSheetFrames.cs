@@ -4,6 +4,8 @@ using Godot;
 // cell size, which happens often while dragging a slider, doesn't read it again.
 public class SpriteSheetFrames
 {
+	private static readonly Logger _log = Log.For("Image");
+
 	private string _loaded;
 	private ImageTexture _texture;
 	private Image _image;
@@ -73,7 +75,7 @@ public class SpriteSheetFrames
 		string path = ImageWidget.Folder + fileName;
 		if (!FileAccess.FileExists(path))
 		{
-			Log.Warning($"Sprite file \"{path}\" does not exist.");
+			_log.Warning("Sprite file \"{Path}\" does not exist.", path);
 			return false;
 		}
 
@@ -93,7 +95,7 @@ public class SpriteSheetFrames
 		GifAnimation gif = GifDecoder.Decode(ProjectSettings.GlobalizePath(path), out string error);
 		if (gif == null)
 		{
-			Log.Warning($"Could not decode \"{path}\": {error}.");
+			_log.Warning("Could not decode \"{Path}\": {Reason}.", path, error);
 			return false;
 		}
 
@@ -107,7 +109,7 @@ public class SpriteSheetFrames
 		Image image = path.GetExtension().ToLowerInvariant() == "png" ? Image.LoadFromFile(path) : null;
 		if (image == null || image.IsEmpty())
 		{
-			Log.Warning($"\"{path}\" is not a readable PNG or GIF.");
+			_log.Warning("\"{Path}\" is not a readable PNG or GIF.", path);
 			return false;
 		}
 

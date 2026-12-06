@@ -4,6 +4,8 @@ using Godot;
 // Loads the font files in user://fonts/, once each.
 public static class Fonts
 {
+	private static readonly Logger _log = Log.For("Font");
+
 	public const string Folder = "user://fonts/";
 	public static readonly string[] Extensions = ["ttf", "otf", "woff", "woff2"];
 
@@ -39,7 +41,7 @@ public static class Fonts
 			if (font is not null)
 				Cache[fileName] = font;
 			else if (Warned.Add(fileName))
-				Log.Warning($"Could not read the font \"{fileName}\". Using the default font.");
+				_log.Warning("Could not read the font \"{File}\". Using the default font.", fileName);
 		}
 
 		return font;

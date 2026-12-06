@@ -7,6 +7,8 @@ using Godot;
 // configure it where there is more to set, or one to pick an installed file.
 public partial class FileField : VBoxContainer
 {
+	private static readonly Logger _log = Log.For("Edit");
+
 	private readonly FileProperty _property;
 	private readonly DropZone _zone = new();
 	private readonly TextureRect _icon = new() { StretchMode = TextureRect.StretchModeEnum.KeepCentered };
@@ -137,7 +139,9 @@ public partial class FileField : VBoxContainer
 		if (Takes(file))
 			_property.Import(file);
 		else
-			Log.Warning($"\"{file}\" is not a file for {_property.Label}.");
+			// The file name only: the folder may have the user's name in it.
+			_log.Warning("\"{File}\" is not a file for {Setting}.",
+				System.IO.Path.GetFileName(file), _property.Label);
 	}
 
 	private bool Takes(string file)

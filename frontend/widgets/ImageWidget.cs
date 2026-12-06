@@ -3,6 +3,8 @@ using Godot;
 // Shows a PNG, JPG, GIF, ICO or SVG from user://images/.
 public partial class ImageWidget : OverlayWidget
 {
+	private static readonly Logger _log = Log.For("Image");
+
 	public const string Folder = "user://images/";
 
 	// The TextureRect or AnimatedSprite2D showing the file.
@@ -53,7 +55,7 @@ public partial class ImageWidget : OverlayWidget
 		if (content == null)
 		{
 			// Only the node goes away. The section stays in the layout file.
-			Log.Warning($"[{Name}] could not load image \"{path}\".");
+			_log.Warning("[{Widget}] could not load image \"{Path}\".", Name, path);
 			QueueFree();
 			return;
 		}

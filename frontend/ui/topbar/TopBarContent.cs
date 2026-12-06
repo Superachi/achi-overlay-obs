@@ -4,6 +4,8 @@ using Godot;
 // What is in the top bar.
 public static class TopBarContent
 {
+	private static readonly Logger _log = Log.For("Window");
+
 	// Red on hover, for actions that take the overlay off the stream. See theme.tres.
 	private const string Danger = "DangerButton";
 
@@ -67,7 +69,7 @@ public static class TopBarContent
 		string folder = ProjectSettings.GlobalizePath("user://");
 		Error error = OS.ShellShowInFileManager(folder);
 		if (error != Error.Ok)
-			Log.Error($"Could not open {folder}: {error}");
+			_log.Error("Could not open the game files folder: {Error}", error);
 	}
 
 	// Opens the background's panel, or closes it.

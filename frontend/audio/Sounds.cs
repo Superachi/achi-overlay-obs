@@ -5,6 +5,8 @@ using Godot;
 // leaving the tree on a restart or close stops its sounds.
 public partial class Sounds : Node
 {
+	private static readonly Logger _log = Log.For("Audio");
+
 	public const string Folder = "user://sounds/";
 	// The audio bus of every sound, in default_bus_layout.tres.
 	private const string Bus = "Sounds";
@@ -95,7 +97,7 @@ public partial class Sounds : Node
 
 		stream = Load(Folder + file);
 		if (stream is null)
-			Log.Warning($"Could not play \"{Folder + file}\".");
+			_log.Warning("Could not play \"{Path}\".", Folder + file);
 		else
 			_streams[file] = stream;
 

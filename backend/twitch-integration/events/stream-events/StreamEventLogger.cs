@@ -5,6 +5,8 @@ using Godot;
 // Logs each follow, sub, cheer and raid the channel gets. Nothing reacts to them yet (issue #31).
 public partial class StreamEventLogger : Node
 {
+	private static readonly Logger _log = Log.For("Twitch");
+
 	private readonly EventSubSource _source;
 
 	// Godot needs a constructor without parameters.
@@ -35,13 +37,13 @@ public partial class StreamEventLogger : Node
 		{
 			StreamEvent streamEvent = StreamEventParser.Parse(notification.Type, notification.EventJson);
 			if (streamEvent is null)
-				Log.Warning($"Twitch event of an unknown type: {notification.Type}");
+				_log.Warning("Twitch event of an unknown type: {Type}", notification.Type);
 			else
-				Log.Info(streamEvent.Describe());
+				_log.Info("{Event}", streamEvent.Describe());
 		}
 		catch (JsonException)
 		{
-			Log.Warning($"Could not read the Twitch event {notification.Type}.");
+			_log.Warning("Could not read the Twitch event {Type}.", notification.Type);
 		}
 	}
 }

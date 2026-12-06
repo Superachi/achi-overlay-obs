@@ -5,6 +5,8 @@ using Godot;
 // and after it a swatch of the colour, which opens a colour picker.
 public partial class ColorField : HBoxContainer
 {
+	private static readonly Logger _log = Log.For("Edit");
+
 	private static readonly Vector2 SwatchSize = new(40, 24);
 
 	// See-through has a setting of its own, so no alpha.
@@ -97,6 +99,6 @@ public partial class ColorField : HBoxContainer
 		if (Color.HtmlIsValid(hex))
 			_set(new Color(Color.FromHtml(hex), 1));
 		else
-			Log.Warning($"\"{text}\" is not a hex colour.");
+			_log.Warning("\"{Text}\" is not a hex colour.", text);
 	}
 }

@@ -32,7 +32,7 @@ public partial class TwitchAuth
 		}
 		catch (Exception e)
 		{
-			Log.Error($"Twitch login check failed: {e.Message}");
+			_log.Error("Twitch login check failed: {Reason}", e.Message);
 		}
 		finally
 		{
@@ -56,7 +56,7 @@ public partial class TwitchAuth
 	{
 		if ((result is UpkeepResult.Valid or UpkeepResult.Refreshed) && LacksScope())
 		{
-			Log.Warning("The Twitch login lacks a permission the overlay needs now. Connect again.");
+			_log.Warning("The Twitch login lacks a permission the overlay needs now. Connect again.");
 			SetState(AuthState.NeedsReconnect);
 			return;
 		}
@@ -65,23 +65,23 @@ public partial class TwitchAuth
 		{
 			case UpkeepResult.Valid:
 				if (State != AuthState.Connected)
-					Log.Info($"Connected to Twitch as {_token.Login}.");
+					_log.Info("Connected to Twitch as {Login}.", _token.Login);
 				SetState(AuthState.Connected);
 				break;
 			case UpkeepResult.Refreshed:
-				Log.Info($"Renewed the Twitch login for {_token.Login}.");
+				_log.Info("Renewed the Twitch login for {Login}.", _token.Login);
 				SetState(AuthState.Connected);
 				break;
 			case UpkeepResult.Expired:
 				// No message box: this can happen while streaming, and it would show on stream.
-				Log.Warning("The Twitch login expired or was revoked. Connect again.");
+				_log.Warning("The Twitch login expired or was revoked. Connect again.");
 				SetState(AuthState.NeedsReconnect);
 				break;
 			default:
 				// Offline, say: it may well work once there is a connection.
 				if (State == AuthState.Disconnected)
 				{
-					Log.Warning("Could not check the Twitch login. Assuming it still works.");
+					_log.Warning("Could not check the Twitch login. Assuming it still works.");
 					SetState(AuthState.Connected);
 				}
 				break;

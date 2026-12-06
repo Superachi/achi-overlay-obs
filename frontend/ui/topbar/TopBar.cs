@@ -7,6 +7,8 @@ using Godot;
 // It can be dragged from one edge to the other.
 public partial class TopBar : CanvasLayer
 {
+	private static readonly Logger _log = Log.For("Window");
+
 	// Above the edit mode (1), below modals (50).
 	private const int BarLayer = 2;
 	private const float ShowZone = 40;
@@ -210,7 +212,7 @@ public partial class TopBar : CanvasLayer
 		AtBottom = bottom;
 		PlaceAtEdge();
 		ConfigLoader.SaveTopBarEdge(bottom ? "bottom" : "top");
-		Log.Info($"top bar moved to the {(bottom ? "bottom" : "top")}");
+		_log.Info("top bar moved to the {Edge}", bottom ? "bottom" : "top");
 		StayOpen();
 	}
 

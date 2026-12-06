@@ -9,6 +9,8 @@ using Godot;
 // Whoever uses it joins again when a new connection starts: see SwitchingChatSource.
 public partial class EventSubChatSource : Node, IChatSource
 {
+	private static readonly Logger _log = Log.For("Twitch");
+
 	private const string ChatType = "channel.chat.message";
 
 	private readonly TwitchAuth _auth;
@@ -92,11 +94,11 @@ public partial class EventSubChatSource : Node, IChatSource
 			try
 			{
 				if (!await EventSubSubscriber.Delete(this, id, _auth.AccessToken))
-					Log.Warning($"Could not end the Twitch chat subscription of {channel}.");
+					_log.Warning("Could not end the Twitch chat subscription of {Channel}.", channel);
 			}
 			catch (Exception e)
 			{
-				Log.Error($"Ending a Twitch chat subscription failed: {e.Message}");
+				_log.Error("Ending a Twitch chat subscription failed: {Reason}", e.Message);
 			}
 		}
 	}
@@ -120,7 +122,7 @@ public partial class EventSubChatSource : Node, IChatSource
 			// No answer: the token may be the problem, so check it, and try again later.
 			if (broadcasterId is null)
 			{
-				Log.Warning($"Twitch chat: could not look up the channel {channel}.");
+				_log.Warning("Twitch chat: could not look up the channel {Channel}.", channel);
 				_auth.RecheckToken();
 				Unavailable?.Invoke(channel, true);
 				return;
@@ -128,7 +130,7 @@ public partial class EventSubChatSource : Node, IChatSource
 
 			if (broadcasterId == "")
 			{
-				Log.Warning($"Twitch chat: could not find the channel {channel}.");
+				_log.Warning("Twitch chat: could not find the channel {Channel}.", channel);
 				ChannelNotFound?.Invoke(channel);
 				Unavailable?.Invoke(channel, false);
 				return;
@@ -159,7 +161,7 @@ public partial class EventSubChatSource : Node, IChatSource
 		}
 		catch (Exception e)
 		{
-			Log.Error($"Reading Twitch chat through EventSub failed: {e.Message}");
+			_log.Error("Reading Twitch chat through EventSub failed: {Reason}", e.Message);
 			Unavailable?.Invoke(channel, true);
 		}
 	}
@@ -170,22 +172,22 @@ public partial class EventSubChatSource : Node, IChatSource
 		{
 			case SubscribeResult.Created:
 			case SubscribeResult.AlreadyThere:
-				Log.Info($"Listening for chat of {channel} through EventSub.");
+				_log.Info("Listening for chat of {Channel} through EventSub.", channel);
 				Listening?.Invoke(channel);
 				break;
 			case SubscribeResult.TokenRejected:
 				// Renew the token, and start over on a new connection.
-				Log.Warning($"Twitch rejected the login: {reason}");
+				_log.Warning("Twitch rejected the login: {Reason}", reason);
 				_auth.RecheckToken();
 				Unavailable?.Invoke(channel, true);
 				_events.Reconnect();
 				break;
 			case SubscribeResult.Refused:
-				Log.Warning($"Twitch chat of {channel} not available: {reason}");
+				_log.Warning("Twitch chat of {Channel} not available: {Reason}", channel, reason);
 				Unavailable?.Invoke(channel, false);
 				break;
 			default:
-				Log.Warning($"Could not get Twitch chat of {channel}: {reason}");
+				_log.Warning("Could not get Twitch chat of {Channel}: {Reason}", channel, reason);
 				Unavailable?.Invoke(channel, true);
 				break;
 		}
@@ -206,7 +208,7 @@ public partial class EventSubChatSource : Node, IChatSource
 		}
 		catch (JsonException)
 		{
-			Log.Warning("Could not read a Twitch chat message.");
+			_log.Warning("Could not read a Twitch chat message.");
 		}
 	}
 }

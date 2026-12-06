@@ -13,12 +13,16 @@ public record FontFileProperty(string Label, StoredFile Font, Action<string> Set
 		PickInstalled: new LinkedWindow("System fonts", () => new SystemFontPicker(
 			() => Font.FileName, source => CopyAndSet(source, SetFile))))
 {
+	private static readonly Logger _log = Log.For("Font");
+
 	// A file that isn't a font is not copied, and the old font stays.
 	private static void CopyAndSet(string source, Action<string> set)
 	{
 		if (Fonts.Load(source) is null)
 		{
-			Log.Warning($"\"{source}\" is not a readable TTF, OTF, WOFF or WOFF2 font.");
+			// The file name only: the folder may have the user's name in it.
+			_log.Warning("\"{File}\" is not a readable TTF, OTF, WOFF or WOFF2 font.",
+				System.IO.Path.GetFileName(source));
 			return;
 		}
 

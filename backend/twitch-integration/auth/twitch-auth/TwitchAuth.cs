@@ -8,6 +8,8 @@ public enum AuthState { Disconnected, LoggingIn, Connected, NeedsReconnect }
 // device code flow, keeps the token in an ITokenStore and says in what state it is.
 public partial class TwitchAuth : Node
 {
+	private static readonly Logger _log = Log.For("Twitch");
+
 	// An hour, as Twitch asks.
 	private const double CheckEverySeconds = 3600;
 
@@ -88,7 +90,7 @@ public partial class TwitchAuth : Node
 		catch (Exception e)
 		{
 			// The login must never leave the button stuck on "Connecting".
-			Log.Error($"Twitch login failed: {e.Message}");
+			_log.Error("Twitch login failed: {Reason}", e.Message);
 			if (attempt == _attempt)
 				Fail();
 		}
@@ -113,7 +115,7 @@ public partial class TwitchAuth : Node
 
 		if (outcome.Grant is null)
 		{
-			Log.Warning($"Twitch login: {outcome.Message}");
+			_log.Warning("Twitch login: {Reason}", outcome.Message);
 			Fail();
 			return;
 		}
@@ -124,7 +126,7 @@ public partial class TwitchAuth : Node
 
 		if (who.Check != TokenCheck.Valid)
 		{
-			Log.Warning("Twitch login: could not tell whose account this is.");
+			_log.Warning("Twitch login: could not tell whose account this is.");
 			Fail();
 			return;
 		}
@@ -133,7 +135,7 @@ public partial class TwitchAuth : Node
 			outcome.Grant.Scopes, who.UserId, who.Login);
 		_store.Save(_token);
 		SetState(AuthState.Connected);
-		Log.Info($"Connected to Twitch as {_token.Login}.");
+		_log.Info("Connected to Twitch as {Login}.", _token.Login);
 	}
 
 	// Back to where it was before the login started.
@@ -158,6 +160,6 @@ public partial class TwitchAuth : Node
 		_token = null;
 		_store.Delete();
 		SetState(AuthState.Disconnected);
-		Log.Info("Disconnected from Twitch.");
+		_log.Info("Disconnected from Twitch.");
 	}
 }

@@ -3,6 +3,8 @@ using Godot;
 // Creates the node that draws an image file: still or animated.
 public static class ImageContent
 {
+	private static readonly Logger _log = Log.For("Image");
+
 	// What can be drawn. GIF animates; the others are loaded by ImageLoader.
 	public static readonly string[] Extensions = ["png", "jpg", "jpeg", "gif", "ico", "svg"];
 
@@ -14,7 +16,7 @@ public static class ImageContent
 
 		if (gif == null)
 		{
-			Log.Warning($"Could not decode \"{path}\": {error}.");
+			_log.Warning("Could not decode \"{Path}\": {Reason}.", path, error);
 			return null;
 		}
 
@@ -32,7 +34,7 @@ public static class ImageContent
 		Image image = ImageLoader.Load(path, out size);
 		if (image == null)
 		{
-			Log.Warning($"\"{path}\" is not a readable PNG, JPG, GIF, ICO or SVG.");
+			_log.Warning("\"{Path}\" is not a readable PNG, JPG, GIF, ICO or SVG.", path);
 			return null;
 		}
 

@@ -18,6 +18,8 @@ public record LoginOutcome(TokenGrant Grant, string Message = "");
 // poll until Twitch hands over the token.
 public static class DeviceCodeLogin
 {
+	private static readonly Logger _log = Log.For("Twitch");
+
 	private const string DeviceUrl = "https://id.twitch.tv/oauth2/device";
 	private const string TokenUrl = "https://id.twitch.tv/oauth2/token";
 	private const string GrantType = "urn:ietf:params:oauth:grant-type:device_code";
@@ -32,7 +34,7 @@ public static class DeviceCodeLogin
 			TwitchHttp.Form(("client_id", TwitchApp.ClientId), ("scopes", TwitchApp.Scopes)));
 		if (!reply.Sent || reply.Code != 200)
 		{
-			Log.Warning($"Twitch login: no code ({Describe(reply)}).");
+			_log.Warning("Twitch login: no code ({Reason}).", Describe(reply));
 			return null;
 		}
 
@@ -48,7 +50,7 @@ public static class DeviceCodeLogin
 
 			if (!code.VerificationUri.StartsWith(AllowedAddress))
 			{
-				Log.Warning("Twitch login: the page to approve on is not a Twitch address.");
+				_log.Warning("Twitch login: the page to approve on is not a Twitch address.");
 				return null;
 			}
 
@@ -56,7 +58,7 @@ public static class DeviceCodeLogin
 		}
 		catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException)
 		{
-			Log.Warning("Twitch login: the answer for a code could not be read.");
+			_log.Warning("Twitch login: the answer for a code could not be read.");
 			return null;
 		}
 	}

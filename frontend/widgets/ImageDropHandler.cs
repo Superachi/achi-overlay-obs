@@ -6,6 +6,8 @@ using System.Collections.Generic;
 // Only in edit mode. New widgets are added next to this node, under the same parent.
 public partial class ImageDropHandler : Node
 {
+	private static readonly Logger _log = Log.For("Image");
+
 	// How far apart several files dropped at once are placed.
 	private const float Spacing = 30;
 
@@ -39,7 +41,7 @@ public partial class ImageDropHandler : Node
 
 		if (!_editMode.IsOn)
 		{
-			Log.Warning("Images can only be dropped in edit mode.");
+			_log.Warning("Images can only be dropped in edit mode.");
 			return;
 		}
 
@@ -49,7 +51,7 @@ public partial class ImageDropHandler : Node
 		{
 			if (source.GetExtension().ToLowerInvariant() is "wav" or "mp3")
 			{
-				Log.Warning("Drop sounds on a sound button's Sound setting, in its Properties.");
+				_log.Warning("Drop sounds on a sound button's Sound setting, in its Properties.");
 				continue;
 			}
 

@@ -4,6 +4,8 @@ using Godot;
 // Anyone who can read the user's files can read it: issue #32 replaces this.
 public class PlainFileTokenStore : ITokenStore
 {
+	private static readonly Logger _log = Log.For("Twitch");
+
 	private const string Path = "user://twitch-auth.cfg";
 	private const string Section = "twitch";
 
@@ -15,7 +17,7 @@ public class PlainFileTokenStore : ITokenStore
 		{
 			// A missing file just means nobody has logged in.
 			if (error != Error.FileNotFound)
-				Log.Error($"Could not read {Path}: {error}");
+				_log.Error("Could not read {Path}: {Error}", Path, error);
 
 			return null;
 		}
@@ -43,7 +45,7 @@ public class PlainFileTokenStore : ITokenStore
 
 		Error error = file.Save(Path);
 		if (error != Error.Ok)
-			Log.Error($"Could not write {Path}: {error}");
+			_log.Error("Could not write {Path}: {Error}", Path, error);
 	}
 
 	public void Delete()
@@ -53,6 +55,6 @@ public class PlainFileTokenStore : ITokenStore
 
 		Error error = DirAccess.RemoveAbsolute(Path);
 		if (error != Error.Ok)
-			Log.Error($"Could not remove {Path}: {error}");
+			_log.Error("Could not remove {Path}: {Error}", Path, error);
 	}
 }

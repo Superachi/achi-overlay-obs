@@ -6,6 +6,8 @@ using Godot;
 // What the options in a widget's menu do. Every change goes through the history.
 public class WidgetActions
 {
+	private static readonly Logger _log = Log.For("Edit");
+
 	// How far a copy is placed from its original.
 	private const float CopyOffset = 30;
 
@@ -211,7 +213,7 @@ public class WidgetActions
 		{
 			string name = TwitchChannel.Normalize(text);
 			if (name is null)
-				Log.Warning($"\"{text}\" is not a Twitch channel name.");
+				_log.Warning("\"{Text}\" is not a Twitch channel name.", text);
 			else
 				_history.SetChannel(_channel, name);
 		})

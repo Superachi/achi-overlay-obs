@@ -7,6 +7,8 @@ using Godot;
 // Looks for widgets next to itself, under the same parent.
 public partial class EditMode : CanvasLayer
 {
+	private static readonly Logger _log = Log.For("Edit");
+
 	// Above the widgets (0), below the top bar (2).
 	private const int EditLayer = 1;
 
@@ -149,7 +151,7 @@ public partial class EditMode : CanvasLayer
 		// Switching off closes it by itself, as it does a properties menu.
 		if (on)
 			OpenList();
-		Log.Info(on ? "edit mode on" : "edit mode off");
+		_log.Info("edit mode {State}", on ? "on" : "off");
 	}
 
 	// A menu below one of our panels' buttons.
@@ -251,7 +253,11 @@ public partial class EditMode : CanvasLayer
 		if (widget is not null)
 			_drag = new MoveDrag(widget, mouse);
 
-		Log.Info(widget is null ? "nothing selected" : $"selected {WidgetTitle.Of(widget.Name)}");
+		// Debug: every click on a widget would otherwise fill the log.
+		if (widget is null)
+			_log.Debug("nothing selected");
+		else
+			_log.Debug("selected {Widget}", WidgetTitle.Of(widget.Name));
 	}
 
 	// The drag for the selection handle at that point, or null if there is none.

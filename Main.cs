@@ -3,6 +3,8 @@ using System;
 
 public partial class Main : Node
 {
+	private static readonly Logger _log = Log.For("Chat");
+
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
 	{
@@ -63,7 +65,12 @@ public partial class Main : Node
 		topBar.KeepShown = () => editMode.IsOn;
 		editMode.FreeArea = () => topBar.FreeArea;
 
-		chatSource.MessageReceived += message => Log.Info($"{message.Username}: {message.Text}");
+		// Viewers' words are only logged at Debug: username and length are enough otherwise.
+		chatSource.MessageReceived += message =>
+		{
+			_log.Info("Message from {User}, {Length} characters", message.Username, message.Text.Length);
+			_log.Debug("{User}: {Text}", message.Username, message.Text);
+		};
 		channel.Join();
 	}
 

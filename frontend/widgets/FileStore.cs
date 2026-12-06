@@ -4,6 +4,8 @@ using Godot;
 // the layout.
 public static class FileStore
 {
+	private static readonly Logger _log = Log.For("Layout");
+
 	// Returns the stored file's name, or null if copying failed. A file of the same
 	// name with the same content is used as it is. Nothing is overwritten:
 	// a different "cat.png" becomes "cat_2.png".
@@ -28,7 +30,8 @@ public static class FileStore
 		Error error = DirAccess.CopyAbsolute(source, folder + fileName);
 		if (error != Error.Ok)
 		{
-			Log.Error($"Could not copy \"{source}\": {error}");
+			// The file name only: the folder may have the user's name in it.
+			_log.Error("Could not copy \"{File}\": {Error}", source.GetFile(), error);
 			return null;
 		}
 

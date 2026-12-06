@@ -12,12 +12,16 @@ public record SoundProperty(string Label, SoundSettings Sound, Action<string> Se
 		() => Sounds.Play(Sound),
 		Configure)
 {
+	private static readonly Logger _log = Log.For("Audio");
+
 	// A file that can't be played is not copied, and the old sound stays.
 	private static void CopyAndSet(string source, Action<string> set)
 	{
 		if (Sounds.Load(source) is null)
 		{
-			Log.Warning($"\"{source}\" is not a readable WAV or MP3.");
+			// The file name only: the folder may have the user's name in it.
+			_log.Warning("\"{File}\" is not a readable WAV or MP3.",
+				System.IO.Path.GetFileName(source));
 			return;
 		}
 

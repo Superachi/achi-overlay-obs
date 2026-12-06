@@ -8,6 +8,8 @@ using Godot;
 // shows twice.
 public partial class SwitchingChatSource : Node, IChatSource
 {
+	private static readonly Logger _log = Log.For("Twitch");
+
 	private const string ChatScope = "user:read:chat";
 
 	private readonly IChatSource _irc;
@@ -126,7 +128,7 @@ public partial class SwitchingChatSource : Node, IChatSource
 
 		_fellBack = true;
 		_mayPass = mayPass;
-		Log.Info($"EventSub can't give the chat of {channel}.");
+		_log.Info("EventSub can't give the chat of {Channel}.", channel);
 		Switch(Choose(), false);
 	}
 
@@ -145,7 +147,7 @@ public partial class SwitchingChatSource : Node, IChatSource
 
 		// Only when the source changes, not at every channel change.
 		if (next != previous)
-			Log.Info(next == _eventSub ? "Reading chat through EventSub." : "Reading chat through IRC.");
+			_log.Info("Reading chat through {Source}.", next == _eventSub ? "EventSub" : "IRC");
 
 		next.JoinChannel(_channel);
 	}

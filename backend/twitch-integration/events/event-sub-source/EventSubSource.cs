@@ -6,6 +6,8 @@ using Godot;
 // EventSubTopics, keeps the connection alive and moves it when Twitch asks.
 public partial class EventSubSource : Node
 {
+	private static readonly Logger _log = Log.For("Twitch");
+
 	private const string Url = "wss://eventsub.wss.twitch.tv/ws?keepalive_timeout_seconds=30";
 	// Added to Twitch's keepalive time before a quiet connection counts as lost.
 	private const double KeepaliveSlackSeconds = 2;
@@ -98,7 +100,7 @@ public partial class EventSubSource : Node
 		_next = null;
 		ClearSession();
 		SetProcess(_closing.Count > 0);
-		Log.Info("Stopped listening for Twitch events.");
+		_log.Info("Stopped listening for Twitch events.");
 	}
 
 	private void Connect()
@@ -112,7 +114,7 @@ public partial class EventSubSource : Node
 		Error error = _socket.ConnectToUrl(Url);
 		if (error != Error.Ok)
 		{
-			Log.Error($"Could not connect to Twitch events: {error}");
+			_log.Error("Could not connect to Twitch events: {Error}", error);
 			_socket = null;
 			ScheduleRetry();
 			return;
@@ -127,7 +129,7 @@ public partial class EventSubSource : Node
 			return;
 
 		double delay = _retry.Schedule();
-		Log.Info($"Reconnecting to Twitch events in {delay} s.");
+		_log.Info("Reconnecting to Twitch events in {Delay} s.", delay);
 	}
 
 	// A WebSocketPeer only sends and receives when polled.
@@ -146,12 +148,12 @@ public partial class EventSubSource : Node
 		if (socket == _next)
 		{
 			// The old connection carries on until Twitch ends it.
-			Log.Warning("The new Twitch events connection closed before it was ready.");
+			_log.Warning("The new Twitch events connection closed before it was ready.");
 			_next = null;
 		}
 		else if (socket == _socket)
 		{
-			Log.Info($"Twitch events connection closed (code {socket.GetCloseCode()}).");
+			_log.Info("Twitch events connection closed (code {Code}).", socket.GetCloseCode());
 			_socket = null;
 			ClearSession();
 			ScheduleRetry();
@@ -172,7 +174,7 @@ public partial class EventSubSource : Node
 		if (quiet <= _keepaliveSeconds + KeepaliveSlackSeconds)
 			return;
 
-		Log.Warning("Twitch went quiet. Reconnecting; events in between are lost.");
+		_log.Warning("Twitch went quiet. Reconnecting; events in between are lost.");
 		DropConnection();
 	}
 

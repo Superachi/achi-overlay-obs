@@ -10,6 +10,8 @@ public record Change(StringName Property, Variant From, Variant To);
 // Anything that changes a widget goes through here.
 public partial class EditHistory : Node
 {
+	private static readonly Logger _log = Log.For("Edit");
+
 	// Godot's own history. It is not a node, so we free it ourselves.
 	private readonly UndoRedo _actions = new();
 
@@ -273,7 +275,7 @@ public partial class EditHistory : Node
 		// Asked first, as undoing steps back to the action before.
 		string name = _actions.GetCurrentActionName();
 		_actions.Undo();
-		Log.Info($"undo: {name}");
+		_log.Info("undo: {Name}", name);
 	}
 
 	public void Redo()
@@ -282,7 +284,7 @@ public partial class EditHistory : Node
 			return;
 
 		_actions.Redo();
-		Log.Info($"redo: {_actions.GetCurrentActionName()}");
+		_log.Info("redo: {Name}", _actions.GetCurrentActionName());
 	}
 
 	// An action on one widget, applied at once.

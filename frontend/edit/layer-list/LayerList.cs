@@ -7,6 +7,8 @@ using Godot;
 // hides and reorders them. See GitHub issue #22.
 public partial class LayerList : FloatingPanel
 {
+	private static readonly Logger _log = Log.For("Edit");
+
 	// Until resized, this wide and as high as its rows need. Never smaller.
 	private static readonly Vector2 Smallest = new(220, 160);
 	// Frames until a new row has its place, so we can scroll to it.
@@ -180,7 +182,7 @@ public partial class LayerList : FloatingPanel
 	private void Select(OverlayWidget widget)
 	{
 		_selection.Target = widget;
-		Log.Info($"selected {WidgetTitle.Of(widget.Name)} in the widget list");
+		_log.Debug("selected {Widget} in the widget list", WidgetTitle.Of(widget.Name));
 	}
 
 	private void ToggleHidden(OverlayWidget widget)
