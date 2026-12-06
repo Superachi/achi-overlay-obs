@@ -43,6 +43,7 @@ public static class TextureSource
 			}
 		}
 
+		_log.Info("Loaded texture \"{File}\" ({Width}x{Height}).", fileName, (int)size.X, (int)size.Y);
 		// Made here, as mipmaps and see-through edges need it.
 		return ImageBlur.CreateTexture(image);
 	}
