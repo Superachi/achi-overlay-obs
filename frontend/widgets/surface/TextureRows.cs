@@ -4,12 +4,19 @@ using Godot;
 // surface's SurfaceStyle, for any widget that fills a Surface with an image.
 public static class TextureRows
 {
-	// The image and how it fits, tiles and scrolls.
-	public static WidgetProperty[] Image(OverlayWidget widget, WidgetActions actions, TextureStyle texture)
+	// The image and how it fits, tiles and scrolls. mask makes it the rows of a mask image,
+	// which a widget with a texture has next to its own: labelled so, and with Invert.
+	public static WidgetProperty[] Image(OverlayWidget widget, WidgetActions actions,
+		TextureStyle texture, bool mask = false)
 	{
+		// "Fit" alone, or "Mask fit" next to the texture's.
+		string Name(string label) => mask ? $"Mask {label.ToLowerInvariant()}" : label;
+		string what = mask ? "mask image" : "image";
+		string whole = mask ? "The mask" : "The texture";
+
 		NumberProperty Number(string label, string tooltip, StringName property, double min,
 			double max, double step, float reset) =>
-			new(label, min, max, step, () => texture.Get(property).AsSingle(),
+			new(Name(label), min, max, step, () => texture.Get(property).AsSingle(),
 				(value, scrolled) => actions.SetSetting(widget, texture, property, (float)value, scrolled),
 				Reset: reset, Preview: value => texture.Set(property, (float)value))
 			{
@@ -17,25 +24,29 @@ public static class TextureRows
 			};
 
 		ToggleProperty Toggle(string label, string tooltip, StringName property) =>
-			new(label, () => texture.Get(property).AsBool(),
+			new(Name(label), () => texture.Get(property).AsBool(),
 				on => actions.SetSetting(widget, texture, property, on), false)
 			{
 				Tooltip = tooltip,
 			};
 
 		return [
-			new ImageFileProperty("Texture", () => texture.FileName,
+			new ImageFileProperty(mask ? "Mask image" : "Texture", () => texture.FileName,
 				file => actions.SetSetting(widget, texture, TextureStyle.PropertyName.FileName, file))
 			{
-				Tooltip = "The image that fills the box (PNG, JPG, GIF, ICO or SVG). A GIF shows its first frame.",
+				Tooltip = mask
+					? "An image that cuts the box into its shape: it shows where the image is opaque " +
+						"(PNG, JPG, GIF, ICO or SVG; a GIF shows its first frame)."
+					: "The image that fills the box (PNG, JPG, GIF, ICO or SVG). A GIF shows its first frame.",
 			},
-			new ChoiceProperty("Filtering", ["Smooth", "Pixelated"], () => texture.Pixelated ? 1 : 0,
+			.. (mask ? new WidgetProperty[] { Invert(widget, actions, texture) } : []),
+			new ChoiceProperty(Name("Filtering"), ["Smooth", "Pixelated"], () => texture.Pixelated ? 1 : 0,
 				choice => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Pixelated, choice == 1),
 				Reset: 0)
 			{
 				Tooltip = "How the image looks when scaled. Pixelated keeps pixel art sharp.",
 			},
-			new ChoiceProperty("Fit", ["Stretch", "Fill"], () => texture.Fit,
+			new ChoiceProperty(Name("Fit"), ["Stretch", "Fill"], () => texture.Fit,
 				choice => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Fit, choice),
 				Reset: TextureStyle.Fill)
 			{
@@ -45,15 +56,15 @@ public static class TextureRows
 			},
 			Toggle("Tile horizontally", "Repeats the image sideways.", TextureStyle.PropertyName.TileHorizontally),
 			Toggle("Tile vertically", "Repeats the image up and down.", TextureStyle.PropertyName.TileVertically),
-			Number("Texture scale", "How big the image is drawn, against its own size. Only while tiling.",
+			Number(mask ? "Scale" : "Texture scale", $"How big the {what} is drawn, against its own size. Only while tiling.",
 				TextureStyle.PropertyName.Scale, TextureStyle.MinScale, TextureStyle.MaxScale, 0.05, 1) with
 			{
 				Shown = () => texture.Tiling,
 			},
-			Number("Scroll speed", "How fast the texture moves, in pixels per second. 0 holds it still. " +
+			Number("Scroll speed", $"How fast {whole.ToLowerInvariant()} moves, in pixels per second. 0 holds it still. " +
 				"On a side that doesn't tile, the image leaves the box and shows nothing there until it comes back.",
 				TextureStyle.PropertyName.ScrollSpeed, 0, TextureStyle.MaxScrollSpeed, 1, 0),
-			Number("Scroll direction", "Which way the texture moves, in degrees. 0 is rightward, 90 is downward.",
+			Number("Scroll direction", $"Which way {whole.ToLowerInvariant()} moves, in degrees. 0 is rightward, 90 is downward.",
 				TextureStyle.PropertyName.ScrollDirection, 0, 359, 1, 0) with
 			{
 				Shown = () => texture.ScrollSpeed > 0,
@@ -61,9 +72,18 @@ public static class TextureRows
 		];
 	}
 
+	private static ToggleProperty Invert(OverlayWidget widget, WidgetActions actions, TextureStyle texture)
+	{
+		return new ToggleProperty("Mask invert", () => texture.Invert,
+			on => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Invert, on), false)
+		{
+			Tooltip = "Swaps what the mask cuts: the box shows where the mask image is see-through instead.",
+		};
+	}
+
 	// The gradient mask and the tint: the surface style's gradient and colours. The corners are
 	// SurfaceRows.Create(..., cornersOnly: true).
-	public static WidgetProperty[] Mask(OverlayWidget widget, WidgetActions actions,
+	public static WidgetProperty[] Gradient(OverlayWidget widget, WidgetActions actions,
 		TextureStyle texture, SurfaceStyle style, SurfaceStyle defaults)
 	{
 		NumberProperty Number(string label, string tooltip, StringName property, double max,

@@ -1,0 +1,82 @@
+using Godot;
+
+// One image of a Surface, drawn by surface.gdshader: its texture, how far it has scrolled,
+// and the shader inputs named after the layer ("picture" or "mask"). A Surface has two:
+// the picture it is filled with, and the mask that cuts it (issue #13).
+public class PictureLayer
+{
+	private readonly ShaderMaterial _material;
+	private readonly string _name;
+	private Texture2D _texture;
+	private Vector2 _textureSize;
+	// The file the texture was loaded for. Also set when it failed, so it isn't tried every frame.
+	private string _loadedFile = "";
+	// How far the picture has scrolled, in box pixels, wrapped to one period.
+	private Vector2 _scroll;
+
+	public PictureLayer(ShaderMaterial material, string name)
+	{
+		_material = material;
+		_name = name;
+	}
+
+	// Null for no layer.
+	public TextureStyle Style { get; set; }
+
+	// True while there is a style but its file has no usable image.
+	public bool Missing => Style != null && _texture == null;
+
+	// Moves the scroll on. True if something changed that has to be applied.
+	public bool Advance(double delta, Vector2 box)
+	{
+		if (Style == null)
+			return false;
+
+		if (_loadedFile != Style.FileName)
+			return true;
+
+		if (_texture == null || Style.ScrollSpeed <= 0)
+			return false;
+
+		Vector2 step = Style.ScrollVector * Style.ScrollSpeed * (float)delta;
+		(_, Vector2 extent) = TextureLayout.Place(box, _textureSize, Style, Vector2.Zero);
+		Vector2 period = TextureLayout.Period(box, extent, Style);
+
+		// Wrapped, so the number stays small however long it runs.
+		_scroll = new Vector2(Mathf.PosMod(_scroll.X + step.X, period.X),
+			Mathf.PosMod(_scroll.Y + step.Y, period.Y));
+		return true;
+	}
+
+	// Gives the shader what it needs; loads the texture first if the file changed.
+	public void Apply(Vector2 box)
+	{
+		if (Style == null)
+		{
+			_material.SetShaderParameter($"{_name}_on", false);
+			return;
+		}
+
+		if (_loadedFile != Style.FileName)
+		{
+			_loadedFile = Style.FileName;
+			_texture = TextureSource.Load(_loadedFile, out _textureSize);
+			_scroll = Vector2.Zero;
+		}
+
+		_material.SetShaderParameter($"{_name}_on", _texture != null);
+		if (_texture == null)
+			return;
+
+		(Vector2 origin, Vector2 extent) = TextureLayout.Place(box, _textureSize, Style, _scroll);
+		_material.SetShaderParameter(_name, _texture);
+		_material.SetShaderParameter($"{_name}_pixels", _texture);
+		_material.SetShaderParameter($"{_name}_sharp", Style.Pixelated);
+		_material.SetShaderParameter($"{_name}_origin", origin);
+		_material.SetShaderParameter($"{_name}_extent", extent);
+		_material.SetShaderParameter($"{_name}_tile",
+			new Vector2(Style.TileHorizontally ? 1 : 0, Style.TileVertically ? 1 : 0));
+		if (_name == "mask")
+			_material.SetShaderParameter("mask_invert", Style.Invert);
+	}
+}

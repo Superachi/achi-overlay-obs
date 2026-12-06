@@ -13,16 +13,52 @@ uniform vec4 end_color : source_color = vec4(1.0);
 // Where the colour runs to, as a unit vector. Zero means no gradient.
 uniform vec2 direction = vec2(0.0);
 // A picture the colours are multiplied into: the colours then are its mask and tint.
-uniform bool textured = false;
-// Its filtering is the surface's TextureFilter: smooth with mipmaps, or pixelated.
-uniform sampler2D picture : source_color, repeat_enable;
+uniform bool picture_on = false;
+// Each layer has its picture twice, as one sampler can only filter one way: smooth with
+// mipmaps, or pixelated. _sharp says which one is used.
+uniform sampler2D picture : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D picture_pixels : source_color, filter_nearest, repeat_enable;
+uniform bool picture_sharp = false;
 // Where one picture starts and how big it is drawn, in box pixels.
 uniform vec2 picture_origin = vec2(0.0);
 uniform vec2 picture_extent = vec2(1.0);
 // 1 on an axis where the picture repeats, 0 where it is drawn once.
-uniform vec2 tile = vec2(0.0);
-// 1 on an axis where the picture is mirrored in the box. The colours stay.
-uniform vec2 flip = vec2(0.0);
+uniform vec2 picture_tile = vec2(0.0);
+
+// A second picture whose see-through cuts the first, or the plain colour, into a shape.
+uniform bool mask_on = false;
+uniform bool mask_invert = false;
+uniform sampler2D mask : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D mask_pixels : source_color, filter_nearest, repeat_enable;
+uniform bool mask_sharp = false;
+uniform vec2 mask_origin = vec2(0.0);
+uniform vec2 mask_extent = vec2(1.0);
+uniform vec2 mask_tile = vec2(0.0);
+
+// A layer's picture at a point of the box, in box pixels, with the see-through in alpha.
+// Repeating is left to the sampler, which keeps the mipmap choice seamless. An axis that
+// doesn't tile shows nothing outside the picture, and keeps off the far edge.
+vec4 sample_layer(sampler2D smooth_tex, sampler2D sharp_tex, bool sharp, vec2 point,
+		vec2 origin, vec2 extent, vec2 tiles) {
+	vec2 uv = (point - origin) / extent;
+	vec2 slope_x = dFdx(uv);
+	vec2 slope_y = dFdy(uv);
+	vec2 texel = 0.5 / vec2(textureSize(smooth_tex, 0));
+	vec2 inside = vec2(1.0);
+	vec2 at = uv;
+	if (tiles.x < 0.5) {
+		inside.x = step(0.0, uv.x) * step(uv.x, 1.0);
+		at.x = clamp(uv.x, texel.x, 1.0 - texel.x);
+	}
+	if (tiles.y < 0.5) {
+		inside.y = step(0.0, uv.y) * step(uv.y, 1.0);
+		at.y = clamp(uv.y, texel.y, 1.0 - texel.y);
+	}
+
+	vec4 pic = sharp ? textureGrad(sharp_tex, at, slope_x, slope_y)
+		: textureGrad(smooth_tex, at, slope_x, slope_y);
+	return vec4(pic.rgb, pic.a * inside.x * inside.y);
+}
 
 // Distance to the edge in pixels: negative inside.
 float box_distance(vec2 p, vec2 half_size, vec4 r) {
@@ -57,24 +93,17 @@ void fragment() {
 		base = vec4(mixed.a > 0.0 ? mixed.rgb / mixed.a : vec3(0.0), mixed.a);
 	}
 
-	if (textured) {
-		vec2 mirrored = p * mix(vec2(1.0), vec2(-1.0), flip);
-		vec2 uv = (mirrored + half_size - picture_origin) / picture_extent;
-		// Repeating is left to the sampler, which keeps the mipmap choice seamless. An axis
-		// that doesn't tile shows nothing outside the picture, and keeps off the far edge.
-		vec2 texel = 0.5 / vec2(textureSize(picture, 0));
-		vec2 inside = vec2(1.0);
-		vec2 at = uv;
-		if (tile.x < 0.5) {
-			inside.x = step(0.0, uv.x) * step(uv.x, 1.0);
-			at.x = clamp(uv.x, texel.x, 1.0 - texel.x);
-		}
-		if (tile.y < 0.5) {
-			inside.y = step(0.0, uv.y) * step(uv.y, 1.0);
-			at.y = clamp(uv.y, texel.y, 1.0 - texel.y);
-		}
-		vec4 pic = textureGrad(picture, at, dFdx(uv), dFdy(uv));
-		base = vec4(base.rgb * pic.rgb, base.a * pic.a * inside.x * inside.y);
+	vec2 point = p + half_size;
+	if (picture_on) {
+		vec4 pic = sample_layer(picture, picture_pixels, picture_sharp, point,
+			picture_origin, picture_extent, picture_tile);
+		base = vec4(base.rgb * pic.rgb, base.a * pic.a);
+	}
+
+	if (mask_on) {
+		float cut = sample_layer(mask, mask_pixels, mask_sharp, point,
+			mask_origin, mask_extent, mask_tile).a;
+		base.a *= mask_invert ? 1.0 - cut : cut;
 	}
 
 	// The incoming COLOR carries the widget's Modulate, so it is multiplied in.

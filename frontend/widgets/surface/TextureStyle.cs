@@ -22,6 +22,7 @@ public partial class TextureStyle : RefCounted
 	private float _scrollDirection;
 	private bool _tint;
 	private bool _pixelated;
+	private bool _invert;
 
 	// Told after any value changed, by the user, by undo or by loading.
 	public event Action Changed;
@@ -55,6 +56,9 @@ public partial class TextureStyle : RefCounted
 		}
 	}
 
+	// Only for a mask: cuts where the image is see-through, instead of where it is opaque.
+	public bool Invert { get => _invert; set => Set(ref _invert, value); }
+
 	// Hard-edged pixels when scaled, instead of smoothed ones.
 	public bool Pixelated { get => _pixelated; set => Set(ref _pixelated, value); }
 
@@ -74,6 +78,7 @@ public partial class TextureStyle : RefCounted
 		ScrollDirection = file.GetValue(section, $"{prefix}_scroll_direction", ScrollDirection).AsSingle();
 		Tint = file.GetValue(section, $"{prefix}_tint", Tint).AsBool();
 		Pixelated = file.GetValue(section, $"{prefix}_pixelated", Pixelated).AsBool();
+		Invert = file.GetValue(section, $"{prefix}_invert", Invert).AsBool();
 	}
 
 	public void Save(ConfigFile file, string section, string prefix)
@@ -87,6 +92,7 @@ public partial class TextureStyle : RefCounted
 		file.SetValue(section, $"{prefix}_scroll_direction", ScrollDirection);
 		file.SetValue(section, $"{prefix}_tint", Tint);
 		file.SetValue(section, $"{prefix}_pixelated", Pixelated);
+		file.SetValue(section, $"{prefix}_invert", Invert);
 	}
 
 	private void Set<T>(ref T field, T value)

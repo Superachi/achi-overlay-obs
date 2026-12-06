@@ -1,115 +1,84 @@
 using Godot;
 
-// The picture of a Surface (issue #13): given a TextureStyle, the box is filled with an
-// image, which can tile and scroll. The style's colours then mask and tint it.
+// The images of a Surface (issue #13). A Picture fills the box with an image instead of a
+// colour, which the style's colours then mask and tint. A Mask cuts the box, whatever
+// fills it, into the shape of another image. Both can tile and scroll, each on its own.
 public partial class Surface
 {
-	private TextureStyle _picture;
-	private Texture2D _texture;
-	private Vector2 _textureSize;
-	// The file the texture was loaded for. Also set when it failed, so it isn't tried every frame.
-	private string _loadedFile = "";
-	// How far the picture has scrolled, in box pixels, wrapped to one period.
-	private Vector2 _scroll;
-	private bool _flipPictureH;
-	private bool _flipPictureV;
+	private PictureLayer _pictureLayer;
+	private PictureLayer _maskLayer;
 
-	// Null for a plain surface.
+	// Null for a plain colour.
 	public TextureStyle Picture
 	{
-		get => _picture;
-		set
-		{
-			if (_picture != null)
-				_picture.Changed -= Apply;
-
-			_picture = value;
-			if (IsInsideTree() && _picture != null)
-				_picture.Changed += Apply;
-			SetProcess(_picture != null);
-			Apply();
-		}
+		get => _pictureLayer?.Style;
+		set => SetLayer(_pictureLayer ??= new PictureLayer(_material, "picture"), value);
 	}
 
-	// Mirrors the picture in the box, not the mask and tint.
-	public bool FlipPictureH
+	// Null for no cut-out.
+	public TextureStyle Mask
 	{
-		get => _flipPictureH;
-		set { _flipPictureH = value; ApplyPicture(); }
-	}
-
-	public bool FlipPictureV
-	{
-		get => _flipPictureV;
-		set { _flipPictureV = value; ApplyPicture(); }
+		get => _maskLayer?.Style;
+		set => SetLayer(_maskLayer ??= new PictureLayer(_material, "mask"), value);
 	}
 
 	// True while a picture is set and its file has no usable image.
-	public bool PictureMissing => _picture != null && _texture == null;
+	public bool PictureMissing => _pictureLayer?.Missing ?? false;
 
 	public override void _Process(double delta)
 	{
-		if (_picture == null)
-			return;
-
-		if (_loadedFile != _picture.FileName)
-		{
-			Apply();
-			return;
-		}
-
-		if (_texture == null || _picture.ScrollSpeed <= 0)
-			return;
-
-		Vector2 step = _picture.ScrollVector * _picture.ScrollSpeed * (float)delta;
 		Vector2 box = Size.Max(Vector2.One);
-		(_, Vector2 extent) = TextureLayout.Place(box, _textureSize, _picture, Vector2.Zero);
-		Vector2 period = TextureLayout.Period(box, extent, _picture);
-
-		// Wrapped, so the number stays small however long it runs.
-		_scroll = new Vector2(Mathf.PosMod(_scroll.X + step.X, period.X), Mathf.PosMod(_scroll.Y + step.Y, period.Y));
-		ApplyPicture();
+		bool picture = _pictureLayer?.Advance(delta, box) ?? false;
+		bool mask = _maskLayer?.Advance(delta, box) ?? false;
+		if (picture || mask)
+			ApplyPictures();
 	}
 
 	// With a picture, the colours multiply into it: white unless tinted, and only
-	// see-through where the mask is on.
+	// see-through where the gradient mask is on.
 	private (Color Start, Color End) Colours(SurfaceStyle style)
 	{
-		if (_picture == null)
+		TextureStyle picture = Picture;
+		if (picture == null)
 			return (new Color(style.Color, 1 - style.StartTransparency),
 				new Color(style.EndColor, 1 - style.EndTransparency));
 
-		Color start = _picture.Tint ? style.Color : Colors.White;
-		Color end = _picture.Tint && style.Gradient ? style.EndColor : start;
+		Color start = picture.Tint ? style.Color : Colors.White;
+		Color end = picture.Tint && style.Gradient ? style.EndColor : start;
 		return (new Color(start, style.Gradient ? 1 - style.StartTransparency : 1),
 			new Color(end, style.Gradient ? 1 - style.EndTransparency : 1));
 	}
 
-	private void ApplyPicture()
+	private void ApplyPictures()
 	{
-		if (_picture == null)
+		Vector2 box = Size.Max(Vector2.One);
+		_pictureLayer?.Apply(box);
+		_maskLayer?.Apply(box);
+	}
+
+	private void SetLayer(PictureLayer layer, TextureStyle style)
+	{
+		if (layer.Style != null)
+			layer.Style.Changed -= Apply;
+
+		layer.Style = style;
+		if (IsInsideTree() && style != null)
+			style.Changed += Apply;
+		SetProcess(Picture != null || Mask != null);
+		Apply();
+	}
+
+	// Only followed while in the tree, as the surface's own style is.
+	private void FollowPictures(bool follow)
+	{
+		foreach (TextureStyle style in new[] { Picture, Mask })
 		{
-			_material.SetShaderParameter("textured", false);
-			return;
+			if (style == null)
+				continue;
+
+			style.Changed -= Apply;
+			if (follow)
+				style.Changed += Apply;
 		}
-
-		if (_loadedFile != _picture.FileName)
-		{
-			_loadedFile = _picture.FileName;
-			_texture = TextureSource.Load(_loadedFile, out _textureSize);
-			_scroll = Vector2.Zero;
-		}
-
-		TextureFilter = _picture.Pixelated ? TextureFilterEnum.Nearest : TextureFilterEnum.LinearWithMipmaps;
-		_material.SetShaderParameter("textured", _texture != null);
-		if (_texture == null)
-			return;
-
-		(Vector2 origin, Vector2 extent) = TextureLayout.Place(Size.Max(Vector2.One), _textureSize, _picture, _scroll);
-		_material.SetShaderParameter("picture", _texture);
-		_material.SetShaderParameter("picture_origin", origin);
-		_material.SetShaderParameter("picture_extent", extent);
-		_material.SetShaderParameter("flip", new Vector2(_flipPictureH ? 1 : 0, _flipPictureV ? 1 : 0));
-		_material.SetShaderParameter("tile",new Vector2(_picture.TileHorizontally ? 1 : 0, _picture.TileVertically ? 1 : 0));
 	}
 }

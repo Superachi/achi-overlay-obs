@@ -97,18 +97,22 @@ Give a `Surface` a `TextureStyle` (`surface.Picture = style`) and it fills the b
 
 | Piece | Job |
 |---|---|
-| `TextureStyle` | Image, fit (Stretch/Fill), tiling per axis, scale, scroll speed and direction, tint on/off. `Load`/`Save(file, section, prefix)`: the image is `{prefix}_image` |
+| `TextureStyle` | Image, filtering, fit (Stretch/Fill), tiling per axis, scale, scroll speed and direction, tint, invert (masks). `Load`/`Save(file, section, prefix)`: the image is `{prefix}_image` |
 | `TextureLayout` | Where one picture sits in the box and how big (`Place`), and the wrap length of scrolling (`Period`) |
 | `TextureSource` | Loads a stored image as one texture; a GIF gives its first frame |
-| `TextureRows` | `Image` (the texture's rows) and `Mask` (the surface style's gradient as a mask, and the tint) |
-| `Surface.Picture` | Loads on file change (also undo), accumulates and wraps the scroll in `_Process` |
+| `PictureLayer` | One image of a surface: its texture, scroll and shader inputs. Loads on file change (also undo) |
+| `TextureRows` | `Image(..., mask)` (the texture's rows, or a mask image's), `Gradient` (the surface style's gradient as a see-through mask, and the tint) |
+| `Surface.Picture`, `Surface.Mask` | The two layers; `_Process` advances their scroll |
+
+A **mask image** (`surface.Mask = style`, widget prefix `mask`) cuts the box into the shape of another image: it shows where the image is opaque, or where it is see-through with `Invert`. It tiles and scrolls on its own, works with or without a `Picture`, and combines with the gradient mask (both multiply).
 
 | Good to know | Detail |
 |---|---|
 | Mask and tint | The surface style's gradient colours multiply into the image: white unless `Tint`, see-through only while `Gradient` (the mask) is on. They don't scroll |
 | Corners | `SurfaceRows.Create(..., cornersOnly: true)` |
 | Tiling | The sampler repeats; `textureGrad` keeps the seams away. An axis that doesn't tile draws the image once, and shows nothing outside it |
-| Flip | `FlipPictureH/V` mirror the image, not the mask |
+| Flip | The widget flips a holder around the `Surface` with a negative scale, so image, masks and corners mirror together; the placeholder stays outside it |
+| Filtering | Each layer has two samplers (`filter_linear_mipmap`, `filter_nearest`) set to the same texture; `_sharp` picks one |
 | No image | `Surface.PictureMissing`; the widget shows the `NineSlicePlaceholder` in edit mode |
 
 ## Text style (`frontend/widgets/text/`)

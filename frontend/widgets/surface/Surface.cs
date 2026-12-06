@@ -38,16 +38,14 @@ public partial class Surface : ColorRect
 	public override void _EnterTree()
 	{
 		_style.Changed += Apply;
-		if (_picture != null)
-			_picture.Changed += Apply;
+		FollowPictures(true);
 		Apply();
 	}
 
 	public override void _ExitTree()
 	{
 		_style.Changed -= Apply;
-		if (_picture != null)
-			_picture.Changed -= Apply;
+		FollowPictures(false);
 	}
 
 	private void Apply()
@@ -72,6 +70,6 @@ public partial class Surface : ColorRect
 		_material.SetShaderParameter("end_color", end);
 		_material.SetShaderParameter("direction",
 			style.Gradient ? new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) : Vector2.Zero);
-		ApplyPicture();
+		ApplyPictures();
 	}
 }
