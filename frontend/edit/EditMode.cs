@@ -252,7 +252,11 @@ public partial class EditMode : CanvasLayer
 			return new ScaleDrag(_box.Target, mouse);
 
 		Vector2I side = _box.EdgeAt(mouse);
-		return side == Vector2I.Zero ? null : new ResizeDrag((BoxWidget)_box.Target, side, mouse);
+		if (side != Vector2I.Zero)
+			return new ResizeDrag((BoxWidget)_box.Target, side, mouse);
+
+		// Guide lines, such as an image frame's borders.
+		return (_box.Target as IGuideDraggable)?.GuideDragAt(mouse);
 	}
 
 	// Selects the right-clicked widget and shows its options.

@@ -20,7 +20,7 @@ public partial class NineSlice : Control
 	private string _built;
 	private int _index;
 	private double _time;
-	private readonly Control _guides = new() { MouseFilter = MouseFilterEnum.Ignore, Visible = false };
+	private readonly NineSliceGuides _guides;
 	// The borders as drawn, in pixels of the image: left, top, right, bottom.
 	private Vector4 _borders;
 	private bool _flipH;
@@ -33,7 +33,7 @@ public partial class NineSlice : Control
 		MouseFilter = MouseFilterEnum.Ignore;
 		BuildPlaceholder();
 		Resized += Apply;
-		_guides.Draw += DrawGuides;
+		_guides = new NineSliceGuides(style);
 	}
 
 	// Draws lines where the borders cut the picture, to help setting them. For edit mode.
@@ -42,6 +42,9 @@ public partial class NineSlice : Control
 		get => _guides.Visible;
 		set => _guides.Visible = value;
 	}
+
+	// The drag of the guide at the mouse, or null. Only while the guides show.
+	public WidgetDrag GuideDragAt(OverlayWidget widget, Vector2 mouse) => _guides.DragAt(widget, mouse);
 
 	// Mirrors the picture within the box.
 	public bool FlipH
@@ -121,32 +124,7 @@ public partial class NineSlice : Control
 		_patch.Scale = new Vector2(_flipH ? -scale : scale, _flipV ? -scale : scale);
 		_patch.Position = new Vector2(_flipH ? Size.X : 0, _flipV ? Size.Y : 0);
 
-		if (_guides.Visible)
-			_guides.QueueRedraw();
-	}
-
-	// Two screen pixels thick, like the selection outline, however the widget is scaled.
-	private void DrawGuides()
-	{
-		if (_frames is null)
-			return;
-
-		Vector2 thick = Vector2.One * 2 / GetGlobalTransform().Scale.Abs().Max(new Vector2(0.01f, 0.01f));
-		float scale = _style.ImageScale;
-		float[] xs = [_borders.X * scale, Size.X - _borders.Z * scale];
-		float[] ys = [_borders.Y * scale, Size.Y - _borders.W * scale];
-
-		foreach (float x in xs)
-		{
-			float at = Mathf.Clamp(_flipH ? Size.X - x : x, 0, Size.X);
-			_guides.DrawRect(new Rect2(at - thick.X / 2, 0, thick.X, Size.Y), Palette.Guide);
-		}
-
-		foreach (float y in ys)
-		{
-			float at = Mathf.Clamp(_flipV ? Size.Y - y : y, 0, Size.Y);
-			_guides.DrawRect(new Rect2(0, at - thick.Y / 2, Size.X, thick.Y), Palette.Guide);
-		}
+		_guides.Update(_borders, _flipH, _flipV, _frames is not null);
 	}
 
 	// Tile fits whole tiles to the space, so none is cut off at the end.

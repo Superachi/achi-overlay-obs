@@ -2,7 +2,7 @@ using Godot;
 
 // A picture drawn as a 9-slice around a box of any size: a "window" graphic that fits.
 // It can be animated (a PNG sprite sheet or a GIF) and scaled up.
-public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
+public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDraggable
 {
 	// Keys in the layout file. The image is under "sprite", which LayoutCleanup knows.
 	private const string StylePrefix = "frame";
@@ -85,6 +85,8 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 		Sprite.Save(file, Name);
 		Style.Save(file, Name, StylePrefix);
 	}
+
+	public WidgetDrag GuideDragAt(Vector2 mouse) => _slice?.GuideDragAt(this, mouse);
 
 	// Only while it has no image: a file dropped on a filled frame is a new image widget.
 	public bool TakeDroppedImage(string source, WidgetActions actions)
