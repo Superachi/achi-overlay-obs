@@ -46,14 +46,18 @@ public class PictureLayer
 			return moved;
 		}
 
-		Vector2 step = Style.ScrollVector * Style.ScrollSpeed * (float)delta;
+		_scroll += Style.ScrollVector * Style.ScrollSpeed * (float)delta;
+		Wrap(box);
+		return true;
+	}
+
+	// Keeps the scroll within one period, so the number stays small however long it runs,
+	// and isn't stale after a new scale, size or tiling.
+	private void Wrap(Vector2 box)
+	{
 		(_, Vector2 extent) = TextureLayout.Place(box, _textureSize, Style, Vector2.Zero);
 		Vector2 period = TextureLayout.Period(box, extent, Style);
-
-		// Wrapped, so the number stays small however long it runs.
-		_scroll = new Vector2(Mathf.PosMod(_scroll.X + step.X, period.X),
-			Mathf.PosMod(_scroll.Y + step.Y, period.Y));
-		return true;
+		_scroll = new Vector2(Mathf.PosMod(_scroll.X, period.X), Mathf.PosMod(_scroll.Y, period.Y));
 	}
 
 	// Gives the shader what it needs; loads the texture first if the file changed.
@@ -77,6 +81,7 @@ public class PictureLayer
 		if (_texture == null)
 			return;
 
+		Wrap(box);
 		(Vector2 origin, Vector2 extent) = TextureLayout.Place(box, _textureSize, Style, _scroll);
 		_material.SetShaderParameter(_name, _texture);
 		_material.SetShaderParameter($"{_name}_pixels", _texture);
