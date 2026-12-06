@@ -39,7 +39,7 @@ public class WidgetActions
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
 		return [DeleteEntry(widget), DuplicateEntry(widget), HideEntry(widget), Transform(widget),
-			Ordering(widget), PropertiesEntry(widget)];
+			PositionEntry(widget), Ordering(widget), PropertiesEntry(widget)];
 	}
 
 	public MenuEntry DeleteEntry(OverlayWidget widget)
@@ -252,16 +252,22 @@ public class WidgetActions
 	{
 		List<MenuEntry> options = [
 			new MenuEntry("Reset scale", () => ResetScale(widget)),
-			new MenuEntry("Center on screen", () => Center(widget)),
-			new MenuEntry("Center horizontally", () => CenterHorizontally(widget)),
-			new MenuEntry("Center vertically", () => CenterVertically(widget)),
 		];
 		if (widget.CanFlipHorizontally)
 			options.Add(new MenuEntry("Flip horizontally", () => FlipHorizontally(widget)));
 		if (widget.CanFlipVertically)
 			options.Add(new MenuEntry("Flip vertically", () => FlipVertically(widget)));
 
-		return new MenuEntry("Transform", Children: options.ToArray());
+		return new MenuEntry("Transform", Children: options.ToArray(), Icon: Icons.Load("maximize"));
+	}
+
+	public MenuEntry PositionEntry(OverlayWidget widget)
+	{
+		return new MenuEntry("Position", Icon: Icons.Load("up-down-left-right"), Children: [
+			new MenuEntry("Center on screen", () => Center(widget)),
+			new MenuEntry("Center horizontally", () => CenterHorizontally(widget)),
+			new MenuEntry("Center vertically", () => CenterVertically(widget)),
+		]);
 	}
 
 	public void FlipHorizontally(OverlayWidget widget)
@@ -299,7 +305,7 @@ public class WidgetActions
 		return new MenuEntry("Ordering", Children: [
 			new MenuEntry("Send to back", () => SendToBack(widget)),
 			new MenuEntry("Send to front", () => SendToFront(widget)),
-		]);
+		], Icon: Icons.Load("layer-group"));
 	}
 
 	// One layer below the lowest other widget, unless it is below all already.
