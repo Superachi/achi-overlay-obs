@@ -318,6 +318,8 @@ public partial class EditMode : CanvasLayer
 	// deselects and offers to add a widget there.
 	private void OpenMenu(Vector2 mouse)
 	{
+		// A held nudge stops when a menu opens.
+		_nudger.End();
 		if (IsBlocked() || _drag is not null)
 			return;
 
@@ -347,6 +349,7 @@ public partial class EditMode : CanvasLayer
 	// Selects the widget and shows its options at the mouse.
 	private void ShowMenu(OverlayWidget widget, Vector2 mouse)
 	{
+		_nudger.End();
 		_box.Target = widget;
 		_menu.Open(widget.Menu(_actions), mouse, FreeArea());
 	}
