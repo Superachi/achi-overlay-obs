@@ -43,6 +43,18 @@ public partial class TextureStyle : RefCounted
 	public float ScrollSpeed { get => _scrollSpeed; set => Set(ref _scrollSpeed, Mathf.Clamp(value, 0, MaxScrollSpeed)); }
 	public float ScrollDirection { get => _scrollDirection; set => Set(ref _scrollDirection, Mathf.PosMod(value, 360)); }
 
+	// The way it scrolls as a unit vector. A side that is only a rounding error is exactly 0,
+	// so it doesn't scroll at all.
+	public Vector2 ScrollVector
+	{
+		get
+		{
+			float angle = Mathf.DegToRad(_scrollDirection);
+			var run = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+			return new Vector2(Mathf.Abs(run.X) < 1e-3f ? 0 : run.X, Mathf.Abs(run.Y) < 1e-3f ? 0 : run.Y);
+		}
+	}
+
 	// Hard-edged pixels when scaled, instead of smoothed ones.
 	public bool Pixelated { get => _pixelated; set => Set(ref _pixelated, value); }
 

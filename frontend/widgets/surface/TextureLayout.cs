@@ -29,7 +29,19 @@ public static class TextureLayout
 			origin = (box - extent) / 2;
 		}
 
-		return (origin + scroll, extent.Max(Vector2.One));
+		extent = extent.Max(Vector2.One);
+		Vector2 moving = style.ScrollSpeed > 0 ? style.ScrollVector : Vector2.Zero;
+		for (int axis = 0; axis < 2; axis++)
+		{
+			bool tiles = axis == 0 ? style.TileHorizontally : style.TileVertically;
+			// Where it scrolls without tiling, the picture runs from just outside one side of
+			// the box to just outside the other, so it enters again as it leaves.
+			origin[axis] = !tiles && moving[axis] != 0
+				? scroll[axis] - extent[axis]
+				: origin[axis] + scroll[axis];
+		}
+
+		return (origin, extent);
 	}
 
 	// How far the picture has gone before it is back where it started: one picture on a

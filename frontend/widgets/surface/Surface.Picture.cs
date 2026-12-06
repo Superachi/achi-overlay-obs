@@ -61,8 +61,7 @@ public partial class Surface
 		if (_texture == null || _picture.ScrollSpeed <= 0)
 			return;
 
-		float angle = Mathf.DegToRad(_picture.ScrollDirection);
-		Vector2 step = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * _picture.ScrollSpeed * (float)delta;
+		Vector2 step = _picture.ScrollVector * _picture.ScrollSpeed * (float)delta;
 		Vector2 box = Size.Max(Vector2.One);
 		(_, Vector2 extent) = TextureLayout.Place(box, _textureSize, _picture, Vector2.Zero);
 		Vector2 period = TextureLayout.Period(box, extent, _picture);

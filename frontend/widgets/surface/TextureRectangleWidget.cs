@@ -43,6 +43,7 @@ public partial class TextureRectangleWidget : BoxWidget
 			new ConfigTab("Texture", [new ConfigGroup(null, TextureRows.Image(this, actions, _texture))],
 				"The image and how it fills the box"),
 			new ConfigTab("Look", [
+				new ConfigGroup(null, actions.TransparencyProperties(this)),
 				new ConfigGroup("Mask and tint", TextureRows.Mask(this, actions, _texture, _style, NewStyle())),
 				new ConfigGroup("Corners", SurfaceRows.Create(this, actions, _style, defaults: NewStyle(),
 					cornersOnly: true)),
