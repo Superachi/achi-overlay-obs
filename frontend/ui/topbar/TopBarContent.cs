@@ -35,7 +35,9 @@ public static class TopBarContent
 		if (EditModeNote.Take())
 			Callable.From(edit.SwitchOn).CallDeferred();
 
-		bar = new TopBar(left: [debug, background, edit, list, layouts, TwitchButton.Create(host, auth)], right: CreateWindowButtons(host, editMode));
+		// Twitch is on the right, where nothing appears or disappears next to it.
+		Control[] right = [TwitchButton.Create(host, auth), .. CreateWindowButtons(host, editMode)];
+		bar = new TopBar(left: [debug, background, edit, list, layouts], right: right);
 		return bar;
 	}
 
