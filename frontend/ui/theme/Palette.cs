@@ -13,6 +13,8 @@ public static class Palette
 	public static readonly Color DangerDark = new(0.541f, 0.13f, 0.14f);
 
 	// The see-through grey around widgets in edit mode, with Show bounds on.
+	// Guide lines drawn over a widget, such as where an image frame is sliced.
+	public static readonly Color Guide = new(1, 0.2f, 0.2f);
 	public static readonly Color Bounds = new(0.6f, 0.6f, 0.6f, 0.5f);
 
 	public static void Apply(Theme theme)

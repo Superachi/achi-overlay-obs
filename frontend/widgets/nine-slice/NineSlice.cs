@@ -12,8 +12,6 @@ public partial class NineSlice : Control
 	private readonly NinePatchRect _patch = new() { MouseFilter = MouseFilterEnum.Ignore };
 	private readonly Control _placeholder = new() { MouseFilter = MouseFilterEnum.Ignore };
 
-	private static readonly Color GuideColor = new(1, 0.3f, 0.85f);
-
 	private SpriteFrames _frames;
 	// The size of one picture of the sheet, in pixels.
 	private Vector2 _cell;
@@ -125,13 +123,13 @@ public partial class NineSlice : Control
 			_guides.QueueRedraw();
 	}
 
+	// Two screen pixels thick, like the selection outline, however the widget is scaled.
 	private void DrawGuides()
 	{
 		if (_frames is null)
 			return;
 
-		// Lines stay a pixel of the screen thick, however the widget is scaled.
-		Vector2 pixel = Vector2.One / GetGlobalTransform().Scale.Abs().Max(new Vector2(0.01f, 0.01f));
+		Vector2 thick = Vector2.One * 2 / GetGlobalTransform().Scale.Abs().Max(new Vector2(0.01f, 0.01f));
 		float scale = _style.ImageScale;
 		float[] xs = [_borders.X * scale, Size.X - _borders.Z * scale];
 		float[] ys = [_borders.Y * scale, Size.Y - _borders.W * scale];
@@ -139,15 +137,13 @@ public partial class NineSlice : Control
 		foreach (float x in xs)
 		{
 			float at = Mathf.Clamp(_flipH ? Size.X - x : x, 0, Size.X);
-			_guides.DrawLine(new Vector2(at, 0), new Vector2(at, Size.Y), Colors.Black, pixel.X * 3);
-			_guides.DrawLine(new Vector2(at, 0), new Vector2(at, Size.Y), GuideColor, pixel.X);
+			_guides.DrawRect(new Rect2(at - thick.X / 2, 0, thick.X, Size.Y), Palette.Guide);
 		}
 
 		foreach (float y in ys)
 		{
 			float at = Mathf.Clamp(_flipV ? Size.Y - y : y, 0, Size.Y);
-			_guides.DrawLine(new Vector2(0, at), new Vector2(Size.X, at), Colors.Black, pixel.Y * 3);
-			_guides.DrawLine(new Vector2(0, at), new Vector2(Size.X, at), GuideColor, pixel.Y);
+			_guides.DrawRect(new Rect2(0, at - thick.Y / 2, Size.X, thick.Y), Palette.Guide);
 		}
 	}
 
