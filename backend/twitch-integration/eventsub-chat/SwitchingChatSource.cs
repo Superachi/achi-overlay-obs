@@ -45,6 +45,7 @@ public partial class SwitchingChatSource : Node, IChatSource
 		_irc.MessageReceived += message => MessageReceived?.Invoke(message);
 		_eventSub.MessageReceived += message => MessageReceived?.Invoke(message);
 		_eventSub.Unavailable += OnUnavailable;
+		_eventSub.ChannelNotFound += OnChannelNotFound;
 		_events.SessionStarted += OnSessionStarted;
 		_events.SessionLost += Update;
 		_auth.StateChanged += Update;
@@ -103,6 +104,14 @@ public partial class SwitchingChatSource : Node, IChatSource
 
 		if (_active is not null)
 			Switch(Choose(), false);
+	}
+
+	// Tells the user in the chat itself, as a message from "info".
+	private void OnChannelNotFound(string channel)
+	{
+		if (channel == _channel)
+			MessageReceived?.Invoke(new ChatMessage("info", $"could not find the channel {channel}",
+				"", ChatRole.None, []));
 	}
 
 	private void OnUnavailable(string channel, bool mayPass)

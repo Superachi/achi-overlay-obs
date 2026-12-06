@@ -37,6 +37,9 @@ public partial class EventSubChatSource : Node, IChatSource
 	// ran out). Otherwise Twitch said no: no such channel, refused, or banned there.
 	public event Action<string, bool> Unavailable;
 
+	// Raised with the channel (also through Unavailable) when no such account exists.
+	public event Action<string> ChannelNotFound;
+
 	public override void _Ready()
 	{
 		_events.NotificationReceived += OnNotification;
@@ -110,6 +113,7 @@ public partial class EventSubChatSource : Node, IChatSource
 			if (broadcasterId == "")
 			{
 				Log.Warning($"Twitch chat: could not find the channel {channel}.");
+				ChannelNotFound?.Invoke(channel);
 				Unavailable?.Invoke(channel, false);
 				return;
 			}
