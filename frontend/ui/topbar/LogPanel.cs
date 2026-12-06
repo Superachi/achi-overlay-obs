@@ -85,6 +85,10 @@ public partial class LogPanel : FloatingPanel
 	// Switching off is logged first, so it is the last line of that category.
 	private static void SetEnabled(string category, bool on)
 	{
+		// The panel also sets what is already so, such as when a row is reset.
+		if (LogFilter.IsEnabled(category) == on)
+			return;
+
 		if (!on)
 			_log.Info("Category {Name} switched off", category);
 
@@ -96,6 +100,9 @@ public partial class LogPanel : FloatingPanel
 
 	private static void SetLevel(LogLevel level)
 	{
+		if (LogFilter.MinLevel == level)
+			return;
+
 		LogFilter.SetMinLevel(level);
 		_log.Info("Lowest level set to {Level}", level);
 	}
