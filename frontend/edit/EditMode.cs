@@ -68,6 +68,9 @@ public partial class EditMode : CanvasLayer
 
 	public bool IsOn => _catcher.Visible;
 
+	// Whether edit mode is on, for what only belongs there, such as a widget's hints.
+	public static bool Editing { get; private set; }
+
 	// Every FloatingPanel goes in here: only siblings can be in front of or behind
 	// each other.
 	public Control Panels => _panels;
@@ -139,6 +142,7 @@ public partial class EditMode : CanvasLayer
 	public void Set(bool on)
 	{
 		_catcher.Visible = on;
+		Editing = on;
 		EndDrag();
 		_menu.Close();
 		_box.Clear();

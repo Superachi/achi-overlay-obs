@@ -82,6 +82,8 @@ public partial class NineSlice : Control
 		if (_built != BuildKey())
 			Rebuild();
 
+		// A hint for edit mode only: on stream an empty frame shows nothing.
+		_placeholder.Visible = _frames is null && EditMode.Editing;
 		Apply();
 		Play(delta);
 		ShowDropHint();
@@ -105,7 +107,6 @@ public partial class NineSlice : Control
 		_time = 0;
 		_patch.Texture = _frames?.GetFrameTexture(GifSprite.Animation, 0);
 		_patch.Visible = _frames is not null;
-		_placeholder.Visible = _frames is null;
 		Apply();
 	}
 
