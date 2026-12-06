@@ -31,10 +31,10 @@ public partial class EditMode : CanvasLayer
 	// Godot needs a constructor without parameters.
 	public EditMode() { }
 
-	public EditMode(TwitchChannel channel)
+	public EditMode(TwitchChannel channel, TwitchAuth auth)
 	{
 		_bounds = new BoundsOutlines(() => Widgets().Where(widget => !widget.IsHidden)) { Visible = false };
-		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel);
+		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel, auth);
 	}
 
 	// Whether the widget list window is there while we are on.

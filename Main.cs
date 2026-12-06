@@ -42,7 +42,7 @@ public partial class Main : Node
 			AddChild(widget);
 		}
 
-		var editMode = new EditMode(channel);
+		var editMode = new EditMode(channel, auth);
 
 		// After the saved widgets, so dropped images join them.
 		AddChild(new ImageDropHandler(editMode));
