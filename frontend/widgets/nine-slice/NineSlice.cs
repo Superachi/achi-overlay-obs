@@ -17,7 +17,14 @@ public partial class NineSlice : Control
 	// The size of one picture of the sheet, in pixels.
 	private Vector2 _cell;
 	// What the frames were last built for.
-	private string _built;
+	private (string, int, int, int) _built;
+	// How long the cutting has to stay the same before the cells are cut again, so a
+	// slider being dragged doesn't cut them at every step.
+	private const double Settle = 0.2;
+
+	// How long the cutting has differed from what was built, and as what it was last seen.
+	private double _unsettled;
+	private (string, int, int, int) _seen;
 	private int _index;
 	private double _time;
 	private readonly NineSliceGuides _guides;
@@ -79,8 +86,7 @@ public partial class NineSlice : Control
 	// Follows the file, the settings and undo, and plays the frames.
 	public override void _Process(double delta)
 	{
-		if (_built != BuildKey())
-			Rebuild();
+		FollowFile(delta);
 
 		// A hint for edit mode only: on stream an empty frame shows nothing.
 		_placeholder.Visible = _frames is null && EditMode.Editing;
@@ -90,13 +96,31 @@ public partial class NineSlice : Control
 	}
 
 	// What needs new frames: the file and the cutting. The rest is applied as it is.
-	private string BuildKey()
+	private (string, int, int, int) BuildKey()
 	{
-		return $"{_sheet.FileName}|{_sheet.CellWidth}|{_sheet.CellHeight}|{_sheet.Frames}";
+		return (_sheet.FileName, _sheet.CellWidth, _sheet.CellHeight, _sheet.Frames);
+	}
+
+	// A new file is built at once. Only the cutting changing waits for it to settle.
+	private void FollowFile(double delta)
+	{
+		if (_built == BuildKey())
+		{
+			_unsettled = 0;
+			return;
+		}
+
+		// Changing again starts the wait over.
+		(string, int, int, int) now = BuildKey();
+		_unsettled = now == _seen ? _unsettled + delta : 0;
+		_seen = now;
+		if (BuiltFile != _sheet.FileName || _unsettled >= Settle)
+			Rebuild();
 	}
 
 	private void Rebuild()
 	{
+		_unsettled = 0;
 		_built = BuildKey();
 		BuiltFile = _sheet.FileName;
 		_frames = _builder.Build(_sheet, out _cell, ownTextures: true);
