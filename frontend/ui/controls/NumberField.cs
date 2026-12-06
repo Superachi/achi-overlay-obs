@@ -29,6 +29,9 @@ public partial class NumberField : HBoxContainer
 	// If given, asked every frame for the largest value, which the box and slider follow.
 	public Func<double> CurrentMax { get; init; }
 
+	// The same for the smallest value.
+	public Func<double> CurrentMin { get; init; }
+
 	// Godot needs a constructor without parameters.
 	public NumberField() { }
 
@@ -88,6 +91,13 @@ public partial class NumberField : HBoxContainer
 			// of the user's, so it isn't recorded. The setting itself is left alone.
 			_changingRange = true;
 			_box.MaxValue = CurrentMax();
+			_changingRange = false;
+		}
+
+		if (CurrentMin is not null && CurrentMin() != _box.MinValue)
+		{
+			_changingRange = true;
+			_box.MinValue = CurrentMin();
 			_changingRange = false;
 		}
 

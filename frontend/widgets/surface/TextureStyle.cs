@@ -10,6 +10,8 @@ public partial class TextureStyle : RefCounted
 	public const float MinScale = 0.05f;
 	public const float MaxScale = 10;
 	public const float MaxScrollSpeed = 2000;
+	// The most an offset can be, whatever the image: its rows narrow it to the image's size.
+	public const float MaxOffset = 16384;
 
 	public const int Stretch = 0;
 	public const int Fill = 1;
@@ -23,6 +25,8 @@ public partial class TextureStyle : RefCounted
 	private bool _tint;
 	private bool _pixelated;
 	private bool _invert;
+	private float _offsetX;
+	private float _offsetY;
 
 	// Told after any value changed, by the user, by undo or by loading.
 	public event Action Changed;
@@ -39,6 +43,16 @@ public partial class TextureStyle : RefCounted
 
 	// Of the picture's own size. Only while tiling: otherwise Fit decides.
 	public float Scale { get => _scale; set => Set(ref _scale, Mathf.Clamp(value, MinScale, MaxScale)); }
+
+	// Moves the image from where it would be, in pixels of the image itself (so scaling
+	// moves it along): right and down are positive. Up to one image either way.
+	public float OffsetX { get => _offsetX; set => Set(ref _offsetX, Mathf.Clamp(value, -MaxOffset, MaxOffset)); }
+	public float OffsetY { get => _offsetY; set => Set(ref _offsetY, Mathf.Clamp(value, -MaxOffset, MaxOffset)); }
+	public Vector2 Offset => new(_offsetX, _offsetY);
+
+	// The size of the image loaded, in pixels, which the offset's limits follow. Zero without
+	// one. Set by the surface that draws it; not saved, and no change.
+	public Vector2 ImageSize { get; set; }
 
 	// In pixels per second, along the direction in degrees: 0 is rightward, 90 downward.
 	public float ScrollSpeed { get => _scrollSpeed; set => Set(ref _scrollSpeed, Mathf.Clamp(value, 0, MaxScrollSpeed)); }
@@ -79,6 +93,8 @@ public partial class TextureStyle : RefCounted
 		Tint = file.GetValue(section, $"{prefix}_tint", Tint).AsBool();
 		Pixelated = file.GetValue(section, $"{prefix}_pixelated", Pixelated).AsBool();
 		Invert = file.GetValue(section, $"{prefix}_invert", Invert).AsBool();
+		OffsetX = file.GetValue(section, $"{prefix}_offset_x", OffsetX).AsSingle();
+		OffsetY = file.GetValue(section, $"{prefix}_offset_y", OffsetY).AsSingle();
 	}
 
 	public void Save(ConfigFile file, string section, string prefix)
@@ -93,6 +109,8 @@ public partial class TextureStyle : RefCounted
 		file.SetValue(section, $"{prefix}_tint", Tint);
 		file.SetValue(section, $"{prefix}_pixelated", Pixelated);
 		file.SetValue(section, $"{prefix}_invert", Invert);
+		file.SetValue(section, $"{prefix}_offset_x", OffsetX);
+		file.SetValue(section, $"{prefix}_offset_y", OffsetY);
 	}
 
 	private void Set<T>(ref T field, T value)

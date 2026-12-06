@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 // The settings rows of a TextureStyle, and of the mask and tint it takes from its
@@ -21,6 +22,19 @@ public static class TextureRows
 				Reset: reset, Preview: value => texture.Set(property, (float)value))
 			{
 				Tooltip = tooltip,
+			};
+
+		// Up to one image either way, once there is an image.
+		NumberProperty Offset(string label, string tooltip, StringName property, Func<float> side) =>
+			new(Name(label), -TextureStyle.MaxOffset, TextureStyle.MaxOffset, 1,
+				() => texture.Get(property).AsSingle(),
+				(value, scrolled) => actions.SetSetting(widget, texture, property, (float)value, scrolled),
+				Reset: 0, Preview: value => texture.Set(property, (float)value))
+			{
+				Tooltip = tooltip,
+				CurrentMax = () => side(),
+				CurrentMin = () => -side(),
+				Shown = () => side() > 0,
 			};
 
 		ToggleProperty Toggle(string label, string tooltip, StringName property) =>
@@ -61,6 +75,10 @@ public static class TextureRows
 			{
 				Shown = () => texture.Tiling,
 			},
+			Offset("Offset X", "How far the image is moved sideways, in pixels of the image itself. " +
+				"The most is its width.", TextureStyle.PropertyName.OffsetX, () => texture.ImageSize.X),
+			Offset("Offset Y", "How far the image is moved up or down, in pixels of the image itself. " +
+				"The most is its height.", TextureStyle.PropertyName.OffsetY, () => texture.ImageSize.Y),
 			Number("Scroll speed", $"How fast {whole.ToLowerInvariant()} moves, in pixels per second. 0 holds it still. " +
 				"On a side that doesn't tile, the image leaves the box and shows nothing there until it comes back.",
 				TextureStyle.PropertyName.ScrollSpeed, 0, TextureStyle.MaxScrollSpeed, 1, 0),

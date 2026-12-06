@@ -61,6 +61,7 @@ public class PictureLayer
 		{
 			_loadedFile = Style.FileName;
 			_texture = TextureSource.Load(_loadedFile, out _textureSize);
+			Style.ImageSize = _textureSize;
 			_scroll = Vector2.Zero;
 		}
 

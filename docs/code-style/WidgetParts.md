@@ -104,6 +104,8 @@ Give a `Surface` a `TextureStyle` (`surface.Picture = style`) and it fills the b
 | `TextureRows` | `Image(..., mask)` (the texture's rows, or a mask image's), `Gradient` (the surface style's gradient as a see-through mask, and the tint) |
 | `Surface.Picture`, `Surface.Mask` | The two layers; `_Process` advances their scroll |
 
+The offset (`OffsetX/Y`, in pixels of the image itself) has limits that follow the loaded image: `TextureStyle.ImageSize` is set by the `PictureLayer`, and the rows use `NumberProperty.CurrentMin/CurrentMax`.
+
 A **mask image** (`surface.Mask = style`, widget prefix `mask`) cuts the box into the shape of another image: it shows where the image is opaque, or where it is see-through with `Invert`. It tiles and scrolls on its own, works with or without a `Picture`, and combines with the gradient mask (both multiply).
 
 | Good to know | Detail |

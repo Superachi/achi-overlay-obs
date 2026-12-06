@@ -30,15 +30,18 @@ public static class TextureLayout
 		}
 
 		extent = extent.Max(Vector2.One);
+		// The offset is in the image's own pixels, so it follows the scale.
+		Vector2 offset = style.Offset * extent / image;
 		Vector2 moving = style.ScrollSpeed > 0 ? style.ScrollVector : Vector2.Zero;
 		for (int axis = 0; axis < 2; axis++)
 		{
 			bool tiles = axis == 0 ? style.TileHorizontally : style.TileVertically;
 			// Where it scrolls without tiling, the picture runs from just outside one side of
-			// the box to just outside the other, so it enters again as it leaves.
+			// the box to just outside the other, so it enters again as it leaves: the offset
+			// has no say there.
 			origin[axis] = !tiles && moving[axis] != 0
 				? scroll[axis] - extent[axis]
-				: origin[axis] + scroll[axis];
+				: origin[axis] + offset[axis] + scroll[axis];
 		}
 
 		return (origin, extent);
