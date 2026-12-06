@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -14,6 +15,9 @@ public static class LayoutSlots
 	private const int LongestName = 40;
 	private const string LegacyLayout = "user://layout.cfg";
 	private const string LegacyState = "user://state.cfg";
+	// Names Windows keeps for devices, which can't be files.
+	private static readonly HashSet<string> DeviceNames = new(
+		["CON", "PRN", "AUX", "NUL", .. Enumerable.Range(1, 9).SelectMany(n => new[] { $"COM{n}", $"LPT{n}" })]);
 	private static readonly char[] Forbidden = "\\/:*?\"<>|.".ToCharArray();
 
 	// At startup, before the layout is read: the folder, and the autosave moved in
@@ -21,16 +25,15 @@ public static class LayoutSlots
 	public static void Prepare()
 	{
 		LayoutFiles.EnsureFolder();
-		if (FileAccess.FileExists(LayoutFiles.AutosavePath))
-			return;
-
+		// Each on its own: a crash between the two must not lose the second.
 		Move(LegacyLayout, LayoutFiles.AutosavePath);
 		Move(LegacyState, LayoutFiles.AutosaveStatePath);
 	}
 
 	private static void Move(string from, string to)
 	{
-		if (!FileAccess.FileExists(from))
+		// Never over an autosave that is there already.
+		if (!FileAccess.FileExists(from) || FileAccess.FileExists(to))
 			return;
 
 		Error error = DirAccess.RenameAbsolute(from, to);
@@ -81,6 +84,9 @@ public static class LayoutSlots
 		if (IsReserved(name))
 			return "\"autosave\" is the working copy and can't be used as a name.";
 
+		if (DeviceNames.Contains(name.ToUpperInvariant()))
+			return "Windows doesn't allow that name for a file.";
+
 		return null;
 	}
 
@@ -112,13 +118,14 @@ public static class LayoutSlots
 				layout.EraseSection(section);
 		}
 
-		error = LayoutFiles.Write(layout, LayoutFiles.LayoutPath(name));
-		if (error != Error.Ok)
-			return Failed("write", LayoutFiles.LayoutPath(name), error);
-
+		// State first: the layout is what makes the slot, so it comes last.
 		error = SaveState(layout, name);
 		if (error != Error.Ok)
 			return Failed("write", LayoutFiles.StatePath(name), error);
+
+		error = LayoutFiles.Write(layout, LayoutFiles.LayoutPath(name));
+		if (error != Error.Ok)
+			return Failed("write", LayoutFiles.LayoutPath(name), error);
 
 		_data.Info("Saved slot {Slot} with {Count} widgets, overwrote: {Overwrote}",
 			name, layout.GetSections().Length, existing is not null);
@@ -153,16 +160,26 @@ public static class LayoutSlots
 		if (other is not null && !string.Equals(other, name, StringComparison.OrdinalIgnoreCase))
 			return $"There is a layout called \"{other}\" already.";
 
-		using var _ = Log.Scope("Operation", LayoutFiles.NewOperation());
-		Error error = DirAccess.RenameAbsolute(LayoutFiles.LayoutPath(name), LayoutFiles.LayoutPath(newName));
-		if (error != Error.Ok)
-			return Failed("rename", LayoutFiles.LayoutPath(name), error);
+		// Nothing to do, and nothing to log.
+		if (name == newName)
+			return null;
 
-		if (FileAccess.FileExists(LayoutFiles.StatePath(name)))
+		using var _ = Log.Scope("Operation", LayoutFiles.NewOperation());
+		// State first, so that a failure of the layout's rename can be undone.
+		bool hasState = FileAccess.FileExists(LayoutFiles.StatePath(name));
+		Error error = hasState
+			? DirAccess.RenameAbsolute(LayoutFiles.StatePath(name), LayoutFiles.StatePath(newName))
+			: Error.Ok;
+		if (error != Error.Ok)
+			return Failed("rename", LayoutFiles.StatePath(name), error);
+
+		error = DirAccess.RenameAbsolute(LayoutFiles.LayoutPath(name), LayoutFiles.LayoutPath(newName));
+		if (error != Error.Ok)
 		{
-			error = DirAccess.RenameAbsolute(LayoutFiles.StatePath(name), LayoutFiles.StatePath(newName));
-			if (error != Error.Ok)
-				return Failed("rename", LayoutFiles.StatePath(name), error);
+			if (hasState)
+				DirAccess.RenameAbsolute(LayoutFiles.StatePath(newName), LayoutFiles.StatePath(name));
+
+			return Failed("rename", LayoutFiles.LayoutPath(name), error);
 		}
 
 		_data.Info("Renamed slot {Slot} to {NewSlot}", name, newName);

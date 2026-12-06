@@ -16,11 +16,9 @@ public partial class LayoutsPanel : FloatingPanel
 		SizeFlagsHorizontal = SizeFlags.ExpandFill,
 	};
 	private readonly VBoxContainer _list = new();
-	private readonly Label _status = new()
-	{
-		AutowrapMode = TextServer.AutowrapMode.WordSmart,
-		Visible = false,
-	};
+	// A failure to tell the user once no other modal is open: the one that asked
+	// is still fading out, and a second modal is not opened.
+	private (string Title, string Message)? _problem;
 
 	// Godot needs a constructor without parameters.
 	public LayoutsPanel() { }
@@ -43,7 +41,6 @@ public partial class LayoutsPanel : FloatingPanel
 		Rows.AddChild(row);
 		_name.TextSubmitted += _ => SaveNew();
 
-		Rows.AddChild(_status);
 		Rows.AddChild(new HSeparator());
 
 		var scroll = new ScrollContainer
@@ -54,7 +51,6 @@ public partial class LayoutsPanel : FloatingPanel
 		_list.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 		scroll.AddChild(_list);
 		Rows.AddChild(scroll);
-		Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, Padding / 2) });
 	}
 
 	public override void _Ready()
@@ -116,12 +112,9 @@ public partial class LayoutsPanel : FloatingPanel
 			Modulate = readable ? Colors.White : new Color(1, 1, 1, 0.5f),
 		});
 
-		var load = new ActionButton(new MenuEntry("Load", () => Load(slot),
+		row.AddChild(new ActionButton(new MenuEntry("Load", () => Load(slot),
 			Tooltip: "Replace the overlay with this layout. The current one is kept as the previous autosave."))
-		{
-			Disabled = !readable,
-		};
-		row.AddChild(load);
+		{ Disabled = !readable });
 		row.AddChild(new ActionButton(new MenuEntry("", () => AskRename(slot),
 			Tooltip: "Rename", Icon: Icons.Load("pen-to-square"))));
 		row.AddChild(new ActionButton(new MenuEntry("", () => AskDelete(slot),
@@ -141,7 +134,7 @@ public partial class LayoutsPanel : FloatingPanel
 		string problem = LayoutSlots.Validate(name);
 		if (problem is not null)
 		{
-			Show(problem);
+			Tell("Can't save the layout", problem);
 			return;
 		}
 
@@ -173,20 +166,7 @@ public partial class LayoutsPanel : FloatingPanel
 
 	private void AskRename(string slot)
 	{
-		var box = new LineEdit { Text = slot };
-		Modal modal = null;
-		var cancel = new ActionButton(new MenuEntry("Cancel", () => modal.Close()));
-		void Go()
-		{
-			modal.Close();
-			Done(LayoutSlots.Rename(slot, box.Text.Trim()));
-		}
-
-		var rename = new ActionButton(new MenuEntry("Rename", Go));
-		modal = new Modal("Rename layout", box, cancel, rename);
-		_host.AddChild(modal);
-		box.CallDeferred(Control.MethodName.GrabFocus);
-		box.TextSubmitted += _ => Go();
+		RenameLayoutModal.Open(_host, slot, () => Done(null));
 	}
 
 	// After an action: the list is up to date again, and a failure is told.
@@ -195,15 +175,24 @@ public partial class LayoutsPanel : FloatingPanel
 		if (problem is null && clearName)
 			_name.Text = "";
 
-		Show(problem);
+		Tell("Layouts", problem);
 		Refresh();
 		// The list may have got shorter.
 		CallDeferred(Control.MethodName.ResetSize);
 	}
 
-	private void Show(string message)
+	private void Tell(string title, string message)
 	{
-		_status.Text = message ?? "";
-		_status.Visible = message is not null;
+		_problem = message is null ? null : (title, message);
+	}
+
+	public override void _Process(double delta)
+	{
+		base._Process(delta);
+		if (_problem is not var (title, message) || Modal.IsOpen)
+			return;
+
+		_problem = null;
+		_host.AddChild(Modal.Notice(title, message));
 	}
 }

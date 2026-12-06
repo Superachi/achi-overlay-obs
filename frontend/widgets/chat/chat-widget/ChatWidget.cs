@@ -168,8 +168,26 @@ public partial class ChatWidget : BoxWidget
 		Sound.Save(file, Name);
 	}
 
+	// The source we listen to, so we can stop when removed (such as by loading a layout).
+	private IChatSource _source;
+
 	public void Listen(IChatSource source)
 	{
+		StopListening();
+		_source = source;
 		source.MessageReceived += AddMessage;
+	}
+
+	public override void _ExitTree()
+	{
+		StopListening();
+	}
+
+	private void StopListening()
+	{
+		if (_source is not null)
+			_source.MessageReceived -= AddMessage;
+
+		_source = null;
 	}
 }

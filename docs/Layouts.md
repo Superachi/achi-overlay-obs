@@ -29,6 +29,7 @@ user://layouts/
 - Images, sounds and fonts stay in their own folders: slots only name them.
 - `LayoutCleanup` keeps every file that the autosave, the backup or any slot uses. If one of those can't be read, nothing is removed that run.
 - A slot's name is its file name. No `\ / : * ? " < > |` or dots, at most 40 characters, not `autosave`. Compared without case.
+- Only one backup is kept: loading twice in a row loses the original autosave.
 - A `.cfg` copied into the folder by hand shows in the list the next time the panel opens.
 - On first run, the old `user://layout.cfg` and `state.cfg` are moved in as the autosave.
 

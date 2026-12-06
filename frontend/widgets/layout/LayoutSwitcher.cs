@@ -81,12 +81,18 @@ public static class LayoutSwitcher
 			_data.Info("Backed up the autosave");
 		}
 
-		Error error = LayoutFiles.Copy(layoutPath, LayoutFiles.AutosavePath);
+		// State first: the layout is what makes the switch, so it comes last.
+		Error error = LayoutFiles.CopyState(statePath, LayoutFiles.AutosaveStatePath);
 		if (error == Error.Ok)
-			error = LayoutFiles.CopyState(statePath, LayoutFiles.AutosaveStatePath);
+			error = LayoutFiles.Copy(layoutPath, LayoutFiles.AutosavePath);
 
 		if (error != Error.Ok)
+		{
+			if (backup)
+				PutBackBackup();
+
 			return Failed("copy the layout", error);
+		}
 
 		Step("copy", clock);
 
@@ -104,6 +110,19 @@ public static class LayoutSwitcher
 		created = widgets.Count;
 		Step("swap", clock);
 		return null;
+	}
+
+	// After a failed copy: the autosave as it was, as far as that can be done.
+	private static void PutBackBackup()
+	{
+		Error error = LayoutFiles.Copy(LayoutFiles.BackupPath, LayoutFiles.AutosavePath);
+		if (error == Error.Ok)
+			error = LayoutFiles.CopyState(LayoutFiles.BackupStatePath, LayoutFiles.AutosaveStatePath);
+
+		if (error != Error.Ok)
+			_data.Error("Could not put back the autosave: {Error}", error);
+		else
+			_data.Info("Put back the autosave after a failed load");
 	}
 
 	private static string Failed(string what, Error error)
