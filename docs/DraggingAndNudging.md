@@ -13,7 +13,7 @@ How to place widgets exactly in edit mode. Spec: issue #44. Older notes: [EditMo
 | `W` `A` `S` `D` / arrows | Nudge the selection 1 px. Hold to repeat |
 | `Shift` + nudge key | 10 px steps |
 | `Ctrl` + `Z` / `Y` | Undo / redo (so `Ctrl` never nudges) |
-| Right-click > `Position` | `Center on screen`, `Center horizontally`, `Center vertically` |
+| Right-click > `Position` | `Center on screen`, `Center horizontally`, `Center vertically`, and `Align to edge` (a side or corner: the widget's box touches the screen's edge) |
 
 - A drag, and a held nudge key, are each one undo step.
 - Keys are read when the mouse moves, so pressing `Shift` or `Ctrl` mid-drag applies from the next move.

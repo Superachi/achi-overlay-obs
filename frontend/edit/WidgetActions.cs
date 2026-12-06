@@ -267,6 +267,7 @@ public class WidgetActions
 			new MenuEntry("Center on screen", () => Center(widget)),
 			new MenuEntry("Center horizontally", () => CenterHorizontally(widget)),
 			new MenuEntry("Center vertically", () => CenterVertically(widget)),
+			AlignMenu.Create(direction => AlignToEdge(widget, direction)),
 		]);
 	}
 
@@ -298,6 +299,11 @@ public class WidgetActions
 	public void CenterVertically(OverlayWidget widget)
 	{
 		_history.Move(widget, widget.Position, widget.CenteredVertically());
+	}
+
+	public void AlignToEdge(OverlayWidget widget, Vector2I direction)
+	{
+		_history.Move(widget, widget.Position, widget.AlignedToEdge(direction));
 	}
 
 	public MenuEntry Ordering(OverlayWidget widget)

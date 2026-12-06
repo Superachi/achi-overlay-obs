@@ -135,6 +135,16 @@ public abstract partial class OverlayWidget : Control
 		return new Vector2(Position.X, centred.Y);
 	}
 
+	// Where the widget's box touches the screen's edge or corner, in whole pixels.
+	// Direction: -1 is left or up, 1 is right or down, 0 keeps that axis as it is.
+	public Vector2 AlignedToEdge(Vector2I direction)
+	{
+		Vector2 free = GetViewportRect().Size - Bounds.Size;
+		float x = direction.X < 0 ? 0 : direction.X > 0 ? free.X : Position.X;
+		float y = direction.Y < 0 ? 0 : direction.Y > 0 ? free.Y : Position.Y;
+		return new Vector2(x, y).Round();
+	}
+
 	// Where the middle of the widget is at a point on screen, in whole pixels.
 	public Vector2 PositionAround(Vector2 centre)
 	{
