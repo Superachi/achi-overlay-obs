@@ -57,7 +57,8 @@ public static class ImageLoader
 		GifAnimation ico = GifDecoder.Decode(ProjectSettings.GlobalizePath(path), out string error);
 		if (ico == null)
 		{
-			_log.Warning("Could not decode \"{Path}\": {Reason}.", path, error);
+			// The file name only: a dropped file arrives with its full path.
+			_log.Warning("Could not decode \"{File}\": {Reason}.", path.GetFile(), error);
 			return null;
 		}
 

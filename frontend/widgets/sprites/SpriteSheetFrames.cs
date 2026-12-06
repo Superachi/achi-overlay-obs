@@ -75,7 +75,8 @@ public class SpriteSheetFrames
 		string path = ImageWidget.Folder + fileName;
 		if (!FileAccess.FileExists(path))
 		{
-			_log.Warning("Sprite file \"{Path}\" does not exist.", path);
+			// The file name only: a dropped file arrives with its full path.
+			_log.Warning("Sprite file \"{File}\" does not exist.", path.GetFile());
 			return false;
 		}
 
@@ -95,7 +96,7 @@ public class SpriteSheetFrames
 		GifAnimation gif = GifDecoder.Decode(ProjectSettings.GlobalizePath(path), out string error);
 		if (gif == null)
 		{
-			_log.Warning("Could not decode \"{Path}\": {Reason}.", path, error);
+			_log.Warning("Could not decode \"{File}\": {Reason}.", path.GetFile(), error);
 			return false;
 		}
 
@@ -109,7 +110,7 @@ public class SpriteSheetFrames
 		Image image = path.GetExtension().ToLowerInvariant() == "png" ? Image.LoadFromFile(path) : null;
 		if (image == null || image.IsEmpty())
 		{
-			_log.Warning("\"{Path}\" is not a readable PNG or GIF.", path);
+			_log.Warning("\"{File}\" is not a readable PNG or GIF.", path.GetFile());
 			return false;
 		}
 

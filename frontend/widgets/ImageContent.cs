@@ -16,7 +16,8 @@ public static class ImageContent
 
 		if (gif == null)
 		{
-			_log.Warning("Could not decode \"{Path}\": {Reason}.", path, error);
+			// The file name only: a dropped file arrives with its full path.
+			_log.Warning("Could not decode \"{File}\": {Reason}.", path.GetFile(), error);
 			return null;
 		}
 
@@ -34,7 +35,7 @@ public static class ImageContent
 		Image image = ImageLoader.Load(path, out size);
 		if (image == null)
 		{
-			_log.Warning("\"{Path}\" is not a readable PNG, JPG, GIF, ICO or SVG.", path);
+			_log.Warning("\"{File}\" is not a readable PNG, JPG, GIF, ICO or SVG.", path.GetFile());
 			return null;
 		}
 
