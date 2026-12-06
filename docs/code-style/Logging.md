@@ -86,7 +86,7 @@ Shows the lines on the overlay. Outside edit mode the mouse scrolls, selects and
 | Control | Detail |
 |---------|--------|
 | Search | `Ctrl+F` with the mouse over it, or "Always show search bar". Plain words, plus `level:warn`, `category:twitch` or `Name:value` for a property |
-| Held lines | While you scroll up or select, new lines wait and are added when you stop |
+| Held lines | While text is selected, new lines wait and are added when you let go |
 | Text tab | Font, size, transparency, outline, bold, italic, underline, strikethrough |
 | Lines tab | Which parts show in front of the message, and the colour of each level |
 | Limits | Keeps 1000 lines, shows the last 500 |

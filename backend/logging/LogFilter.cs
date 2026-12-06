@@ -2,8 +2,8 @@ using System;
 using System.Collections.Generic;
 
 // Which lines are logged. Switches only affect Debug and Info: warnings and errors
-// always pass, and so does the Data category, which is the trail of changes to the
-// user's data.
+// always pass, and so do the Info lines of the Data category, which is the trail of
+// changes to the user's data.
 public static class LogFilter
 {
 	public const string DataCategory = "Data";
@@ -22,7 +22,7 @@ public static class LogFilter
 
 	public static bool Allows(string category, LogLevel level)
 	{
-		if (level >= LogLevel.Warning || category == DataCategory)
+		if (level >= LogLevel.Warning || (category == DataCategory && level >= LogLevel.Info))
 			return true;
 
 		lock (Lock)
