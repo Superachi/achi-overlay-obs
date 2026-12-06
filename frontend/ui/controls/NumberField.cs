@@ -17,6 +17,8 @@ public partial class NumberField : HBoxContainer
 	// The second value is true for changes that belong to one run of scrolling.
 	private readonly Action<double, bool> _set;
 	private bool _scrolling;
+	// While the range is being changed, which the box answers by clamping its value.
+	private bool _changingRange;
 	// Null without a slider.
 	private readonly Action<double> _preview;
 	private HSlider _slider;
@@ -81,7 +83,13 @@ public partial class NumberField : HBoxContainer
 	public override void _Process(double delta)
 	{
 		if (CurrentMax is not null && CurrentMax() != _box.MaxValue)
+		{
+			// The box clamps its value to the new range and says so: that isn't a change
+			// of the user's, so it isn't recorded. The setting itself is left alone.
+			_changingRange = true;
 			_box.MaxValue = CurrentMax();
+			_changingRange = false;
+		}
 
 		if (Text.HasFocus() || _sliding)
 			return;
@@ -144,6 +152,9 @@ public partial class NumberField : HBoxContainer
 
 	private void OnValueChanged(double value)
 	{
+		if (_changingRange)
+			return;
+
 		if (_sliding)
 			_preview(value);
 		else
