@@ -48,6 +48,7 @@ Example: `StateTestWidget` (`test_state`).
 | Letter animations | Clock (whole text), chat (names and highlighted words) |
 | Enter and exit motion | Chat cards (`ChatCardMotion`) |
 | Surface | Clock box, chat cards and background |
+| 9-slice frame | `ImageFrameWidget` |
 
 ## Changing saved settings
 
@@ -290,6 +291,36 @@ The widget picks the winner, so every style has the same odds. The style must en
 ## Every X (`frontend/audio/Every.cs`)
 
 `Every.Reached(from, to, every)`: whether a run of things (letters, words) passed one that gets a sound.
+
+## 9-slice frame (`frontend/widgets/nine-slice/`)
+
+An image drawn as a 9-slice: corners keep their shape, edges and middle stretch or tile. Still, PNG sprite sheet or GIF; can be scaled up (issue #30).
+
+| Piece | Job |
+|---|---|
+| `NineSliceStyle` | Borders, image scale, tile per axis, draw center. `Load`/`Save(file, section, prefix)`; raises `Changed` |
+| `NineSlice` | `Control` holding a `NinePatchRect`; takes a `SpriteSheet` and a `NineSliceStyle`; plays the frames; follows its size |
+| `NineSliceRows` | The rows: the sprite rows, then the style's |
+| `ImageFrameWidget` | Type `image_frame`: a `BoxWidget` around a `NineSlice` |
+
+| Step | Do |
+|---|---|
+| 1 | Hold a `SpriteSheet` (key `sprite`, or one ending in `_sprite`) and a `NineSliceStyle` |
+| 2 | In `_Ready`, add `new NineSlice(sheet, style)` to `Content`, full rect; pass flips on in `ApplyFlip` |
+| 3 | Add `NineSliceRows.Create(this, actions, sheet, style)` to `Properties` |
+| 4 | `Load`/`Save` both; the style with its own key prefix |
+
+| Good to know | Detail |
+|---|---|
+| Image scale | The inner `NinePatchRect` is smaller and scaled up, so borders thicken but the box keeps its size. Not resampled |
+| Tile | Godot's `TileFit`: no cut-off tiles |
+| Borders | Left + right wider than the picture shrink to fit, likewise top + bottom |
+| Cells | `SpriteSheetFrames.Build(..., ownTextures: true)` gives each PNG cell its own texture, so smooth filtering and tiling don't bleed into neighbours |
+| Playback | `NineSlice` swaps the texture itself, as `NinePatchRect` has no player |
+| No image | A placeholder says so |
+| Flip | Mirrors the picture within the box |
+
+Try it: `Add widget` > `Image frame`.
 
 ## Sprite sheets
 

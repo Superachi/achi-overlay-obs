@@ -33,6 +33,7 @@ public static class LayerListTools
 			Add("Clock", ClockWidget.TypeId),
 			Add("Log", LogWidget.TypeId),
 			new MenuEntry("Image", () => ExplainImages(host)),
+			Add("Image frame", ImageFrameWidget.TypeId),
 			Add("Sound button", SoundButtonWidget.TypeId),
 			Add("Game space", SpaceWidget.TypeId),
 			new MenuEntry("Word randomizer", Children: [
