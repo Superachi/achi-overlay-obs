@@ -168,6 +168,8 @@ public partial class ConfigMenu : FloatingPanel
 		_fitted = new ConfigPage(tab, GrowWith);
 		_fitted.Visible = true;
 		Rows.AddChild(_fitted);
+		// The only tab is on from the start.
+		tab.Showing?.Invoke(true);
 	}
 
 	private static ConfigPage PageOf(Node node)

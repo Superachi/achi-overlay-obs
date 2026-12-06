@@ -75,4 +75,4 @@ Every `WidgetProperty` has a compulsory `Tooltip` (`required`, so a setting with
 
 ## Showing something while a tab is open
 
-`ConfigTab.Showing(bool)` is told when the tab comes on or goes off, also when the menu closes. Use it for helpers drawn outside the menu, such as the image frame's guide lines.
+`ConfigTab.Showing(bool)` is told when the tab comes on or goes off, also when the menu closes. A menu with one tab tells it `true` when it opens. Use it for helpers drawn outside the menu, such as the image frame's guide lines.
