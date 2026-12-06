@@ -80,7 +80,7 @@ public partial class SwitchingChatSource : Node, IChatSource
 			return;
 
 		_fellBack = true;
-		Log.Info($"Reading the chat of {channel} through IRC instead.");
+		Log.Info($"EventSub can't give the chat of {channel}.");
 		Switch(Choose(), false);
 	}
 
@@ -89,15 +89,17 @@ public partial class SwitchingChatSource : Node, IChatSource
 		if (next == _active && !rejoin)
 			return;
 
-		if (next != _active)
-			_active?.Leave();
+		IChatSource previous = _active;
+		if (next != previous)
+			previous?.Leave();
 
 		_active = next;
 		if (next is null)
 			return;
 
-		if (next == _eventSub)
-			Log.Info("Reading chat through EventSub.");
+		// Only when the source changes, not at every channel change.
+		if (next != previous)
+			Log.Info(next == _eventSub ? "Reading chat through EventSub." : "Reading chat through IRC.");
 
 		next.JoinChannel(_channel);
 	}
