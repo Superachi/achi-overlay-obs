@@ -13,6 +13,12 @@ public static class DragConstraints
 		return horizontal ? new Vector2(wanted.X, start.Y) : new Vector2(start.X, wanted.Y);
 	}
 
+	// The nearest point on a grid of square cells, from the screen's top-left corner.
+	public static Vector2 SnapToGrid(Vector2 wanted, float cell)
+	{
+		return (wanted / cell).Round() * cell;
+	}
+
 	// Whether LockToAxis picks the horizontal line, for the tie rule.
 	public static bool IsHorizontal(Vector2 start, Vector2 locked) => locked.Y == start.Y;
 }
