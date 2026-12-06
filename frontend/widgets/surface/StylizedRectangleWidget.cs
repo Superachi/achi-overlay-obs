@@ -88,6 +88,9 @@ public partial class StylizedRectangleWidget : BoxWidget
 		if (_flipper is null)
 			return;
 
+		// The pivot is set here too: Resized may have fired before it was hooked up, which
+		// would leave the pivot at the corner and mirror the box out of its bounds.
+		_flipper.PivotOffset = _flipper.Size / 2;
 		_flipper.Scale = new Vector2(FlipH ? -1 : 1, FlipV ? -1 : 1);
 	}
 }
