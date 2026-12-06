@@ -119,10 +119,12 @@ public abstract partial class OverlayWidget : Control
 	protected virtual void ApplyFlip() { }
 
 	// Where the middle of the widget is in the middle of the screen, in whole pixels.
-	public Vector2 CenteredPosition()
+	public Vector2 CenteredPosition() => PositionAround(GetViewportRect().Size / 2);
+
+	// Where the middle of the widget is at a point on screen, in whole pixels.
+	public Vector2 PositionAround(Vector2 centre)
 	{
-		Vector2 centered = (GetViewportRect().Size - Bounds.Size) / 2;
-		return KeepOnScreen(centered).Round();
+		return KeepOnScreen(centre - Bounds.Size / 2).Round();
 	}
 
 	// The right-click menu in edit mode. Subclasses can add to base.Menu(actions),

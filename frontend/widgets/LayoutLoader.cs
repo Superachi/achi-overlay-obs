@@ -88,8 +88,22 @@ public static class LayoutLoader
 	public static OverlayWidget New(string type)
 	{
 		OverlayWidget widget = Create(type);
-		widget.Name = NextId(type);
+		widget.Name = NextId(IdPrefix(type));
 		return widget;
+	}
+
+	// New widgets of these types are named after what the menu calls them. Their
+	// type, saved with them, stays, and so do the ids of widgets made before.
+	private static string IdPrefix(string type)
+	{
+		return type switch
+		{
+			ChatWidget.TypeId => "chat_stream",
+			SpaceWidget.TypeId => "reserved_space",
+			SoundButtonWidget.TypeId => "sound_test",
+			LogWidget.TypeId => "application_log",
+			_ => type,
+		};
 	}
 
 	// A new widget of the same kind with the same settings, under a new id.
@@ -102,7 +116,9 @@ public static class LayoutLoader
 
 		string section = original.Name;
 		string type = saved.GetValue(section, "type").AsString();
-		string id = NextId(type);
+		// Named like the original, without its number.
+		string name = original.Name;
+		string id = NextId(name[..name.LastIndexOf('_')]);
 
 		var renamed = new ConfigFile();
 		foreach (string key in saved.GetSectionKeys(section))

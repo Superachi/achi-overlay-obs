@@ -14,7 +14,7 @@ Never a plain Godot `Button`: ours animate and have our tooltips.
 | `ActionButton` | Doing one thing                  | Shrinks on click; `SetShown` appears and disappears; `Text` and `Icon` can change; `Disabled` greys it out |
 | `ToggleButton` | On or off, radio buttons, tabs   | Pulses while on; one `ButtonGroup` allows only one |
 | `Dropdown`     | A button that opens a menu       | Entries are `MenuEntry` children, at any depth |
-| `PopupList`    | The menu itself                  | Used by `Dropdown` and the right-click widget menu |
+| `PopupList`    | The menu itself                  | Used by `Dropdown`, the right-click widget menu and the right-click empty-space menu (add a widget) |
 | `LinkedButton` | Opening and closing a linked window | Always has the window icon; in `frontend/edit/floating-panel/`, see [ConfigPanels.md](ConfigPanels.md#linked-windows) |
 
 All are described by a `MenuEntry`: text, action, children, tooltip, icon, style.
@@ -24,6 +24,7 @@ All are described by a `MenuEntry`: text, action, children, tooltip, icon, style
 | none           | Default                                           |
 | `DangerButton` | Red on hover: takes the overlay off the stream    |
 | `PopupListDangerRow` | The same for a menu line, such as `Delete`  |
+| `PopupList.HeadingStyle` | A title line in a menu: dimmed, can't be chosen |
 
 ## Settings
 

@@ -268,7 +268,8 @@ public partial class EditMode : CanvasLayer
 		return (_box.Target as IGuideDraggable)?.GuideDragAt(mouse);
 	}
 
-	// Selects the right-clicked widget and shows its options.
+	// Selects the right-clicked widget and shows its options. On empty space,
+	// deselects and offers to add a widget there.
 	private void OpenMenu(Vector2 mouse)
 	{
 		if (IsBlocked() || _drag is not null)
@@ -276,7 +277,25 @@ public partial class EditMode : CanvasLayer
 
 		OverlayWidget widget = Under(mouse);
 		if (widget is not null)
+		{
 			ShowMenu(widget, mouse);
+			return;
+		}
+
+		// The click that closed a menu does nothing else.
+		if (_menu.ClosedByClick)
+			return;
+
+		_box.Target = null;
+		MenuEntry title = new("Add widget", Style: PopupList.HeadingStyle);
+		_menu.Open([title, .. AddWidgetEntries.Create(this, type => AddWidgetAt(type, mouse))],
+			mouse, FreeArea());
+	}
+
+	private void AddWidgetAt(string type, Vector2 mouse)
+	{
+		_menu.Close();
+		_actions.AddNew(type, mouse);
 	}
 
 	// Selects the widget and shows its options at the mouse.
