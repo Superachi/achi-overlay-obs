@@ -20,6 +20,7 @@ public partial class EditMode : CanvasLayer
 	private readonly BoundsOutlines _bounds;
 	private readonly EditHistory _history = new();
 	private readonly KeyRepeat _repeat = new();
+	private readonly Nudger _nudger;
 	private readonly WidgetMenu _menu = new();
 	private readonly WidgetActions _actions;
 	// The widget list window, or the last one, and whether there should be one.
@@ -35,6 +36,7 @@ public partial class EditMode : CanvasLayer
 
 	public EditMode(TwitchChannel channel, TwitchAuth auth)
 	{
+		_nudger = new Nudger(_history, () => _box.Target, CanUseHistory);
 		_bounds = new BoundsOutlines(() => Widgets().Where(widget => !widget.IsHidden)) { Visible = false };
 		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel, auth,
 			modal => AddChild(modal));
@@ -104,6 +106,7 @@ public partial class EditMode : CanvasLayer
 		_panels.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		AddChild(_history);
 		AddChild(_repeat);
+		AddChild(_nudger);
 		_repeat.CanRepeat = CanUseHistory;
 		// Its list is added next to it, so over the panels.
 		_panels.AddChild(_menu);
@@ -119,15 +122,27 @@ public partial class EditMode : CanvasLayer
 		}
 	}
 
-	// Ctrl+Z and Ctrl+Y, once or held down.
+	// Ctrl+Z and Ctrl+Y, and the nudge keys, once or held down.
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
 		if (!CanUseHistory())
 			return;
 
-		if (@event is not InputEventKey { Pressed: true, Echo: false, CtrlPressed: true } key)
+		if (@event is not InputEventKey { Pressed: true, Echo: false } key)
 			return;
 
+		if (!key.CtrlPressed)
+		{
+			if (_nudger.Press(key))
+			{
+				_menu.Close();
+				GetViewport().SetInputAsHandled();
+			}
+			return;
+		}
+
+		// A held nudge is in the history before the undo or redo.
+		_nudger.End();
 		// The widget may be about to change under its menu.
 		_menu.Close();
 
@@ -264,6 +279,9 @@ public partial class EditMode : CanvasLayer
 		if (IsBlocked() || _menu.ClosedByClick)
 			return;
 
+		// A held nudge ends here, not a frame later, so a drag can't be part of it.
+		_nudger.End();
+
 		// Before the widgets, so another widget can't cover a handle.
 		_drag = HandleDrag(mouse);
 		if (_drag is not null)
@@ -300,6 +318,8 @@ public partial class EditMode : CanvasLayer
 	// deselects and offers to add a widget there.
 	private void OpenMenu(Vector2 mouse)
 	{
+		// A held nudge stops when a menu opens.
+		_nudger.End();
 		if (IsBlocked() || _drag is not null)
 			return;
 
@@ -329,6 +349,7 @@ public partial class EditMode : CanvasLayer
 	// Selects the widget and shows its options at the mouse.
 	private void ShowMenu(OverlayWidget widget, Vector2 mouse)
 	{
+		_nudger.End();
 		_box.Target = widget;
 		_menu.Open(widget.Menu(_actions), mouse, FreeArea());
 	}

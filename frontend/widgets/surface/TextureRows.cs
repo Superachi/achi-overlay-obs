@@ -100,7 +100,7 @@ public static class TextureRows
 	}
 
 	// The gradient mask and the tint: the surface style's gradient and colours. The corners are
-	// SurfaceRows.Create(..., cornersOnly: true).
+	// SurfaceRows.Create(..., part: SurfacePart.Corners).
 	public static WidgetProperty[] Gradient(OverlayWidget widget, WidgetActions actions,
 		TextureStyle texture, SurfaceStyle style, SurfaceStyle defaults)
 	{

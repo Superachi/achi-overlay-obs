@@ -11,8 +11,9 @@ public static class ChatPanelTab
 				LeavingCards(widget, actions),
 			]),
 			new ConfigGroup("Background", [
-				.. SurfaceRows.Create(widget, actions, widget.Style.Background,
-					defaults: ChatStyle.NewBackground()),
+				RectangleWindow.Create(widget, actions, widget.Style.Background, "Panel box",
+					"Colour or texture, corners and mask of the box behind the messages, in a window of its own.",
+					ChatStyle.NewBackground()),
 				ChatRows.Fraction(widget, actions, "Dim", "Darkens that box. 1 is black.",
 					ChatStyle.PropertyName.BackgroundDim, reset: 0),
 			]),

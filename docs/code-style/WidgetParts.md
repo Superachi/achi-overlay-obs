@@ -47,7 +47,7 @@ Example: `StateTestWidget` (`test_state`).
 | Text style | Clock, chat |
 | Letter animations | Clock (whole text), chat (names and highlighted words) |
 | Enter and exit motion | Chat cards (`ChatCardMotion`) |
-| Surface | Clock box, chat cards and background |
+| Rectangle (surface) | `StylizedRectangleWidget`; clock box, chat cards and chat panel, randomizer box (via `RectangleWindow`) |
 | 9-slice frame | `ImageFrameWidget` |
 
 ## Changing saved settings
@@ -93,13 +93,13 @@ Folder: `frontend/widgets/surface/`. A widget:
 
 ### Texture on a surface (issue #13)
 
-Give a `Surface` a `TextureStyle` (`surface.Picture = style`) and it fills the box with an image instead of a colour. Example: `TextureRectangleWidget` (type `texture_rectangle`).
+Give a `Surface` a `TextureStyle` (`surface.Picture = style`) and it fills the box with an image instead of a colour. Example: `StylizedRectangleWidget` (type `stylized_rectangle`), through `RectangleStyle`.
 
 | Piece | Job |
 |---|---|
 | `TextureStyle` | Image, filtering, fit (Stretch/Fill), tiling per axis, scale, scroll speed and direction, tint, invert (masks). `Load`/`Save(file, section, prefix)`: the image is `{prefix}_image` |
 | `TextureLayout` | Where one picture sits in the box and how big (`Place`), and the wrap length of scrolling (`Period`) |
-| `TextureSource` | Loads a stored image as one texture; a GIF gives its first frame |
+| `TextureSource` | Loads a stored image as one texture, shared per file and counted (`Load`/`Release`); a GIF gives its first frame |
 | `PictureLayer` | One image of a surface: its texture, scroll and shader inputs. Loads on file change (also undo) |
 | `TextureRows` | `Image(..., mask)` (the texture's rows, or a mask image's), `Gradient` (the surface style's gradient as a see-through mask, and the tint) |
 | `Surface.Picture`, `Surface.Mask` | The two layers; `_Process` advances their scroll |
@@ -111,11 +111,38 @@ A **mask image** (`surface.Mask = style`, widget prefix `mask`) cuts the box int
 | Good to know | Detail |
 |---|---|
 | Mask and tint | The surface style's gradient colours multiply into the image: white unless `Tint`, see-through only while `Gradient` (the mask) is on. They don't scroll |
-| Corners | `SurfaceRows.Create(..., cornersOnly: true)` |
+| Corners | `SurfaceRows.Create(..., part: SurfacePart.Corners)` |
 | Tiling | The sampler repeats; `textureGrad` keeps the seams away. An axis that doesn't tile draws the image once, and shows nothing outside it |
 | Flip | The widget flips a holder around the `Surface` with a negative scale, so image, masks and corners mirror together; the placeholder stays outside it |
 | Filtering | Each layer has two samplers (`filter_linear_mipmap`, `filter_nearest`) set to the same texture; `_sharp` picks one |
 | No image | `Surface.PictureMissing`; the widget shows the `NineSlicePlaceholder` in edit mode |
+
+### Rectangle: a background for any widget (issue #43)
+
+A `RectangleStyle` is a `SurfaceStyle` plus a texture and a mask image: a plain colour or an image, with corners, outline, gradient, tint, tiling and scrolling.
+
+| Piece | Job |
+|---|---|
+| `RectangleStyle` | `Fill` (Colour or Texture), `Colours` (colour mode and the corners), `Tint` (colours over an image), `Picture`, `Mask`. `Load`/`Save(file, section, prefix)`; raises `Changed` |
+| `Surface(RectangleStyle)` | Draws it, and swaps the picture in and out with `Fill` |
+| `RectangleRows.Tabs` | The tabs Fill, Mask image, Look. `extras` go first in Look, such as a widget's transparency |
+| `RectangleWindow.Create` | A `LinkedProperty`: a button that opens those tabs in a linked window |
+
+Give a widget a background:
+
+| Step | Do |
+|---|---|
+| 1 | Hold `new RectangleStyle(new SurfaceStyle { ... })` (its look when new, also what reset gives; build a fresh one as `defaults`) |
+| 2 | Add `new Surface(style)` to `Content`, full rect |
+| 3 | List `RectangleWindow.Create(this, actions, style, "Box", tooltip, defaults)` in a group, or `RectangleRows.Tabs(...)` for a widget that is only a rectangle |
+| 4 | `style.Load/Save(file, Name, "prefix")`. Keys: `{prefix}_*` (colours, as `SurfaceStyle`), `{prefix}_fill`, `{prefix}_tint_*`, `{prefix}_texture_*`, `{prefix}_mask_*` |
+
+| Good to know | Detail |
+|---|---|
+| Each mode keeps its values | Colour mode uses `Colours`, texture mode `Tint`; the corners are `Colours` in both |
+| Outline | Colour mode only: it follows the box, not the image |
+| Shared textures | Cards of one chat share a loaded texture; each scrolls by itself |
+| Flip | A widget that flips holds the `Surface` in a holder it scales negatively, as `StylizedRectangleWidget` does |
 
 ## Text style (`frontend/widgets/text/`)
 

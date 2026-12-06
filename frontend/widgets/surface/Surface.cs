@@ -27,30 +27,52 @@ public partial class Surface : ColorRect
 				_style.Changed -= Apply;
 
 			_style = value;
-			if (IsInsideTree())
+			if (IsInsideTree() && _rectangle == null)
 				_style.Changed += Apply;
 			Apply();
 		}
+	}
+
+	// What the surface listens to while in the tree. A rectangle style tells of a change
+	// in any of its parts, so that is all that is followed then, once per change.
+	private void Follow(bool follow)
+	{
+		if (_rectangle != null)
+		{
+			_rectangle.Changed -= Apply;
+			if (follow)
+				_rectangle.Changed += Apply;
+			return;
+		}
+
+		_style.Changed -= Apply;
+		if (follow)
+			_style.Changed += Apply;
+		FollowPictures(follow);
 	}
 
 	// Only followed while in the tree: a style can outlive its surface, as a chat's does
 	// the surfaces of its cards, and must then forget it.
 	public override void _EnterTree()
 	{
-		_style.Changed += Apply;
-		FollowPictures(true);
+		Follow(true);
 		Apply();
 	}
 
 	public override void _ExitTree()
 	{
-		_style.Changed -= Apply;
-		FollowPictures(false);
+		Follow(false);
+		// Out of the tree nothing is drawn, so the textures can go back to be shared or dropped.
+		_pictureLayer?.Release();
+		_maskLayer?.Release();
 	}
 
 	private void Apply()
 	{
+		SyncRectangle();
 		SurfaceStyle style = _style;
+		// With a picture, its tint and gradient mask are the colours, if the style has them.
+		SurfaceStyle look = Picture != null && _tint != null ? _tint : style;
 
 		// A corner can't be rounder than half of the shortest side.
 		float most = Mathf.Min(Size.X, Size.Y) / 2;
@@ -58,18 +80,21 @@ public partial class Surface : ColorRect
 		radii = new Vector4(Mathf.Min(radii.X, most), Mathf.Min(radii.Y, most),
 			Mathf.Min(radii.Z, most), Mathf.Min(radii.W, most));
 
-		(Color start, Color end) = Colours(style);
+		(Color start, Color end) = Colours(look);
 		// A direction of 0 degrees is left to right, 90 top to bottom.
-		float angle = Mathf.DegToRad(style.Direction);
+		float angle = Mathf.DegToRad(look.Direction);
 
 		_material.SetShaderParameter("box_size", Size.Max(Vector2.One));
 		_material.SetShaderParameter("radii", radii);
 		_material.SetShaderParameter("outline_width",
-			style.Outline ? Mathf.Min(style.OutlineWidth, most) : 0f);
+			style.Outline && Picture == null ? Mathf.Min(style.OutlineWidth, most) : 0f);
 		_material.SetShaderParameter("start_color", start);
 		_material.SetShaderParameter("end_color", end);
 		_material.SetShaderParameter("direction",
-			style.Gradient ? new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) : Vector2.Zero);
-		ApplyPictures();
+			look.Gradient ? new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) : Vector2.Zero);
+		// Textures are only held while in the tree: entering it applies again.
+		if (IsInsideTree())
+			ApplyPictures();
+		SetProcess(HasImage(Picture) || HasImage(Mask));
 	}
 }

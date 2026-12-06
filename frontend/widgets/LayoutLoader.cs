@@ -22,7 +22,7 @@ public static class LayoutLoader
 			ReelRandomizerWidget.TypeId => new ReelRandomizerWidget(),
 			SoundButtonWidget.TypeId => new SoundButtonWidget(),
 			SpaceWidget.TypeId => new SpaceWidget(),
-			TextureRectangleWidget.TypeId => new TextureRectangleWidget(),
+			StylizedRectangleWidget.TypeId => new StylizedRectangleWidget(),
 			FilesTestWidget.TypeId => new FilesTestWidget(),
 			SurfaceTestWidget.TypeId => new SurfaceTestWidget(),
 			TextTestWidget.TypeId => new TextTestWidget(),
@@ -71,6 +71,12 @@ public static class LayoutLoader
 		{
 			// A hand-written section may lack "type": [chat] is then a chat.
 			string type = file.GetValue(section, "type", section).AsString();
+			if (type == OldTextureRectangle.TypeId)
+			{
+				OldTextureRectangle.Convert(file, section);
+				type = StylizedRectangleWidget.TypeId;
+			}
+
 			OverlayWidget widget = Create(type);
 
 			if (widget == null)

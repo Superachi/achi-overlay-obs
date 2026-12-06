@@ -119,11 +119,14 @@ public partial class RandomizerWidget
 		};
 
 		// The box's own settings, only while there is a box.
-		IEnumerable<WidgetProperty> rows = SurfaceRows.Create(this, actions, _boxStyle,
-			defaults: DefaultBox())
-			.Select(row => row with { Shown = () => ShowBox && row.Shown?.Invoke() != false });
+		WidgetProperty window = RectangleWindow.Create(this, actions, _boxStyle, "Box style",
+			"Colour or texture, corners and mask of the box behind the words, in a window of its own.",
+			DefaultBox()) with
+		{
+			Shown = () => ShowBox,
+		};
 
-		return new ConfigTab("Box", [new ConfigGroup(null, [show, .. rows])],
+		return new ConfigTab("Box", [new ConfigGroup(null, [show, window])],
 			"The box behind the words");
 	}
 

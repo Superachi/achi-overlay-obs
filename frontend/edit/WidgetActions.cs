@@ -39,7 +39,7 @@ public class WidgetActions
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
 		return [DeleteEntry(widget), DuplicateEntry(widget), HideEntry(widget), Transform(widget),
-			Ordering(widget), PropertiesEntry(widget)];
+			PositionEntry(widget), Ordering(widget), PropertiesEntry(widget)];
 	}
 
 	public MenuEntry DeleteEntry(OverlayWidget widget)
@@ -189,14 +189,14 @@ public class WidgetActions
 	public NumberProperty[] SizeProperties(BoxWidget widget)
 	{
 		return [
-			new NumberProperty("Width", BoxWidget.MinSide, BoxWidget.MaxWidth, 1,
+			new NumberProperty("Width", widget.SmallestSide, BoxWidget.MaxWidth, 1,
 				() => widget.Width,
 				(value, _) => _history.Resize(widget, new Vector2((float)value, widget.Height)),
 				Reset: widget.DefaultSize.X)
 			{
 				Tooltip = "How wide the widget's box is, in pixels.",
 			},
-			new NumberProperty("Height", BoxWidget.MinSide, BoxWidget.MaxHeight, 1,
+			new NumberProperty("Height", widget.SmallestSide, BoxWidget.MaxHeight, 1,
 				() => widget.Height,
 				(value, _) => _history.Resize(widget, new Vector2(widget.Width, (float)value)),
 				Reset: widget.DefaultSize.Y)
@@ -252,14 +252,23 @@ public class WidgetActions
 	{
 		List<MenuEntry> options = [
 			new MenuEntry("Reset scale", () => ResetScale(widget)),
-			new MenuEntry("Center on screen", () => Center(widget)),
 		];
 		if (widget.CanFlipHorizontally)
 			options.Add(new MenuEntry("Flip horizontally", () => FlipHorizontally(widget)));
 		if (widget.CanFlipVertically)
 			options.Add(new MenuEntry("Flip vertically", () => FlipVertically(widget)));
 
-		return new MenuEntry("Transform", Children: options.ToArray());
+		return new MenuEntry("Transform", Children: options.ToArray(), Icon: Icons.Load("maximize"));
+	}
+
+	public MenuEntry PositionEntry(OverlayWidget widget)
+	{
+		return new MenuEntry("Position", Icon: Icons.Load("up-down-left-right"), Children: [
+			new MenuEntry("Center on screen", () => Center(widget)),
+			new MenuEntry("Center horizontally", () => CenterHorizontally(widget)),
+			new MenuEntry("Center vertically", () => CenterVertically(widget)),
+			AlignMenu.Create(direction => AlignToEdge(widget, direction)),
+		]);
 	}
 
 	public void FlipHorizontally(OverlayWidget widget)
@@ -282,12 +291,27 @@ public class WidgetActions
 		_history.Move(widget, widget.Position, widget.CenteredPosition());
 	}
 
+	public void CenterHorizontally(OverlayWidget widget)
+	{
+		_history.Move(widget, widget.Position, widget.CenteredHorizontally());
+	}
+
+	public void CenterVertically(OverlayWidget widget)
+	{
+		_history.Move(widget, widget.Position, widget.CenteredVertically());
+	}
+
+	public void AlignToEdge(OverlayWidget widget, Vector2I direction)
+	{
+		_history.Move(widget, widget.Position, widget.AlignedToEdge(direction));
+	}
+
 	public MenuEntry Ordering(OverlayWidget widget)
 	{
 		return new MenuEntry("Ordering", Children: [
 			new MenuEntry("Send to back", () => SendToBack(widget)),
 			new MenuEntry("Send to front", () => SendToFront(widget)),
-		]);
+		], Icon: Icons.Load("layer-group"));
 	}
 
 	// One layer below the lowest other widget, unless it is below all already.

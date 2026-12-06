@@ -2,12 +2,12 @@ using Godot;
 
 // The settings rows of a SurfaceStyle, for any widget that holds one. The prefix goes
 // in front of each label, such as "Box " when a widget has more than one surface.
-// cornersOnly gives just the corner rows, for a surface that is filled otherwise (a texture).
+// part gives just the fill rows or just the corner rows, for RectangleRows.
 public static class SurfaceRows
 {
 	public static WidgetProperty[] Create(OverlayWidget widget, WidgetActions actions,
 		SurfaceStyle style, string prefix = "", SurfaceStyle defaults = null,
-		bool cornersOnly = false)
+		SurfacePart part = SurfacePart.All)
 	{
 		// What reset gives, for a widget whose surface starts out differently.
 		defaults ??= new SurfaceStyle();
@@ -57,7 +57,7 @@ public static class SurfaceRows
 			},
 			Colour("Colour", "The colour of the box, or where the gradient starts.",
 				SurfaceStyle.PropertyName.Color, defaults.Color),
-			Number("Transparency", "How see-through the box is. 0 is solid, 1 is invisible.",
+			Number("Colour transparency", "How see-through the colour is. 0 is solid, 1 is invisible.",
 				SurfaceStyle.PropertyName.StartTransparency, 1, 0.01, defaults.StartTransparency) with
 			{
 				Shown = () => !style.Gradient,
@@ -104,6 +104,14 @@ public static class SurfaceRows
 				SurfaceStyle.PropertyName.BottomLeft),
 		];
 
-		return cornersOnly ? corners : [.. fill, .. corners];
+		return part switch
+		{
+			SurfacePart.Fill => fill,
+			SurfacePart.Corners => corners,
+			_ => [.. fill, .. corners],
+		};
 	}
 }
+
+// Which rows of a SurfaceStyle to make.
+public enum SurfacePart { All, Fill, Corners }

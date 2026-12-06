@@ -55,6 +55,10 @@ public partial class Surface
 			return (new Color(style.Color, 1 - style.StartTransparency),
 				new Color(style.EndColor, 1 - style.EndTransparency));
 
+		// Nothing to show yet: the widget's drop zone is there instead.
+		if (PictureMissing)
+			return (Colors.Transparent, Colors.Transparent);
+
 		Color start = picture.Tint ? style.Color : Colors.White;
 		Color end = picture.Tint && style.Gradient ? style.EndColor : start;
 		return (new Color(start, style.Gradient ? 1 - style.StartTransparency : 1),
@@ -74,11 +78,13 @@ public partial class Surface
 			layer.Style.Changed -= Apply;
 
 		layer.Style = style;
-		if (IsInsideTree() && style != null)
+		if (IsInsideTree() && style != null && _rectangle == null)
 			style.Changed += Apply;
-		SetProcess(Picture != null || Mask != null);
 		Apply();
 	}
+
+	// Only an image has anything to do every frame: it may scroll, or have to be loaded.
+	private static bool HasImage(TextureStyle style) => style is { FileName: not "" };
 
 	// Only followed while in the tree, as the surface's own style is.
 	private void FollowPictures(bool follow)

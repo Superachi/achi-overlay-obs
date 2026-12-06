@@ -11,7 +11,7 @@ public partial class ClockWidget : OverlayWidget
 
 	// How the time looks, and how its digits move.
 	public TextStyle Style { get; } = new();
-	public SurfaceStyle Box { get; } = NewBox();
+	public RectangleStyle Box { get; } = NewBox();
 	public TextAnimation Letters { get; } = new();
 
 	public const string TypeId = "clock";
@@ -31,8 +31,8 @@ public partial class ClockWidget : OverlayWidget
 	}
 
 	// What a new clock's box looks like, and reset gives.
-	private static SurfaceStyle NewBox() =>
-		new() { Color = Colors.Black, StartTransparency = 0.3f, Radius = 4 };
+	private static RectangleStyle NewBox() =>
+		new(new SurfaceStyle { Color = Colors.Black, StartTransparency = 0.3f, Radius = 4 });
 
 	// The box and the text each have their own, instead of one for the widget.
 	public override bool HasTransparency => false;
@@ -79,7 +79,11 @@ public partial class ClockWidget : OverlayWidget
 			new ConfigTab("Animation", TextAnimationRows.Create(this, actions, Letters),
 				"How the digits move"),
 			new ConfigTab("Box", [
-				new ConfigGroup(null, SurfaceRows.Create(this, actions, Box, defaults: NewBox())),
+				new ConfigGroup(null, [
+					RectangleWindow.Create(this, actions, Box, "Box",
+						"Colour or texture, corners and mask of the box behind the time, in a window of its own.",
+						NewBox()),
+				]),
 			], "The box behind the time"),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))],
 				"The widget itself"),

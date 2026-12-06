@@ -74,17 +74,30 @@ public class PictureLayer
 		_scroll = new Vector2(Mathf.PosMod(_scroll.X, period.X), Mathf.PosMod(_scroll.Y, period.Y));
 	}
 
+	// Gives the texture back to TextureSource, as when the layer leaves the tree. The next
+	// Apply loads it again.
+	public void Release()
+	{
+		if (_texture != null)
+			TextureSource.Release(_loadedFile);
+
+		_texture = null;
+		_loadedFile = "";
+	}
+
 	// Gives the shader what it needs; loads the texture first if the file changed.
 	public void Apply(Vector2 box)
 	{
 		if (Style == null)
 		{
+			Release();
 			_material.SetShaderParameter($"{_name}_on", false);
 			return;
 		}
 
 		if (_loadedFile != Style.FileName)
 		{
+			Release();
 			_loadedFile = Style.FileName;
 			_texture = TextureSource.Load(_loadedFile, out _textureSize);
 			Style.ImageSize = _textureSize;
