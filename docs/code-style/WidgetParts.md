@@ -324,7 +324,7 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 | Guides | While the widget is selected in edit mode (`OverlayWidget.IsSelected`) and its Slicing tab is open (`ConfigTab.Showing`), lines show where the borders cut the picture |
 | Dragging guides | `IGuideDraggable.GuideDragAt` gives `EditMode` a `SettingDrag`: the setting follows the mouse, then one undo step |
 | Padding | `OverlayWidget.SelectionPadding` draws the selection outline that many pixels outside the real bounds, so the picture's edges stay visible; clicks and bounds are unchanged |
-| New image | The box takes the image's size (one picture of a sheet), scaled down to fit the canvas; one undo takes back both |
+| New image | The cell size and frames start over (whole image), in the same undo step. The box takes the image's size (one picture of a sheet), scaled down to fit the canvas; one undo takes back both |
 | Flip | Mirrors the picture within the box |
 
 Try it: `Add widget` > `Image frame`.

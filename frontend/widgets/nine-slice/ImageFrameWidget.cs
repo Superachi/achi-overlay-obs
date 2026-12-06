@@ -99,7 +99,7 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 		if (fileName is null)
 			return false;
 
-		actions.SetSetting(this, Sprite, SpriteSheet.PropertyName.FileName, fileName);
+		NineSliceRows.SetImage(this, actions, Sprite, fileName);
 		_fitting = actions;
 		return true;
 	}

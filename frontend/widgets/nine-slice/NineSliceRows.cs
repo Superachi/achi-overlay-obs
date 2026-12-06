@@ -13,9 +13,14 @@ public static class NineSliceRows
 	{
 		void Set(StringName property, Variant value, bool scrolled)
 		{
-			actions.SetSetting(widget, sheet, property, value, scrolled);
-			if (property == SpriteSheet.PropertyName.FileName && sheet.FileName != "")
+			if (property == SpriteSheet.PropertyName.FileName && value.AsString() != "")
+			{
+				SetImage(widget, actions, sheet, value.AsString());
 				newImage?.Invoke();
+				return;
+			}
+
+			actions.SetSetting(widget, sheet, property, value, scrolled);
 		}
 
 		return [
@@ -23,6 +28,19 @@ public static class NineSliceRows
 				.. SpriteSheetRows.Filtering(sheet, Set)]),
 			new ConfigGroup("Animation", SpriteSheetRows.Animation(sheet, Set)),
 		];
+	}
+
+	// Chooses a new picture, as one undo step. The cutting belonged to the old one, so it
+	// starts over: the whole image, all cells.
+	public static void SetImage(OverlayWidget widget, WidgetActions actions, SpriteSheet sheet,
+		string fileName)
+	{
+		actions.SetSettings(widget, sheet, [
+			(SpriteSheet.PropertyName.FileName, fileName),
+			(SpriteSheet.PropertyName.CellWidth, 0),
+			(SpriteSheet.PropertyName.CellHeight, 0),
+			(SpriteSheet.PropertyName.Frames, 0),
+		]);
 	}
 
 	// The borders go up to the size of one picture, once there is one.
