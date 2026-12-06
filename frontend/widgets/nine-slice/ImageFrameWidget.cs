@@ -68,7 +68,7 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 		Vector2 canvas = GetViewport().GetVisibleRect().Size;
 		float fit = Mathf.Min(1, Mathf.Min(canvas.X / (size.X * Scale.X), canvas.Y / (size.Y * Scale.Y)));
 		size = (size * fit).Round();
-		actions.Resize(this, new Vector2(
+		actions.ResizeWithLast(this, new Vector2(
 			Mathf.Clamp(size.X, MinSide, MaxWidth), Mathf.Clamp(size.Y, MinSide, MaxHeight)));
 	}
 
