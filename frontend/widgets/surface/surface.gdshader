@@ -43,7 +43,11 @@ vec4 sample_layer(sampler2D smooth_tex, sampler2D sharp_tex, bool sharp, vec2 po
 	vec2 uv = (point - origin) / extent;
 	vec2 slope_x = dFdx(uv);
 	vec2 slope_y = dFdy(uv);
-	vec2 texel = 0.5 / vec2(textureSize(smooth_tex, 0));
+	// Half a texel of the mip level that is sampled, which is wider than the first one when
+	// the picture is shown smaller than it is: or the far edge bleeds in at the near one.
+	vec2 size = vec2(textureSize(smooth_tex, 0));
+	float level = max(0.0, log2(max(length(slope_x * size), length(slope_y * size))));
+	vec2 texel = min(0.5 * exp2(level) / size, vec2(0.5));
 	vec2 inside = vec2(1.0);
 	vec2 at = uv;
 	if (tiles.x < 0.5) {
