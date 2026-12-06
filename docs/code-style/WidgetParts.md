@@ -300,14 +300,14 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 |---|---|
 | `NineSliceStyle` | Borders, image scale, tile per axis, draw center. `Load`/`Save(file, section, prefix)`; raises `Changed` |
 | `NineSlice` | `Control` holding a `NinePatchRect`; takes a `SpriteSheet` and a `NineSliceStyle`; plays the frames; follows its size |
-| `NineSliceRows` | The rows: the sprite rows, then the style's |
+| `NineSliceRows` | The rows: `Image` (the sprite rows) and `Slicing` (the style's) |
 | `ImageFrameWidget` | Type `image_frame`: a `BoxWidget` around a `NineSlice` |
 
 | Step | Do |
 |---|---|
 | 1 | Hold a `SpriteSheet` (key `sprite`, or one ending in `_sprite`) and a `NineSliceStyle` |
 | 2 | In `_Ready`, add `new NineSlice(sheet, style)` to `Content`, full rect; pass flips on in `ApplyFlip` |
-| 3 | Add `NineSliceRows.Create(this, actions, sheet, style)` to `Properties` |
+| 3 | Override `ConfigTabs`: `NineSliceRows.Image` and `NineSliceRows.Slicing` each in a tab, as `ImageFrameWidget` does |
 | 4 | `Load`/`Save` both; the style with its own key prefix |
 
 | Good to know | Detail |

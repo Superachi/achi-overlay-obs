@@ -1,19 +1,25 @@
 using Godot;
 
 // The settings rows of a 9-slice picture, for any widget that holds a SpriteSheet and a
-// NineSliceStyle: the image and how it plays, then how it is cut and drawn.
-// newImage is called after a file is chosen.
+// NineSliceStyle: Image (the file and how it plays) and Slicing (how it is cut and
+// drawn), each for a tab of its own.
 public static class NineSliceRows
 {
-	public static WidgetProperty[] Create(OverlayWidget widget, WidgetActions actions,
-		SpriteSheet sheet, NineSliceStyle style, System.Action newImage = null)
+	// newImage is called after a file is chosen.
+	public static WidgetProperty[] Image(OverlayWidget widget, WidgetActions actions,
+		SpriteSheet sheet, System.Action newImage = null)
 	{
-		WidgetProperty[] image = SpriteSheetRows.Create("Image", sheet, (property, value, scrolled) =>
+		return SpriteSheetRows.Create("Image", sheet, (property, value, scrolled) =>
 		{
 			actions.SetSetting(widget, sheet, property, value, scrolled);
 			if (property == SpriteSheet.PropertyName.FileName && sheet.FileName != "")
 				newImage?.Invoke();
 		});
+	}
+
+	public static WidgetProperty[] Slicing(OverlayWidget widget, WidgetActions actions,
+		NineSliceStyle style)
+	{
 
 		NumberProperty Number(string label, string tooltip, StringName property, int min, int max,
 			int reset) =>
@@ -32,7 +38,7 @@ public static class NineSliceRows
 			};
 
 		const string border = "How much of the picture is kept as it is at the {0}, in pixels of the image.";
-		WidgetProperty[] slicing = [
+		return [
 			Number("Border left", string.Format(border, "left edge"),
 				NineSliceStyle.PropertyName.BorderLeft, 0, NineSliceStyle.MaxBorder, 0),
 			Number("Border top", string.Format(border, "top edge"),
@@ -53,7 +59,5 @@ public static class NineSliceRows
 				Tooltip = "Off leaves the middle see-through, so only the border shows.",
 			},
 		];
-
-		return [.. image, .. slicing];
 	}
 }

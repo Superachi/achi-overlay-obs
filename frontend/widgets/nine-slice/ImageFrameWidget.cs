@@ -41,10 +41,16 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 		FitToImage(actions);
 	}
 
-	public override WidgetProperty[] Properties(WidgetActions actions)
+	public override ConfigTab[] ConfigTabs(WidgetActions actions)
 	{
-		return [.. base.Properties(actions),
-			.. NineSliceRows.Create(this, actions, Sprite, Style, () => _fitting = actions)];
+		return [
+			new ConfigTab("Image", [new ConfigGroup(null,
+				NineSliceRows.Image(this, actions, Sprite, () => _fitting = actions))],
+				"The picture and how it plays"),
+			new ConfigTab("Slicing", [new ConfigGroup(null, NineSliceRows.Slicing(this, actions, Style))],
+				"How the picture is cut into 9 and drawn"),
+			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
+		];
 	}
 
 	// The size of one picture, scaled down to fit the canvas as the image widget does,
