@@ -21,7 +21,9 @@ public class SpriteSheetFrames
 		if (sheet.FileName == "")
 			return null;
 
-		if (_loaded != sheet.FileName && !Load(sheet.FileName))
+		// A copy of the image is only kept for cutting out cells of their own.
+		bool needsImage = ownTextures && sheet.FileName.GetExtension().ToLowerInvariant() != "gif";
+		if ((_loaded != sheet.FileName || needsImage && _image is null) && !Load(sheet.FileName, ownTextures))
 			return null;
 
 		sheet.ImageSize = _size;
@@ -61,7 +63,7 @@ public class SpriteSheetFrames
 	}
 
 	// Remembers nothing of the old file if the new one fails.
-	private bool Load(string fileName)
+	private bool Load(string fileName, bool keepImage)
 	{
 		_loaded = null;
 		_texture = null;
@@ -77,7 +79,7 @@ public class SpriteSheetFrames
 
 		bool loaded = fileName.GetExtension().ToLowerInvariant() == "gif"
 			? LoadGif(path)
-			: LoadPng(path);
+			: LoadPng(path, keepImage);
 
 		if (loaded)
 			_loaded = fileName;
@@ -100,7 +102,7 @@ public class SpriteSheetFrames
 		return true;
 	}
 
-	private bool LoadPng(string path)
+	private bool LoadPng(string path, bool keepImage)
 	{
 		Image image = path.GetExtension().ToLowerInvariant() == "png" ? Image.LoadFromFile(path) : null;
 		if (image == null || image.IsEmpty())
@@ -111,7 +113,7 @@ public class SpriteSheetFrames
 
 		_size = image.GetSize();
 		// Kept without mipmaps, for cutting cells out of.
-		_image = (Image)image.Duplicate();
+		_image = keepImage ? (Image)image.Duplicate() : null;
 		_texture = ImageBlur.CreateTexture(image);
 		return true;
 	}
