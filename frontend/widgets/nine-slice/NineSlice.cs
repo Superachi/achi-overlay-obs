@@ -10,8 +10,7 @@ public partial class NineSlice : Control
 	private readonly NineSliceStyle _style;
 	private readonly SpriteSheetFrames _builder = new();
 	private readonly NinePatchRect _patch = new() { MouseFilter = MouseFilterEnum.Ignore };
-	private readonly Control _placeholder = new() { MouseFilter = MouseFilterEnum.Ignore };
-	private readonly DropZone _zone = new();
+	private readonly NineSlicePlaceholder _placeholder = new();
 
 	private SpriteFrames _frames;
 	// The size of one picture of the sheet, in pixels.
@@ -25,8 +24,7 @@ public partial class NineSlice : Control
 	// How long the cutting has differed from what was built, and as what it was last seen.
 	private double _unsettled;
 	private (string, int, int, int) _seen;
-	private int _index;
-	private double _time;
+	private readonly NineSliceClip _clip;
 	private readonly NineSliceGuides _guides;
 	// The borders as drawn, in pixels of the image: left, top, right, bottom.
 	private Vector4 _borders;
@@ -39,10 +37,10 @@ public partial class NineSlice : Control
 	{
 		_sheet = sheet;
 		_style = style;
+		_clip = new NineSliceClip(sheet);
 		MouseFilter = MouseFilterEnum.Ignore;
 		// A box smaller than the picture's borders can't spill over its edge.
 		ClipContents = true;
-		BuildPlaceholder();
 		Resized += Apply;
 		_guides = new NineSliceGuides(style);
 	}
@@ -90,11 +88,10 @@ public partial class NineSlice : Control
 	{
 		FollowFile(delta);
 
-		// A hint for edit mode only: on stream an empty frame shows nothing.
-		_placeholder.Visible = _frames is null && EditMode.Editing;
+		_placeholder.Empty = _frames is null;
 		Apply();
-		Play(delta);
-		ShowDropHint();
+		_clip.Advance(delta);
+		_patch.Texture = _clip.Current;
 	}
 
 	// What needs new frames: the file and the cutting. The rest is applied as it is.
@@ -129,9 +126,8 @@ public partial class NineSlice : Control
 		if (_frames is not null && _frames.GetFrameCount(GifSprite.Animation) == 0)
 			_frames = null;
 
-		_index = 0;
-		_time = 0;
-		_patch.Texture = _frames?.GetFrameTexture(GifSprite.Animation, 0);
+		_clip.Set(_frames);
+		_patch.Texture = _clip.Current;
 		_patch.Visible = _frames is not null;
 		Apply();
 	}
@@ -196,73 +192,5 @@ public partial class NineSlice : Control
 
 		float shrink = whole / (start + end);
 		return (Mathf.FloorToInt(start * shrink), Mathf.FloorToInt(end * shrink));
-	}
-
-	// Each frame lasts as long as the sheet says: a GIF's frames as the file says,
-	// a PNG's as long as one frame per second of the frames per second.
-	private void Play(double delta)
-	{
-		if (_frames is null || _frames.GetFrameCount(GifSprite.Animation) < 2)
-			return;
-
-		int count = _frames.GetFrameCount(GifSprite.Animation);
-		if (!_sheet.IsGif && _frames.GetAnimationSpeed(GifSprite.Animation) != _sheet.Fps)
-			_frames.SetAnimationSpeed(GifSprite.Animation, _sheet.Fps);
-
-		double speed = _frames.GetAnimationSpeed(GifSprite.Animation) * (_sheet.IsGif ? _sheet.Speed : 1);
-		_time += delta;
-
-		// A long frame, or a slow computer, can skip frames; the loop ends as time runs out.
-		for (int guard = 0; guard < count; guard++)
-		{
-			double duration = _frames.GetFrameDuration(GifSprite.Animation, _index) / speed;
-			if (_time < duration)
-				break;
-
-			_time -= duration;
-			_index = (_index + 1) % count;
-		}
-
-		_patch.Texture = _frames.GetFrameTexture(GifSprite.Animation, _index);
-	}
-
-	// Says there is no picture yet, as the image fields of menus do: a drop zone.
-	private void BuildPlaceholder()
-	{
-		_placeholder.ClipContents = true;
-		_placeholder.AddChild(_zone);
-		_zone.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-		_zone.MouseFilter = MouseFilterEnum.Ignore;
-
-		var icon = new TextureRect
-		{
-			Texture = Icons.Load("upload"),
-			StretchMode = TextureRect.StretchModeEnum.KeepCentered,
-			MouseFilter = MouseFilterEnum.Ignore,
-		};
-		var text = new Label
-		{
-			Text = "Drag a PNG or GIF here",
-			HorizontalAlignment = HorizontalAlignment.Center,
-			// Wraps in a narrow box instead of being cut off.
-			AutowrapMode = TextServer.AutowrapMode.WordSmart,
-			MouseFilter = MouseFilterEnum.Ignore,
-		};
-		var rows = new VBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-		rows.AddChild(icon);
-		rows.AddChild(text);
-		_zone.AddChild(rows);
-		_zone.Tinted = [icon, text];
-		_placeholder.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-	}
-
-	// Lights up while a file this takes is dragged over it.
-	private void ShowDropHint()
-	{
-		_zone.Hovered = _placeholder.Visible && !Modal.Blocks(this)
-			&& FileDrag.Files is [string first, ..]
-			&& first.GetExtension().ToLowerInvariant() is "png" or "gif"
-			&& _zone.GetGlobalRect().HasPoint(DropPoint.In(this))
-			&& !FloatingPanel.Hides(this, DropPoint.In(this));
 	}
 }

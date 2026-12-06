@@ -300,6 +300,9 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 |---|---|
 | `NineSliceStyle` | Borders, image scale, tile per axis, draw center. `Load`/`Save(file, section, prefix)`; no change event, `NineSlice` looks every frame |
 | `NineSlice` | `Control` holding a `NinePatchRect`; takes a `SpriteSheet` and a `NineSliceStyle`; plays the frames; follows its size |
+| `NineSliceClip` | Plays the frames of the sheet for `NineSlice` |
+| `NineSliceGuides` | The red, draggable border lines |
+| `NineSlicePlaceholder` | The edit-mode drop zone while there is no picture |
 | `NineSliceRows` | The rows: `Image` (the sprite rows) and `Slicing` (the style's) |
 | `ImageFrameWidget` | Type `image_frame`: a `BoxWidget` around a `NineSlice` |
 
