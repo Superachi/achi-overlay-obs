@@ -31,6 +31,8 @@ public partial class NineSlice : Control
 		_sheet = sheet;
 		_style = style;
 		MouseFilter = MouseFilterEnum.Ignore;
+		// A box smaller than the picture's borders can't spill over its edge.
+		ClipContents = true;
 		BuildPlaceholder();
 		Resized += Apply;
 		_guides = new NineSliceGuides(style);
@@ -122,7 +124,9 @@ public partial class NineSlice : Control
 		float scale = _style.ImageScale;
 		_patch.Size = Size / scale;
 		_patch.Scale = new Vector2(_flipH ? -scale : scale, _flipV ? -scale : scale);
-		_patch.Position = new Vector2(_flipH ? Size.X : 0, _flipV ? Size.Y : 0);
+		// From the patch's real size, in case Godot made it larger than asked for.
+		Vector2 drawn = _patch.Size * scale;
+		_patch.Position = new Vector2(_flipH ? drawn.X : 0, _flipV ? drawn.Y : 0);
 
 		_guides.Update(_borders, _flipH, _flipV, _frames is not null, _cell);
 	}
@@ -133,17 +137,22 @@ public partial class NineSlice : Control
 		return tile ? NinePatchRect.AxisStretchMode.TileFit : NinePatchRect.AxisStretchMode.Stretch;
 	}
 
-	// Borders that together are wider than the picture shrink to fit it.
+	// Borders that together are wider than the picture, or than the box once scaled
+	// up, shrink to fit it.
 	private void SetBorders()
 	{
-		(int left, int right) = Fit(_style.BorderLeft, _style.BorderRight, _cell.X);
-		(int top, int bottom) = Fit(_style.BorderTop, _style.BorderBottom, _cell.Y);
+		float scale = _style.ImageScale;
+		(int left, int right) = Fit(_style.BorderLeft, _style.BorderRight, Room(_cell.X, Size.X / scale));
+		(int top, int bottom) = Fit(_style.BorderTop, _style.BorderBottom, Room(_cell.Y, Size.Y / scale));
 		_patch.PatchMarginLeft = left;
 		_patch.PatchMarginRight = right;
 		_patch.PatchMarginTop = top;
 		_patch.PatchMarginBottom = bottom;
 		_borders = new Vector4(left, top, right, bottom);
 	}
+
+	// The smaller of the picture and the box, both in pixels of the image.
+	private static float Room(float cell, float box) => cell > 0 ? Mathf.Min(cell, box) : box;
 
 	private static (int, int) Fit(int start, int end, float whole)
 	{
