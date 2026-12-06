@@ -7,6 +7,8 @@ public partial class Surface : ColorRect
 
 	private readonly ShaderMaterial _material = new() { Shader = GD.Load<Shader>(Shader) };
 	private SurfaceStyle _style;
+	private bool _flipH;
+	private bool _flipV;
 
 	public Surface(SurfaceStyle style)
 	{
@@ -14,6 +16,19 @@ public partial class Surface : ColorRect
 		Material = _material;
 		Style = style;
 		Resized += Apply;
+	}
+
+	// Mirror the corners and the gradient across the box.
+	public bool FlipH
+	{
+		get => _flipH;
+		set { _flipH = value; Apply(); }
+	}
+
+	public bool FlipV
+	{
+		get => _flipV;
+		set { _flipV = value; Apply(); }
 	}
 
 	public SurfaceStyle Style
@@ -54,10 +69,17 @@ public partial class Surface : ColorRect
 		radii = new Vector4(Mathf.Min(radii.X, most), Mathf.Min(radii.Y, most),
 			Mathf.Min(radii.Z, most), Mathf.Min(radii.W, most));
 
+		// Order: top left, top right, bottom right, bottom left.
+		if (_flipH)
+			radii = new Vector4(radii.Y, radii.X, radii.W, radii.Z);
+		if (_flipV)
+			radii = new Vector4(radii.W, radii.Z, radii.Y, radii.X);
+
 		var start = new Color(style.Color, 1 - style.StartTransparency);
 		var end = new Color(style.EndColor, 1 - style.EndTransparency);
 		// A direction of 0 degrees is left to right, 90 top to bottom.
 		float angle = Mathf.DegToRad(style.Direction);
+		var run = new Vector2(Mathf.Cos(angle) * (_flipH ? -1 : 1), Mathf.Sin(angle) * (_flipV ? -1 : 1));
 
 		_material.SetShaderParameter("box_size", Size.Max(Vector2.One));
 		_material.SetShaderParameter("radii", radii);
@@ -66,6 +88,6 @@ public partial class Surface : ColorRect
 		_material.SetShaderParameter("start_color", start);
 		_material.SetShaderParameter("end_color", end);
 		_material.SetShaderParameter("direction",
-			style.Gradient ? new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) : Vector2.Zero);
+			style.Gradient ? run : Vector2.Zero);
 	}
 }

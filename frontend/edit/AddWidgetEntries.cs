@@ -14,6 +14,7 @@ public static class AddWidgetEntries
 			new MenuEntry("General", Children: [
 				Add("Chat stream", ChatWidget.TypeId),
 				Add("Clock", ClockWidget.TypeId),
+				Add("Colored rectangle", ColorRectangleWidget.TypeId),
 				Add("Reserved space", SpaceWidget.TypeId),
 				new MenuEntry("Image", () => ExplainImages(host)),
 				Add("Image frame", ImageFrameWidget.TypeId),

@@ -47,7 +47,7 @@ Example: `StateTestWidget` (`test_state`).
 | Text style | Clock, chat |
 | Letter animations | Clock (whole text), chat (names and highlighted words) |
 | Enter and exit motion | Chat cards (`ChatCardMotion`) |
-| Surface | Clock box, chat cards and background |
+| Surface | Clock box, chat cards and background, `ColorRectangleWidget` (the whole widget, type `color_rectangle`; also shows `BoxWidget.SmallestSide` and `Surface.FlipH/FlipV`) |
 | 9-slice frame | `ImageFrameWidget` |
 
 ## Changing saved settings

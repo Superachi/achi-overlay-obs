@@ -35,6 +35,10 @@ public abstract partial class BoxWidget : OverlayWidget
 		set { _height = value; ApplySize(); }
 	}
 
+	// The least a side can be, in pixels: dragging and the Width and Height fields stop here.
+	// A kind that is fine thin, such as a line, overrides it.
+	public virtual float SmallestSide => MinSide;
+
 	// Whether edit mode shows handles to drag the edges. The Width and Height
 	// fields are there either way.
 	public virtual bool CanResize => true;

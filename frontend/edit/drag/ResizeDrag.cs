@@ -36,7 +36,7 @@ public class ResizeDrag : WidgetDrag
 		float needed = direction > 0
 			? OverlayWidget.MinVisible - _startPosition[axis]
 			: _startPosition[axis] + start * scale - (screen[axis] - OverlayWidget.MinVisible);
-		float smallest = Math.Max(BoxWidget.MinSide, MathF.Ceiling(needed / scale));
+		float smallest = Math.Max(_box.SmallestSide, MathF.Ceiling(needed / scale));
 		float largest = axis == 0 ? BoxWidget.MaxWidth : BoxWidget.MaxHeight;
 
 		// One already outside the limits doesn't jump on the first move.

@@ -15,6 +15,7 @@ public static class LayoutLoader
 		{
 			ChatWidget.TypeId => new ChatWidget(),
 			ClockWidget.TypeId => new ClockWidget(),
+			ColorRectangleWidget.TypeId => new ColorRectangleWidget(),
 			ImageWidget.TypeId => new ImageWidget(),
 			ImageFrameWidget.TypeId => new ImageFrameWidget(),
 			LogWidget.TypeId => new LogWidget(),
