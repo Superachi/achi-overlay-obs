@@ -1,5 +1,8 @@
 using Godot;
 
+// What a layer needs after a frame: nothing, its origin moved, or all of it given again.
+public enum PictureChange { None, Scroll, Reload }
+
 // One image of a Surface, drawn by surface.gdshader: its texture, how far it has scrolled,
 // and the shader inputs named after the layer ("picture" or "mask"). A Surface has two:
 // the picture it is filled with, and the mask that cuts it (issue #13).
@@ -26,29 +29,37 @@ public class PictureLayer
 	// True while there is a style but its file has no usable image.
 	public bool Missing => Style != null && _texture == null;
 
-	// Moves the scroll on. True if something changed that has to be applied.
-	public bool Advance(double delta, Vector2 box)
+	// Moves the scroll on, and says what has to be given to the shader: a new file needs
+	// Apply, a scroll only Move.
+	public PictureChange Advance(double delta, Vector2 box)
 	{
 		if (Style == null)
-			return false;
+			return PictureChange.None;
 
 		if (_loadedFile != Style.FileName)
-			return true;
+			return PictureChange.Reload;
 
 		if (_texture == null)
-			return false;
+			return PictureChange.None;
 
 		// Stopped: back to where it rests, not wherever the scroll left it.
 		if (Style.ScrollSpeed <= 0)
 		{
 			bool moved = _scroll != Vector2.Zero;
 			_scroll = Vector2.Zero;
-			return moved;
+			return moved ? PictureChange.Scroll : PictureChange.None;
 		}
 
 		_scroll += Style.ScrollVector * Style.ScrollSpeed * (float)delta;
 		Wrap(box);
-		return true;
+		return PictureChange.Scroll;
+	}
+
+	// Only where the picture starts, which is all that a scroll changes.
+	public void Move(Vector2 box)
+	{
+		(Vector2 origin, _) = TextureLayout.Place(box, _textureSize, Style, _scroll);
+		_material.SetShaderParameter($"{_name}_origin", origin);
 	}
 
 	// Keeps the scroll within one period, so the number stays small however long it runs,

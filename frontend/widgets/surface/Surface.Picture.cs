@@ -28,10 +28,19 @@ public partial class Surface
 	public override void _Process(double delta)
 	{
 		Vector2 box = Size.Max(Vector2.One);
-		bool picture = _pictureLayer?.Advance(delta, box) ?? false;
-		bool mask = _maskLayer?.Advance(delta, box) ?? false;
-		if (picture || mask)
+		PictureChange picture = _pictureLayer?.Advance(delta, box) ?? PictureChange.None;
+		PictureChange mask = _maskLayer?.Advance(delta, box) ?? PictureChange.None;
+		if (picture == PictureChange.Reload || mask == PictureChange.Reload)
+		{
 			ApplyPictures();
+			return;
+		}
+
+		// Scrolling only moves the origin, so the rest isn't given again every frame.
+		if (picture == PictureChange.Scroll)
+			_pictureLayer.Move(box);
+		if (mask == PictureChange.Scroll)
+			_maskLayer.Move(box);
 	}
 
 	// With a picture, the colours multiply into it: white unless tinted, and only
