@@ -1,9 +1,7 @@
 # Logging
 
-Draft: iteration 8 of [#40](https://github.com/Superachi/achi-overlay-obs/issues/40) completes it
-with what to log where, and the log widget's controls.
-
-Code is in `backend/logging/`. Safe to call from any thread.
+Code is in `backend/logging/`, the widget in `frontend/widgets/log/`. Safe to call from any thread.
+Spec: [#40](https://github.com/Superachi/achi-overlay-obs/issues/40).
 
 ## Writing a line
 
@@ -45,6 +43,20 @@ _log.Info("Saved slot {Slot} with {Count} widgets", name, count);
 | Names are `PascalCase` words | They become fields in the file and in search |
 | Values stay plain | A number or bool is kept; anything else is its text. No object is walked |
 
+## What to log where
+
+| Category | Logs |
+|----------|------|
+| `Config` | Loading and saving `config.cfg` |
+| `Twitch`, `Chat` | Connection steps; chat as user and length (text only at Debug) |
+| `Audio`, `Font`, `Image` | Files that loaded or were skipped, by file name |
+| `Layout` | Saving, loading and cleaning up layouts |
+| `Edit`, `Window` | Edit mode, undo history, panels and the top bar |
+| `Data` | Anything that removes or changes user data, and the logging switches |
+
+- Log events and failures, not every frame or every mouse move.
+- A new area gets its own category.
+
 ## Never log
 
 | What                                           | Instead                          |
@@ -66,3 +78,17 @@ _log.Info("Saved slot {Slot} with {Count} widgets", name, count);
 | New category | Is on, and appears in the panel once its logger exists              |
 | File      | `user://logs/overlay-YYYY-MM-DD.jsonl`, one JSON object per line in the shape of Seq's CLEF (`@t`, `@mt`, `@l`), the newest 7 kept |
 | Added by the file | `Category`, `Session` (per start), `Version`, and scope properties |
+
+## Log widget
+
+Shows the lines on the overlay. Outside edit mode the mouse scrolls, selects and copies.
+
+| Control | Detail |
+|---------|--------|
+| Search | `Ctrl+F` with the mouse over it, or "Always show search bar". Plain words, plus `level:warn`, `category:twitch` or `Name:value` for a property |
+| Held lines | While you scroll up or select, new lines wait and are added when you stop |
+| Text tab | Font, size, transparency, outline, bold, italic, underline, strikethrough |
+| Lines tab | Which parts show in front of the message, and the colour of each level |
+| Limits | Keeps 1000 lines, shows the last 500 |
+
+The Lines tab only changes the widget: the output, the file and the search keep every part.

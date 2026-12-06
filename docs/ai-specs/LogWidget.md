@@ -1,5 +1,7 @@
 # Spec: Log Widget
 
+Superseded in part by [#40](https://github.com/Superachi/achi-overlay-obs/issues/40): the widget now lives in `frontend/widgets/log/`. See [Logging.md](../code-style/Logging.md) for how it works today.
+
 Status: iteration 1 done, iteration 2 built but not yet checked.
 
 Shows the game's log lines on the overlay, to make testing easier. Builds on [Widget.md](Widget.md).
