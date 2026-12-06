@@ -72,6 +72,16 @@ public partial class Modal : CanvasLayer
 	// Raised once, when closing starts, by whichever way.
 	public event Action Closing;
 
+	// A message to read, with an OK button. For telling the user something, as the log
+	// is for developers.
+	public static Modal Notice(string title, string message)
+	{
+		Modal modal = null;
+		var ok = new ActionButton(new MenuEntry("OK", () => modal.Close()));
+		modal = new Modal(title, message, ok);
+		return modal;
+	}
+
 	// A question with Cancel and a button that goes ahead.
 	public static Modal Confirm(string title, string message, string confirmLabel,
 		Action onConfirm, string style = null)

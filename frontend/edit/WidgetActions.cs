@@ -16,15 +16,21 @@ public class WidgetActions
 	private readonly Action<OverlayWidget> _add;
 	private readonly Action<OverlayWidget> _showProperties;
 	private readonly TwitchChannel _channel;
+	private readonly TwitchAuth _auth;
+	// Puts a message on screen for the user.
+	private readonly Action<Modal> _showModal;
 
 	public WidgetActions(EditHistory history, Func<IEnumerable<OverlayWidget>> widgets,
-		Action<OverlayWidget> add, Action<OverlayWidget> showProperties, TwitchChannel channel)
+		Action<OverlayWidget> add, Action<OverlayWidget> showProperties, TwitchChannel channel,
+		TwitchAuth auth, Action<Modal> showModal)
 	{
+		_showModal = showModal;
 		_history = history;
 		_widgets = widgets;
 		_add = add;
 		_showProperties = showProperties;
 		_channel = channel;
+		_auth = auth;
 	}
 
 	// The menu every widget gets, unless its class changes it.
@@ -200,6 +206,32 @@ public class WidgetActions
 		{
 			Tooltip = "The Twitch channel whose chat is shown. All chat widgets share it.",
 		};
+	}
+
+	// Fills in the channel of the Twitch account that is logged in (issue #31), once: it
+	// doesn't follow the account. Typing a channel works without any login.
+	public ButtonProperty UseMyChannelProperty()
+	{
+		return new ButtonProperty("Use my channel", UseMyChannel)
+		{
+			Tooltip = "Sets the channel to the Twitch account you connected in the top bar.",
+			// Only there once there is an account. The message in UseMyChannel is a backup.
+			Shown = () => _auth.Login != "",
+		};
+	}
+
+	private void UseMyChannel()
+	{
+		string name = TwitchChannel.Normalize(_auth.Login);
+		if (string.IsNullOrEmpty(name))
+		{
+			_showModal(Modal.Notice("Use my channel",
+				"Connect Twitch first, with the button in the top bar. " +
+				"Then this fills in your own channel."));
+			return;
+		}
+
+		_history.SetChannel(_channel, name);
 	}
 
 	public MenuEntry Transform(OverlayWidget widget)

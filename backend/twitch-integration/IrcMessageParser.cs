@@ -24,15 +24,7 @@ public static class IrcMessageParser
 
 		foreach (string badge in badges.Split(','))
 		{
-			ChatRole found = badge.Split('/')[0] switch
-			{
-				"broadcaster" => ChatRole.Broadcaster,
-				"moderator" => ChatRole.Moderator,
-				"vip" => ChatRole.Vip,
-				// A channel's first subscribers get "founder" instead of "subscriber".
-				"subscriber" or "founder" => ChatRole.Subscriber,
-				_ => ChatRole.None,
-			};
+			ChatRole found = ChatRoles.FromBadge(badge.Split('/')[0]);
 
 			if (found > role)
 				role = found;

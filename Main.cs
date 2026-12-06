@@ -11,7 +11,17 @@ public partial class Main : Node
 		AddChild(new FocusGlow());
 		AppConfig config = ConfigLoader.Load();
 
-		var chatSource = new AnonymousIrcChatSource();
+		// The user's Twitch login, for reading their channel's events (issue #31).
+		var auth = new TwitchAuth(new PlainFileTokenStore());
+		AddChild(auth);
+		// Listens for that channel's follows, subs, bits and raids while logged in.
+		var events = new EventSubSource(auth);
+		AddChild(events);
+		AddChild(new StreamEventLogger(events));
+
+		// Chat comes through EventSub while logged in, and through IRC otherwise.
+		var chatSource = new SwitchingChatSource(new AnonymousIrcChatSource(),
+			new EventSubChatSource(auth, events), events, auth);
 		AddChild(chatSource);
 		var channel = new TwitchChannel(chatSource, config.Twitch.Channel);
 		AddChild(channel);
@@ -38,12 +48,12 @@ public partial class Main : Node
 			AddChild(widget);
 		}
 
-		var editMode = new EditMode(channel);
+		var editMode = new EditMode(channel, auth);
 
 		// After the saved widgets, so dropped images join them.
 		AddChild(new ImageDropHandler(editMode));
 		AddChild(editMode);
-		TopBar topBar = TopBarContent.Create(this, editMode, config);
+		TopBar topBar = TopBarContent.Create(this, editMode, config, auth);
 		// Anything but "bottom" means the top.
 		topBar.AtBottom = config.TopBar.Edge == "bottom";
 		AddChild(topBar);

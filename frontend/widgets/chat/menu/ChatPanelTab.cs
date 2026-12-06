@@ -4,7 +4,7 @@ public static class ChatPanelTab
 	public static ConfigGroup[] Create(ChatWidget widget, WidgetActions actions)
 	{
 		return [
-			new ConfigGroup(null, [actions.ChannelProperty()]),
+			new ConfigGroup(null, [actions.ChannelProperty(), actions.UseMyChannelProperty()]),
 			new ConfigGroup("Flow", [
 				MaxMessages(widget, actions),
 				Scrolling(widget, actions),
