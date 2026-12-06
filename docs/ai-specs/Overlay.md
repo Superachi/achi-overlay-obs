@@ -49,10 +49,12 @@ An idea of the target, not fixed. Pixel values are estimates on 1920x1080.
 Everything Godot draws is a widget: movable, scalable, layered. See [Widget.md](Widget.md).
 
 ```
-user://layout.cfg ──load──> elements ──> screen
-        ▲                      │
-        └──────save────── edit at runtime
+user://layouts/autosave.cfg ──load──> elements ──> screen
+        ▲                                │
+        └──────────save────── edit at runtime
 ```
+
+The file is now the autosave slot, next to named manual saves: see [Layouts](../Layouts.md).
 
 | # | Build (after the widget iterations)  | Check                              |
 |---|--------------------------------------|------------------------------------|

@@ -43,6 +43,8 @@ public partial class Main : Node
 				chat.Listen(chatSource);
 		};
 
+		// The layouts folder, with the autosave moved in from where it used to be.
+		LayoutSlots.Prepare();
 		// Before loading, in case the last session ended without doing it.
 		LayoutCleanup.Run();
 

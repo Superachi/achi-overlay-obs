@@ -165,6 +165,28 @@ public partial class EditMode : CanvasLayer
 		_menu.Open(entries, new Vector2(at.Position.X, at.End.Y), FreeArea());
 	}
 
+	// Replaces the widgets with a saved layout's, or with the autosave from before the
+	// last load if slot is null. Gives a message for the user if it failed.
+	public string LoadLayout(string slot)
+	{
+		// Everything that points at the old widgets.
+		EndDrag();
+		_menu.Close();
+		_box.Target = null;
+		if (IsInstanceValid(_properties))
+			_properties.Close();
+
+		string problem = slot is null
+			? LayoutSwitcher.RestoreBackup(GetParent())
+			: LayoutSwitcher.Load(GetParent(), slot);
+
+		// A failure leaves the widgets as they were, so their history still holds.
+		if (problem is null)
+			_history.Clear();
+
+		return problem;
+	}
+
 	// A new widget with default settings, such as ChatWidget.TypeId.
 	public void AddWidget(string type)
 	{

@@ -61,9 +61,38 @@ public static class LayoutCleanup
 			_data.Info("Removed for good: {Widgets}", string.Join(", ", deleted));
 		}
 
+		// The slots and the backup keep files in use too. One that can't be read might
+		// use any, so then nothing is removed.
+		var layouts = new List<ConfigFile> { file };
+		if (!AddOthers(layouts))
+			return;
+
 		// Also after a replaced file, which leaves no deleted widget.
 		foreach ((string folder, string[] keys) in Stored)
-			RemoveUnused(folder, Used(file, keys));
+			RemoveUnused(folder, Used(layouts, keys));
+	}
+
+	// The backup and every slot. False if one can't be read.
+	private static bool AddOthers(List<ConfigFile> layouts)
+	{
+		var paths = LayoutSlots.List().Select(LayoutFiles.LayoutPath).ToList();
+		if (FileAccess.FileExists(LayoutFiles.BackupPath))
+			paths.Add(LayoutFiles.BackupPath);
+
+		foreach (string path in paths)
+		{
+			var other = new ConfigFile();
+			Error error = other.Load(path);
+			if (error != Error.Ok)
+			{
+				_log.Warning("Could not read {Path}: {Error}. Unused files are kept for now.", path, error);
+				return false;
+			}
+
+			layouts.Add(other);
+		}
+
+		return true;
 	}
 
 	// Every file in the folder that no remaining widget names.
@@ -80,13 +109,16 @@ public static class LayoutCleanup
 	}
 
 	// The file names any widget has under one of the keys.
-	private static HashSet<string> Used(ConfigFile file, string[] keys)
+	private static HashSet<string> Used(IEnumerable<ConfigFile> files, string[] keys)
 	{
 		var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-		foreach (string section in file.GetSections())
+		foreach (ConfigFile file in files)
 		{
-			foreach (string key in file.GetSectionKeys(section).Where(key => Matches(key, keys)))
-				used.Add(file.GetValue(section, key).AsString());
+			foreach (string section in file.GetSections())
+			{
+				foreach (string key in file.GetSectionKeys(section).Where(key => Matches(key, keys)))
+					used.Add(file.GetValue(section, key).AsString());
+			}
 		}
 
 		return used;

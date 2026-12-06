@@ -267,6 +267,14 @@ public partial class EditHistory : Node
 		_actions.CommitAction();
 	}
 
+	// Forgets everything that can be undone or redone, such as when the widgets it
+	// points at were replaced by another layout.
+	public void Clear()
+	{
+		_actions.ClearHistory();
+		_log.Info("edit history cleared");
+	}
+
 	public void Undo()
 	{
 		if (!_actions.HasUndo())
