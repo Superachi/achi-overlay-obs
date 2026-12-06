@@ -32,6 +32,13 @@ public partial class EventSubSource : Node
 	// Raised for every event Twitch sends.
 	public event Action<EventSubNotification> NotificationReceived;
 
+	// The connection to ask for events on, or "" while there is none.
+	public string SessionId => _sessionId;
+
+	// Raised when a new connection is ready for subscriptions (not when one is moved: the
+	// subscriptions come along then).
+	public event Action<string> SessionStarted;
+
 	public override void _Ready()
 	{
 		_retry.Timeout += Connect;

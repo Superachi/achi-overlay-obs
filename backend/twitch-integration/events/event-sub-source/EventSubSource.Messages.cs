@@ -52,6 +52,7 @@ public partial class EventSubSource
 		_sessionId = message.SessionId;
 		_retry.Reset();
 		SubscribeAll(message.SessionId);
+		SessionStarted?.Invoke(message.SessionId);
 	}
 
 	// Twitch gives the address, to be used as it is. It closes the old connection 30 seconds

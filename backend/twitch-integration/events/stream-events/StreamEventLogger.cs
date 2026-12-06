@@ -27,6 +27,10 @@ public partial class StreamEventLogger : Node
 
 	private static void OnNotification(EventSubNotification notification)
 	{
+		// Chat is for the chat source.
+		if (notification.Type.StartsWith("channel.chat."))
+			return;
+
 		try
 		{
 			StreamEvent streamEvent = StreamEventParser.Parse(notification.Type, notification.EventJson);

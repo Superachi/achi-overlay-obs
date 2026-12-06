@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 // The part of TwitchAuth that keeps the token working: checking it and renewing it.
 public partial class TwitchAuth
@@ -39,8 +40,27 @@ public partial class TwitchAuth
 		}
 	}
 
+	// A login from before a permission was added lacks it, and needs one more approval.
+	private bool LacksScope()
+	{
+		foreach (string scope in TwitchApp.Scopes.Split(' '))
+		{
+			if (!_token.Scopes.Contains(scope))
+				return true;
+		}
+
+		return false;
+	}
+
 	private void Apply(UpkeepResult result)
 	{
+		if ((result is UpkeepResult.Valid or UpkeepResult.Refreshed) && LacksScope())
+		{
+			Log.Warning("The Twitch login lacks a permission the overlay needs now. Connect again.");
+			SetState(AuthState.NeedsReconnect);
+			return;
+		}
+
 		switch (result)
 		{
 			case UpkeepResult.Valid:

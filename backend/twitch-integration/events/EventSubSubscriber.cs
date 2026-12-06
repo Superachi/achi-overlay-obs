@@ -14,14 +14,23 @@ public static class EventSubSubscriber
 	private const string Url = "https://api.twitch.tv/helix/eventsub/subscriptions";
 
 	// The reason is Twitch's own message, never anything secret.
-	public static async Task<(SubscribeResult Result, string Reason)> Subscribe(Node host,
+	public static Task<(SubscribeResult Result, string Reason)> Subscribe(Node host,
 		EventSubTopic topic, string sessionId, string accessToken, string userId)
+	{
+		return Subscribe(host, topic.Type, topic.Version, topic.Condition(userId), sessionId,
+			accessToken);
+	}
+
+	// For a topic whose condition depends on more than the user, such as chat.
+	public static async Task<(SubscribeResult Result, string Reason)> Subscribe(Node host,
+		string type, string version, System.Collections.Generic.Dictionary<string, string> condition,
+		string sessionId, string accessToken)
 	{
 		string body = JsonSerializer.Serialize(new
 		{
-			type = topic.Type,
-			version = topic.Version,
-			condition = topic.Condition(userId),
+			type,
+			version,
+			condition,
 			transport = new { method = "websocket", session_id = sessionId },
 		});
 

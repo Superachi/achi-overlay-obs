@@ -39,8 +39,12 @@ public partial class TwitchChannel : Node
 		return Regex.IsMatch(name, "^[a-z0-9_]{0,25}$") ? name : null;
 	}
 
+	// Raised with the channel at every join, for sources that are not the main one.
+	public event System.Action<string> Joined;
+
 	public void Join()
 	{
 		_source.JoinChannel(_current);
+		Joined?.Invoke(_current);
 	}
 }
