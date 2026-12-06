@@ -30,8 +30,7 @@ public partial class NineSlice : Control
 	private Vector4 _borders;
 	private bool _flipH;
 	private bool _flipV;
-	// What Apply last did it for.
-	private (bool, bool, bool, bool, int, int, int, int, int, bool, bool, Vector2, Vector2, SpriteFrames)? _applied;
+	private Look? _applied;
 
 	public NineSlice(SpriteSheet sheet, NineSliceStyle style)
 	{
@@ -138,10 +137,10 @@ public partial class NineSlice : Control
 		if (!IsInsideTree())
 			return;
 
-		var look = (_sheet.Pixelated, _style.DrawCenter, _style.TileHorizontal, _style.TileVertical,
-			_style.BorderLeft, _style.BorderTop, _style.BorderRight, _style.BorderBottom,
-			_style.ImageScale, _flipH, _flipV, Size, _cell, _frames);
-		if (look.Equals(_applied))
+		var look = new Look(_sheet.Pixelated, _style.DrawCenter, _style.TileHorizontal,
+			_style.TileVertical, new Vector4I(_style.BorderLeft, _style.BorderTop, _style.BorderRight,
+			_style.BorderBottom), _style.ImageScale, _flipH, _flipV, Size, _cell, _frames);
+		if (look == _applied)
 			return;
 
 		_applied = look;
@@ -193,4 +192,9 @@ public partial class NineSlice : Control
 		float shrink = whole / (start + end);
 		return (Mathf.FloorToInt(start * shrink), Mathf.FloorToInt(end * shrink));
 	}
+
+	// Everything Apply looks at; a struct, so comparing it every frame allocates nothing.
+	private readonly record struct Look(bool Pixelated, bool DrawCenter, bool TileHorizontal,
+		bool TileVertical, Vector4I Borders, int Scale, bool FlipH, bool FlipV, Vector2 Size,
+		Vector2 Cell, SpriteFrames Frames);
 }
