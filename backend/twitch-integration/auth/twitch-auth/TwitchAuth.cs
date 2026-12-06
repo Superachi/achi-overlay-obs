@@ -32,6 +32,17 @@ public partial class TwitchAuth : Node
 	// Who is logged in, or "" when nobody is.
 	public string Login => _token?.Login ?? "";
 
+	// For calls to Twitch. Asked each time, as a renewal replaces the token.
+	public string AccessToken => _token?.AccessToken ?? "";
+
+	public string UserId => _token?.UserId ?? "";
+
+	// What the login allows.
+	public string[] Scopes => _token?.Scopes ?? [];
+
+	// Checks the token now, for a caller that has just been refused. Renews it if it can.
+	public void RecheckToken() => CheckToken();
+
 	public event Action StateChanged;
 
 	// Raised once per login, when Twitch has a code for the user to approve.

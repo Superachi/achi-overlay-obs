@@ -19,6 +19,8 @@ public partial class Main : Node
 		// The user's Twitch login, for reading their channel's events (issue #31).
 		var auth = new TwitchAuth(new PlainFileTokenStore());
 		AddChild(auth);
+		// Listens for that channel's follows, subs, bits and raids while logged in.
+		AddChild(new EventSubSource(auth));
 
 		// Before the widgets that play through it.
 		AddChild(new Sounds());
