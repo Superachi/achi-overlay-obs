@@ -35,8 +35,16 @@ public class PictureLayer
 		if (_loadedFile != Style.FileName)
 			return true;
 
-		if (_texture == null || Style.ScrollSpeed <= 0)
+		if (_texture == null)
 			return false;
+
+		// Stopped: back to where it rests, not wherever the scroll left it.
+		if (Style.ScrollSpeed <= 0)
+		{
+			bool moved = _scroll != Vector2.Zero;
+			_scroll = Vector2.Zero;
+			return moved;
+		}
 
 		Vector2 step = Style.ScrollVector * Style.ScrollSpeed * (float)delta;
 		(_, Vector2 extent) = TextureLayout.Place(box, _textureSize, Style, Vector2.Zero);
