@@ -71,6 +71,12 @@ public static class LayoutLoader
 		{
 			// A hand-written section may lack "type": [chat] is then a chat.
 			string type = file.GetValue(section, "type", section).AsString();
+			if (type == OldTextureRectangle.TypeId)
+			{
+				OldTextureRectangle.Convert(file, section);
+				type = StylizedRectangleWidget.TypeId;
+			}
+
 			OverlayWidget widget = Create(type);
 
 			if (widget == null)
