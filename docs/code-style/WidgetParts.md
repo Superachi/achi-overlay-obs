@@ -317,7 +317,7 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 | Borders | Each goes up to the size of one picture (`NumberProperty.CurrentMax`, follows the loaded image; 4096 while there is none). Left + right wider than the picture shrink to fit, likewise top + bottom |
 | Cells | `SpriteSheetFrames.Build(..., ownTextures: true)` gives each PNG cell its own texture, so smooth filtering and tiling don't bleed into neighbours |
 | Playback | `NineSlice` swaps the texture itself, as `NinePatchRect` has no player |
-| No image | In edit mode (`EditMode.Editing`) a drop zone (as in the menus' image fields) says so, lighting up while a PNG or GIF is dragged over it; a PNG or GIF dropped on it in edit mode fills it (`IImageDropTarget`, any widget can take drops this way) |
+| No image | In edit mode (`EditMode.Editing`) a drop zone (as in the menus' image fields) says so, lighting up while a PNG or GIF is dragged over it; a PNG or GIF dropped on it in edit mode fills it (`IImageDropTarget`: any widget can take drops this way, but only the topmost one at the drop point, so a new image widget can't be dropped onto an empty frame) |
 | Guides | While the widget is selected in edit mode (`OverlayWidget.IsSelected`) and its Slicing tab is open (`ConfigTab.Showing`), lines show where the borders cut the picture |
 | Dragging guides | `IGuideDraggable.GuideDragAt` gives `EditMode` a `SettingDrag`: the setting follows the mouse, then one undo step |
 | Padding | `OverlayWidget.SelectionPadding` draws the selection outline that many pixels outside the real bounds, so the picture's edges stay visible; clicks and bounds are unchanged |

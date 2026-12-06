@@ -173,7 +173,12 @@ public partial class EditMode : CanvasLayer
 	// A file dropped at a point goes to the widget there if it wants it. Whether it did.
 	public bool DropOnWidget(Vector2 point, string source)
 	{
-		return Under(point) is IImageDropTarget target && target.TakeDroppedImage(source, _actions);
+		if (Under(point) is not IImageDropTarget target || !target.TakeDroppedImage(source, _actions))
+			return false;
+
+		// As after any drop: an open widget menu would show the old image.
+		_menu.Close();
+		return true;
 	}
 
 	// Images that were just dropped onto the overlay.
