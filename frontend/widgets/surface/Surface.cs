@@ -27,29 +27,41 @@ public partial class Surface : ColorRect
 				_style.Changed -= Apply;
 
 			_style = value;
-			if (IsInsideTree())
+			if (IsInsideTree() && _rectangle == null)
 				_style.Changed += Apply;
 			Apply();
 		}
+	}
+
+	// What the surface listens to while in the tree. A rectangle style tells of a change
+	// in any of its parts, so that is all that is followed then, once per change.
+	private void Follow(bool follow)
+	{
+		if (_rectangle != null)
+		{
+			_rectangle.Changed -= Apply;
+			if (follow)
+				_rectangle.Changed += Apply;
+			return;
+		}
+
+		_style.Changed -= Apply;
+		if (follow)
+			_style.Changed += Apply;
+		FollowPictures(follow);
 	}
 
 	// Only followed while in the tree: a style can outlive its surface, as a chat's does
 	// the surfaces of its cards, and must then forget it.
 	public override void _EnterTree()
 	{
-		_style.Changed += Apply;
-		if (_rectangle != null)
-			_rectangle.Changed += Apply;
-		FollowPictures(true);
+		Follow(true);
 		Apply();
 	}
 
 	public override void _ExitTree()
 	{
-		_style.Changed -= Apply;
-		if (_rectangle != null)
-			_rectangle.Changed -= Apply;
-		FollowPictures(false);
+		Follow(false);
 		// Out of the tree nothing is drawn, so the textures can go back to be shared or dropped.
 		_pictureLayer?.Release();
 		_maskLayer?.Release();

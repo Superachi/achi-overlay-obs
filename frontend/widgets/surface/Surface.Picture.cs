@@ -78,7 +78,7 @@ public partial class Surface
 			layer.Style.Changed -= Apply;
 
 		layer.Style = style;
-		if (IsInsideTree() && style != null)
+		if (IsInsideTree() && style != null && _rectangle == null)
 			style.Changed += Apply;
 		Apply();
 	}
