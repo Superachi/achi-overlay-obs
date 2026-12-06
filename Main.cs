@@ -20,7 +20,9 @@ public partial class Main : Node
 		var auth = new TwitchAuth(new PlainFileTokenStore());
 		AddChild(auth);
 		// Listens for that channel's follows, subs, bits and raids while logged in.
-		AddChild(new EventSubSource(auth));
+		var events = new EventSubSource(auth);
+		AddChild(events);
+		AddChild(new StreamEventLogger(events));
 
 		// Before the widgets that play through it.
 		AddChild(new Sounds());

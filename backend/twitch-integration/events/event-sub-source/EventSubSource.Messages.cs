@@ -16,7 +16,6 @@ public partial class EventSubSource
 				OnWelcome(from, message);
 				break;
 			case EventSubMessageType.Notification:
-				Log.Info($"Twitch event: {message.SubscriptionType}");
 				NotificationReceived?.Invoke(
 					new EventSubNotification(message.SubscriptionType, message.EventJson));
 				break;
