@@ -15,6 +15,15 @@ public partial class TextureRectangleWidget : BoxWidget
 	private readonly TextureStyle _texture = new();
 	private readonly TextureStyle _mask = new();
 	private readonly NineSlicePlaceholder _placeholder = new();
+	// Edit mode only: a mask file that can't be used otherwise just shows the whole texture.
+	private readonly Label _maskNote = new()
+	{
+		Text = "The mask image is missing or can't be read, so it cuts nothing.",
+		AutowrapMode = TextServer.AutowrapMode.WordSmart,
+		HorizontalAlignment = HorizontalAlignment.Center,
+		MouseFilter = MouseFilterEnum.Ignore,
+		Visible = false,
+	};
 	private Control _flipper;
 	private Surface _surface;
 
@@ -40,12 +49,15 @@ public partial class TextureRectangleWidget : BoxWidget
 		_surface.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
 		Content.AddChild(_placeholder);
+		Content.AddChild(_maskNote);
+		_maskNote.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
 		ApplyFlip();
 	}
 
 	public override void _Process(double delta)
 	{
 		_placeholder.Empty = _surface.PictureMissing;
+		_maskNote.Visible = EditMode.Editing && _surface.MaskBroken;
 	}
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions)

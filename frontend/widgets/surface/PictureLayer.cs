@@ -23,6 +23,9 @@ public class PictureLayer
 		_name = name;
 	}
 
+	// True once a file was tried and gave nothing: it is missing or can't be read.
+	public bool Broken => Style != null && Style.FileName != "" && _loadedFile == Style.FileName && _texture == null;
+
 	// Null for no layer.
 	public TextureStyle Style { get; set; }
 

@@ -25,6 +25,9 @@ public partial class Surface
 	// True while a picture is set and its file has no usable image.
 	public bool PictureMissing => _pictureLayer?.Missing ?? false;
 
+	// True while the mask names a file that is missing or can't be read: it then cuts nothing.
+	public bool MaskBroken => _maskLayer?.Broken ?? false;
+
 	public override void _Process(double delta)
 	{
 		Vector2 box = Size.Max(Vector2.One);
