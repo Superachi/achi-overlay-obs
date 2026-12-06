@@ -253,6 +253,8 @@ public class WidgetActions
 		List<MenuEntry> options = [
 			new MenuEntry("Reset scale", () => ResetScale(widget)),
 			new MenuEntry("Center on screen", () => Center(widget)),
+			new MenuEntry("Center horizontally", () => CenterHorizontally(widget)),
+			new MenuEntry("Center vertically", () => CenterVertically(widget)),
 		];
 		if (widget.CanFlipHorizontally)
 			options.Add(new MenuEntry("Flip horizontally", () => FlipHorizontally(widget)));
@@ -280,6 +282,16 @@ public class WidgetActions
 	public void Center(OverlayWidget widget)
 	{
 		_history.Move(widget, widget.Position, widget.CenteredPosition());
+	}
+
+	public void CenterHorizontally(OverlayWidget widget)
+	{
+		_history.Move(widget, widget.Position, widget.CenteredHorizontally());
+	}
+
+	public void CenterVertically(OverlayWidget widget)
+	{
+		_history.Move(widget, widget.Position, widget.CenteredVertically());
 	}
 
 	public MenuEntry Ordering(OverlayWidget widget)

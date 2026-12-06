@@ -121,6 +121,20 @@ public abstract partial class OverlayWidget : Control
 	// Where the middle of the widget is in the middle of the screen, in whole pixels.
 	public Vector2 CenteredPosition() => PositionAround(GetViewportRect().Size / 2);
 
+	// Where the widget is centered sideways, keeping its height, in whole pixels.
+	public Vector2 CenteredHorizontally()
+	{
+		Vector2 centred = CenteredPosition();
+		return new Vector2(centred.X, Position.Y);
+	}
+
+	// Where the widget is centered up and down, keeping its sideways position.
+	public Vector2 CenteredVertically()
+	{
+		Vector2 centred = CenteredPosition();
+		return new Vector2(Position.X, centred.Y);
+	}
+
 	// Where the middle of the widget is at a point on screen, in whole pixels.
 	public Vector2 PositionAround(Vector2 centre)
 	{
