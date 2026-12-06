@@ -15,6 +15,7 @@
 Specs are issues in `Superachi/achi-overlay-obs`, tracked on the [OBS overlay project board](https://github.com/users/Superachi/projects/9/views/1). Use the `gh` CLI.
 
 - One issue per spec, with the spec as its body. Add every issue to the board.
+- Always assign labels to a new issue. Pick from the repo's existing labels (`gh label list`), as many as fit: what the user sees (`visible to end-user` or `invisible to end-user`), what it is (`widget`, `app ui`, `reusable component`), and the kind of work (`refactor`, `docs`, `bug`). Don't invent new labels without asking.
 - Title: a short description of the feature, without a "Spec:" prefix.
 - Keep the body up to date as the spec changes, including the iterations table.
 - Keep wording concise in the issue and in review comments: short sentences, tables and bullets, so it scans easily.
