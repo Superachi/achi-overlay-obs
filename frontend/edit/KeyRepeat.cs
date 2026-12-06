@@ -1,8 +1,8 @@
 using System;
 using Godot;
 
-// Runs a step once, and keeps running it while Ctrl and a key are held:
-// after a first wait, then quickly. We time it ourselves, not by the keyboard's
+// Runs a step once, and keeps running it while a modifier (Ctrl by default) and a key
+// are held: after a first wait, then quickly. We time it ourselves, not by the keyboard's
 // repeat setting, so it is the same on every PC.
 public partial class KeyRepeat : Node
 {
@@ -14,6 +14,12 @@ public partial class KeyRepeat : Node
 	private Action _step;
 	private double _wait;
 
+	// The key that must be held along with the repeating one, or Key.None for no modifier.
+	public Key RequiredModifier { get; set; } = Key.Ctrl;
+
+	// Called once when a repeat ends, whichever way: released, replaced, or not allowed.
+	public Action Ended { get; set; }
+
 	// Repeating stops for good once this returns false.
 	public Func<bool> CanRepeat { get; set; } = () => true;
 
@@ -22,7 +28,7 @@ public partial class KeyRepeat : Node
 		if (_key == Key.None)
 			return;
 
-		if (!Input.IsKeyPressed(Key.Ctrl) || !Input.IsKeyPressed(_key) || !CanRepeat())
+		if (!ModifierHeld() || !Input.IsKeyPressed(_key) || !CanRepeat())
 		{
 			Stop();
 			return;
@@ -46,14 +52,25 @@ public partial class KeyRepeat : Node
 	// Replaces whatever was repeating.
 	public void Start(Key key, Action step)
 	{
+		// A new key ends the hold of the one before it.
+		Stop();
 		_key = key;
 		_step = step;
 		_wait = FirstWait;
 		step();
 	}
 
+	private bool ModifierHeld()
+	{
+		return RequiredModifier == Key.None || Input.IsKeyPressed(RequiredModifier);
+	}
+
 	private void Stop()
 	{
+		if (_key == Key.None)
+			return;
+
 		_key = Key.None;
+		Ended?.Invoke();
 	}
 }

@@ -20,6 +20,7 @@ public partial class EditMode : CanvasLayer
 	private readonly BoundsOutlines _bounds;
 	private readonly EditHistory _history = new();
 	private readonly KeyRepeat _repeat = new();
+	private readonly Nudger _nudger;
 	private readonly WidgetMenu _menu = new();
 	private readonly WidgetActions _actions;
 	// The widget list window, or the last one, and whether there should be one.
@@ -35,6 +36,7 @@ public partial class EditMode : CanvasLayer
 
 	public EditMode(TwitchChannel channel, TwitchAuth auth)
 	{
+		_nudger = new Nudger(_history, () => _box.Target, CanUseHistory);
 		_bounds = new BoundsOutlines(() => Widgets().Where(widget => !widget.IsHidden)) { Visible = false };
 		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel, auth,
 			modal => AddChild(modal));
@@ -104,6 +106,7 @@ public partial class EditMode : CanvasLayer
 		_panels.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		AddChild(_history);
 		AddChild(_repeat);
+		AddChild(_nudger);
 		_repeat.CanRepeat = CanUseHistory;
 		// Its list is added next to it, so over the panels.
 		_panels.AddChild(_menu);
@@ -119,7 +122,7 @@ public partial class EditMode : CanvasLayer
 		}
 	}
 
-	// Ctrl+Z and Ctrl+Y, once or held down.
+	// Ctrl+Z and Ctrl+Y, and the nudge keys, once or held down.
 	public override void _UnhandledKeyInput(InputEvent @event)
 	{
 		if (!CanUseHistory())
@@ -130,7 +133,11 @@ public partial class EditMode : CanvasLayer
 
 		if (!key.CtrlPressed)
 		{
-			StartNudge(key);
+			if (_nudger.Press(key))
+			{
+				_menu.Close();
+				GetViewport().SetInputAsHandled();
+			}
 			return;
 		}
 
@@ -144,19 +151,6 @@ public partial class EditMode : CanvasLayer
 		else
 			return;
 
-		GetViewport().SetInputAsHandled();
-	}
-
-	// WASD and the arrows move the selection, as one history step per press.
-	private void StartNudge(InputEventKey key)
-	{
-		OverlayWidget widget = _box.Target;
-		Vector2I direction = NudgeKeys.Direction(key.Keycode);
-		if (widget is null || direction == Vector2I.Zero || key.AltPressed || key.MetaPressed)
-			return;
-
-		_menu.Close();
-		_history.Move(widget, widget.Position, NudgeKeys.Stepped(widget, direction, false));
 		GetViewport().SetInputAsHandled();
 	}
 
