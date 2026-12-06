@@ -16,7 +16,7 @@ public static class Log
 {
 	public const string DefaultCategory = "App";
 
-	private const int Kept = 100;
+	private const int Kept = 1000;
 	private static readonly object Lock = new();
 	private static readonly Queue<LogLine> _recent = new();
 	private static readonly HashSet<string> _categories = [DefaultCategory, LogFilter.DataCategory];
