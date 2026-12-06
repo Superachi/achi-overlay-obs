@@ -13,6 +13,8 @@ public partial class LogView : RichTextLabel
 	private readonly List<LogLine> _lines = [];
 	// Lines that matched while a selection was held, in order.
 	private readonly List<LogLine> _held = [];
+	// The lines Load added, until EndLoad: one of them may also arrive through Add.
+	private HashSet<LogLine> _loaded;
 	private LogQuery _query = LogQuery.Everything;
 	private bool _underline;
 	private bool _strikethrough;
@@ -46,12 +48,19 @@ public partial class LogView : RichTextLabel
 	public void Load(IEnumerable<LogLine> lines)
 	{
 		_lines.AddRange(lines);
+		_loaded = [.. _lines];
 		Trim();
 		Rebuild();
 	}
 
+	// Lines that were logged while Load was being set up have been dealt with.
+	public void EndLoad() => _loaded = null;
+
 	public void Add(LogLine line)
 	{
+		if (_loaded?.Contains(line) == true)
+			return;
+
 		_lines.Add(line);
 		Trim();
 
@@ -61,6 +70,9 @@ public partial class LogView : RichTextLabel
 		if (HasSelection)
 		{
 			_held.Add(line);
+			if (_held.Count > MaxShown)
+				_held.RemoveAt(0);
+
 			return;
 		}
 

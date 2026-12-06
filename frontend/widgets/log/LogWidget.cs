@@ -46,6 +46,13 @@ public partial class LogWidget : BoxWidget
 	// What a new log's text looks like, and what reset gives.
 	private static TextStyle NewStyle() => new(16) { Colour = new Color(0.875f, 0.875f, 0.875f) };
 
+	// Subscribed before _Ready reads Log.Recent, so no line falls in between.
+	public override void _EnterTree()
+	{
+		base._EnterTree();
+		Log.Added += OnAdded;
+	}
+
 	public override void _Ready()
 	{
 		// Looks defined in theme.tres. It lets the mouse through to the text.
@@ -69,7 +76,9 @@ public partial class LogWidget : BoxWidget
 
 		// Lines from before we existed, then every new one.
 		_view.Load(Log.Recent);
-		Log.Added += OnAdded;
+
+		// After the lines that arrived meanwhile, which Load may already have.
+		Callable.From(_view.EndLoad).CallDeferred();
 	}
 
 	public override void _ExitTree()

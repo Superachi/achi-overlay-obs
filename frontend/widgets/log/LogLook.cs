@@ -45,7 +45,8 @@ public partial class LogLook : RefCounted
 		else if (ShowLine)
 			parts.Add($"[line {line.SourceLine}]");
 
-		parts.Add(line.Message);
+		// One paragraph per line, so the cap on shown lines counts lines.
+		parts.Add(line.Message.ReplaceLineEndings(" "));
 		return string.Join(' ', parts);
 	}
 
