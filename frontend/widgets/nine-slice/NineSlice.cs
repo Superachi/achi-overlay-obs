@@ -44,6 +44,12 @@ public partial class NineSlice : Control
 		set { _flipV = value; Apply(); }
 	}
 
+	// The file the frames were last built for, which may have failed to load.
+	public string BuiltFile { get; private set; } = "";
+
+	// The size of one picture in pixels, zero while there is none.
+	public Vector2 CellSize => _frames is null ? Vector2.Zero : _cell;
+
 	public override void _Ready()
 	{
 		AddChild(_patch);
@@ -70,6 +76,7 @@ public partial class NineSlice : Control
 	private void Rebuild()
 	{
 		_built = BuildKey();
+		BuiltFile = _sheet.FileName;
 		_frames = _builder.Build(_sheet, out _cell, ownTextures: true);
 		if (_frames is not null && _frames.GetFrameCount(GifSprite.Animation) == 0)
 			_frames = null;

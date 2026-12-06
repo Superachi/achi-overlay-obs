@@ -171,6 +171,12 @@ public class WidgetActions
 		};
 	}
 
+	// A new width and height, as one step in the edit history.
+	public void Resize(BoxWidget widget, Vector2 size)
+	{
+		_history.Resize(widget, size);
+	}
+
 	// Width and height, for widgets with a box of their own.
 	public NumberProperty[] SizeProperties(BoxWidget widget)
 	{

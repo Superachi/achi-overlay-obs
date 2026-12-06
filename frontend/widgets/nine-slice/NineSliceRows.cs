@@ -2,13 +2,18 @@ using Godot;
 
 // The settings rows of a 9-slice picture, for any widget that holds a SpriteSheet and a
 // NineSliceStyle: the image and how it plays, then how it is cut and drawn.
+// newImage is called after a file is chosen.
 public static class NineSliceRows
 {
 	public static WidgetProperty[] Create(OverlayWidget widget, WidgetActions actions,
-		SpriteSheet sheet, NineSliceStyle style)
+		SpriteSheet sheet, NineSliceStyle style, System.Action newImage = null)
 	{
-		WidgetProperty[] image = SpriteSheetRows.Create("Image", sheet,
-			(property, value, scrolled) => actions.SetSetting(widget, sheet, property, value, scrolled));
+		WidgetProperty[] image = SpriteSheetRows.Create("Image", sheet, (property, value, scrolled) =>
+		{
+			actions.SetSetting(widget, sheet, property, value, scrolled);
+			if (property == SpriteSheet.PropertyName.FileName && sheet.FileName != "")
+				newImage?.Invoke();
+		});
 
 		NumberProperty Number(string label, string tooltip, StringName property, int min, int max,
 			int reset) =>

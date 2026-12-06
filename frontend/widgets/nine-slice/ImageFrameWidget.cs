@@ -8,6 +8,8 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 	private const string StylePrefix = "frame";
 
 	private NineSlice _slice;
+	// Set while a newly chosen image is waiting to be measured.
+	private WidgetActions _fitting;
 
 	public const string TypeId = "image_frame";
 	protected override string Type => TypeId;
@@ -25,9 +27,36 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 		ApplyFlip();
 	}
 
+	// Once the new image is measured, the box takes its size.
+	public override void _Process(double delta)
+	{
+		if (_fitting is null || _slice.BuiltFile != Sprite.FileName)
+			return;
+
+		WidgetActions actions = _fitting;
+		_fitting = null;
+		FitToImage(actions);
+	}
+
 	public override WidgetProperty[] Properties(WidgetActions actions)
 	{
-		return [.. base.Properties(actions), .. NineSliceRows.Create(this, actions, Sprite, Style)];
+		return [.. base.Properties(actions),
+			.. NineSliceRows.Create(this, actions, Sprite, Style, () => _fitting = actions)];
+	}
+
+	// The size of one picture, scaled down to fit the canvas as the image widget does,
+	// and within what a box can be.
+	private void FitToImage(WidgetActions actions)
+	{
+		Vector2 size = _slice.CellSize;
+		if (size == Vector2.Zero)
+			return;
+
+		Vector2 canvas = GetViewport().GetVisibleRect().Size;
+		float fit = Mathf.Min(1, Mathf.Min(canvas.X / (size.X * Scale.X), canvas.Y / (size.Y * Scale.Y)));
+		size = (size * fit).Round();
+		actions.Resize(this, new Vector2(
+			Mathf.Clamp(size.X, MinSide, MaxWidth), Mathf.Clamp(size.Y, MinSide, MaxHeight)));
 	}
 
 	public override void Load(ConfigFile file)
@@ -56,6 +85,7 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 			return false;
 
 		actions.SetSetting(this, Sprite, SpriteSheet.PropertyName.FileName, fileName);
+		_fitting = actions;
 		return true;
 	}
 
