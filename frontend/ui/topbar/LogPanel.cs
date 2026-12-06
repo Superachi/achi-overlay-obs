@@ -8,7 +8,8 @@ public partial class LogPanel : FloatingPanel
 {
 	private static readonly Vector2 SmallestSize = new(340, 160);
 
-	private static readonly Logger _log = Log.For("Log");
+	// The Data category is never switched off, so these changes are always on record.
+	private static readonly Logger _log = Log.For(LogFilter.DataCategory);
 
 	private readonly ConfigPage _page;
 
@@ -81,8 +82,7 @@ public partial class LogPanel : FloatingPanel
 			}).ToArray();
 	}
 
-	// Logged while the line still passes: switching off comes first, so it is the last
-	// line of that category, and switching on comes after, so it is the first.
+	// Switching off is logged first, so it is the last line of that category.
 	private static void SetEnabled(string category, bool on)
 	{
 		if (!on)
@@ -97,7 +97,6 @@ public partial class LogPanel : FloatingPanel
 	private static void SetLevel(LogLevel level)
 	{
 		LogFilter.SetMinLevel(level);
-		// Info shows at both choices.
 		_log.Info("Lowest level set to {Level}", level);
 	}
 
