@@ -4,7 +4,7 @@ using Godot;
 // A picture drawn as a 9-slice around a box of any size: a "window" graphic that fits.
 // It is a Surface filled with a TextureStyle that starts sliced, so it has all that the
 // texture input offers.
-public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDraggable
+public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 {
 	// Keys in the layout file, as from before the texture input (issue #46): the image is
 	// under "sprite", which LayoutCleanup knows, and the slicing under "frame".
@@ -14,7 +14,6 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 	private readonly NineSlicePlaceholder _placeholder = new();
 	private FlipHolder _flipper;
 	private Surface _surface;
-	private NineSliceGuides _guides;
 	// Set while a newly chosen image is waiting to be measured.
 	private WidgetActions _fitting;
 
@@ -38,10 +37,8 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 		_flipper.AddChild(_surface);
 		_surface.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-		// Outside the flipper: its text stays readable, and the guides mirror themselves.
+		// Outside the flipper, so its text stays readable.
 		Content.AddChild(_placeholder);
-		_guides = new NineSliceGuides(this, Image);
-		Content.AddChild(_guides);
 		ApplyFlip();
 	}
 
@@ -87,8 +84,6 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 		base.Save(file);
 		Image.Save(file, Name, TexturePrefix, TexturePrefix, SlicePrefix);
 	}
-
-	public WidgetDrag GuideDragAt(Vector2 mouse) => _guides?.DragAt(mouse);
 
 	// Only while it has no image: a file dropped on a filled frame is a new image widget.
 	public bool TakeDroppedImage(string source, WidgetActions actions)

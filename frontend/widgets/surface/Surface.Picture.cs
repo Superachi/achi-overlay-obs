@@ -12,14 +12,22 @@ public partial class Surface
 	public TextureStyle Picture
 	{
 		get => _pictureLayer?.Style;
-		set => SetLayer(_pictureLayer ??= new PictureLayer(_material, "picture"), value);
+		set => SetLayer(_pictureLayer ??= NewLayer("picture"), value);
 	}
 
 	// Null for no cut-out.
 	public TextureStyle Mask
 	{
 		get => _maskLayer?.Style;
-		set => SetLayer(_maskLayer ??= new PictureLayer(_material, "mask"), value);
+		set => SetLayer(_maskLayer ??= NewLayer("mask"), value);
+	}
+
+	private PictureLayer NewLayer(string name)
+	{
+		var layer = new PictureLayer(_material, name);
+		// Here, so that every 9-slice shows its cuts and lets them be dragged.
+		AddChild(new NineSliceGuides(() => layer.Style));
+		return layer;
 	}
 
 	// True while a picture is set and its file has no usable image.
