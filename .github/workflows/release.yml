@@ -12,6 +12,13 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      # .NET keeps build processes running for the next build. Godot's console
+      # executable waits for them, so the export step would not end.
+      MSBUILDDISABLENODEREUSE: '1'
+      DOTNET_CLI_USE_MSBUILD_SERVER: 'false'
+      UseSharedCompilation: 'false'
     steps:
       - uses: actions/checkout@v7
         with:
