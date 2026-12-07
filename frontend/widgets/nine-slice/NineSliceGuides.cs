@@ -1,7 +1,7 @@
 using Godot;
 
-// Red lines over a NineSlice where its borders cut the picture, to help setting them,
-// which can be dragged. Fills the NineSlice and starts hidden; the NineSlice keeps its
+// Red lines over a 9-sliced picture where its borders cut it, to help setting them,
+// which can be dragged. Fills the picture's box and starts hidden; the widget keeps its
 // values current.
 public partial class NineSliceGuides : Control
 {

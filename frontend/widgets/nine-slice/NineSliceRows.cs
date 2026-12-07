@@ -1,48 +1,10 @@
 using System;
 using Godot;
 
-// The settings rows of a 9-slice picture, for any widget that holds a SpriteSheet and a
-// NineSliceStyle: Image (the file and how it plays) and Slicing (how it is cut and
-// drawn), each for a tab of its own.
+// The settings rows of a NineSliceStyle: how a picture is cut and drawn. TextureRows lists
+// them under its 9-slice switch.
 public static class NineSliceRows
 {
-	// The groups of the Image tab: the file and filtering, then the animation.
-	// newImage is called after a file is chosen.
-	public static ConfigGroup[] Image(OverlayWidget widget, WidgetActions actions,
-		SpriteSheet sheet, System.Action newImage = null)
-	{
-		void Set(StringName property, Variant value, bool scrolled)
-		{
-			if (property == SpriteSheet.PropertyName.FileName && value.AsString() != "")
-			{
-				SetImage(widget, actions, sheet, value.AsString());
-				newImage?.Invoke();
-				return;
-			}
-
-			actions.SetSetting(widget, sheet, property, value, scrolled);
-		}
-
-		return [
-			new ConfigGroup(null, [.. SpriteSheetRows.File("Image", sheet, Set),
-				.. SpriteSheetRows.Filtering(sheet, Set)]),
-			new ConfigGroup("Animation", SpriteSheetRows.Animation(sheet, Set)),
-		];
-	}
-
-	// Chooses a new picture, as one undo step. The cutting belonged to the old one, so it
-	// starts over: the whole image, all cells.
-	public static void SetImage(OverlayWidget widget, WidgetActions actions, SpriteSheet sheet,
-		string fileName)
-	{
-		actions.SetSettings(widget, sheet, [
-			(SpriteSheet.PropertyName.FileName, fileName),
-			(SpriteSheet.PropertyName.CellWidth, 0),
-			(SpriteSheet.PropertyName.CellHeight, 0),
-			(SpriteSheet.PropertyName.Frames, 0),
-		]);
-	}
-
 	// The borders go up to the size of one picture, once there is one.
 	public static WidgetProperty[] Slicing(OverlayWidget widget, WidgetActions actions,
 		NineSliceStyle style, Func<Vector2> picture)

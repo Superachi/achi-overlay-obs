@@ -1,17 +1,23 @@
 using Godot;
 
 // A picture drawn as a 9-slice around a box of any size: a "window" graphic that fits.
-// It can be animated (a PNG sprite sheet or a GIF) and scaled up.
+// It is a Surface filled with a TextureStyle that starts sliced, so it has all that the
+// texture input offers.
 public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDraggable
 {
-	// Keys in the layout file. The image is under "sprite", which LayoutCleanup knows.
-	private const string StylePrefix = "frame";
+	// Keys in the layout file, as from before the texture input (issue #46): the image is
+	// under "sprite", which LayoutCleanup knows, and the slicing under "frame".
+	private const string TexturePrefix = "sprite";
+	private const string SlicePrefix = "frame";
 
-	private NineSlice _slice;
+	private readonly NineSlicePlaceholder _placeholder = new();
+	private FlipHolder _flipper;
+	private Surface _surface;
+	private NineSliceGuides _guides;
 	// Set while a newly chosen image is waiting to be measured.
 	private WidgetActions _fitting;
-	// Whether the Slicing tab is showing, which is when the guides are.
-	private bool _slicingOpen;
+	// How many image settings windows are open, which is when the guides show.
+	private int _settingsOpen;
 
 	// Room around the box in edit mode, so the picture's edges can be seen.
 	public override float SelectionPadding => 12;
@@ -21,24 +27,36 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 
 	public ImageFrameWidget() : base(400, 300) { }
 
-	public SpriteSheet Sprite { get; } = new("sprite");
-	public NineSliceStyle Style { get; } = new();
+	public TextureStyle Image { get; } = new(sliced: true);
 
 	public override void _Ready()
 	{
-		_slice = new NineSlice(Sprite, Style);
-		Content.AddChild(_slice);
-		_slice.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		_flipper = new FlipHolder();
+		Content.AddChild(_flipper);
+		_flipper.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+		_surface = new Surface(new SurfaceStyle()) { Picture = Image };
+		_flipper.AddChild(_surface);
+		_surface.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+
+		// Outside the flipper: its text stays readable, and the guides mirror themselves.
+		Content.AddChild(_placeholder);
+		_guides = new NineSliceGuides(Image.Slice);
+		Content.AddChild(_guides);
+		_guides.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		ApplyFlip();
 	}
 
-	// Once the new image is measured, the box takes its size.
 	public override void _Process(double delta)
 	{
-		// Lines at the borders, while selected and on the Slicing tab.
-		_slice.ShowGuides = IsSelected && _slicingOpen;
+		_placeholder.Empty = _surface.PictureMissing;
+		// Lines at the borders, while selected and the image's settings are open.
+		_guides.Visible = IsSelected && _settingsOpen > 0 && Image.Sliced;
+		_guides.Update(Image.Slice.Fitted(Image.ImageSize, _surface.Size), FlipH, FlipV,
+			!_surface.PictureMissing, Image.ImageSize);
 
-		if (_fitting is null || _slice.BuiltFile != Sprite.FileName)
+		// Once the new image is measured, the box takes its size.
+		if (_fitting is null || _surface.PictureFile != Image.FileName)
 			return;
 
 		WidgetActions actions = _fitting;
@@ -49,11 +67,10 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 	public override ConfigTab[] ConfigTabs(WidgetActions actions)
 	{
 		return [
-			new ConfigTab("Image", NineSliceRows.Image(this, actions, Sprite, () => _fitting = actions),
-				"The picture and how it plays"),
-			new ConfigTab("Slicing", [new ConfigGroup(null, NineSliceRows.Slicing(this, actions, Style,
-				() => new Vector2(Sprite.EffectiveCellWidth, Sprite.EffectiveCellHeight)))],
-				"How the picture is cut into 9 and drawn", on => _slicingOpen = on),
+			new ConfigTab("Image", [new ConfigGroup(null, TextureWindow.Create(this, actions, Image, "Image",
+					"The picture around the box (PNG, JPG, GIF, ICO or SVG).",
+					showing: on => _settingsOpen += on ? 1 : -1, fileChosen: () => _fitting = actions))],
+				"The picture and how it is drawn"),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
 	}
@@ -62,7 +79,7 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 	// and within what a box can be.
 	private void FitToImage(WidgetActions actions)
 	{
-		Vector2 size = _slice.CellSize;
+		Vector2 size = Image.ImageSize;
 		if (size == Vector2.Zero)
 			return;
 
@@ -76,42 +93,33 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 	public override void Load(ConfigFile file)
 	{
 		base.Load(file);
-		Sprite.Load(file, Name);
-		Style.Load(file, Name, StylePrefix);
+		Image.Load(file, Name, TexturePrefix, TexturePrefix, SlicePrefix);
 	}
 
 	public override void Save(ConfigFile file)
 	{
 		base.Save(file);
-		Sprite.Save(file, Name);
-		Style.Save(file, Name, StylePrefix);
+		Image.Save(file, Name, TexturePrefix, TexturePrefix, SlicePrefix);
 	}
 
-	public WidgetDrag GuideDragAt(Vector2 mouse) => _slice?.GuideDragAt(this, mouse);
+	public WidgetDrag GuideDragAt(Vector2 mouse) => _guides?.DragAt(this, mouse);
 
 	// Only while it has no image: a file dropped on a filled frame is a new image widget.
 	public bool TakeDroppedImage(string source, WidgetActions actions)
 	{
 		string extension = source.GetExtension().ToLowerInvariant();
-		if (Sprite.FileName != "" || extension is not ("png" or "gif"))
+		if (Image.FileName != "" || extension is not ("png" or "gif"))
 			return false;
 
 		string fileName = ImageFileProperty.Copy(source);
 		if (fileName is null)
 			return false;
 
-		NineSliceRows.SetImage(this, actions, Sprite, fileName);
+		TextureRows.SetFile(this, actions, Image, fileName);
 		_fitting = actions;
 		return true;
 	}
 
 	// Mirrors the picture within the box.
-	protected override void ApplyFlip()
-	{
-		if (_slice is null)
-			return;
-
-		_slice.FlipH = FlipH;
-		_slice.FlipV = FlipV;
-	}
+	protected override void ApplyFlip() => _flipper?.Mirror(FlipH, FlipV);
 }

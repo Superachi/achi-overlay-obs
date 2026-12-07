@@ -21,7 +21,7 @@ public partial class StylizedRectangleWidget : BoxWidget
 		MouseFilter = MouseFilterEnum.Ignore,
 		Visible = false,
 	};
-	private Control _flipper;
+	private FlipHolder _flipper;
 	private Surface _surface;
 
 	public const string TypeId = "stylized_rectangle";
@@ -36,10 +36,9 @@ public partial class StylizedRectangleWidget : BoxWidget
 	{
 		// Flipping the surface's holder mirrors everything it draws, mask images included.
 		// The placeholder's text stays out of it, and so does Content, which animates.
-		_flipper = new Control { MouseFilter = MouseFilterEnum.Ignore };
+		_flipper = new FlipHolder();
 		Content.AddChild(_flipper);
 		_flipper.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-		_flipper.Resized += () => _flipper.PivotOffset = _flipper.Size / 2;
 
 		_surface = new Surface(_style);
 		_flipper.AddChild(_surface);
@@ -83,14 +82,5 @@ public partial class StylizedRectangleWidget : BoxWidget
 	}
 
 	// Mirrors the image, the mask, the gradient and the corners together.
-	protected override void ApplyFlip()
-	{
-		if (_flipper is null)
-			return;
-
-		// The pivot is set here too: Resized may have fired before it was hooked up, which
-		// would leave the pivot at the corner and mirror the box out of its bounds.
-		_flipper.PivotOffset = _flipper.Size / 2;
-		_flipper.Scale = new Vector2(FlipH ? -1 : 1, FlipV ? -1 : 1);
-	}
+	protected override void ApplyFlip() => _flipper?.Mirror(FlipH, FlipV);
 }

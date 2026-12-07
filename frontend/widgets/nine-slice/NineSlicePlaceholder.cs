@@ -1,13 +1,13 @@
 using Godot;
 
-// What a NineSlice shows in edit mode while it has no picture: a drop zone, as the
+// What a widget with an image shows in edit mode while it has no picture: a drop zone, as the
 // image fields of menus have, that lights up while a PNG or GIF is dragged over it.
 // Fills its parent; on stream, with edit mode off, it shows nothing.
 public partial class NineSlicePlaceholder : Control
 {
 	private readonly DropZone _zone = new();
 
-	// Whether the NineSlice has nothing to draw.
+	// Whether the widget has no picture to draw.
 	public bool Empty { get; set; }
 
 	public NineSlicePlaceholder()

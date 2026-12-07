@@ -26,11 +26,12 @@ public static class TextureRows
 	public static void SetFile(OverlayWidget widget, WidgetActions actions, TextureStyle texture,
 		string fileName)
 	{
+		// The file last, so it is loaded with the new cutting.
 		actions.SetSettings(widget, texture.Sheet, [
-			(SpriteSheet.PropertyName.FileName, fileName),
 			(SpriteSheet.PropertyName.CellWidth, 0),
 			(SpriteSheet.PropertyName.CellHeight, 0),
 			(SpriteSheet.PropertyName.Frames, 0),
+			(SpriteSheet.PropertyName.FileName, fileName),
 		]);
 	}
 
@@ -92,7 +93,8 @@ public static class TextureRows
 	{
 		return [
 			new ToggleProperty("9-slice", () => texture.Sliced,
-				on => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Sliced, on), false)
+				on => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Sliced, on),
+				texture.SlicedByDefault)
 			{
 				Tooltip = "Fits the image around a box of any size: the corners keep their shape, " +
 					"the edges and middle stretch or repeat.",
