@@ -351,7 +351,7 @@ public partial class EditMode : CanvasLayer
 	{
 		_nudger.End();
 		_box.Target = widget;
-		_menu.Open(widget.Menu(_actions), mouse, FreeArea());
+		_menu.Open(_actions.MenuFor(widget), mouse, FreeArea());
 	}
 
 	// Does nothing while we are off, it isn't wanted, or it is there already.

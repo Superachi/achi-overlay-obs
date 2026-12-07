@@ -35,6 +35,13 @@ public class WidgetActions
 		_auth = auth;
 	}
 
+	// What right-clicking a widget opens. A locked one can only be hidden, shown or
+	// unlocked, whatever its class adds, so nothing in the menu alters it.
+	public MenuEntry[] MenuFor(OverlayWidget widget)
+	{
+		return widget.IsLocked ? [HideEntry(widget), LockEntry(widget)] : widget.Menu(this);
+	}
+
 	// The menu every widget gets, unless its class changes it.
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
