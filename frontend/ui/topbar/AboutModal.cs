@@ -1,6 +1,7 @@
 using Godot;
 
-// Says who made the overlay, how AI was used, and whose icons these are.
+// Says which version this is, who made the overlay, how AI was used, and whose icons
+// these are.
 public static class AboutModal
 {
 	public static void Open(Node host)
@@ -9,6 +10,7 @@ public static class AboutModal
 		var ok = new ActionButton(new MenuEntry("OK", () => modal.Close()));
 
 		modal = new Modal("About",
+			$"Version {AppVersion.Describe()}\n\n" +
 			"This app is designed, developed and tested by Achi.\n\n" +
             "It's made using Godot and C#.\n" +
             "I've used Claude to iterate on the code " +

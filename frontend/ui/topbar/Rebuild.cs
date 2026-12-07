@@ -14,7 +14,7 @@ public static class Rebuild
 	public static bool IsSupported => OperatingSystem.IsWindows();
 
 	// An exported game has no project folder: no script, and nothing to rebuild.
-	public static bool IsExport => OS.HasFeature("template");
+	public static bool IsExport => AppVersion.IsExport;
 
 	// Without build, the last build is started again. An export ignores build.
 	// Returns false if the script could not be started, and we stay open.
