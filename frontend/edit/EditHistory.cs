@@ -58,6 +58,15 @@ public partial class EditHistory : Node
 			new Change(OverlayWidget.PropertyName.IsHidden, widget.IsHidden, hidden));
 	}
 
+	public void SetLocked(OverlayWidget widget, bool locked)
+	{
+		if (locked == widget.IsLocked)
+			return;
+
+		Record($"{(locked ? "Lock" : "Unlock")} {WidgetTitle.Of(widget.Name)}", widget,
+			new Change(OverlayWidget.PropertyName.IsLocked, widget.IsLocked, locked));
+	}
+
 	// Gives the widgets, from back to front, layers that draw them in that order. The
 	// layers in use stay in use as far as they can, and all of it is one action.
 	public void Reorder(IReadOnlyList<OverlayWidget> backToFront)

@@ -38,8 +38,8 @@ public class WidgetActions
 	// The menu every widget gets, unless its class changes it.
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
-		return [DeleteEntry(widget), DuplicateEntry(widget), HideEntry(widget), Transform(widget),
-			PositionEntry(widget), Ordering(widget), PropertiesEntry(widget)];
+		return [DeleteEntry(widget), DuplicateEntry(widget), HideEntry(widget), LockEntry(widget),
+			Transform(widget), PositionEntry(widget), Ordering(widget), PropertiesEntry(widget)];
 	}
 
 	public MenuEntry DeleteEntry(OverlayWidget widget)
@@ -61,6 +61,13 @@ public class WidgetActions
 			Icon: Icons.Load(hidden ? "eye" : "eye-slash"));
 	}
 
+	public MenuEntry LockEntry(OverlayWidget widget)
+	{
+		bool locked = widget.IsLocked;
+		return new MenuEntry(locked ? "Unlock" : "Lock", () => _history.SetLocked(widget, !locked),
+			Icon: Icons.Load(locked ? "lock-open" : "lock"));
+	}
+
 	public MenuEntry DuplicateEntry(OverlayWidget widget)
 	{
 		return new MenuEntry("Duplicate", () => Duplicate(widget), Icon: Icons.Load("copy"));
@@ -74,6 +81,8 @@ public class WidgetActions
 		copy.ZIndex = TopLayer();
 		// Also when the original is hidden, or nothing would seem to happen.
 		copy.IsHidden = false;
+		// The copy lands on top, where it should be clickable.
+		copy.IsLocked = false;
 
 		_add(copy);
 		_history.Duplicate(widget, copy);

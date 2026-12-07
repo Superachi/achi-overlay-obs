@@ -60,6 +60,10 @@ public abstract partial class OverlayWidget : Control
 	// Whether edit mode has it selected, for a widget that shows helpers then.
 	public bool IsSelected { get; set; }
 
+	// Clicks in edit mode go through it, so only the widget list can select it. Anything
+	// that picks a widget by where the mouse is has to skip it.
+	public bool IsLocked { get; set; }
+
 	// What flipping looks like is up to each kind, in ApplyFlip.
 	public bool FlipH
 	{
@@ -182,6 +186,7 @@ public abstract partial class OverlayWidget : Control
 		Dim = file.GetValue(section, "dim", Dim).AsSingle();
 		Deleted = file.GetValue(section, "deleted", Deleted).AsBool();
 		IsHidden = file.GetValue(section, "hidden", IsHidden).AsBool();
+		IsLocked = file.GetValue(section, "locked", IsLocked).AsBool();
 	}
 
 	// Modulate covers all children, and the fade works on Content, so the two
@@ -227,6 +232,7 @@ public abstract partial class OverlayWidget : Control
 
 		SaveFlag(file, "deleted", Deleted);
 		SaveFlag(file, "hidden", IsHidden);
+		SaveFlag(file, "locked", IsLocked);
 	}
 
 	// Only written while set, so the file stays tidy.
