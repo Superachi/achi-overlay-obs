@@ -59,6 +59,9 @@ public partial class SpriteSheet : RefCounted
 	public bool IsGif => FileName.EndsWith(".gif", StringComparison.OrdinalIgnoreCase);
 	public bool IsPng => FileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
 
+	// A GIF, or a PNG cut into cells.
+	public bool Animated => IsGif || (IsPng && (CellWidth > 0 || CellHeight > 0));
+
 	// What the cell size amounts to for the loaded image.
 	public int EffectiveCellWidth => Effective(CellWidth, ImageSize.X);
 

@@ -6,6 +6,7 @@ using Godot;
 // Draws one message: a box with the name and role icon above the text, or the name
 // beside it. Looks are in theme.tres, except for what is in ChatStyle. The box is a
 // Surface, and the space inside its edges a margin of its own, so the box fills us.
+// The chat's card padding is a second margin around that one.
 public partial class ChatCard : PanelContainer
 {
 	// The name and icon, when the name is above.
@@ -13,6 +14,8 @@ public partial class ChatCard : PanelContainer
 	// The text, and the icon when the name is beside it.
 	private readonly HBoxContainer _body = new();
 	private readonly ChatRoleIcon _icon;
+	private readonly MarginContainer _padding = new();
+	private readonly Surface _box;
 	private readonly ChatName _name;
 	private readonly ChatText _text;
 
@@ -21,7 +24,8 @@ public partial class ChatCard : PanelContainer
 	// The settings as last shown.
 	private (Color Box, bool NameBeside, bool RoleIcon, int NameText, int MessageText,
 		bool NameCaps, (string Words, Color Color) Highlights,
-		(float NameMix, bool OneName) Colors, (bool, bool, bool, bool) Letters, int Emotes) _shown;
+		(float NameMix, bool OneName, bool Readable) Colors,(bool, bool, bool, bool) Letters, int Emotes,
+		Vector4 Padding) _shown;
 	private bool _alignRight;
 
 	// Godot needs a constructor without parameters.
@@ -35,9 +39,11 @@ public partial class ChatCard : PanelContainer
 		// Fills the row, which keeps the icon against the edge.
 		_name = new ChatName(style) { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		ThemeTypeVariation = "ChatPanel";
-		AddChild(new Surface(style.Card));
+		_box = new Surface(style.Card) { InStep = style.SyncAnimation };
+		AddChild(_box);
 		var margin = new MarginContainer { ThemeTypeVariation = "ChatMargin" };
-		AddChild(margin);
+		AddChild(_padding);
+		_padding.AddChild(margin);
 		var rows = new VBoxContainer();
 		margin.AddChild(rows);
 
@@ -72,34 +78,43 @@ public partial class ChatCard : PanelContainer
 	// Cards on screen follow the settings.
 	public override void _Process(double delta)
 	{
+		// Not part of the look: the box picks it up by itself.
+		_box.InStep = _style.SyncAnimation;
 		if (_shown != Wanted())
 			ShowStyle();
 	}
 
-	private (Color, bool, bool, int, int, bool, (string, Color), (float, bool), (bool, bool, bool, bool), int)
-		Wanted()
+	private (Color, bool, bool, int, int, bool, (string, Color), (float, bool, bool), (bool, bool, bool, bool), int,
+		Vector4) Wanted()
 	{
 		// A name's own colour is picked to be readable on this one.
-		return (_style.Card.Colours.Color, _style.NameBeside, _style.RoleIcon,
+		return (_style.NameBackdrop, _style.NameBeside, _style.RoleIcon,
 			_style.NameText.Signature(), _style.MessageText.Signature(), _style.NameCaps,
 			(_style.ActiveHighlightWords, _style.HighlightColor),
-			(_style.TextNameMix, _style.OneNameColor), 
+			(_style.TextNameMix, _style.OneNameColor, _style.KeepNamesReadable),
 			(_style.NameLetters.Any, _style.NameLetters.Smooth,
 				_style.WordLetters.Any, _style.WordLetters.Smooth),
 			// A picture that arrives takes its word's place.
-			Emotes().Count(emote => EmoteCache.Get(emote) is not null));
+			Emotes().Count(emote => EmoteCache.Get(emote) is not null),
+			_style.CardPadding.Sides);
 	}
 
 	private void ShowStyle()
 	{
 		_shown = Wanted();
-		// A user's own colour depends on the box, to stay readable. One picked for
-		// all names is used as it is.
+		_padding.AddThemeConstantOverride("margin_left", (int)_shown.Padding.X);
+		_padding.AddThemeConstantOverride("margin_top", (int)_shown.Padding.Y);
+		_padding.AddThemeConstantOverride("margin_right", (int)_shown.Padding.Z);
+		_padding.AddThemeConstantOverride("margin_bottom", (int)_shown.Padding.W);
+		// A user's own colour depends on the box, to stay readable, unless that is switched
+		// off. One picked for all names is used as it is.
 		TextStyle nameText = _style.NameText;
 		TextStyle messageText = _style.MessageText;
 		Color nameColor = _style.OneNameColor
 			? nameText.Colour
-			: NameColor.For(_message.Username, _message.Color, _style.Card.Colours.Color);
+			: _style.KeepNamesReadable
+				? NameColor.For(_message.Username, _message.Color, _style.NameBackdrop)
+				: NameColor.Own(_message.Username, _message.Color);
 		// Never smooth as a whole: ChatText gives the moving words their own font.
 		ShowText(_text, messageText, messageText.Colour.Lerp(nameColor, _style.TextNameMix),
 			smooth: false);

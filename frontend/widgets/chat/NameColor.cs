@@ -15,10 +15,14 @@ public static class NameColor
 		"#5F9EA0", "#1E90FF", "#FF69B4", "#8A2BE2", "#00FF7F",
 	];
 
-	// "picked" is "#RRGGBB", or empty. "box" is what the name is drawn on.
+	// The colour as it is. "picked" is "#RRGGBB", or empty.
+	public static Color Own(string username, string picked) =>
+		Color.FromHtml(Color.HtmlIsValid(picked) ? picked : DefaultFor(username));
+
+	// Made readable on "box", which is what the name is drawn on.
 	public static Color For(string username, string picked, Color box)
 	{
-		Color color = Color.FromHtml(Color.HtmlIsValid(picked) ? picked : DefaultFor(username));
+		Color color = Own(username, picked);
 
 		// Mixes in white or black, whichever can stand out more from the box, until
 		// it does so enough.

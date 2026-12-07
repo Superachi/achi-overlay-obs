@@ -37,7 +37,7 @@ public static class RectangleRows
 						"The image that fills the box (PNG, JPG, GIF, ICO or SVG)."),
 					.. textureExtras ?? [],
 				])),
-				new ConfigGroup("Gradient mask and tint", When(textured,
+				new ConfigGroup("Gradient mask and tint", When(() => textured() && style.Picture.Enabled,
 					TintRows.Create(widget, actions, style.Picture, style.Tint, defaults.Tint))),
 			], "What fills the box"),
 			new ConfigTab("Mask image", [

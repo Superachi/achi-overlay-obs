@@ -6,16 +6,17 @@ using Godot;
 // Makes up a chat message, to try the looks of chat without waiting for one.
 public static class ChatTestMessage
 {
-	private const int MaxWords = 40;
+	private const int MaxWords = 20;
 
 	private static readonly string[] Names = [
-		"Ann", "pixel_pete", "SomeoneNew", "xX_Lurker_Xx", "mira",
-		"TheOneWithAVeryLongName", "bob42", "Quokka",
+		"Achi", "StreamerMan", "MrStreamer", "12345", "BrashCandiboot", "PinguinYay1", "Tier3Sub",
+		"TheOneWithAVeryLongName", "BarryStanton", "Squid", "Mouse", "Pikachu", "Brobot", "Moobot",
 	];
 
 	private static readonly string[] Words = [
 		"hello", "there", "chat", "what", "a", "great", "stream", "today", "lol", "GG",
 		"how", "are", "you", "that", "was", "close", "again", "please", "wow", "nice",
+		"uwu", "cool", "doing", "u", "noob", "clap", "bravo", "chad", "chud", "pog",
 	];
 
 	// Twitch's own, for trying emotes. The last one is animated.

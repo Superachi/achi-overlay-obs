@@ -34,6 +34,10 @@ public partial class TextureStyle : RefCounted
 	// Told after any value changed, by the user, by undo or by loading.
 	public event Action Changed;
 
+	// Off, the image is not used, as if there were none; the file and settings are kept.
+	public bool Enabled { get => _enabled; set => Set(ref _enabled, value); }
+	private bool _enabled = true;
+
 	// Godot needs a constructor without parameters.
 	public TextureStyle() : this(false) { }
 
@@ -124,6 +128,7 @@ public partial class TextureStyle : RefCounted
 	public void Load(ConfigFile file, string section, string prefix, string imageKey = null,
 		string slicePrefix = null)
 	{
+		Enabled = file.GetValue(section, $"{prefix}_enabled", Enabled).AsBool();
 		Sheet.LoadAnimation(file, section, imageKey ?? $"{prefix}_image");
 		Sliced = file.GetValue(section, $"{prefix}_nine_slice", Sliced).AsBool();
 		Slice.Load(file, section, slicePrefix ?? $"{prefix}_slice");
@@ -146,6 +151,7 @@ public partial class TextureStyle : RefCounted
 	public void Save(ConfigFile file, string section, string prefix, string imageKey = null,
 		string slicePrefix = null)
 	{
+		file.SetValue(section, $"{prefix}_enabled", Enabled);
 		Sheet.SaveAnimation(file, section, imageKey ?? $"{prefix}_image");
 		file.SetValue(section, $"{prefix}_nine_slice", Sliced);
 		Slice.Save(file, section, slicePrefix ?? $"{prefix}_slice");

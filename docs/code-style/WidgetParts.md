@@ -114,7 +114,7 @@ Add a texture input to a widget:
 | Piece | Job |
 |---|---|
 | `TextureStyle` | The settings, with `Sheet` (`SpriteSheet`) and `Slice` (`NineSliceStyle`); raises `Changed`. Keys: `{prefix}_image` and `{prefix}_image_*` (animation), `{prefix}_slice_*`, `{prefix}_*` |
-| `TextureWindow` | The input: the image row and a linked window |
+| `TextureWindow` | The input: a `Use …` switch (`TextureStyle.Enabled`), the image row and a linked window. Off draws nothing and keeps the file and settings |
 | `TextureMeasure` | Keeps the sizes the rows' limits follow while the window is open, also with nothing drawing the image |
 | `TextureRows` | The rows; `SetFile` changes the image and resets the cutting, as one undo step |
 | `TextureLayout` | Where one picture sits in the box and how big (`Place`), and the wrap length of scrolling (`Period`) |
@@ -122,6 +122,7 @@ Add a texture input to a widget:
 | `PictureLayer` | One image of a surface: its frames, playback, scroll and shader inputs |
 | `texture_layer.gdshaderinc` | How the shader reads a layer: turning, tiling, 9-slice |
 | `Surface.Picture`, `Surface.Mask` | The two layers |
+| `Surface.InStep` | For many surfaces showing one animated image (chat cards): all on the same frame, else each starts at the first |
 | `TintRows` | The gradient mask and tint over a picture (the surface style's) |
 
 A new texture setting goes in `TextureStyle`, `TextureRows` and the shader (through `PictureLayer`).
@@ -165,6 +166,16 @@ Give a widget a background:
 | Outline | Colour mode only: it follows the box, not the image |
 | Shared textures | Cards of one chat share a loaded texture; each scrolls by itself |
 | Flip | A widget that flips holds the `Surface` in a `FlipHolder`, as `StylizedRectangleWidget` does |
+
+## Padding (`frontend/widgets/`)
+
+Room between a box's edges and its content, for any widget (the chat's message cards use it).
+
+| Step | How |
+|---|---|
+| Hold | `public PaddingStyle Padding { get; } = new();`, with `Load`/`Save(file, section, prefix)` |
+| Rows | `PaddingRows.Create(widget, actions, Padding)`: one value, or one per side |
+| Apply | `Sides` gives left, top, right, bottom, such as for a `MarginContainer`'s `margin_*` overrides |
 
 ## Text style (`frontend/widgets/text/`)
 

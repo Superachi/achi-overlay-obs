@@ -22,9 +22,13 @@ public partial class Surface
 		set => SetLayer(_maskLayer ??= NewLayer("mask"), value);
 	}
 
+	// For many surfaces showing one animated image, such as chat cards: on, they all show the
+	// same frame; off, each starts at the first frame when it appears.
+	public bool InStep { get; set; }
+
 	private PictureLayer NewLayer(string name)
 	{
-		var layer = new PictureLayer(_material, name);
+		var layer = new PictureLayer(_material, name, () => InStep);
 		// Here, so that every 9-slice shows its cuts and lets them be dragged.
 		AddChild(new NineSliceGuides(() => layer.Style));
 		return layer;
@@ -58,8 +62,9 @@ public partial class Surface
 			return (new Color(style.Color, 1 - style.StartTransparency),
 				new Color(style.EndColor, 1 - style.EndTransparency));
 
-		// Nothing to show yet: the widget's drop zone is there instead.
-		if (PictureMissing)
+		// Nothing to show: it is switched off, or there is none yet and the widget's drop zone
+		// is there instead.
+		if (!picture.Enabled || PictureMissing)
 			return (Colors.Transparent, Colors.Transparent);
 
 		Color start = picture.Tint ? style.Color : Colors.White;
@@ -87,7 +92,7 @@ public partial class Surface
 	}
 
 	// Only an image has anything to do every frame: it may play, scroll, or have to be loaded.
-	private static bool HasImage(TextureStyle style) => style is { FileName: not "" };
+	private static bool HasImage(TextureStyle style) => style is { Enabled: true, FileName: not "" };
 
 	// Only followed while in the tree, as the surface's own style is.
 	private void FollowPictures(bool follow)

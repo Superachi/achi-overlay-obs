@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 // One image of a Surface, drawn by surface.gdshader: its frames, how far it has scrolled,
@@ -9,6 +10,8 @@ public class PictureLayer
 	private readonly ShaderMaterial _material;
 	private readonly string _name;
 	private readonly SpriteSheetClip _clip = new();
+	// Whether it plays in step with the other layers showing these frames.
+	private readonly Func<bool> _inStep;
 	// What was loaded, once something was tried. Also set when it failed, so it isn't tried
 	// every frame.
 	private TextureKey? _loaded;
@@ -20,8 +23,9 @@ public class PictureLayer
 	// The direction it scrolled that far in.
 	private float _direction;
 
-	public PictureLayer(ShaderMaterial material, string name)
+	public PictureLayer(ShaderMaterial material, string name, Func<bool> inStep)
 	{
+		_inStep = inStep;
 		_material = material;
 		_name = name;
 	}
@@ -36,13 +40,13 @@ public class PictureLayer
 	public string File => _loaded?.File ?? "";
 
 	// True while there is a style but its file has no usable image.
-	public bool Missing => Style != null && _frames == null;
+	public bool Missing => Style is { Enabled: true } && _frames == null;
 
 	// Plays and scrolls. True if the image has to be given again with Apply, as for a new
 	// file or cutting.
 	public bool Advance(double delta, Vector2 box)
 	{
-		if (Style == null)
+		if (Style is not { Enabled: true })
 			return false;
 
 		if (Outdated(delta))
@@ -51,7 +55,7 @@ public class PictureLayer
 		if (_frames == null)
 			return false;
 
-		if (_clip.Advance(delta, Style.Sheet))
+		if (_clip.Advance(delta, Style.Sheet, _inStep()))
 			SetTexture();
 
 		// Stopped: back to where it rests, not wherever the scroll left it. A 9-slice doesn't
@@ -148,7 +152,7 @@ public class PictureLayer
 	// Gives the shader what it needs; loads the image first if there is none for the file.
 	public void Apply(Vector2 box)
 	{
-		if (Style == null)
+		if (Style is not { Enabled: true })
 		{
 			Release();
 			_material.SetShaderParameter($"{_name}_on", false);
@@ -164,6 +168,8 @@ public class PictureLayer
 		if (_frames == null)
 			return;
 
+		// So a new layer in step doesn't flash the first frame.
+		_clip.Advance(0, Style.Sheet, _inStep());
 		SetTexture();
 		_material.SetShaderParameter($"{_name}_sharp", Style.Pixelated);
 		_material.SetShaderParameter($"{_name}_turn", Style.Rotation / 90);
