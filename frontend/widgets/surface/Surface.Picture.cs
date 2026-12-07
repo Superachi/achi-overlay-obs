@@ -12,18 +12,29 @@ public partial class Surface
 	public TextureStyle Picture
 	{
 		get => _pictureLayer?.Style;
-		set => SetLayer(_pictureLayer ??= new PictureLayer(_material, "picture"), value);
+		set => SetLayer(_pictureLayer ??= NewLayer("picture"), value);
 	}
 
 	// Null for no cut-out.
 	public TextureStyle Mask
 	{
 		get => _maskLayer?.Style;
-		set => SetLayer(_maskLayer ??= new PictureLayer(_material, "mask"), value);
+		set => SetLayer(_maskLayer ??= NewLayer("mask"), value);
+	}
+
+	private PictureLayer NewLayer(string name)
+	{
+		var layer = new PictureLayer(_material, name);
+		// Here, so that every 9-slice shows its cuts and lets them be dragged.
+		AddChild(new NineSliceGuides(() => layer.Style));
+		return layer;
 	}
 
 	// True while a picture is set and its file has no usable image.
 	public bool PictureMissing => _pictureLayer?.Missing ?? false;
+
+	// The file the picture was last loaded for, which may have failed; empty before that.
+	public string PictureFile => _pictureLayer?.File ?? "";
 
 	// True while the mask names a file that is missing or can't be read: it then cuts nothing.
 	public bool MaskBroken => _maskLayer?.Broken ?? false;
@@ -31,19 +42,11 @@ public partial class Surface
 	public override void _Process(double delta)
 	{
 		Vector2 box = Size.Max(Vector2.One);
-		PictureChange picture = _pictureLayer?.Advance(delta, box) ?? PictureChange.None;
-		PictureChange mask = _maskLayer?.Advance(delta, box) ?? PictureChange.None;
-		if (picture == PictureChange.Reload || mask == PictureChange.Reload)
-		{
-			ApplyPictures();
-			return;
-		}
-
-		// Scrolling only moves the origin, so the rest isn't given again every frame.
-		if (picture == PictureChange.Scroll)
-			_pictureLayer.Move(box);
-		if (mask == PictureChange.Scroll)
-			_maskLayer.Move(box);
+		// The layers give the shader the next frame and scroll themselves.
+		bool reload = _pictureLayer?.Advance(delta, box) == true;
+		reload |= _maskLayer?.Advance(delta, box) == true;
+		if (reload)
+			Apply();
 	}
 
 	// With a picture, the colours multiply into it: white unless tinted, and only
@@ -83,7 +86,7 @@ public partial class Surface
 		Apply();
 	}
 
-	// Only an image has anything to do every frame: it may scroll, or have to be loaded.
+	// Only an image has anything to do every frame: it may play, scroll, or have to be loaded.
 	private static bool HasImage(TextureStyle style) => style is { FileName: not "" };
 
 	// Only followed while in the tree, as the surface's own style is.

@@ -1,9 +1,10 @@
 using Godot;
 
-// Plays the frames of a sprite sheet for a NineSlice, which has no player of its own to
-// lean on. Each frame lasts as long as the sheet says: a GIF's frames as the file says,
-// a PNG's as long as one frame per second of the frames per second.
-public class NineSliceClip(SpriteSheet sheet)
+// Plays frames of a sprite sheet for drawing that has no player of its own to lean on.
+// Each frame lasts as long as the sheet says: a GIF's frames as the file says, a PNG's as
+// long as one frame of the frames per second. The frames are only read, so several clips
+// can share them, each playing at its own pace.
+public class SpriteSheetClip
 {
 	private SpriteFrames _frames;
 	private int _index;
@@ -20,16 +21,15 @@ public class NineSliceClip(SpriteSheet sheet)
 		_time = 0;
 	}
 
-	public void Advance(double delta)
+	// True if another frame is now current.
+	public bool Advance(double delta, SpriteSheet sheet)
 	{
 		if (_frames is null || _frames.GetFrameCount(GifSprite.Animation) < 2)
-			return;
+			return false;
 
 		int count = _frames.GetFrameCount(GifSprite.Animation);
-		if (!sheet.IsGif && _frames.GetAnimationSpeed(GifSprite.Animation) != sheet.Fps)
-			_frames.SetAnimationSpeed(GifSprite.Animation, sheet.Fps);
-
-		double speed = _frames.GetAnimationSpeed(GifSprite.Animation) * (sheet.IsGif ? sheet.Speed : 1);
+		double speed = sheet.IsGif ? _frames.GetAnimationSpeed(GifSprite.Animation) * sheet.Speed : sheet.Fps;
+		int before = _index;
 		_time += delta;
 
 		// A long frame, or a slow computer, can skip frames; the loop ends as time runs out.
@@ -42,5 +42,7 @@ public class NineSliceClip(SpriteSheet sheet)
 			_time -= duration;
 			_index = (_index + 1) % count;
 		}
+
+		return _index != before;
 	}
 }

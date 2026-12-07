@@ -310,8 +310,8 @@ public partial class EditMode : CanvasLayer
 		if (side != Vector2I.Zero)
 			return new ResizeDrag((BoxWidget)_box.Target, side, mouse);
 
-		// Guide lines, such as an image frame's borders.
-		return (_box.Target as IGuideDraggable)?.GuideDragAt(mouse);
+		// The guide lines of a 9-slice.
+		return NineSliceGuides.DragAt(_box.Target, mouse);
 	}
 
 	// Selects the right-clicked widget and shows its options. On empty space,

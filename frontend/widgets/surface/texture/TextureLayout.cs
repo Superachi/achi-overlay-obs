@@ -47,6 +47,19 @@ public static class TextureLayout
 		return (origin, extent);
 	}
 
+	// The box that holds one whole picture at the size it is drawn now: for a 9-slice and
+	// while tiling at its scale, else as large as it takes to cover the box, as Fill draws it.
+	public static Vector2 WholePicture(Vector2 box, Vector2 image, TextureStyle style)
+	{
+		if (style.Sliced)
+			return image * style.Slice.ImageScale;
+
+		if (style.Tiling)
+			return image * style.Scale;
+
+		return image * Mathf.Max(box.X / image.X, box.Y / image.Y);
+	}
+
 	// How far the picture has gone before it is back where it started: one picture on a
 	// tiling axis, else it has to leave the box and come in the other side.
 	public static Vector2 Period(Vector2 box, Vector2 extent, TextureStyle style)

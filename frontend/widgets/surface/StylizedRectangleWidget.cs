@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 
@@ -21,7 +22,7 @@ public partial class StylizedRectangleWidget : BoxWidget
 		MouseFilter = MouseFilterEnum.Ignore,
 		Visible = false,
 	};
-	private Control _flipper;
+	private FlipHolder _flipper;
 	private Surface _surface;
 
 	public const string TypeId = "stylized_rectangle";
@@ -36,10 +37,9 @@ public partial class StylizedRectangleWidget : BoxWidget
 	{
 		// Flipping the surface's holder mirrors everything it draws, mask images included.
 		// The placeholder's text stays out of it, and so does Content, which animates.
-		_flipper = new Control { MouseFilter = MouseFilterEnum.Ignore };
+		_flipper = new FlipHolder();
 		Content.AddChild(_flipper);
 		_flipper.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
-		_flipper.Resized += () => _flipper.PivotOffset = _flipper.Size / 2;
 
 		_surface = new Surface(_style);
 		_flipper.AddChild(_surface);
@@ -65,9 +65,56 @@ public partial class StylizedRectangleWidget : BoxWidget
 				{
 					Label = "Widget transparency",
 					Tooltip = "How see-through the whole widget is, image and colour alike. 0 is solid, 1 is invisible.",
-				})]),
+				})], textureExtras: SizeButtons(actions)),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
+	}
+
+	// Buttons that size the box after its picture.
+	private WidgetProperty[] SizeButtons(WidgetActions actions)
+	{
+		// size gives the box wanted for a picture of the size given. unchanged is told that
+		// size, if the box has it already.
+		ButtonProperty Button(string label, string tooltip, Func<Vector2, Vector2> size,
+			Action<Vector2> unchanged = null) =>
+			new(label, () =>
+			{
+				Vector2 image = _style.Picture.ImageSize;
+				if (image == Vector2.Zero)
+					return;
+
+				Vector2 box = FittingSize(size(image));
+				if (box == new Vector2(Width, Height))
+					unchanged?.Invoke(image);
+				else
+					actions.Resize(this, box);
+			})
+			{
+				Tooltip = tooltip,
+				Shown = () => _style.Picture.ImageSize != Vector2.Zero,
+			};
+
+		return [
+			// The picture's proportions, so none of it is cut off.
+			Button("Fit box to texture", "Resizes the box to show the whole image, at the size it is drawn now.",
+				image => TextureLayout.WholePicture(Size, image, _style.Picture)),
+			Button("Original size", "Resizes the box to the image's own size in pixels, as an image widget shows it.",
+				image => image, TellAlreadyOriginal),
+		];
+	}
+
+	// Pressing Original size then does nothing, which is puzzling if the picture looks
+	// bigger or smaller than it is: that comes from the widget's scale.
+	private void TellAlreadyOriginal(Vector2 image)
+	{
+		bool whole = new Vector2(Width, Height) == image.Round();
+		string box = whole
+			? $"The box is already the image's original size, {Width} x {Height} pixels."
+			: "The image is larger than the screen allows, so the box is already as close to its original size as it can be.";
+		string scale = Mathf.IsEqualApprox(Scale.X, 1)
+			? "The widget's scale is 1, so it isn't enlarged or shrunk."
+			: $"The widget itself is scaled, though: set Scale on the Widget tab back to 1 (it is {Scale.X:0.##} now).";
+		GetTree().Root.AddChild(Modal.Notice("Already the original size", $"{box}\n\n{scale}"));
 	}
 
 	public override void Load(ConfigFile file)
@@ -83,14 +130,5 @@ public partial class StylizedRectangleWidget : BoxWidget
 	}
 
 	// Mirrors the image, the mask, the gradient and the corners together.
-	protected override void ApplyFlip()
-	{
-		if (_flipper is null)
-			return;
-
-		// The pivot is set here too: Resized may have fired before it was hooked up, which
-		// would leave the pivot at the corner and mirror the box out of its bounds.
-		_flipper.PivotOffset = _flipper.Size / 2;
-		_flipper.Scale = new Vector2(FlipH ? -1 : 1, FlipV ? -1 : 1);
-	}
+	protected override void ApplyFlip() => _flipper?.Mirror(FlipH, FlipV);
 }

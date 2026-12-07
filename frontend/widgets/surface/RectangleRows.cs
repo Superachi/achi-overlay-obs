@@ -10,9 +10,10 @@ using Godot;
 public static class RectangleRows
 {
 	// defaults is what reset gives, for a widget whose rectangle starts out differently.
-	// extras go first in the Look tab.
+	// extras go first in the Look tab, textureExtras after the texture's rows.
 	public static ConfigTab[] Tabs(OverlayWidget widget, WidgetActions actions, RectangleStyle style,
-		RectangleStyle defaults = null, WidgetProperty[] extras = null)
+		RectangleStyle defaults = null, WidgetProperty[] extras = null,
+		WidgetProperty[] textureExtras = null)
 	{
 		defaults ??= new RectangleStyle();
 		bool textured() => style.Textured;
@@ -31,13 +32,18 @@ public static class RectangleRows
 				new ConfigGroup("Colour", When(coloured,
 					SurfaceRows.Create(widget, actions, style.Colours, defaults: defaults.Colours,
 						part: SurfacePart.Fill))),
-				new ConfigGroup("Texture", When(textured,
-					TextureRows.Image(widget, actions, style.Picture))),
+				new ConfigGroup("Texture", When(textured, [
+					.. TextureWindow.Create(widget, actions, style.Picture, "Texture",
+						"The image that fills the box (PNG, JPG, GIF, ICO or SVG)."),
+					.. textureExtras ?? [],
+				])),
 				new ConfigGroup("Gradient mask and tint", When(textured,
-					TextureRows.Gradient(widget, actions, style.Picture, style.Tint, defaults.Tint))),
+					TintRows.Create(widget, actions, style.Picture, style.Tint, defaults.Tint))),
 			], "What fills the box"),
 			new ConfigTab("Mask image", [
-				new ConfigGroup(null, TextureRows.Image(widget, actions, style.Mask, mask: true)),
+				new ConfigGroup(null, TextureWindow.Create(widget, actions, style.Mask, "Mask image",
+					"An image that cuts the box into its shape: it shows where the image is opaque " +
+					"(PNG, JPG, GIF, ICO or SVG).", mask: true)),
 			], "An image that cuts the box into its shape"),
 			new ConfigTab("Look", [
 				.. (extras is { Length: > 0 } ? new[] { new ConfigGroup(null, extras) } : []),

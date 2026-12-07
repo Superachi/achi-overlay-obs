@@ -54,7 +54,8 @@ public abstract partial class OverlayWidget : Control
 
 	// How far, in pixels, the selection outline sits outside the widget's real bounds, so
 	// the edges of what is drawn stay visible. Clicks and bounds are unchanged.
-	public virtual float SelectionPadding => 0;
+	public virtual float SelectionPadding =>
+		NineSliceGuides.ShownOn(this) ? NineSliceGuides.SelectionRoom : 0;
 
 	// Whether edit mode has it selected, for a widget that shows helpers then.
 	public bool IsSelected { get; set; }
