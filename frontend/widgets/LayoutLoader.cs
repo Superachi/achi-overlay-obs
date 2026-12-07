@@ -23,6 +23,7 @@ public static class LayoutLoader
 			SoundButtonWidget.TypeId => new SoundButtonWidget(),
 			SpaceWidget.TypeId => new SpaceWidget(),
 			StylizedRectangleWidget.TypeId => new StylizedRectangleWidget(),
+			StylizedRectangleWidget.ImagePresetId => StylizedRectangleWidget.ForImage(),
 			FilesTestWidget.TypeId => new FilesTestWidget(),
 			SurfaceTestWidget.TypeId => new SurfaceTestWidget(),
 			TextTestWidget.TypeId => new TextTestWidget(),
@@ -113,6 +114,7 @@ public static class LayoutLoader
 			SpaceWidget.TypeId => "reserved_space",
 			SoundButtonWidget.TypeId => "sound_test",
 			LogWidget.TypeId => "application_log",
+			StylizedRectangleWidget.ImagePresetId => StylizedRectangleWidget.ImageIdPrefix,
 			_ => type,
 		};
 	}
@@ -127,7 +129,10 @@ public static class LayoutLoader
 
 		string section = original.Name;
 		string type = saved.GetValue(section, "type").AsString();
-		string id = NextId(IdPrefix(type));
+		// A copy of an "Image" is one too, though they are saved as stylized rectangles.
+		bool image = type == StylizedRectangleWidget.TypeId
+			&& section.StartsWith($"{StylizedRectangleWidget.ImageIdPrefix}_");
+		string id = NextId(image ? StylizedRectangleWidget.ImageIdPrefix : IdPrefix(type));
 
 		var renamed = new ConfigFile();
 		foreach (string key in saved.GetSectionKeys(section))

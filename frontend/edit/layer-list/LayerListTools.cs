@@ -3,12 +3,11 @@ using Godot;
 // The buttons at the top of the widget list: Add widget and Show bounds.
 public static class LayerListTools
 {
-	// The host is any node in the game, for the modal.
-	public static Control[] Create(Node host, EditMode editMode, EditConfig settings)
+	public static Control[] Create(EditMode editMode, EditConfig settings)
 	{
 		ActionButton add = null;
 		add = new ActionButton(new MenuEntry("",
-			() => editMode.OpenMenuUnder(AddWidgetEntries.Create(host, editMode.AddWidget), add),
+			() => editMode.OpenMenuUnder(AddWidgetEntries.Create(editMode.AddWidget), add),
 			Tooltip: "Add widget: put a new widget on the overlay", Icon: Icons.Load("plus")));
 
 		var bounds = new ToggleButton(new MenuEntry("",

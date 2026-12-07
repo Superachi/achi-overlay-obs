@@ -6,15 +6,16 @@ using Godot;
 // together for any widget with an image (issue #46).
 public static class TextureRows
 {
-	// The image itself. fileChosen is called after one is chosen.
+	// The image itself. fileChosen is told the previous file name after one is chosen.
 	public static ImageFileProperty File(OverlayWidget widget, WidgetActions actions,
-		TextureStyle texture, string label, string tooltip, Action fileChosen = null)
+		TextureStyle texture, string label, string tooltip, Action<string> fileChosen = null)
 	{
 		return new ImageFileProperty(label, () => texture.FileName, file =>
 		{
+			string previous = texture.FileName;
 			SetFile(widget, actions, texture, file);
 			if (file != "")
-				fileChosen?.Invoke();
+				fileChosen?.Invoke(previous);
 		})
 		{
 			Tooltip = tooltip,

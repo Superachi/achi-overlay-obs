@@ -4,8 +4,9 @@ using Godot;
 
 // A box that is a plain colour or an image, with corners, outline, gradient, tint, a mask
 // image, tiling, scrolling and offset. All looks are in its RectangleStyle, drawn by a Surface.
-// Spec: https://github.com/Superachi/achi-overlay-obs/issues/43
-public partial class StylizedRectangleWidget : BoxWidget
+// Also the image widget: "Image" in Add widget is one set up for a picture.
+// Specs: https://github.com/Superachi/achi-overlay-obs/issues/43 and /38
+public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 {
 	// Keys in the layout file: "surface_*", and "surface_texture_image" and "surface_mask_image",
 	// which LayoutCleanup knows.
@@ -24,11 +25,28 @@ public partial class StylizedRectangleWidget : BoxWidget
 	};
 	private FlipHolder _flipper;
 	private Surface _surface;
+	// Set while the first picture of an empty box is waiting to be measured.
+	private WidgetActions _fitting;
 
 	public const string TypeId = "stylized_rectangle";
 	protected override string Type => TypeId;
 
+	// What Add widget asks for as "Image". It is saved as any stylized rectangle, and must
+	// not be "image", which old layouts have for a widget that is gone.
+	public const string ImagePresetId = "image_preset";
+	// What the ids of such widgets start with.
+	public const string ImageIdPrefix = "image";
+
 	public StylizedRectangleWidget() : base(400, 200) { }
+
+	// A new one for a picture: filled with a texture, stretched over the box.
+	public static StylizedRectangleWidget ForImage()
+	{
+		var widget = new StylizedRectangleWidget();
+		widget._style.Fill = RectangleStyle.TextureFill;
+		widget._style.Picture.Fit = TextureStyle.Stretch;
+		return widget;
+	}
 
 	// Thin enough for a line.
 	public override float SmallestSide => 2;
@@ -55,6 +73,33 @@ public partial class StylizedRectangleWidget : BoxWidget
 	{
 		_placeholder.Empty = _surface.PictureMissing;
 		_maskNote.Visible = EditMode.Editing && _surface.MaskBroken;
+
+		// Once the new picture is measured, the box takes its size.
+		if (_fitting is null || _surface.PictureFile != _style.Picture.FileName)
+			return;
+
+		WidgetActions actions = _fitting;
+		_fitting = null;
+		if (_style.Picture.ImageSize != Vector2.Zero)
+			actions.ResizeWithLast(this, FittingSize(_style.Picture.ImageSize));
+	}
+
+	// Only a box that is waiting for a picture: a file dropped on any other is a new widget.
+	public bool TakeDroppedImage(string source, WidgetActions actions)
+	{
+		TextureStyle picture = _style.Picture;
+		string extension = source.GetExtension().ToLowerInvariant();
+		if (!_style.Textured || !picture.Enabled || picture.FileName != ""
+			|| !ImageContent.Extensions.Contains(extension))
+			return false;
+
+		string fileName = ImageFileProperty.Copy(source);
+		if (fileName is null)
+			return false;
+
+		TextureRows.SetFile(this, actions, picture, fileName);
+		_fitting = actions;
+		return true;
 	}
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions)
@@ -65,7 +110,13 @@ public partial class StylizedRectangleWidget : BoxWidget
 				{
 					Label = "Widget transparency",
 					Tooltip = "How see-through the whole widget is, image and colour alike. 0 is solid, 1 is invisible.",
-				})], textureExtras: SizeButtons(actions)),
+				})], textureExtras: SizeButtons(actions),
+				// A picture for an empty box sets its size; swapping one keeps the box.
+				textureChosen: previous =>
+				{
+					if (previous == "")
+						_fitting = actions;
+				}),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
 	}

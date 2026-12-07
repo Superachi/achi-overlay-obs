@@ -60,7 +60,7 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 		return [
 			new ConfigTab("Image", [new ConfigGroup(null, TextureWindow.Create(this, actions, Image, "Image",
 					"The picture around the box (PNG, JPG, GIF, ICO or SVG).",
-					fileChosen: () => _fitting = actions))],
+					fileChosen: _ => _fitting = actions))],
 				"The picture and how it is drawn"),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
