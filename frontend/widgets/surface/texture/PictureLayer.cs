@@ -17,6 +17,8 @@ public class PictureLayer
 	private Vector2 _textureSize;
 	// How far the picture has scrolled, in box pixels, wrapped to one period.
 	private Vector2 _scroll;
+	// The direction it scrolled that far in.
+	private float _direction;
 
 	public PictureLayer(ShaderMaterial material, string name)
 	{
@@ -64,6 +66,10 @@ public class PictureLayer
 
 			return false;
 		}
+
+		// A new direction starts from where the picture rests.
+		if (_direction != Style.ScrollDirection)
+			(_direction, _scroll) = (Style.ScrollDirection, Vector2.Zero);
 
 		_scroll += Style.ScrollVector * Style.ScrollSpeed * (float)delta;
 		Wrap(box);
