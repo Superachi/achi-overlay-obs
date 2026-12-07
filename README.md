@@ -1,0 +1,34 @@
+# AchiOverlayOBS
+
+A stream overlay for OBS, as a Windows app. You place widgets on a see-through
+screen and capture that in OBS.
+
+## Download
+
+[**Latest release**](https://github.com/Superachi/achi-overlay-obs/releases/latest):
+unzip it anywhere and start `AchiOverlayOBS.exe`. The release page has the details.
+
+## What is in it
+
+| Widget              | Does                                           |
+|---------------------|------------------------------------------------|
+| Chat stream         | Shows your Twitch chat, with emotes            |
+| Clock               | Shows the time                                 |
+| Reserved space      | Marks where your game capture goes             |
+| Image               | A picture or GIF                               |
+| Stylized rectangle  | A box with colours, textures, corners and outlines |
+| Word randomizer     | Picks a word, as a flash or a reel             |
+
+Layouts can be saved and switched. Connecting Twitch is optional.
+
+## Building it yourself
+
+Needs the .NET build of [Godot](https://godotengine.org/) (the version in
+[AchiOverlayOBS.csproj](AchiOverlayOBS.csproj)) and the .NET 8 SDK.
+[Releasing](docs/Releasing.md) explains how versions are published.
+
+## Credits
+
+Made by Achi with Godot and C#, using Claude to iterate on code and specifications.
+Icons by [Font Awesome Free](https://fontawesome.com) (CC BY 4.0). Licences of
+everything shipped are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

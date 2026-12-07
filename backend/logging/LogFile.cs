@@ -109,7 +109,7 @@ public static class LogFile
 
 	private static string FindVersion()
 	{
-		string version = ProjectSettings.GetSetting("application/config/version", "").AsString();
+		string version = AppVersion.Number;
 		return version != "" ? version : typeof(Log).Assembly.GetName().Version?.ToString() ?? "dev";
 	}
 

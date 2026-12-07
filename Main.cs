@@ -4,6 +4,7 @@ using System;
 public partial class Main : Node
 {
 	private static readonly Logger _log = Log.For("Chat");
+	private static readonly Logger _appLog = Log.For(Log.DefaultCategory);
 
 	// Called when the node enters the scene tree for the first time.
 	public override void _Ready()
@@ -13,6 +14,10 @@ public partial class Main : Node
 		AddChild(new FocusGlow());
 		AppConfig config = ConfigLoader.Load();
 		LogSettings.Start(config.Log);
+		_appLog.Info("Started version {AppVersion}, exported: {Exported}",
+			AppVersion.Number, AppVersion.IsExport);
+		if (AppVersion.Number == "")
+			_appLog.Warning("No version is set in the project settings");
 
 		// The user's Twitch login, for reading their channel's events (issue #31).
 		var auth = new TwitchAuth(new PlainFileTokenStore());

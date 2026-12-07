@@ -115,6 +115,10 @@ When asked to start or stop the game, use these scripts, not Godot directly.
 
 If the game is already running, don't ask to restart it after a change: the user does that with the in-game rebuild and restart button.
 
+## Releasing
+
+Releases are made by the user, with `scripts/release/new-release.ps1`; see `docs/Releasing.md`. Don't push version tags unasked. Merge messages become the release notes: `Merge feature/<name>: what it does (#<issue>)`.
+
 ## Art
 
 - No AI art: never draw or generate icons, images or other art.

@@ -1,0 +1,64 @@
+# Builds the Windows app for a version tag and puts it on a draft release.
+# The work is done by scripts/, so it can be run locally too. See docs/Releasing.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      # .NET keeps build processes running for the next build. Godot's console
+      # executable waits for them, so the export step would not end.
+      MSBUILDDISABLENODEREUSE: '1'
+      DOTNET_CLI_USE_MSBUILD_SERVER: 'false'
+      UseSharedCompilation: 'false'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # All history and tags, for the release notes.
+          fetch-depth: 0
+
+      - name: Check that the tag matches the version
+        run: |
+          $version = .\scripts\release\get-version.ps1
+          if ("v$version" -cne $env:GITHUB_REF_NAME) {
+            throw "Tag $env:GITHUB_REF_NAME does not match version $version in project.godot."
+          }
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install Godot
+        run: |
+          $godot = .\scripts\release\install-godot.ps1 "$env:RUNNER_TEMP\godot"
+          "GODOT=$godot" >> $env:GITHUB_ENV
+
+      # A fresh checkout prints red ERROR lines here: the theme is loaded before its
+      # icons are imported. They are expected; the export step should show none.
+      - name: Import the project
+        run: |
+          & $env:GODOT --headless --path . --import
+          if ($LASTEXITCODE -ne 0) { throw "Import failed (exit code $LASTEXITCODE)." }
+
+      - name: Export
+        run: .\scripts\export\export-game.ps1 -GodotPath $env:GODOT
+
+      - name: Zip
+        run: |
+          $zip = .\scripts\release\pack-release.ps1
+          "ZIP=$zip" >> $env:GITHUB_ENV
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = .\scripts\release\write-notes.ps1 $env:GITHUB_REF_NAME
+          .\scripts\release\new-draft.ps1 $env:GITHUB_REF_NAME $env:ZIP $notes
