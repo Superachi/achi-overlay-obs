@@ -26,6 +26,8 @@ public static class ChatCardTab
 		];
 	}
 
+	private static bool Moves(TextureStyle texture) => texture.Enabled && texture.Sheet.Animated;
+
 	// Only while the card's texture or mask moves.
 	private static ToggleProperty SyncAnimation(ChatWidget widget, WidgetActions actions)
 	{
@@ -35,7 +37,7 @@ public static class ChatCardTab
 			"starts at the first frame when it arrives.",
 			ChatStyle.PropertyName.SyncAnimation, true) with
 		{
-			Shown = () => (card.Textured && card.Picture.Sheet.Animated) || card.Mask.Sheet.Animated,
+			Shown = () => (card.Textured && Moves(card.Picture)) || Moves(card.Mask),
 		};
 	}
 

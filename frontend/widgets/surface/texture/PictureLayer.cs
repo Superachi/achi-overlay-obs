@@ -40,13 +40,13 @@ public class PictureLayer
 	public string File => _loaded?.File ?? "";
 
 	// True while there is a style but its file has no usable image.
-	public bool Missing => Style != null && _frames == null;
+	public bool Missing => Style is { Enabled: true } && _frames == null;
 
 	// Plays and scrolls. True if the image has to be given again with Apply, as for a new
 	// file or cutting.
 	public bool Advance(double delta, Vector2 box)
 	{
-		if (Style == null)
+		if (Style is not { Enabled: true })
 			return false;
 
 		if (Outdated(delta))
@@ -152,7 +152,7 @@ public class PictureLayer
 	// Gives the shader what it needs; loads the image first if there is none for the file.
 	public void Apply(Vector2 box)
 	{
-		if (Style == null)
+		if (Style is not { Enabled: true })
 		{
 			Release();
 			_material.SetShaderParameter($"{_name}_on", false);

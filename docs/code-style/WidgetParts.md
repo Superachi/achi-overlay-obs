@@ -114,7 +114,7 @@ Add a texture input to a widget:
 | Piece | Job |
 |---|---|
 | `TextureStyle` | The settings, with `Sheet` (`SpriteSheet`) and `Slice` (`NineSliceStyle`); raises `Changed`. Keys: `{prefix}_image` and `{prefix}_image_*` (animation), `{prefix}_slice_*`, `{prefix}_*` |
-| `TextureWindow` | The input: the image row and a linked window |
+| `TextureWindow` | The input: a `Use …` switch (`TextureStyle.Enabled`), the image row and a linked window. Off draws nothing and keeps the file and settings |
 | `TextureMeasure` | Keeps the sizes the rows' limits follow while the window is open, also with nothing drawing the image |
 | `TextureRows` | The rows; `SetFile` changes the image and resets the cutting, as one undo step |
 | `TextureLayout` | Where one picture sits in the box and how big (`Place`), and the wrap length of scrolling (`Period`) |

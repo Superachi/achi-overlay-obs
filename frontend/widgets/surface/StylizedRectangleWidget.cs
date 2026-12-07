@@ -91,7 +91,7 @@ public partial class StylizedRectangleWidget : BoxWidget
 			})
 			{
 				Tooltip = tooltip,
-				Shown = () => _style.Picture.ImageSize != Vector2.Zero,
+				Shown = () => _style.Picture.Enabled && _style.Picture.ImageSize != Vector2.Zero,
 			};
 
 		return [

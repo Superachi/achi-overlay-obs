@@ -1,8 +1,8 @@
 using System;
 using Godot;
 
-// The texture input (issue #46): the row that takes an image, and a button that opens how it
-// is drawn in a linked window. For any widget with an image: hold a TextureStyle, give it to
+// The texture input (issue #46): a switch for using the image at all, and while it is on the
+// row that takes it and a button that opens how it is drawn in a linked window. For any widget with an image: hold a TextureStyle, give it to
 // a Surface and list these rows.
 public static class TextureWindow
 {
@@ -29,10 +29,19 @@ public static class TextureWindow
 		});
 
 		return [
-			TextureRows.File(widget, actions, texture, label, tooltip, fileChosen),
+			new ToggleProperty($"Use {label.ToLower()}", () => texture.Enabled,
+				on => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Enabled, on), true)
+			{
+				Tooltip = "Off leaves the image out, and keeps it and its settings for later.",
+			},
+			TextureRows.File(widget, actions, texture, label, tooltip, fileChosen) with
+			{
+				Shown = () => texture.Enabled,
+			},
 			new LinkedProperty($"{label} settings", window)
 			{
 				Tooltip = "How the image is drawn: filtering, turning, animation, 9-slice, fit, tiling and scrolling.",
+				Shown = () => texture.Enabled,
 			},
 		];
 	}

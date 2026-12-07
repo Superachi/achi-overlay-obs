@@ -89,7 +89,7 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget
 	public bool TakeDroppedImage(string source, WidgetActions actions)
 	{
 		string extension = source.GetExtension().ToLowerInvariant();
-		if (Image.FileName != "" || !ImageContent.Extensions.Contains(extension))
+		if (!Image.Enabled || Image.FileName != "" || !ImageContent.Extensions.Contains(extension))
 			return false;
 
 		string fileName = ImageFileProperty.Copy(source);
