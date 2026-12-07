@@ -156,11 +156,27 @@ public static class TextureRows
 				"On a side that doesn't tile, the image leaves the box and shows nothing there until it comes back.",
 				TextureStyle.PropertyName.ScrollSpeed, 0, TextureStyle.MaxScrollSpeed, 1, 0),
 			Number("Scroll direction", "Which way the image moves, in degrees. 0 is rightward, 90 is downward.",
-				TextureStyle.PropertyName.ScrollDirection, 0, 359, 1, 0) with
-			{
-				Shown = () => texture.ScrollSpeed > 0,
-			},
+				TextureStyle.PropertyName.ScrollDirection, 0, 359, 1, 0),
+			ScrollDirections(widget, actions, texture),
 		];
+	}
+
+	// Quick picks for the scroll direction.
+	private static ButtonsProperty ScrollDirections(OverlayWidget widget, WidgetActions actions,
+		TextureStyle texture)
+	{
+		ButtonProperty Pick(string label, float degrees) =>
+			new(label, () => actions.SetSetting(widget, texture,
+				TextureStyle.PropertyName.ScrollDirection, degrees))
+			{
+				Tooltip = $"Scrolls the image {label.ToLower()}ward.",
+			};
+
+		return new("Scroll direction picks",
+			[Pick("Left", 180), Pick("Right", 0), Pick("Up", 270), Pick("Down", 90)])
+		{
+			Tooltip = "",
+		};
 	}
 
 	private static ToggleProperty Invert(OverlayWidget widget, WidgetActions actions, TextureStyle texture)

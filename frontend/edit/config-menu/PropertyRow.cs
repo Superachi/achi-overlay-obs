@@ -20,6 +20,16 @@ public static class PropertyRow
 			return setting;
 		}
 
+		if (property is ButtonsProperty buttons)
+		{
+			// What doesn't fit goes on a next line.
+			var list = new HFlowContainer();
+			foreach (ButtonProperty one in buttons.Buttons)
+				list.AddChild(CreateButton(one));
+			setting.AddChild(list);
+			return setting;
+		}
+
 		if (property is LinkedProperty linked)
 		{
 			setting.AddChild(CreateButton(linked));
