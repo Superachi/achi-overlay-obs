@@ -93,7 +93,7 @@ public partial class FilesTestWidget : OverlayWidget
 		foreach (Node old in _picture.GetChildren())
 			old.QueueFree();
 
-		string path = ImageWidget.Folder + _shownImage;
+		string path = ImageContent.Folder + _shownImage;
 		if (_shownImage == "" || !FileAccess.FileExists(path))
 			return;
 

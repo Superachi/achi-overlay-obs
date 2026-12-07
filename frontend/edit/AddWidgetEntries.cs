@@ -14,7 +14,6 @@ public static class AddWidgetEntries
 				Add("Clock", ClockWidget.TypeId),
 				Add("Reserved space", SpaceWidget.TypeId),
 				Add("Image", StylizedRectangleWidget.ImagePresetId),
-				Add("Image frame", ImageFrameWidget.TypeId),
 				Add("Stylized rectangle", StylizedRectangleWidget.TypeId),
 			]),
 			new MenuEntry("Interactive", Children: [

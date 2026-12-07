@@ -73,7 +73,7 @@ public class SpriteSheetFrames
 		_image = null;
 		_gif = null;
 
-		string path = ImageWidget.Folder + fileName;
+		string path = ImageContent.Folder + fileName;
 		if (!FileAccess.FileExists(path))
 		{
 			// The file name only: a dropped file arrives with its full path.

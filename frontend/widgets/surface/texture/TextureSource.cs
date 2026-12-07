@@ -63,7 +63,7 @@ public static class TextureSource
 
 	private static TextureFrames Read(TextureKey key)
 	{
-		string path = ImageWidget.Folder + key.File;
+		string path = ImageContent.Folder + key.File;
 		if (!FileAccess.FileExists(path))
 		{
 			_log.Warning("Texture \"{File}\" is missing.", key.File);

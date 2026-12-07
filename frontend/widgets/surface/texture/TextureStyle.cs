@@ -38,14 +38,8 @@ public partial class TextureStyle : RefCounted
 	public bool Enabled { get => _enabled; set => Set(ref _enabled, value); }
 	private bool _enabled = true;
 
-	// Godot needs a constructor without parameters.
-	public TextureStyle() : this(false) { }
-
-	// sliced is whether it starts as a 9-slice, and what reset gives.
-	public TextureStyle(bool sliced)
+	public TextureStyle()
 	{
-		SlicedByDefault = sliced;
-		_sliced = sliced;
 		Sheet.Changed += () => Changed?.Invoke();
 		Slice.Changed += () => Changed?.Invoke();
 	}
@@ -54,7 +48,6 @@ public partial class TextureStyle : RefCounted
 	// fit, tiling, scale, offset and scrolling then play no part.
 	public bool Sliced { get => _sliced; set => Set(ref _sliced, value); }
 	private bool _sliced;
-	public bool SlicedByDefault { get; }
 	public NineSliceStyle Slice { get; } = new();
 
 	// The file, and how it is cut and plays if it is a sprite sheet or GIF. Its filtering is

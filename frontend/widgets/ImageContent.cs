@@ -5,6 +5,9 @@ public static class ImageContent
 {
 	private static readonly Logger _log = Log.For("Image");
 
+	// Where our copies of images are stored.
+	public const string Folder = "user://images/";
+
 	// What can be drawn. GIF animates; the others are loaded by ImageLoader.
 	public static readonly string[] Extensions = ["png", "jpg", "jpeg", "gif", "ico", "svg"];
 

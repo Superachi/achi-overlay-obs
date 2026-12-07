@@ -161,18 +161,6 @@ public class WidgetActions
 		};
 	}
 
-	public NumberProperty BlurProperty(ImageWidget widget)
-	{
-		return new NumberProperty("Blur", 0, ImageWidget.MaxBlur, 1,
-			() => widget.Blur,
-			(value, scrolled) => _history.SetNumber(widget, ImageWidget.PropertyName.Blur,
-				(float)value, scrolled),
-			Reset: 0, Preview: value => widget.Blur = (float)value)
-		{
-			Tooltip = "Makes the picture hazy. 0 is sharp.",
-		};
-	}
-
 	// A new width and height, as one step in the edit history.
 	public void Resize(BoxWidget widget, Vector2 size)
 	{

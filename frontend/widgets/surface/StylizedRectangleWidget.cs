@@ -84,6 +84,15 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 			actions.ResizeWithLast(this, FittingSize(_style.Picture.ImageSize));
 	}
 
+	// For a new widget on the overlay, made for a dropped file: a stored picture of this
+	// size, with the box to match.
+	public void ShowPicture(string fileName, Vector2 size)
+	{
+		_style.Picture.FileName = fileName;
+		Vector2 box = FittingSize(size);
+		(Width, Height) = (box.X, box.Y);
+	}
+
 	// Only a box that is waiting for a picture: a file dropped on any other is a new widget.
 	public bool TakeDroppedImage(string source, WidgetActions actions)
 	{
@@ -149,7 +158,7 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 			// The picture's proportions, so none of it is cut off.
 			Button("Fit box to texture", "Resizes the box to show the whole image, at the size it is drawn now.",
 				image => TextureLayout.WholePicture(Size, image, _style.Picture)),
-			Button("Original size", "Resizes the box to the image's own size in pixels, as an image widget shows it.",
+			Button("Original size", "Resizes the box to the image's own size in pixels.",
 				image => image, TellAlreadyOriginal),
 		];
 	}

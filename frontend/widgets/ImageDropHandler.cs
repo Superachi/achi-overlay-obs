@@ -1,5 +1,4 @@
 using Godot;
-using System;
 using System.Collections.Generic;
 
 // Turns PNG, JPG, GIF, ICO and SVG files dropped onto the window into image widgets.
@@ -55,11 +54,11 @@ public partial class ImageDropHandler : Node
 				continue;
 			}
 
-			// An empty widget that takes images, such as an image frame, gets it instead.
+			// An empty widget that takes images gets it instead.
 			if (_editMode.DropOnWidget(position, source))
 				continue;
 
-			ImageWidget widget = AddImage(source, position);
+			OverlayWidget widget = AddImage(source, position);
 			if (widget is null)
 				continue;
 
@@ -72,33 +71,24 @@ public partial class ImageDropHandler : Node
 	}
 
 	// Returns null if the file could not be added.
-	private ImageWidget AddImage(string source, Vector2 position)
+	private OverlayWidget AddImage(string source, Vector2 position)
 	{
 		// Loading it first means broken files are never copied.
 		Node content = ImageContent.Create(source, out Vector2 size);
 		if (content == null)
 			return null;
 
-		content.Free(); // The widget creates its own.
+		content.Free(); // The widget draws its own.
 
-		string fileName = FileStore.CopyIn(source, ImageWidget.Folder);
+		string fileName = FileStore.CopyIn(source, ImageContent.Folder);
 		if (fileName == null)
 			return null;
 
-		// Shrink images that are larger than the canvas. Never enlarge.
-		Vector2 canvas = GetViewport().GetVisibleRect().Size;
-		float scale = Math.Min(1, Math.Min(canvas.X / size.X, canvas.Y / size.Y));
-
-		var widget = new ImageWidget
-		{
-			Name = LayoutLoader.NextId(ImageWidget.TypeId),
-			File = fileName,
-			Position = position.Round(),
-			Scale = new Vector2(scale, scale)
-		};
-
-		LayoutLoader.SaveWidget(widget);
+		var widget = (StylizedRectangleWidget)LayoutLoader.New(StylizedRectangleWidget.ImagePresetId);
+		widget.Position = position.Round();
 		GetParent().AddChild(widget);
+		widget.ShowPicture(fileName, size);
+		LayoutLoader.SaveWidget(widget);
 		return widget;
 	}
 }

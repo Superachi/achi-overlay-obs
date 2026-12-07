@@ -94,7 +94,7 @@ public static class TextureRows
 		return [
 			new ToggleProperty("9-slice", () => texture.Sliced,
 				on => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Sliced, on),
-				texture.SlicedByDefault)
+				false)
 			{
 				Tooltip = "Fits the image around a box of any size: the corners keep their shape, " +
 					"the edges and middle stretch or repeat.",

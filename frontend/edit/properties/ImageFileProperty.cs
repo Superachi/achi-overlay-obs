@@ -32,6 +32,6 @@ public record ImageFileProperty(string Label, Func<string> Get, Action<string> S
 			return null;
 
 		content.Free();
-		return FileStore.CopyIn(source, ImageWidget.Folder);
+		return FileStore.CopyIn(source, ImageContent.Folder);
 	}
 }
