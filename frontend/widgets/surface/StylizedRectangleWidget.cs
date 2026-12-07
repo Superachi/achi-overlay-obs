@@ -64,9 +64,24 @@ public partial class StylizedRectangleWidget : BoxWidget
 				{
 					Label = "Widget transparency",
 					Tooltip = "How see-through the whole widget is, image and colour alike. 0 is solid, 1 is invisible.",
-				})]),
+				})], textureExtras: [FitButton(actions)]),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
+	}
+
+	// Gives the box the picture's proportions, so none of it is cut off.
+	private ButtonProperty FitButton(WidgetActions actions)
+	{
+		return new ButtonProperty("Fit box to texture", () =>
+		{
+			Vector2 image = _style.Picture.ImageSize;
+			if (image != Vector2.Zero)
+				actions.Resize(this, FittingSize(TextureLayout.WholePicture(Size, image, _style.Picture)));
+		})
+		{
+			Tooltip = "Resizes the box to show the whole image, at the size it is drawn now.",
+			Shown = () => _style.Picture.ImageSize != Vector2.Zero,
+		};
 	}
 
 	public override void Load(ConfigFile file)

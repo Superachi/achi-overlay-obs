@@ -10,9 +10,10 @@ using Godot;
 public static class RectangleRows
 {
 	// defaults is what reset gives, for a widget whose rectangle starts out differently.
-	// extras go first in the Look tab.
+	// extras go first in the Look tab, textureExtras after the texture's rows.
 	public static ConfigTab[] Tabs(OverlayWidget widget, WidgetActions actions, RectangleStyle style,
-		RectangleStyle defaults = null, WidgetProperty[] extras = null)
+		RectangleStyle defaults = null, WidgetProperty[] extras = null,
+		WidgetProperty[] textureExtras = null)
 	{
 		defaults ??= new RectangleStyle();
 		bool textured() => style.Textured;
@@ -31,9 +32,11 @@ public static class RectangleRows
 				new ConfigGroup("Colour", When(coloured,
 					SurfaceRows.Create(widget, actions, style.Colours, defaults: defaults.Colours,
 						part: SurfacePart.Fill))),
-				new ConfigGroup("Texture", When(textured,
-					TextureWindow.Create(widget, actions, style.Picture, "Texture",
-						"The image that fills the box (PNG, JPG, GIF, ICO or SVG)."))),
+				new ConfigGroup("Texture", When(textured, [
+					.. TextureWindow.Create(widget, actions, style.Picture, "Texture",
+						"The image that fills the box (PNG, JPG, GIF, ICO or SVG)."),
+					.. textureExtras ?? [],
+				])),
 				new ConfigGroup("Gradient mask and tint", When(textured,
 					TintRows.Create(widget, actions, style.Picture, style.Tint, defaults.Tint))),
 			], "What fills the box"),

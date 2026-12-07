@@ -43,6 +43,16 @@ public abstract partial class BoxWidget : OverlayWidget
 	// fields are there either way.
 	public virtual bool CanResize => true;
 
+	// A box of this size, such as a picture's, made to be one this widget can have: scaled
+	// down, keeping its proportions, to fit the canvas and the largest box.
+	public Vector2 FittingSize(Vector2 size)
+	{
+		Vector2 canvas = GetViewport().GetVisibleRect().Size / Scale;
+		var most = new Vector2(Mathf.Min(canvas.X, MaxWidth), Mathf.Min(canvas.Y, MaxHeight));
+		float fit = Mathf.Min(1, Mathf.Min(most.X / size.X, most.Y / size.Y));
+		return (size * fit).Round().Clamp(Vector2.One * SmallestSide, new Vector2(MaxWidth, MaxHeight));
+	}
+
 	// For what doesn't follow the size by itself. Can be called before _Ready.
 	protected virtual void OnResized() { }
 

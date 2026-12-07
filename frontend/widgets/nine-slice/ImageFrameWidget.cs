@@ -76,19 +76,11 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 		];
 	}
 
-	// The size of one picture, scaled down to fit the canvas as the image widget does,
-	// and within what a box can be.
+	// The size of one picture, as far as a box can be that.
 	private void FitToImage(WidgetActions actions)
 	{
-		Vector2 size = Image.ImageSize;
-		if (size == Vector2.Zero)
-			return;
-
-		Vector2 canvas = GetViewport().GetVisibleRect().Size;
-		float fit = Mathf.Min(1, Mathf.Min(canvas.X / (size.X * Scale.X), canvas.Y / (size.Y * Scale.Y)));
-		size = (size * fit).Round();
-		actions.ResizeWithLast(this, new Vector2(
-			Mathf.Clamp(size.X, MinSide, MaxWidth), Mathf.Clamp(size.Y, MinSide, MaxHeight)));
+		if (Image.ImageSize != Vector2.Zero)
+			actions.ResizeWithLast(this, FittingSize(Image.ImageSize));
 	}
 
 	public override void Load(ConfigFile file)
