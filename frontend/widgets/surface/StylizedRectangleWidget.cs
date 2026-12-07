@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using Godot;
 
@@ -64,24 +65,34 @@ public partial class StylizedRectangleWidget : BoxWidget
 				{
 					Label = "Widget transparency",
 					Tooltip = "How see-through the whole widget is, image and colour alike. 0 is solid, 1 is invisible.",
-				})], textureExtras: [FitButton(actions)]),
+				})], textureExtras: SizeButtons(actions)),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
 	}
 
-	// Gives the box the picture's proportions, so none of it is cut off.
-	private ButtonProperty FitButton(WidgetActions actions)
+	// Buttons that size the box after its picture.
+	private WidgetProperty[] SizeButtons(WidgetActions actions)
 	{
-		return new ButtonProperty("Fit box to texture", () =>
-		{
-			Vector2 image = _style.Picture.ImageSize;
-			if (image != Vector2.Zero)
-				actions.Resize(this, FittingSize(TextureLayout.WholePicture(Size, image, _style.Picture)));
-		})
-		{
-			Tooltip = "Resizes the box to show the whole image, at the size it is drawn now.",
-			Shown = () => _style.Picture.ImageSize != Vector2.Zero,
-		};
+		// size gives the box wanted for a picture of the size given.
+		ButtonProperty Button(string label, string tooltip, Func<Vector2, Vector2> size) =>
+			new(label, () =>
+			{
+				Vector2 image = _style.Picture.ImageSize;
+				if (image != Vector2.Zero)
+					actions.Resize(this, FittingSize(size(image)));
+			})
+			{
+				Tooltip = tooltip,
+				Shown = () => _style.Picture.ImageSize != Vector2.Zero,
+			};
+
+		return [
+			// The picture's proportions, so none of it is cut off.
+			Button("Fit box to texture", "Resizes the box to show the whole image, at the size it is drawn now.",
+				image => TextureLayout.WholePicture(Size, image, _style.Picture)),
+			Button("Original size", "Resizes the box to the image's own size in pixels, as an image widget shows it.",
+				image => image),
+		];
 	}
 
 	public override void Load(ConfigFile file)
