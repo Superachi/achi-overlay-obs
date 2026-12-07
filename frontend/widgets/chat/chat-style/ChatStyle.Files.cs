@@ -31,6 +31,7 @@ public partial class ChatStyle
 
 		Card.Load(file, section, "card");
 		CardPadding.Load(file, section, "card");
+		KeepNamesReadable = file.GetValue(section, "card_keep_names_readable", KeepNamesReadable).AsBool();
 		NameContrast = file.GetValue(section, "card_name_contrast", NameContrast).AsColor();
 		float lifetime = file.GetValue(section, "time_to_live", TimeToLive).AsSingle();
 		TimeToLive = Mathf.Clamp(lifetime, 0, MaxTimeToLive);
@@ -72,6 +73,7 @@ public partial class ChatStyle
 		file.SetValue(section, "max_messages", MaxMessages);
 		Card.Save(file, section, "card");
 		CardPadding.Save(file, section, "card");
+		file.SetValue(section, "card_keep_names_readable", KeepNamesReadable);
 		file.SetValue(section, "card_name_contrast", NameContrast);
 		file.SetValue(section, "time_to_live", TimeToLive);
 		file.SetValue(section, "smooth_scrolling", SmoothScrolling);

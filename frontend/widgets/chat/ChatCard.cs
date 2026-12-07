@@ -23,7 +23,7 @@ public partial class ChatCard : PanelContainer
 	// The settings as last shown.
 	private (Color Box, bool NameBeside, bool RoleIcon, int NameText, int MessageText,
 		bool NameCaps, (string Words, Color Color) Highlights,
-		(float NameMix, bool OneName) Colors, (bool, bool, bool, bool) Letters, int Emotes,
+		(float NameMix, bool OneName, bool Readable) Colors,(bool, bool, bool, bool) Letters, int Emotes,
 		Vector4 Padding) _shown;
 	private bool _alignRight;
 
@@ -80,14 +80,14 @@ public partial class ChatCard : PanelContainer
 			ShowStyle();
 	}
 
-	private (Color, bool, bool, int, int, bool, (string, Color), (float, bool), (bool, bool, bool, bool), int,
+	private (Color, bool, bool, int, int, bool, (string, Color), (float, bool, bool), (bool, bool, bool, bool), int,
 		Vector4) Wanted()
 	{
 		// A name's own colour is picked to be readable on this one.
 		return (_style.NameBackdrop, _style.NameBeside, _style.RoleIcon,
 			_style.NameText.Signature(), _style.MessageText.Signature(), _style.NameCaps,
 			(_style.ActiveHighlightWords, _style.HighlightColor),
-			(_style.TextNameMix, _style.OneNameColor), 
+			(_style.TextNameMix, _style.OneNameColor, _style.KeepNamesReadable),
 			(_style.NameLetters.Any, _style.NameLetters.Smooth,
 				_style.WordLetters.Any, _style.WordLetters.Smooth),
 			// A picture that arrives takes its word's place.
@@ -102,13 +102,15 @@ public partial class ChatCard : PanelContainer
 		_padding.AddThemeConstantOverride("margin_top", (int)_shown.Padding.Y);
 		_padding.AddThemeConstantOverride("margin_right", (int)_shown.Padding.Z);
 		_padding.AddThemeConstantOverride("margin_bottom", (int)_shown.Padding.W);
-		// A user's own colour depends on the box, to stay readable. One picked for
-		// all names is used as it is.
+		// A user's own colour depends on the box, to stay readable, unless that is switched
+		// off. One picked for all names is used as it is.
 		TextStyle nameText = _style.NameText;
 		TextStyle messageText = _style.MessageText;
 		Color nameColor = _style.OneNameColor
 			? nameText.Colour
-			: NameColor.For(_message.Username, _message.Color, _style.NameBackdrop);
+			: _style.KeepNamesReadable
+				? NameColor.For(_message.Username, _message.Color, _style.NameBackdrop)
+				: NameColor.Own(_message.Username, _message.Color);
 		// Never smooth as a whole: ChatText gives the moving words their own font.
 		ShowText(_text, messageText, messageText.Colour.Lerp(nameColor, _style.TextNameMix),
 			smooth: false);

@@ -21,6 +21,10 @@ public partial class ChatStyle : RefCounted
 	// Extra room inside each message's box, so its text clears a frame.
 	public PaddingStyle CardPadding { get; } = new();
 
+	// Each user's name colour is lightened or darkened to stand out. Off keeps it exact,
+	// as with outlined names.
+	public bool KeepNamesReadable { get; set; } = true;
+
 	public static readonly Color DefaultNameContrast = Color.FromHtml("#1F1F21");
 
 	// What a textured card's image is like, which names are made readable against.
