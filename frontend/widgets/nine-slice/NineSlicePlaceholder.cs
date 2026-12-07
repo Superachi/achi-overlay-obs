@@ -11,6 +11,9 @@ public partial class NineSlicePlaceholder : Control
 	// Whether the widget has no picture to draw.
 	public bool Empty { get; set; }
 
+	// Whether a drop here would reach the widget: if not, the zone doesn't light up.
+	public bool TakesDrops { get; set; } = true;
+
 	public NineSlicePlaceholder()
 	{
 		MouseFilter = MouseFilterEnum.Ignore;
@@ -46,7 +49,7 @@ public partial class NineSlicePlaceholder : Control
 	public override void _Process(double delta)
 	{
 		Visible = Empty && EditMode.Editing;
-		_zone.Hovered = Visible && !Modal.Blocks(this)
+		_zone.Hovered = Visible && TakesDrops && !Modal.Blocks(this)
 			&& FileDrag.Files is [string first, ..]
 			&& ImageContent.Extensions.Contains(first.GetExtension().ToLowerInvariant())
 			&& _zone.GetGlobalRect().HasPoint(DropPoint.In(this))

@@ -65,6 +65,7 @@ public partial class EditHistory : Node
 
 		Record($"{(locked ? "Lock" : "Unlock")} {WidgetTitle.Of(widget.Name)}", widget,
 			new Change(OverlayWidget.PropertyName.IsLocked, widget.IsLocked, locked));
+		_log.Debug(locked ? "locked {Widget}" : "unlocked {Widget}", WidgetTitle.Of(widget.Name));
 	}
 
 	// Gives the widgets, from back to front, layers that draw them in that order. The

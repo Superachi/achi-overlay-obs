@@ -26,11 +26,13 @@ Spec: issue #51. Lock with a row's lock button in the widget list, or right-clic
 
 | On a locked widget | Happens |
 |---|---|
-| Click, right-click or image drop on the overlay | Goes through, to the unlocked widget below or empty space |
+| Click, right-click or image drop on the overlay | Goes through, to the unlocked widget below or empty space, unless it is selected |
+| Right-click or image drop while selected | Reaches it (its menu, a new picture), where no unlocked widget is under the mouse |
 | Click its row | Selects it: drag, nudge, scale and properties work as usual |
 | Drag while selected | Moves it, where no unlocked widget is under the mouse |
 | `Duplicate` | The copy is unlocked |
 
+- An empty Image's drop zone doesn't light up while it is locked and not selected.
 - Only edit mode: a locked sound button still plays.
 - Saved with the layout and its slots, and undoable.
 
