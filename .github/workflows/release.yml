@@ -1,0 +1,57 @@
+# Builds the Windows app for a version tag and puts it on a draft release.
+# The work is done by scripts/, so it can be run locally too. See docs/Releasing.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # All history and tags, for the release notes.
+          fetch-depth: 0
+
+      - name: Check that the tag matches the version
+        run: |
+          $version = .\scripts\release\get-version.ps1
+          if ("v$version" -cne $env:GITHUB_REF_NAME) {
+            throw "Tag $env:GITHUB_REF_NAME does not match version $version in project.godot."
+          }
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Install Godot
+        run: |
+          $godot = .\scripts\release\install-godot.ps1 "$env:RUNNER_TEMP\godot"
+          "GODOT=$godot" >> $env:GITHUB_ENV
+
+      - name: Import the project
+        run: |
+          & $env:GODOT --headless --path . --import
+          if ($LASTEXITCODE -ne 0) { throw "Import failed (exit code $LASTEXITCODE)." }
+
+      - name: Export
+        run: .\scripts\export\export-game.ps1 -GodotPath $env:GODOT
+
+      - name: Zip
+        run: |
+          $zip = .\scripts\release\pack-release.ps1
+          "ZIP=$zip" >> $env:GITHUB_ENV
+
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $options = @('--draft', '--verify-tag', '--title', $env:GITHUB_REF_NAME, '--notes', '')
+          if ($env:GITHUB_REF_NAME -like '*-*') { $options += '--prerelease' }
+          gh release create $env:GITHUB_REF_NAME $env:ZIP @options
+          if ($LASTEXITCODE -ne 0) { throw "Could not create the release." }
