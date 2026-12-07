@@ -1,6 +1,6 @@
 # Config Panels
 
-Floating panels with settings. Follow the image widget's config menu (one page) or
+Floating panels with settings. Follow the reserved space's config menu (one page) or
 the chat widget's (tabs).
 
 | Rule | Detail |

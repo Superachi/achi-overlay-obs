@@ -27,12 +27,61 @@ vec2 half_texel(vec2 size, vec2 slope_x, vec2 slope_y) {
 	return min(0.5 * exp2(level) / size, vec2(0.5));
 }
 
-// The picture at a point of it as drawn, which is turned clockwise by turn quarters, then
-// mirrored where flip is 1.
+// Where a point of the picture as drawn is in the file, which is turned clockwise by turn
+// quarters, then mirrored where flip is 1.
+vec2 file_place(vec2 at, int turn, vec2 flip) {
+	return unturned((at - 0.5) * (vec2(1.0) - 2.0 * flip), turn) + 0.5;
+}
+
+const int BLUR_SAMPLES = 48;
+// Turning by this between samples spreads them evenly over the disc.
+const float GOLDEN_ANGLE = 2.39996323;
+
+// The picture around a point of it as drawn, over a disc with a radius of blur pixels of the
+// file. A few samples of a smaller mipmap, so it costs the same at any strength. On an axis
+// that doesn't tile they stay inside the picture, or the far edge would show.
+vec4 read_blurred(sampler2D tex, vec2 at, vec2 slope_x, vec2 slope_y, float blur, vec2 tiles,
+		int turn, vec2 flip) {
+	vec2 size = drawn_size(tex, turn);
+	// Mipmap pixels about as far apart as the samples, so there are no gaps; smaller ones
+	// still if the picture is shown that small.
+	float lod = max(log2(max(blur / 2.5, 1.0)),
+		log2(max(length(slope_x * size), length(slope_y * size))));
+	vec2 edge = min(0.5 * exp2(ceil(lod)) / size, vec2(0.5));
+	vec3 color = vec3(0.0);
+	float alpha = 0.0;
+	float total = 0.0;
+
+	for (int i = 0; i < BLUR_SAMPLES; i++) {
+		// 0 in the middle of the disc, 1 at its edge.
+		float distance_out = sqrt((float(i) + 0.5) / float(BLUR_SAMPLES));
+		float angle = float(i) * GOLDEN_ANGLE;
+		vec2 spot = at + vec2(cos(angle), sin(angle)) * distance_out * blur / size;
+		if (tiles.x < 0.5)
+			spot.x = clamp(spot.x, edge.x, 1.0 - edge.x);
+		if (tiles.y < 0.5)
+			spot.y = clamp(spot.y, edge.y, 1.0 - edge.y);
+
+		// Closer samples count for more.
+		float weight = exp(-2.0 * distance_out * distance_out);
+		vec4 pixel = textureLod(tex, file_place(spot, turn, flip), lod);
+		// Weighted by alpha, so see-through pixels don't add their colour.
+		color += pixel.rgb * pixel.a * weight;
+		alpha += pixel.a * weight;
+		total += weight;
+	}
+
+	return vec4(color / max(alpha, 0.0001), alpha / total);
+}
+
+// The picture at a point of it as drawn. Blurred, it is always read smoothly.
 vec4 read_picture(sampler2D smooth_tex, sampler2D sharp_tex, bool sharp, vec2 at,
-		vec2 slope_x, vec2 slope_y, int turn, vec2 flip) {
+		vec2 slope_x, vec2 slope_y, float blur, vec2 tiles, int turn, vec2 flip) {
+	if (blur > 0.0)
+		return read_blurred(smooth_tex, at, slope_x, slope_y, blur, tiles, turn, flip);
+
 	vec2 mirror = vec2(1.0) - 2.0 * flip;
-	vec2 uv = unturned((at - 0.5) * mirror, turn) + 0.5;
+	vec2 uv = file_place(at, turn, flip);
 	vec2 dx = unturned(slope_x * mirror, turn);
 	vec2 dy = unturned(slope_y * mirror, turn);
 	return sharp ? textureGrad(sharp_tex, uv, dx, dy) : textureGrad(smooth_tex, uv, dx, dy);
@@ -42,7 +91,7 @@ vec4 read_picture(sampler2D smooth_tex, sampler2D sharp_tex, bool sharp, vec2 at
 // Repeating is left to the sampler, which keeps the mipmap choice seamless. An axis that
 // doesn't tile shows nothing outside the picture, and keeps off the far edge.
 vec4 sample_layer(sampler2D smooth_tex, sampler2D sharp_tex, bool sharp, vec2 point,
-		vec2 origin, vec2 extent, vec2 tiles, int turn, vec2 flip) {
+		vec2 origin, vec2 extent, vec2 tiles, float blur, int turn, vec2 flip) {
 	vec2 uv = (point - origin) / extent;
 	vec2 slope_x = dFdx(uv);
 	vec2 slope_y = dFdy(uv);
@@ -58,7 +107,8 @@ vec4 sample_layer(sampler2D smooth_tex, sampler2D sharp_tex, bool sharp, vec2 po
 		at.y = clamp(uv.y, texel.y, 1.0 - texel.y);
 	}
 
-	vec4 pic = read_picture(smooth_tex, sharp_tex, sharp, at, slope_x, slope_y, turn, flip);
+	vec4 pic = read_picture(smooth_tex, sharp_tex, sharp, at, slope_x, slope_y, blur, tiles,
+		turn, flip);
 	return vec4(pic.rgb, pic.a * inside.x * inside.y);
 }
 
@@ -91,7 +141,8 @@ vec4 slice_axis(float at, float room, float whole, float begin, float end, bool 
 // and middle stretch or tile. whole is the picture's size as drawn, borders left, top, right
 // and bottom in its pixels, and scale how much bigger than that it is drawn.
 vec4 sample_slices(sampler2D smooth_tex, sampler2D sharp_tex, bool sharp, vec2 point, vec2 box,
-		vec2 whole, vec4 borders, float scale, vec2 tiles, bool center, int turn, vec2 flip) {
+		vec2 whole, vec4 borders, float scale, vec2 tiles, bool center, float blur, int turn,
+		vec2 flip) {
 	vec2 at = point / scale;
 	vec2 room = box / scale;
 	bool middle_x;
@@ -110,7 +161,10 @@ vec4 sample_slices(sampler2D smooth_tex, sampler2D sharp_tex, bool sharp, vec2 p
 		max(high - low, vec2(0.0)) * 0.5);
 	vec2 place = clamp(vec2(x.x, y.x), low + edge, high - edge) / whole;
 
-	vec4 pic = read_picture(smooth_tex, sharp_tex, sharp, place, slope_x, slope_y, turn, flip);
+	// A blur may reach into the neighbouring pieces, so there are no seams, but not past the
+	// picture's own edges: that is what no tiling means here.
+	vec4 pic = read_picture(smooth_tex, sharp_tex, sharp, place, slope_x, slope_y, blur,
+		vec2(0.0), turn, flip);
 	float shown = !center && middle_x && middle_y ? 0.0 : 1.0;
 	return vec4(pic.rgb, pic.a * shown);
 }

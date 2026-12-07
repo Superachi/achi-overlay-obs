@@ -172,6 +172,7 @@ public class PictureLayer
 		_clip.Advance(0, Style.Sheet, _inStep());
 		SetTexture();
 		_material.SetShaderParameter($"{_name}_sharp", Style.Pixelated);
+		_material.SetShaderParameter($"{_name}_blur", Style.Blur);
 		_material.SetShaderParameter($"{_name}_turn", Style.Rotation / 90);
 		_material.SetShaderParameter($"{_name}_flip", Flags(Style.FlipHorizontally, Style.FlipVertically));
 		_material.SetShaderParameter($"{_name}_sliced", Style.Sliced);

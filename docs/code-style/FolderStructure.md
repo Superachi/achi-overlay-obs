@@ -53,7 +53,7 @@ feature/
 |------------|---------------------------------------|-----------------------|
 | Folders    | lowercase, words joined with `-`      | `twitch-integration/` |
 | C# files   | PascalCase, same as the class         | `ChatWidget.cs`       |
-| Shaders    | snake_case                            | `image_blur.gdshader` |
+| Shaders    | snake_case                            | `space_stripes.gdshader` |
 | Assets     | kebab-case                            | `trash-can.svg`       |
 
 A file keeps its name when moved, so the folder does not replace a prefix:

@@ -59,7 +59,14 @@ public static class TextureRows
 					choice => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Pixelated, choice == 1),
 					Reset: 0)
 				{
-					Tooltip = "How the image looks when scaled. Pixelated keeps pixel art sharp.",
+					Tooltip = "How the image looks when scaled. Pixelated keeps pixel art sharp, unless blurred.",
+				},
+				new NumberProperty("Blur", 0, TextureStyle.MaxBlur, 1, () => texture.Blur,
+					(value, scrolled) => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Blur,
+						(float)value, scrolled),
+					Reset: 0, Preview: value => texture.Blur = (float)value)
+				{
+					Tooltip = "Makes the image hazy. 0 is sharp.",
 				},
 				new ChoiceProperty("Rotation", ["0°", "90°", "180°", "270°"], () => texture.Rotation / 90,
 					choice => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Rotation, choice * 90),

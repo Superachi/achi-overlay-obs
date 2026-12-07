@@ -63,7 +63,7 @@ change it) and a `SetFile` that goes through `actions.SetSetting`. Draw with:
 
 | Kind  | Stored in         | Drawn with                         |
 |-------|-------------------|------------------------------------|
-| Image | `user://images/`  | `ImageContent.Create(path, out size)` |
+| Image | `user://images/` (`ImageContent.Folder`) | A texture input (`WidgetParts.md`), or `ImageContent.Create(path, out size)` |
 | Font  | `user://fonts/`   | `Fonts.Get(fileName)` (null: default font) |
 
 Cleanup removes stored files that no widget names. Save the file name under a key
@@ -71,7 +71,7 @@ Cleanup removes stored files that no widget names. Save the file name under a ke
 
 | Folder   | Keys                       |
 |----------|----------------------------|
-| images   | `file`, `*_image`, `sprite`, `*_sprite` |
+| images   | `*_image`, `sprite`, `*_sprite` |
 | sounds   | `sound`, `letter_sound`    |
 | fonts    | `*_font`                   |
 

@@ -40,7 +40,7 @@ public static class TextureWindow
 			},
 			new LinkedProperty($"{label} settings", window)
 			{
-				Tooltip = "How the image is drawn: filtering, turning, animation, 9-slice, fit, tiling and scrolling.",
+				Tooltip = "How the image is drawn: filtering, blur, turning, animation, 9-slice, fit, tiling and scrolling.",
 				Shown = () => texture.Enabled,
 			},
 		];
