@@ -7,11 +7,11 @@ using Godot;
 public static class TextureWindow
 {
 	// label names the image, such as "Texture" or "Mask image", and tooltip says what it is
-	// for. mask adds the settings only a mask has. fileChosen is told the previous file name
-	// after an image is chosen.
+	// for. mask adds the settings only a mask has. boxFor sizes the box with a new image, as
+	// in TextureRows.File.
 	public static WidgetProperty[] Create(OverlayWidget widget, WidgetActions actions,
 		TextureStyle texture, string label, string tooltip, bool mask = false,
-		Action<string> fileChosen = null)
+		Func<string, Vector2?> boxFor = null)
 	{
 		var window = new LinkedWindow($"{WidgetTitle.Of(widget.Name)} - {label}", () =>
 		{
@@ -34,7 +34,7 @@ public static class TextureWindow
 			{
 				Tooltip = "Off leaves the image out, and keeps it and its settings for later.",
 			},
-			TextureRows.File(widget, actions, texture, label, tooltip, fileChosen) with
+			TextureRows.File(widget, actions, texture, label, tooltip, boxFor) with
 			{
 				Shown = () => texture.Enabled,
 			},

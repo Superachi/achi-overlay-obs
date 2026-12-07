@@ -36,9 +36,6 @@ public class PictureLayer
 	// Null for no layer.
 	public TextureStyle Style { get; set; }
 
-	// The file last tried, or empty.
-	public string File => _loaded?.File ?? "";
-
 	// True while there is a style but its file has no usable image.
 	public bool Missing => Style is { Enabled: true } && _frames == null;
 

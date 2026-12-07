@@ -6,26 +6,22 @@ using Godot;
 // together for any widget with an image (issue #46).
 public static class TextureRows
 {
-	// The image itself. fileChosen is told the previous file name after one is chosen.
+	// The image itself. boxFor is asked, before an image is set, which size the widget's box
+	// should take with it: null keeps the box.
 	public static ImageFileProperty File(OverlayWidget widget, WidgetActions actions,
-		TextureStyle texture, string label, string tooltip, Action<string> fileChosen = null)
+		TextureStyle texture, string label, string tooltip, Func<string, Vector2?> boxFor = null)
 	{
-		return new ImageFileProperty(label, () => texture.FileName, file =>
-		{
-			string previous = texture.FileName;
-			SetFile(widget, actions, texture, file);
-			if (file != "")
-				fileChosen?.Invoke(previous);
-		})
+		return new ImageFileProperty(label, () => texture.FileName,
+			file => SetFile(widget, actions, texture, file, file == "" ? null : boxFor?.Invoke(file)))
 		{
 			Tooltip = tooltip,
 		};
 	}
 
-	// Chooses another image, as one undo step. The cutting belonged to the old one, so it
-	// starts over: the whole image, all cells.
+	// Chooses another image, as one undo step, along with a new box size if one is given.
+	// The cutting belonged to the old one, so it starts over: the whole image, all cells.
 	public static void SetFile(OverlayWidget widget, WidgetActions actions, TextureStyle texture,
-		string fileName)
+		string fileName, Vector2? box = null)
 	{
 		// The file last, so it is loaded with the new cutting.
 		actions.SetSettings(widget, texture.Sheet, [
@@ -33,7 +29,7 @@ public static class TextureRows
 			(SpriteSheet.PropertyName.CellHeight, 0),
 			(SpriteSheet.PropertyName.Frames, 0),
 			(SpriteSheet.PropertyName.FileName, fileName),
-		]);
+		], box);
 	}
 
 	// How a sprite sheet is cut and plays, or how fast a GIF does. Other files have neither.

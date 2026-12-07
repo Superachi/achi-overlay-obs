@@ -133,14 +133,16 @@ public partial class EditHistory : Node
 		_actions.CommitAction();
 	}
 
-	// Several values in such an object, as one action.
+	// Several values in such an object, as one action. box is a new width and height that
+	// goes with them, for a BoxWidget.
 	public void SetSettings(OverlayWidget widget, GodotObject settings,
-		IEnumerable<(StringName Property, Variant Value)> values)
+		IEnumerable<(StringName Property, Variant Value)> values, Vector2? box = null)
 	{
 		var changed = values
 			.Where(value => !value.Value.Obj.Equals(settings.Get(value.Property).Obj))
 			.ToArray();
-		if (changed.Length == 0)
+		Change[] resize = box is Vector2 size && widget is BoxWidget boxed ? Resizing(boxed, size) : [];
+		if (changed.Length == 0 && resize.Length == 0)
 			return;
 
 		_actions.CreateAction($"Copy settings of {WidgetTitle.Of(widget.Name)}");
@@ -149,7 +151,7 @@ public partial class EditHistory : Node
 			_actions.AddDoProperty(settings, property, value);
 			_actions.AddUndoProperty(settings, property, settings.Get(property));
 		}
-		Add(widget);
+		Add(widget, resize);
 		_actions.CommitAction();
 	}
 
@@ -205,37 +207,20 @@ public partial class EditHistory : Node
 	// A new width and height, moving too if that would leave the widget off the screen.
 	public void Resize(BoxWidget widget, Vector2 size)
 	{
-		var old = new Vector2(widget.Width, widget.Height);
-		if (size == old)
-			return;
-
-		Vector2 position = widget.KeepOnScreen(widget.Position, newSize: size).Round();
-
-		RecordResize(widget, old, widget.Position, size, position);
+		Change[] changes = Resizing(widget, size);
+		if (changes.Length > 0)
+			Record($"Resize {WidgetTitle.Of(widget.Name)}", widget, changes);
 	}
 
-	// As Resize, but as part of the last action, so one undo takes back both. For a size
-	// that follows from what that action did, such as a new image setting the size.
-	public void ResizeWithLast(BoxWidget widget, Vector2 size)
+	// What giving a widget this size changes: nothing, if it has it already.
+	private static Change[] Resizing(BoxWidget widget, Vector2 size)
 	{
-		if (!_actions.HasUndo())
-		{
-			Resize(widget, size);
-			return;
-		}
-
 		var old = new Vector2(widget.Width, widget.Height);
 		if (size == old)
-			return;
+			return [];
 
 		Vector2 position = widget.KeepOnScreen(widget.Position, newSize: size).Round();
-		// Actions of the same name merge, with this mode.
-		_actions.CreateAction(_actions.GetActionName(_actions.GetCurrentAction()), UndoRedo.MergeMode.All);
-		Add(widget,
-			new Change(BoxWidget.PropertyName.Width, old.X, size.X),
-			new Change(BoxWidget.PropertyName.Height, old.Y, size.Y),
-			new Change(Control.PropertyName.Position, widget.Position, position));
-		_actions.CommitAction();
+		return SizeChanges(old, widget.Position, size, position);
 	}
 
 	// After a drag on an edge: the widget already has its new size and position.
@@ -243,16 +228,20 @@ public partial class EditHistory : Node
 	{
 		var size = new Vector2(widget.Width, widget.Height);
 		if (size != fromSize)
-			RecordResize(widget, fromSize, fromPosition, size, widget.Position);
+		{
+			Record($"Resize {WidgetTitle.Of(widget.Name)}", widget,
+				SizeChanges(fromSize, fromPosition, size, widget.Position));
+		}
 	}
 
-	private void RecordResize(BoxWidget widget, Vector2 fromSize, Vector2 fromPosition,
-		Vector2 size, Vector2 position)
+	private static Change[] SizeChanges(Vector2 fromSize, Vector2 fromPosition, Vector2 size,
+		Vector2 position)
 	{
-		Record($"Resize {WidgetTitle.Of(widget.Name)}", widget,
+		return [
 			new Change(BoxWidget.PropertyName.Width, fromSize.X, size.X),
 			new Change(BoxWidget.PropertyName.Height, fromSize.Y, size.Y),
-			new Change(Control.PropertyName.Position, fromPosition, position));
+			new Change(Control.PropertyName.Position, fromPosition, position),
+		];
 	}
 
 	// Not a widget's value, and it saves itself.

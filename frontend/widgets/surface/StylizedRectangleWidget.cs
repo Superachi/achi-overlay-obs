@@ -25,8 +25,6 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 	};
 	private FlipHolder _flipper;
 	private Surface _surface;
-	// Set while the first picture of an empty box is waiting to be measured.
-	private WidgetActions _fitting;
 
 	public const string TypeId = "stylized_rectangle";
 	protected override string Type => TypeId;
@@ -73,15 +71,6 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 	{
 		_placeholder.Empty = _surface.PictureMissing;
 		_maskNote.Visible = EditMode.Editing && _surface.MaskBroken;
-
-		// Once the new picture is measured, the box takes its size.
-		if (_fitting is null || _surface.PictureFile != _style.Picture.FileName)
-			return;
-
-		WidgetActions actions = _fitting;
-		_fitting = null;
-		if (_style.Picture.ImageSize != Vector2.Zero)
-			actions.ResizeWithLast(this, FittingSize(_style.Picture.ImageSize));
 	}
 
 	// For a new widget on the overlay, made for a dropped file: a stored picture of this
@@ -106,9 +95,19 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 		if (fileName is null)
 			return false;
 
-		TextureRows.SetFile(this, actions, picture, fileName);
-		_fitting = actions;
+		TextureRows.SetFile(this, actions, picture, fileName, BoxFor(fileName));
 		return true;
+	}
+
+	// Asked before a stored picture is set: one for an empty box sets its size, while
+	// swapping pictures keeps the box.
+	private Vector2? BoxFor(string fileName)
+	{
+		if (_style.Picture.FileName != "")
+			return null;
+
+		Vector2 size = ImageContent.SizeOf(ImageContent.Folder + fileName);
+		return size == Vector2.Zero ? null : FittingSize(_style.Picture.Turned(size));
 	}
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions)
@@ -119,13 +118,7 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 				{
 					Label = "Widget transparency",
 					Tooltip = "How see-through the whole widget is, image and colour alike. 0 is solid, 1 is invisible.",
-				})], textureExtras: SizeButtons(actions),
-				// A picture for an empty box sets its size; swapping one keeps the box.
-				textureChosen: previous =>
-				{
-					if (previous == "")
-						_fitting = actions;
-				}),
+				})], textureExtras: SizeButtons(actions), textureBox: BoxFor),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
 	}

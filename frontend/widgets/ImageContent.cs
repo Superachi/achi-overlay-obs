@@ -28,6 +28,14 @@ public static class ImageContent
 		return GifSprite.Create(gif);
 	}
 
+	// The picture's own size in pixels, or zero, after logging why, if it can't be used.
+	public static Vector2 SizeOf(string path)
+	{
+		CanvasItem content = Create(path, out Vector2 size);
+		content?.Free();
+		return content is null ? Vector2.Zero : size;
+	}
+
 	// Returns null, after logging why, if the file can't be used.
 	public static CanvasItem Create(string path, out Vector2 size)
 	{
