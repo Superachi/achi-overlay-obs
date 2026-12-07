@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 if ($Help) {
 	Write-Host @'
 Zips an exported build into AchiOverlayOBS-<version>-windows.zip, holding one
-folder with the exe and its data folder. Export first with
+folder with the exe, its data folder and the licence notices. Export first with
 scripts\export\export-game.ps1. Outputs the path of the zip.
 
 Usage:
@@ -54,6 +54,8 @@ if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item $exe $stage
 Copy-Item $data $stage -Recurse
+# The licences require that they travel with the app.
+Copy-Item (Join-Path $ProjectPath 'THIRD-PARTY-NOTICES.txt') $stage
 
 $zip = Join-Path $OutputDir "$name.zip"
 if (Test-Path $zip) { Remove-Item $zip }

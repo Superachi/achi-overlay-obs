@@ -58,7 +58,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          $options = @('--draft', '--verify-tag', '--title', $env:GITHUB_REF_NAME, '--notes', '')
+          $notes = .\scripts\release\write-notes.ps1 $env:GITHUB_REF_NAME
+          $options = @('--draft', '--verify-tag', '--title', $env:GITHUB_REF_NAME, '--notes-file', $notes)
           if ($env:GITHUB_REF_NAME -like '*-*') { $options += '--prerelease' }
           gh release create $env:GITHUB_REF_NAME $env:ZIP @options
           if ($LASTEXITCODE -ne 0) { throw "Could not create the release." }
