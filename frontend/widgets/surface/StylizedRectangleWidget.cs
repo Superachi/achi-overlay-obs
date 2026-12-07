@@ -73,13 +73,21 @@ public partial class StylizedRectangleWidget : BoxWidget
 	// Buttons that size the box after its picture.
 	private WidgetProperty[] SizeButtons(WidgetActions actions)
 	{
-		// size gives the box wanted for a picture of the size given.
-		ButtonProperty Button(string label, string tooltip, Func<Vector2, Vector2> size) =>
+		// size gives the box wanted for a picture of the size given. unchanged is told that
+		// size, if the box has it already.
+		ButtonProperty Button(string label, string tooltip, Func<Vector2, Vector2> size,
+			Action<Vector2> unchanged = null) =>
 			new(label, () =>
 			{
 				Vector2 image = _style.Picture.ImageSize;
-				if (image != Vector2.Zero)
-					actions.Resize(this, FittingSize(size(image)));
+				if (image == Vector2.Zero)
+					return;
+
+				Vector2 box = FittingSize(size(image));
+				if (box == new Vector2(Width, Height))
+					unchanged?.Invoke(image);
+				else
+					actions.Resize(this, box);
 			})
 			{
 				Tooltip = tooltip,
@@ -91,8 +99,22 @@ public partial class StylizedRectangleWidget : BoxWidget
 			Button("Fit box to texture", "Resizes the box to show the whole image, at the size it is drawn now.",
 				image => TextureLayout.WholePicture(Size, image, _style.Picture)),
 			Button("Original size", "Resizes the box to the image's own size in pixels, as an image widget shows it.",
-				image => image),
+				image => image, TellAlreadyOriginal),
 		];
+	}
+
+	// Pressing Original size then does nothing, which is puzzling if the picture looks
+	// bigger or smaller than it is: that comes from the widget's scale.
+	private void TellAlreadyOriginal(Vector2 image)
+	{
+		bool whole = new Vector2(Width, Height) == image.Round();
+		string box = whole
+			? $"The box is already the image's original size, {Width} x {Height} pixels."
+			: "The image is larger than the screen allows, so the box is already as close to its original size as it can be.";
+		string scale = Mathf.IsEqualApprox(Scale.X, 1)
+			? "The widget's scale is 1, so it isn't enlarged or shrunk."
+			: $"The widget itself is scaled, though: set Scale on the Widget tab back to 1 (it is {Scale.X:0.##} now).";
+		GetTree().Root.AddChild(Modal.Notice("Already the original size", $"{box}\n\n{scale}"));
 	}
 
 	public override void Load(ConfigFile file)
