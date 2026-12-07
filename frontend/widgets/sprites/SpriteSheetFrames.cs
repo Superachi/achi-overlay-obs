@@ -46,7 +46,8 @@ public class SpriteSheetFrames
 	{
 		int columns = _size.X / width;
 		int total = columns * (_size.Y / height);
-		int count = sheet.Frames == 0 ? total : Mathf.Min(sheet.Frames, total);
+		// Tiny cells in a large sheet would otherwise be millions of frames.
+		int count = Mathf.Min(sheet.Frames == 0 ? total : Mathf.Min(sheet.Frames, total), SpriteSheet.MaxFrames);
 
 		var frames = new SpriteFrames();
 		frames.SetAnimationSpeed(GifSprite.Animation, sheet.Fps);

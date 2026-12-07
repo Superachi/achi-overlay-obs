@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 // A picture drawn as a 9-slice around a box of any size: a "window" graphic that fits.
@@ -108,7 +109,7 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 	public bool TakeDroppedImage(string source, WidgetActions actions)
 	{
 		string extension = source.GetExtension().ToLowerInvariant();
-		if (Image.FileName != "" || extension is not ("png" or "gif"))
+		if (Image.FileName != "" || !ImageContent.Extensions.Contains(extension))
 			return false;
 
 		string fileName = ImageFileProperty.Copy(source);

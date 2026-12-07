@@ -43,8 +43,7 @@ public static class TextureRows
 				(property, value, scrolled) => actions.SetSetting(widget, sheet, property, value, scrolled))
 			.Select(row => row with
 			{
-				Shown = () => sheet.FileName.GetExtension().ToLowerInvariant() is "png" or "gif"
-					&& row.Shown?.Invoke() != false,
+				Shown = () => (sheet.IsPng || sheet.IsGif) && row.Shown?.Invoke() != false,
 			})];
 	}
 

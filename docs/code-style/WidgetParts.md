@@ -115,6 +115,7 @@ Add a texture input to a widget:
 |---|---|
 | `TextureStyle` | The settings, with `Sheet` (`SpriteSheet`) and `Slice` (`NineSliceStyle`); raises `Changed`. Keys: `{prefix}_image` and `{prefix}_image_*` (animation), `{prefix}_slice_*`, `{prefix}_*` |
 | `TextureWindow` | The input: the image row and a linked window |
+| `TextureMeasure` | Keeps the sizes the rows' limits follow while the window is open, also with nothing drawing the image |
 | `TextureRows` | The rows; `SetFile` changes the image and resets the cutting, as one undo step |
 | `TextureLayout` | Where one picture sits in the box and how big (`Place`), and the wrap length of scrolling (`Period`) |
 | `TextureSource` | Loads frames, one texture each, shared per file and cutting, and counted (`Load`/`Release`) |
@@ -385,7 +386,7 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 | Image scale | Borders get thicker, the box keeps its size. Not resampled |
 | Tile | Whole tiles only, as Godot's `TileFit` |
 | Borders | Each goes up to the size of one picture as shown, after turning (`NumberProperty.CurrentMax`; 4096 while there is none). Left + right wider than the picture or box shrink to fit, likewise top + bottom |
-| No image | In edit mode (`EditMode.Editing`) a drop zone (as in the menus' image fields) says so, lighting up while a PNG or GIF is dragged over it; a PNG or GIF dropped on it in edit mode fills it (`IImageDropTarget`: any widget can take drops this way, but only the topmost one at the drop point, so a new image widget can't be dropped onto an empty frame) |
+| No image | In edit mode (`EditMode.Editing`) a drop zone (as in the menus' image fields) says so, lighting up while an image is dragged over it; an image dropped on an empty image frame in edit mode fills it (`IImageDropTarget`: any widget can take drops this way, but only the topmost one at the drop point, so a new image widget can't be dropped onto an empty frame) |
 | Guides | While the image frame is selected in edit mode (`OverlayWidget.IsSelected`) and its image settings window is open (`TextureWindow`'s `showing`), lines show where the borders cut the picture |
 | Dragging guides | `IGuideDraggable.GuideDragAt` gives `EditMode` a `SettingDrag`: the setting follows the mouse, then one undo step |
 | Padding | `OverlayWidget.SelectionPadding` draws the selection outline that many pixels outside the real bounds, so the picture's edges stay visible; clicks and bounds are unchanged |

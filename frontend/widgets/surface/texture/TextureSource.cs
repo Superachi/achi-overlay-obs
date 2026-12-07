@@ -5,7 +5,7 @@ using Godot;
 public readonly record struct TextureKey(string File, int CellWidth, int CellHeight, int Frames)
 {
 	// Only a PNG is cut, so for other files the cutting makes no difference.
-	public static TextureKey Of(SpriteSheet sheet) => sheet.FileName.GetExtension().ToLowerInvariant() == "png"
+	public static TextureKey Of(SpriteSheet sheet) => sheet.IsPng
 		? new(sheet.FileName, sheet.CellWidth, sheet.CellHeight, sheet.Frames)
 		: new(sheet.FileName, 0, 0, 0);
 

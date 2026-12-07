@@ -21,6 +21,7 @@ public static class TextureWindow
 			{
 				Visible = true,
 			};
+			page.AddChild(new TextureMeasure(texture));
 			if (showing != null)
 			{
 				page.TreeEntered += () => showing(true);

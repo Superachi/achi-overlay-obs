@@ -44,9 +44,9 @@ public static class NineSliceRows
 				() => Limit(picture().Y)),
 			Number("Image scale", "Draws the picture this many times bigger, so the borders get thicker. The box keeps its size.",
 				NineSliceStyle.PropertyName.ImageScale, 1, NineSliceStyle.MaxScale, 1),
-			Fill("Edges horizontally","How the top and bottom edges and the middle fill the width: stretch, or repeat.",
+			Fill("Edges horizontally", "How the top and bottom edges and the middle fill the width: stretch, or repeat.",
 				NineSliceStyle.PropertyName.TileHorizontal, () => style.TileHorizontal),
-			Fill("Edges vertically","How the left and right edges and the middle fill the height: stretch, or repeat.",
+			Fill("Edges vertically", "How the left and right edges and the middle fill the height: stretch, or repeat.",
 				NineSliceStyle.PropertyName.TileVertical, () => style.TileVertical),
 			new ToggleProperty("Draw center", () => style.DrawCenter,
 				on => actions.SetSetting(widget, style, NineSliceStyle.PropertyName.DrawCenter, on), true)

@@ -1,7 +1,8 @@
+using System.Linq;
 using Godot;
 
 // What a widget with an image shows in edit mode while it has no picture: a drop zone, as the
-// image fields of menus have, that lights up while a PNG or GIF is dragged over it.
+// image fields of menus have, that lights up while an image is dragged over it.
 // Fills its parent; on stream, with edit mode off, it shows nothing.
 public partial class NineSlicePlaceholder : Control
 {
@@ -28,7 +29,7 @@ public partial class NineSlicePlaceholder : Control
 		};
 		var text = new Label
 		{
-			Text = "Drag a PNG or GIF here",
+			Text = "Drag an image here",
 			HorizontalAlignment = HorizontalAlignment.Center,
 			// Wraps in a narrow box instead of being cut off.
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
@@ -47,7 +48,7 @@ public partial class NineSlicePlaceholder : Control
 		Visible = Empty && EditMode.Editing;
 		_zone.Hovered = Visible && !Modal.Blocks(this)
 			&& FileDrag.Files is [string first, ..]
-			&& first.GetExtension().ToLowerInvariant() is "png" or "gif"
+			&& ImageContent.Extensions.Contains(first.GetExtension().ToLowerInvariant())
 			&& _zone.GetGlobalRect().HasPoint(DropPoint.In(this))
 			&& !FloatingPanel.Hides(this, DropPoint.In(this));
 	}

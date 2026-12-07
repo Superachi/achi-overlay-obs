@@ -55,7 +55,9 @@ public partial class SpriteSheet : RefCounted
 	// The size of the loaded file in pixels, zero until it is loaded.
 	public Vector2I ImageSize { get; set; }
 
-	public bool IsGif => FileName.GetExtension().ToLowerInvariant() == "gif";
+	// Without making strings, as these are asked every frame.
+	public bool IsGif => FileName.EndsWith(".gif", StringComparison.OrdinalIgnoreCase);
+	public bool IsPng => FileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase);
 
 	// What the cell size amounts to for the loaded image.
 	public int EffectiveCellWidth => Effective(CellWidth, ImageSize.X);

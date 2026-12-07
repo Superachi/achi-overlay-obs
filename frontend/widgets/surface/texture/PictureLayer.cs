@@ -5,10 +5,7 @@ using Godot;
 // the picture it is filled with, and the mask that cuts it (issue #13).
 public class PictureLayer
 {
-	// How long the cutting has to stay the same before the cells are cut again, so a
-	// slider being dragged doesn't cut them at every step.
-	private const double Settle = 0.2;
-
+	private readonly Settling<TextureKey> _cutting = new(0.2);
 	private readonly ShaderMaterial _material;
 	private readonly string _name;
 	private readonly SpriteSheetClip _clip = new();
@@ -20,9 +17,6 @@ public class PictureLayer
 	private Vector2 _textureSize;
 	// How far the picture has scrolled, in box pixels, wrapped to one period.
 	private Vector2 _scroll;
-	// A cutting that differs from what is loaded, and for how long it has stayed the same.
-	private TextureKey _seen;
-	private double _unsettled;
 
 	public PictureLayer(ShaderMaterial material, string name)
 	{
@@ -87,14 +81,11 @@ public class PictureLayer
 
 		if (_loaded == wanted)
 		{
-			_unsettled = 0;
+			_cutting.Reset();
 			return false;
 		}
 
-		// Changing again starts the wait over.
-		_unsettled = wanted == _seen ? _unsettled + delta : 0;
-		_seen = wanted;
-		if (_unsettled < Settle)
+		if (!_cutting.Done(wanted, delta))
 			return false;
 
 		Release();
