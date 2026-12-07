@@ -84,7 +84,7 @@ public partial class ChatCard : PanelContainer
 		Vector4) Wanted()
 	{
 		// A name's own colour is picked to be readable on this one.
-		return (_style.Card.Colours.Color, _style.NameBeside, _style.RoleIcon,
+		return (_style.NameBackdrop, _style.NameBeside, _style.RoleIcon,
 			_style.NameText.Signature(), _style.MessageText.Signature(), _style.NameCaps,
 			(_style.ActiveHighlightWords, _style.HighlightColor),
 			(_style.TextNameMix, _style.OneNameColor), 
@@ -108,7 +108,7 @@ public partial class ChatCard : PanelContainer
 		TextStyle messageText = _style.MessageText;
 		Color nameColor = _style.OneNameColor
 			? nameText.Colour
-			: NameColor.For(_message.Username, _message.Color, _style.Card.Colours.Color);
+			: NameColor.For(_message.Username, _message.Color, _style.NameBackdrop);
 		// Never smooth as a whole: ChatText gives the moving words their own font.
 		ShowText(_text, messageText, messageText.Colour.Lerp(nameColor, _style.TextNameMix),
 			smooth: false);

@@ -8,6 +8,7 @@ public static class ChatCardTab
 				RectangleWindow.Create(widget, actions, widget.Style.Card, "Card box",
 					"Colour or texture, corners and mask of the box around each message, in a window of its own.",
 					ChatStyle.NewCard()),
+				NameContrast(widget, actions),
 				.. PaddingRows.Create(widget, actions, widget.Style.CardPadding),
 			]),
 			new ConfigGroup("Time to live", [
@@ -18,6 +19,19 @@ public static class ChatCardTab
 				.. ChatSoundRows.Enter(widget, actions),
 			]),
 		];
+	}
+
+	// Only for a texture: a coloured card's own colour says it already.
+	private static ColorProperty NameContrast(ChatWidget widget, WidgetActions actions)
+	{
+		return ChatRows.Colour(widget, actions,
+			"A colour like the card's image, so names stay readable on it: dark for a dark image, " +
+			"light for a light one. It is not drawn itself.",
+			ChatStyle.PropertyName.NameContrast, ChatStyle.DefaultNameContrast) with
+		{
+			Label = "Name contrast colour",
+			Shown = () => widget.Style.Card.Textured,
+		};
 	}
 
 	// No slider: previewing a short time would remove messages for good.
