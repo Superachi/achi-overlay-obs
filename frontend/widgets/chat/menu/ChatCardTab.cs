@@ -8,6 +8,7 @@ public static class ChatCardTab
 				RectangleWindow.Create(widget, actions, widget.Style.Card, "Card box",
 					"Colour or texture, corners and mask of the box around each message, in a window of its own.",
 					ChatStyle.NewCard()),
+				SyncAnimation(widget, actions),
 				ChatRows.Toggle(widget, actions, "Keep names readable",
 					"Lightens or darkens each user's name colour to stand out from the card. Switch off " +
 					"to keep their exact colour, for example with outlined names.",
@@ -23,6 +24,19 @@ public static class ChatCardTab
 				.. ChatSoundRows.Enter(widget, actions),
 			]),
 		];
+	}
+
+	// Only while the card's texture or mask moves.
+	private static ToggleProperty SyncAnimation(ChatWidget widget, WidgetActions actions)
+	{
+		RectangleStyle card = widget.Style.Card;
+		return ChatRows.Toggle(widget, actions, "Sync animation",
+			"On: every message shows the same frame of the animated image. Off: each message " +
+			"starts at the first frame when it arrives.",
+			ChatStyle.PropertyName.SyncAnimation, true) with
+		{
+			Shown = () => (card.Textured && card.Picture.Sheet.Animated) || card.Mask.Sheet.Animated,
+		};
 	}
 
 	// Only for a texture: a coloured card's own colour says it already.

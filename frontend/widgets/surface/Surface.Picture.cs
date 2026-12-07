@@ -22,9 +22,13 @@ public partial class Surface
 		set => SetLayer(_maskLayer ??= NewLayer("mask"), value);
 	}
 
+	// For many surfaces showing one animated image, such as chat cards: on, they all show the
+	// same frame; off, each starts at the first frame when it appears.
+	public bool InStep { get; set; }
+
 	private PictureLayer NewLayer(string name)
 	{
-		var layer = new PictureLayer(_material, name);
+		var layer = new PictureLayer(_material, name, () => InStep);
 		// Here, so that every 9-slice shows its cuts and lets them be dragged.
 		AddChild(new NineSliceGuides(() => layer.Style));
 		return layer;

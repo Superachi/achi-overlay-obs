@@ -18,6 +18,10 @@ public partial class ChatStyle : RefCounted
 	public static RectangleStyle NewCard() =>
 		new(new SurfaceStyle { Color = Color.FromHtml("#1F1F21"), StartTransparency = 0.15f, Radius = 4 });
 
+	// An animated card image shows the same frame on every card, instead of each card
+	// starting its own.
+	public bool SyncAnimation { get; set; } = true;
+
 	// Extra room inside each message's box, so its text clears a frame.
 	public PaddingStyle CardPadding { get; } = new();
 

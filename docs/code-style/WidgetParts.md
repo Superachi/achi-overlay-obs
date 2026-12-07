@@ -122,6 +122,7 @@ Add a texture input to a widget:
 | `PictureLayer` | One image of a surface: its frames, playback, scroll and shader inputs |
 | `texture_layer.gdshaderinc` | How the shader reads a layer: turning, tiling, 9-slice |
 | `Surface.Picture`, `Surface.Mask` | The two layers |
+| `Surface.InStep` | For many surfaces showing one animated image (chat cards): all on the same frame, else each starts at the first |
 | `TintRows` | The gradient mask and tint over a picture (the surface style's) |
 
 A new texture setting goes in `TextureStyle`, `TextureRows` and the shader (through `PictureLayer`).

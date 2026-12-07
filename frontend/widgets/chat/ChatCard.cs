@@ -15,6 +15,7 @@ public partial class ChatCard : PanelContainer
 	private readonly HBoxContainer _body = new();
 	private readonly ChatRoleIcon _icon;
 	private readonly MarginContainer _padding = new();
+	private readonly Surface _box;
 	private readonly ChatName _name;
 	private readonly ChatText _text;
 
@@ -38,7 +39,8 @@ public partial class ChatCard : PanelContainer
 		// Fills the row, which keeps the icon against the edge.
 		_name = new ChatName(style) { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		ThemeTypeVariation = "ChatPanel";
-		AddChild(new Surface(style.Card));
+		_box = new Surface(style.Card) { InStep = style.SyncAnimation };
+		AddChild(_box);
 		var margin = new MarginContainer { ThemeTypeVariation = "ChatMargin" };
 		AddChild(_padding);
 		_padding.AddChild(margin);
@@ -76,6 +78,8 @@ public partial class ChatCard : PanelContainer
 	// Cards on screen follow the settings.
 	public override void _Process(double delta)
 	{
+		// Not part of the look: the box picks it up by itself.
+		_box.InStep = _style.SyncAnimation;
 		if (_shown != Wanted())
 			ShowStyle();
 	}
