@@ -32,12 +32,15 @@ public static class RectangleRows
 					SurfaceRows.Create(widget, actions, style.Colours, defaults: defaults.Colours,
 						part: SurfacePart.Fill))),
 				new ConfigGroup("Texture", When(textured,
-					TextureRows.Image(widget, actions, style.Picture))),
+					TextureWindow.Create(widget, actions, style.Picture, "Texture",
+						"The image that fills the box (PNG, JPG, GIF, ICO or SVG)."))),
 				new ConfigGroup("Gradient mask and tint", When(textured,
-					TextureRows.Gradient(widget, actions, style.Picture, style.Tint, defaults.Tint))),
+					TintRows.Create(widget, actions, style.Picture, style.Tint, defaults.Tint))),
 			], "What fills the box"),
 			new ConfigTab("Mask image", [
-				new ConfigGroup(null, TextureRows.Image(widget, actions, style.Mask, mask: true)),
+				new ConfigGroup(null, TextureWindow.Create(widget, actions, style.Mask, "Mask image",
+					"An image that cuts the box into its shape: it shows where the image is opaque " +
+					"(PNG, JPG, GIF, ICO or SVG).", mask: true)),
 			], "An image that cuts the box into its shape"),
 			new ConfigTab("Look", [
 				.. (extras is { Length: > 0 } ? new[] { new ConfigGroup(null, extras) } : []),
