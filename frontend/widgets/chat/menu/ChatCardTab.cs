@@ -9,10 +9,7 @@ public static class ChatCardTab
 					"Colour or texture, corners and mask of the box around each message, in a window of its own.",
 					ChatStyle.NewCard()),
 				SyncAnimation(widget, actions),
-				ChatRows.Toggle(widget, actions, "Keep names readable",
-					"Lightens or darkens each user's name colour to stand out from the card. Switch off " +
-					"to keep their exact colour, for example with outlined names.",
-					ChatStyle.PropertyName.KeepNamesReadable, true),
+				KeepNamesReadable(widget, actions),
 				NameContrast(widget, actions),
 				.. PaddingRows.Create(widget, actions, widget.Style.CardPadding),
 			]),
@@ -41,6 +38,18 @@ public static class ChatCardTab
 		};
 	}
 
+	// Not with one colour for all names, which is used as it is.
+	private static ToggleProperty KeepNamesReadable(ChatWidget widget, WidgetActions actions)
+	{
+		return ChatRows.Toggle(widget, actions, "Keep names readable",
+			"Lightens or darkens each user's name colour to stand out from the card. Switch off " +
+			"to keep their exact colour, for example with outlined names.",
+			ChatStyle.PropertyName.KeepNamesReadable, true) with
+		{
+			Shown = () => !widget.Style.OneNameColor,
+		};
+	}
+
 	// Only for a texture: a coloured card's own colour says it already.
 	private static ColorProperty NameContrast(ChatWidget widget, WidgetActions actions)
 	{
@@ -50,7 +59,8 @@ public static class ChatCardTab
 			ChatStyle.PropertyName.NameContrast, ChatStyle.DefaultNameContrast) with
 		{
 			Label = "Name contrast colour",
-			Shown = () => widget.Style.Card.Textured && widget.Style.KeepNamesReadable,
+			Shown = () => widget.Style.Card.Textured && widget.Style.KeepNamesReadable
+				&& !widget.Style.OneNameColor,
 		};
 	}
 

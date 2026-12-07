@@ -167,7 +167,7 @@ Give a widget a background:
 | Shared textures | Cards of one chat share a loaded texture; each scrolls by itself |
 | Flip | A widget that flips holds the `Surface` in a `FlipHolder`, as `StylizedRectangleWidget` does |
 
-## Padding (`frontend/widgets/padding/`)
+## Padding (`frontend/widgets/`)
 
 Room between a box's edges and its content, for any widget (the chat's message cards use it).
 
