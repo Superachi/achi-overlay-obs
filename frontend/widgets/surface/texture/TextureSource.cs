@@ -74,8 +74,8 @@ public static class TextureSource
 		TextureFrames frames = animated ? ReadSheet(key) : ReadStill(key.File, path);
 		if (frames != null)
 		{
-			_log.Info("Loaded texture \"{File}\" ({Width}x{Height}, {Count} frames).", key.File,
-				(int)frames.Size.X, (int)frames.Size.Y, frames.Frames.GetFrameCount(GifSprite.Animation));
+			_log.Info("Loaded texture \"{File}\" ({Size}, {Count} frames).", key.File,
+				$"{(int)frames.Size.X}x{(int)frames.Size.Y}", frames.Frames.GetFrameCount(GifSprite.Animation));
 		}
 
 		return frames;
