@@ -78,7 +78,27 @@ public static class TextureRows
 				},
 			]),
 			new ConfigGroup("Animation", Animation(widget, actions, texture.Sheet)),
-			new ConfigGroup("Placement", Placement(widget, actions, texture)),
+			new ConfigGroup("9-slice", Slicing(widget, actions, texture)),
+			new ConfigGroup("Placement", [.. Placement(widget, actions, texture).Select(row => row with
+			{
+				Shown = () => !texture.Sliced && row.Shown?.Invoke() != false,
+			})]),
+		];
+	}
+
+	// The switch, and while it is on how the picture is cut.
+	private static WidgetProperty[] Slicing(OverlayWidget widget, WidgetActions actions,
+		TextureStyle texture)
+	{
+		return [
+			new ToggleProperty("9-slice", () => texture.Sliced,
+				on => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Sliced, on), false)
+			{
+				Tooltip = "Fits the image around a box of any size: the corners keep their shape, " +
+					"the edges and middle stretch or repeat.",
+			},
+			.. NineSliceRows.Slicing(widget, actions, texture.Slice, () => texture.ImageSize)
+				.Select(row => row with { Shown = () => texture.Sliced }),
 		];
 	}
 

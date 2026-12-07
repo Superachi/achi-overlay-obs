@@ -51,7 +51,8 @@ public partial class ImageFrameWidget : BoxWidget, IImageDropTarget, IGuideDragg
 		return [
 			new ConfigTab("Image", NineSliceRows.Image(this, actions, Sprite, () => _fitting = actions),
 				"The picture and how it plays"),
-			new ConfigTab("Slicing", [new ConfigGroup(null, NineSliceRows.Slicing(this, actions, Sprite, Style))],
+			new ConfigTab("Slicing", [new ConfigGroup(null, NineSliceRows.Slicing(this, actions, Style,
+				() => new Vector2(Sprite.EffectiveCellWidth, Sprite.EffectiveCellHeight)))],
 				"How the picture is cut into 9 and drawn", on => _slicingOpen = on),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];

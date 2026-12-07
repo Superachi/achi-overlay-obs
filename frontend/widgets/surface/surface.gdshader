@@ -41,6 +41,17 @@ uniform vec2 picture_flip = vec2(0.0);
 uniform int mask_turn = 0;
 uniform vec2 mask_flip = vec2(0.0);
 
+// As a 9-slice a layer fills the box: its extent is then the picture's own size, and its
+// tile says which edges repeat. Borders are left, top, right, bottom.
+uniform bool picture_sliced = false;
+uniform vec4 picture_borders = vec4(0.0);
+uniform float picture_slice_scale = 1.0;
+uniform bool picture_center = true;
+uniform bool mask_sliced = false;
+uniform vec4 mask_borders = vec4(0.0);
+uniform float mask_slice_scale = 1.0;
+uniform bool mask_center = true;
+
 #include "texture/texture_layer.gdshaderinc"
 
 // Distance to the edge in pixels: negative inside.
@@ -78,14 +89,21 @@ void fragment() {
 
 	vec2 point = p + half_size;
 	if (picture_on) {
-		vec4 pic = sample_layer(picture, picture_pixels, picture_sharp, point,
-			picture_origin, picture_extent, picture_tile, picture_turn, picture_flip);
+		vec4 pic = picture_sliced
+			? sample_slices(picture, picture_pixels, picture_sharp, point, box_size, picture_extent,
+				picture_borders, picture_slice_scale, picture_tile, picture_center,
+				picture_turn, picture_flip)
+			: sample_layer(picture, picture_pixels, picture_sharp, point,
+				picture_origin, picture_extent, picture_tile, picture_turn, picture_flip);
 		base = vec4(base.rgb * pic.rgb, base.a * pic.a);
 	}
 
 	if (mask_on) {
-		float cut = sample_layer(mask, mask_pixels, mask_sharp, point,
-			mask_origin, mask_extent, mask_tile, mask_turn, mask_flip).a;
+		float cut = mask_sliced
+			? sample_slices(mask, mask_pixels, mask_sharp, point, box_size, mask_extent,
+				mask_borders, mask_slice_scale, mask_tile, mask_center, mask_turn, mask_flip).a
+			: sample_layer(mask, mask_pixels, mask_sharp, point,
+				mask_origin, mask_extent, mask_tile, mask_turn, mask_flip).a;
 		base.a *= mask_invert ? 1.0 - cut : cut;
 	}
 

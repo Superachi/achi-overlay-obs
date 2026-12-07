@@ -37,7 +37,14 @@ public partial class TextureStyle : RefCounted
 	public TextureStyle()
 	{
 		Sheet.Changed += () => Changed?.Invoke();
+		Slice.Changed += () => Changed?.Invoke();
 	}
+
+	// While Sliced, the picture is drawn as a 9-slice that fills the box, as Slice says:
+	// fit, tiling, scale, offset and scrolling then play no part.
+	public bool Sliced { get => _sliced; set => Set(ref _sliced, value); }
+	private bool _sliced;
+	public NineSliceStyle Slice { get; } = new();
 
 	// The file, and how it is cut and plays if it is a sprite sheet or GIF. Its filtering is
 	// not used: Pixelated is ours.
@@ -100,11 +107,15 @@ public partial class TextureStyle : RefCounted
 	public bool Tint { get => _tint; set => Set(ref _tint, value); }
 
 	// Values missing from the file keep what is already here. The file is saved as
-	// "{prefix}_image", which LayoutCleanup knows, with the animation after it. imageKey is
-	// for a widget that saved its file under another key.
-	public void Load(ConfigFile file, string section, string prefix, string imageKey = null)
+	// "{prefix}_image", which LayoutCleanup knows, with the animation after it, and the
+	// 9-slice under "{prefix}_slice". imageKey and slicePrefix are for a widget that saved
+	// them under other keys.
+	public void Load(ConfigFile file, string section, string prefix, string imageKey = null,
+		string slicePrefix = null)
 	{
 		Sheet.LoadAnimation(file, section, imageKey ?? $"{prefix}_image");
+		Sliced = file.GetValue(section, $"{prefix}_nine_slice", Sliced).AsBool();
+		Slice.Load(file, section, slicePrefix ?? $"{prefix}_slice");
 		Fit = file.GetValue(section, $"{prefix}_fit", Fit).AsInt32();
 		TileHorizontally = file.GetValue(section, $"{prefix}_tile_h", TileHorizontally).AsBool();
 		TileVertically = file.GetValue(section, $"{prefix}_tile_v", TileVertically).AsBool();
@@ -121,9 +132,12 @@ public partial class TextureStyle : RefCounted
 		FlipVertically = file.GetValue(section, $"{prefix}_flip_v", FlipVertically).AsBool();
 	}
 
-	public void Save(ConfigFile file, string section, string prefix, string imageKey = null)
+	public void Save(ConfigFile file, string section, string prefix, string imageKey = null,
+		string slicePrefix = null)
 	{
 		Sheet.SaveAnimation(file, section, imageKey ?? $"{prefix}_image");
+		file.SetValue(section, $"{prefix}_nine_slice", Sliced);
+		Slice.Save(file, section, slicePrefix ?? $"{prefix}_slice");
 		file.SetValue(section, $"{prefix}_fit", Fit);
 		file.SetValue(section, $"{prefix}_tile_h", TileHorizontally);
 		file.SetValue(section, $"{prefix}_tile_v", TileVertically);

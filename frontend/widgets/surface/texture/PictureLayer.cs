@@ -55,10 +55,11 @@ public class PictureLayer
 		if (_clip.Advance(delta, Style.Sheet))
 			SetTexture();
 
-		// Stopped: back to where it rests, not wherever the scroll left it.
-		if (Style.ScrollSpeed <= 0)
+		// Stopped: back to where it rests, not wherever the scroll left it. A 9-slice doesn't
+		// scroll, and Apply has already put it in place.
+		if (Style.Sliced || Style.ScrollSpeed <= 0)
 		{
-			if (_scroll != Vector2.Zero)
+			if (!Style.Sliced && _scroll != Vector2.Zero)
 			{
 				_scroll = Vector2.Zero;
 				Move(box);
@@ -163,18 +164,42 @@ public class PictureLayer
 		if (_frames == null)
 			return;
 
-		Wrap(box);
-		(Vector2 origin, Vector2 extent) = TextureLayout.Place(box, _textureSize, Style, _scroll);
 		SetTexture();
 		_material.SetShaderParameter($"{_name}_sharp", Style.Pixelated);
-		_material.SetShaderParameter($"{_name}_origin", origin);
-		_material.SetShaderParameter($"{_name}_extent", extent);
-		_material.SetShaderParameter($"{_name}_tile",
-			new Vector2(Style.TileHorizontally ? 1 : 0, Style.TileVertically ? 1 : 0));
 		_material.SetShaderParameter($"{_name}_turn", Style.Rotation / 90);
-		_material.SetShaderParameter($"{_name}_flip",
-			new Vector2(Style.FlipHorizontally ? 1 : 0, Style.FlipVertically ? 1 : 0));
+		_material.SetShaderParameter($"{_name}_flip", Flags(Style.FlipHorizontally, Style.FlipVertically));
+		_material.SetShaderParameter($"{_name}_sliced", Style.Sliced);
+		if (Style.Sliced)
+			Slice(box);
+		else
+			Place(box);
+
 		if (_name == "mask")
 			_material.SetShaderParameter("mask_invert", Style.Invert);
 	}
+
+	// Fitted, tiled or scrolled.
+	private void Place(Vector2 box)
+	{
+		Wrap(box);
+		(Vector2 origin, Vector2 extent) = TextureLayout.Place(box, _textureSize, Style, _scroll);
+		_material.SetShaderParameter($"{_name}_origin", origin);
+		_material.SetShaderParameter($"{_name}_extent", extent);
+		_material.SetShaderParameter($"{_name}_tile", Flags(Style.TileHorizontally, Style.TileVertically));
+	}
+
+	// As a 9-slice.
+	private void Slice(Vector2 box)
+	{
+		NineSliceStyle slice = Style.Slice;
+		_scroll = Vector2.Zero;
+		_material.SetShaderParameter($"{_name}_extent", _textureSize);
+		_material.SetShaderParameter($"{_name}_tile", Flags(slice.TileHorizontal, slice.TileVertical));
+		_material.SetShaderParameter($"{_name}_borders", slice.Fitted(_textureSize, box));
+		_material.SetShaderParameter($"{_name}_slice_scale", (float)slice.ImageScale);
+		_material.SetShaderParameter($"{_name}_center", slice.DrawCenter);
+	}
+
+	// 1 or 0 per axis, as the shader takes them.
+	private static Vector2 Flags(bool x, bool y) => new(x ? 1 : 0, y ? 1 : 0);
 }
