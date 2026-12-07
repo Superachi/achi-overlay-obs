@@ -88,8 +88,6 @@ public class WidgetActions
 		copy.ZIndex = TopLayer();
 		// Also when the original is hidden, or nothing would seem to happen.
 		copy.IsHidden = false;
-		// The copy lands on top, where it should be clickable.
-		copy.IsLocked = false;
 
 		_add(copy);
 		_history.Duplicate(widget, copy);
