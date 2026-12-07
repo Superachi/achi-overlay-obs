@@ -115,7 +115,7 @@ public static class TextureSource
 
 		var frames = new SpriteFrames();
 		// Made here, as mipmaps and see-through edges need it.
-		frames.AddFrame(GifSprite.Animation, ImageBlur.CreateTexture(image));
+		frames.AddFrame(GifSprite.Animation, ImageTextures.CreateTexture(image));
 		return new TextureFrames(frames, size, (Vector2I)size);
 	}
 }

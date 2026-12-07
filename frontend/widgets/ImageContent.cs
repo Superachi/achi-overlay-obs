@@ -53,7 +53,7 @@ public static class ImageContent
 		// Drawn at the picture's own size, whatever the texture's (an SVG's is larger).
 		return new TextureRect
 		{
-			Texture = ImageBlur.CreateTexture(image),
+			Texture = ImageTextures.CreateTexture(image),
 			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 			StretchMode = TextureRect.StretchModeEnum.Scale,
 			Size = size,

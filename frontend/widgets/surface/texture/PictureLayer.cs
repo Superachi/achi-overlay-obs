@@ -169,7 +169,9 @@ public class PictureLayer
 		_clip.Advance(0, Style.Sheet, _inStep());
 		SetTexture();
 		_material.SetShaderParameter($"{_name}_sharp", Style.Pixelated);
-		_material.SetShaderParameter($"{_name}_blur", Style.Blur);
+		// In pixels of the picture, of which a texture can have more: an SVG's is drawn larger.
+		_material.SetShaderParameter($"{_name}_blur",
+			Style.Blur * _clip.Current.GetWidth() / _frames.Size.X);
 		_material.SetShaderParameter($"{_name}_turn", Style.Rotation / 90);
 		_material.SetShaderParameter($"{_name}_flip", Flags(Style.FlipHorizontally, Style.FlipVertically));
 		_material.SetShaderParameter($"{_name}_sliced", Style.Sliced);

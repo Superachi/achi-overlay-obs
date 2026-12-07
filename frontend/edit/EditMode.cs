@@ -336,7 +336,7 @@ public partial class EditMode : CanvasLayer
 
 		_box.Target = null;
 		MenuEntry title = new("Add widget", Style: PopupList.HeadingStyle);
-		_menu.Open([title, .. AddWidgetEntries.Create(type =>AddWidgetAt(type, mouse))],
+		_menu.Open([title, .. AddWidgetEntries.Create(type => AddWidgetAt(type, mouse))],
 			mouse, FreeArea());
 	}
 

@@ -40,7 +40,7 @@ uniform int picture_turn = 0;
 uniform vec2 picture_flip = vec2(0.0);
 uniform int mask_turn = 0;
 uniform vec2 mask_flip = vec2(0.0);
-// The radius of a blur, in pixels of the file; 0 is sharp.
+// The radius of a blur, in pixels of the texture; 0 is sharp.
 uniform float picture_blur = 0.0;
 uniform float mask_blur = 0.0;
 

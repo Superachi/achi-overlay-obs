@@ -3,7 +3,7 @@ using Godot;
 
 // Makes the textures of images ready to be blurred or shrunk: with mipmaps, and with
 // no dark fringes around see-through parts.
-public static class ImageBlur
+public static class ImageTextures
 {
 	public static ImageTexture CreateTexture(Image image)
 	{

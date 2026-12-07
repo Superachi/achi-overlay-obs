@@ -37,15 +37,6 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 
 	public StylizedRectangleWidget() : base(400, 200) { }
 
-	// A new one for a picture: filled with a texture, stretched over the box.
-	public static StylizedRectangleWidget ForImage()
-	{
-		var widget = new StylizedRectangleWidget();
-		widget._style.Fill = RectangleStyle.TextureFill;
-		widget._style.Picture.Fit = TextureStyle.Stretch;
-		return widget;
-	}
-
 	// Thin enough for a line.
 	public override float SmallestSide => 2;
 
@@ -73,6 +64,15 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 		_maskNote.Visible = EditMode.Editing && _surface.MaskBroken;
 	}
 
+	// A new one for a picture: filled with a texture, stretched over the box.
+	public static StylizedRectangleWidget ForImage()
+	{
+		var widget = new StylizedRectangleWidget();
+		widget._style.Fill = RectangleStyle.TextureFill;
+		widget._style.Picture.Fit = TextureStyle.Stretch;
+		return widget;
+	}
+
 	// For a new widget on the overlay, made for a dropped file: a stored picture of this
 	// size, with the box to match.
 	public void ShowPicture(string fileName, Vector2 size)
@@ -82,12 +82,13 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 		(Width, Height) = (box.X, box.Y);
 	}
 
-	// Only a box that is waiting for a picture: a file dropped on any other is a new widget.
+	// Only a box that is waiting for a picture, having none or one that can't be read: a file
+	// dropped on any other is a new widget.
 	public bool TakeDroppedImage(string source, WidgetActions actions)
 	{
 		TextureStyle picture = _style.Picture;
 		string extension = source.GetExtension().ToLowerInvariant();
-		if (!_style.Textured || !picture.Enabled || picture.FileName != ""
+		if (!_style.Textured || !_surface.PictureMissing
 			|| !ImageContent.Extensions.Contains(extension))
 			return false;
 
@@ -95,7 +96,11 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 		if (fileName is null)
 			return false;
 
-		TextureRows.SetFile(this, actions, picture, fileName, BoxFor(fileName));
+		// The lost file itself, dropped again: nothing changes but that it can be read.
+		if (fileName == picture.FileName)
+			_surface.ReloadPicture();
+		else
+			TextureRows.SetFile(this, actions, picture, fileName, BoxFor(fileName));
 		return true;
 	}
 

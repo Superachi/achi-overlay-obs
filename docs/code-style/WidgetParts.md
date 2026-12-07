@@ -138,7 +138,7 @@ A **mask image** (`surface.Mask = style`, widget prefix `mask`) cuts the box int
 | Tiling | The sampler repeats; `textureGrad` keeps the seams away. An axis that doesn't tile draws the image once, and shows nothing outside it |
 | Flip | The widget holds the `Surface` in a `FlipHolder`, so image, masks and corners mirror together; the placeholder stays outside it |
 | Filtering | Each layer has two samplers (`filter_linear_mipmap`, `filter_nearest`) set to the same texture; `_sharp` picks one |
-| Blur | A radius in pixels of the file, from the smaller mipmaps (`ImageBlur.CreateTexture`), always read smoothly. Samples stay inside the picture unless it tiles; on a 9-slice they cross pieces |
+| Blur | `texture_blur.gdshaderinc`. A radius in pixels of the picture, from the smaller mipmaps (`ImageTextures.CreateTexture`), always read smoothly. Samples stay inside the picture unless it tiles; a 9-slice is blurred as the box shows it, so it has no seams |
 | No image | `Surface.PictureMissing`; the widget shows the `NineSlicePlaceholder` in edit mode |
 
 ### Rectangle: a background for any widget (issue #43)
@@ -167,6 +167,17 @@ Give a widget a background:
 | Outline | Colour mode only: it follows the box, not the image |
 | Shared textures | Cards of one chat share a loaded texture; each scrolls by itself |
 | Flip | A widget that flips holds the `Surface` in a `FlipHolder`, as `StylizedRectangleWidget` does |
+
+### The Image widget (issue #38)
+
+There is no image widget class: `Add widget` > `Image` and a dropped file give a `StylizedRectangleWidget` set up for a picture.
+
+| Piece | Detail |
+|---|---|
+| Preset | `ImagePresetId` in `LayoutLoader`: `Fill` = `Texture`, `Fit` = `Stretch`; ids `image_N`; saved as `stylized_rectangle` |
+| Drop on a waiting one | `IImageDropTarget`: only the topmost widget at the drop point, while textured with no picture it can read |
+| Box size | The first picture of an empty box sets it, as one undo step with the picture. Swapping keeps it |
+| Drop elsewhere | `ImageDropHandler` makes a new one (`ShowPicture`) |
 
 ## Padding (`frontend/widgets/`)
 
@@ -378,17 +389,6 @@ The widget picks the winner, so every style has the same odds. The style must en
 ## Every X (`frontend/audio/Every.cs`)
 
 `Every.Reached(from, to, every)`: whether a run of things (letters, words) passed one that gets a sound.
-
-### The Image widget (issue #38)
-
-There is no image widget class: `Add widget` > `Image` and a dropped file give a `StylizedRectangleWidget` set up for a picture.
-
-| Piece | Detail |
-|---|---|
-| Preset | `ImagePresetId` in `LayoutLoader`: `Fill` = `Texture`, `Fit` = `Stretch`; ids `image_N`; saved as `stylized_rectangle` |
-| Drop on an empty one | `IImageDropTarget`: only the topmost widget at the drop point, while textured with no file |
-| Box size | The first picture of an empty box sets it, as one undo step with the picture. Swapping keeps it |
-| Drop elsewhere | `ImageDropHandler` makes a new one (`ShowPicture`) |
 
 ## 9-slice (`frontend/widgets/nine-slice/`)
 
