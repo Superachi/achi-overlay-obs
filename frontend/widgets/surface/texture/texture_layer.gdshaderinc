@@ -88,27 +88,27 @@ vec4 slice_axis(float at, float room, float whole, float begin, float end, bool 
 }
 
 // A layer drawn as a 9-slice that fills the box: the corners keep their shape, the edges
-// and middle stretch or tile. picture is its size as drawn, borders left, top, right and
-// bottom in its pixels, and scale how much bigger than that it is drawn.
+// and middle stretch or tile. whole is the picture's size as drawn, borders left, top, right
+// and bottom in its pixels, and scale how much bigger than that it is drawn.
 vec4 sample_slices(sampler2D smooth_tex, sampler2D sharp_tex, bool sharp, vec2 point, vec2 box,
-		vec2 picture, vec4 borders, float scale, vec2 tiles, bool center, int turn, vec2 flip) {
+		vec2 whole, vec4 borders, float scale, vec2 tiles, bool center, int turn, vec2 flip) {
 	vec2 at = point / scale;
 	vec2 room = box / scale;
 	bool middle_x;
 	bool middle_y;
-	vec4 x = slice_axis(at.x, room.x, picture.x, borders.x, borders.z, tiles.x > 0.5, middle_x);
-	vec4 y = slice_axis(at.y, room.y, picture.y, borders.y, borders.w, tiles.y > 0.5, middle_y);
+	vec4 x = slice_axis(at.x, room.x, whole.x, borders.x, borders.z, tiles.x > 0.5, middle_x);
+	vec4 y = slice_axis(at.y, room.y, whole.y, borders.y, borders.w, tiles.y > 0.5, middle_y);
 
 	// From the smooth place in the box, as the place in the picture jumps between pieces.
-	vec2 rate = vec2(x.y, y.y) / picture;
+	vec2 rate = vec2(x.y, y.y) / whole;
 	vec2 slope_x = dFdx(at) * rate;
 	vec2 slope_y = dFdy(at) * rate;
 	// Kept half a texel inside its piece, so neighbours don't bleed into it.
 	vec2 low = vec2(x.z, y.z);
 	vec2 high = vec2(x.w, y.w);
-	vec2 edge = min(half_texel(drawn_size(smooth_tex, turn), slope_x, slope_y) * picture,
+	vec2 edge = min(half_texel(drawn_size(smooth_tex, turn), slope_x, slope_y) * whole,
 		max(high - low, vec2(0.0)) * 0.5);
-	vec2 place = clamp(vec2(x.x, y.x), low + edge, high - edge) / picture;
+	vec2 place = clamp(vec2(x.x, y.x), low + edge, high - edge) / whole;
 
 	vec4 pic = read_picture(smooth_tex, sharp_tex, sharp, place, slope_x, slope_y, turn, flip);
 	float shown = !center && middle_x && middle_y ? 0.0 : 1.0;
