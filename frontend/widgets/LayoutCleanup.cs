@@ -17,7 +17,7 @@ public static class LayoutCleanup
 	// any key ending the same, so a new widget's "banner_image" needs no entry here.
 	// A file under any other key is removed as unused.
 	private static readonly (string Folder, string[] Keys)[] Stored = [
-		(ImageWidget.Folder, new[] { "file", "*_image", "sprite", "*_sprite" }),
+		(ImageContent.Folder, new[] { "*_image", "sprite", "*_sprite" }),
 		(Sounds.Folder, new[] { "sound", "*_sound" }),
 		(Fonts.Folder, new[] { "*_font" }),
 	];

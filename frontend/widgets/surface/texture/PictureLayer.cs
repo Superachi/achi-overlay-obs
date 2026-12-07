@@ -36,9 +36,6 @@ public class PictureLayer
 	// Null for no layer.
 	public TextureStyle Style { get; set; }
 
-	// The file last tried, or empty.
-	public string File => _loaded?.File ?? "";
-
 	// True while there is a style but its file has no usable image.
 	public bool Missing => Style is { Enabled: true } && _frames == null;
 
@@ -172,6 +169,9 @@ public class PictureLayer
 		_clip.Advance(0, Style.Sheet, _inStep());
 		SetTexture();
 		_material.SetShaderParameter($"{_name}_sharp", Style.Pixelated);
+		// In pixels of the picture, of which a texture can have more: an SVG's is drawn larger.
+		_material.SetShaderParameter($"{_name}_blur",
+			Style.Blur * _clip.Current.GetWidth() / _frames.Size.X);
 		_material.SetShaderParameter($"{_name}_turn", Style.Rotation / 90);
 		_material.SetShaderParameter($"{_name}_flip", Flags(Style.FlipHorizontally, Style.FlipVertically));
 		_material.SetShaderParameter($"{_name}_sliced", Style.Sliced);

@@ -63,7 +63,7 @@ public static class TextureSource
 
 	private static TextureFrames Read(TextureKey key)
 	{
-		string path = ImageWidget.Folder + key.File;
+		string path = ImageContent.Folder + key.File;
 		if (!FileAccess.FileExists(path))
 		{
 			_log.Warning("Texture \"{File}\" is missing.", key.File);
@@ -115,7 +115,7 @@ public static class TextureSource
 
 		var frames = new SpriteFrames();
 		// Made here, as mipmaps and see-through edges need it.
-		frames.AddFrame(GifSprite.Animation, ImageBlur.CreateTexture(image));
+		frames.AddFrame(GifSprite.Animation, ImageTextures.CreateTexture(image));
 		return new TextureFrames(frames, size, (Vector2I)size);
 	}
 }

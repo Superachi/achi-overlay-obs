@@ -1,10 +1,8 @@
-using Godot;
-
 // The top bar's button for the widget list, only shown in edit mode. Whether the list
 // is open, where and how large, is saved in the config file.
 public static class LayerListToggle
 {
-	public static ToggleButton Create(Node host, EditMode editMode, AppConfig config)
+	public static ToggleButton Create(EditMode editMode, AppConfig config)
 	{
 		LayerListConfig settings = config.LayerList;
 		void Save() => ConfigLoader.SaveLayerList(settings);
@@ -21,7 +19,7 @@ public static class LayerListToggle
 
 		// Set here, as the list with its button is not always there.
 		editMode.ShowBounds = config.Edit.ShowBounds;
-		editMode.ListTools = () => LayerListTools.Create(host, editMode, config.Edit);
+		editMode.ListTools = () => LayerListTools.Create(editMode, config.Edit);
 		editMode.ListPosition = settings.Position;
 		editMode.ListSize = settings.Size;
 		editMode.ShowList = settings.Open;

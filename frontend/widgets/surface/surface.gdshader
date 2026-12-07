@@ -40,6 +40,9 @@ uniform int picture_turn = 0;
 uniform vec2 picture_flip = vec2(0.0);
 uniform int mask_turn = 0;
 uniform vec2 mask_flip = vec2(0.0);
+// The radius of a blur, in pixels of the texture; 0 is sharp.
+uniform float picture_blur = 0.0;
+uniform float mask_blur = 0.0;
 
 // As a 9-slice a layer fills the box: its extent is then the picture's own size, and its
 // tile says which edges repeat. Borders are left, top, right, bottom.
@@ -92,18 +95,19 @@ void fragment() {
 		vec4 pic = picture_sliced
 			? sample_slices(picture, picture_pixels, picture_sharp, point, box_size, picture_extent,
 				picture_borders, picture_slice_scale, picture_tile, picture_center,
-				picture_turn, picture_flip)
+				picture_blur, picture_turn, picture_flip)
 			: sample_layer(picture, picture_pixels, picture_sharp, point,
-				picture_origin, picture_extent, picture_tile, picture_turn, picture_flip);
+				picture_origin, picture_extent, picture_tile, picture_blur, picture_turn, picture_flip);
 		base = vec4(base.rgb * pic.rgb, base.a * pic.a);
 	}
 
 	if (mask_on) {
 		float cut = mask_sliced
 			? sample_slices(mask, mask_pixels, mask_sharp, point, box_size, mask_extent,
-				mask_borders, mask_slice_scale, mask_tile, mask_center, mask_turn, mask_flip).a
+				mask_borders, mask_slice_scale, mask_tile, mask_center, mask_blur, mask_turn,
+				mask_flip).a
 			: sample_layer(mask, mask_pixels, mask_sharp, point,
-				mask_origin, mask_extent, mask_tile, mask_turn, mask_flip).a;
+				mask_origin, mask_extent, mask_tile, mask_blur, mask_turn, mask_flip).a;
 		base.a *= mask_invert ? 1.0 - cut : cut;
 	}
 

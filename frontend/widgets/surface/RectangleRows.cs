@@ -11,9 +11,10 @@ public static class RectangleRows
 {
 	// defaults is what reset gives, for a widget whose rectangle starts out differently.
 	// extras go first in the Look tab, textureExtras after the texture's rows.
+	// textureBox sizes the box with a new texture, as in TextureRows.File.
 	public static ConfigTab[] Tabs(OverlayWidget widget, WidgetActions actions, RectangleStyle style,
 		RectangleStyle defaults = null, WidgetProperty[] extras = null,
-		WidgetProperty[] textureExtras = null)
+		WidgetProperty[] textureExtras = null, Func<string, Vector2?> textureBox = null)
 	{
 		defaults ??= new RectangleStyle();
 		bool textured() => style.Textured;
@@ -34,7 +35,8 @@ public static class RectangleRows
 						part: SurfacePart.Fill))),
 				new ConfigGroup("Texture", When(textured, [
 					.. TextureWindow.Create(widget, actions, style.Picture, "Texture",
-						"The image that fills the box (PNG, JPG, GIF, ICO or SVG)."),
+						"The image that fills the box (PNG, JPG, GIF, ICO or SVG).",
+						boxFor: textureBox),
 					.. textureExtras ?? [],
 				])),
 				new ConfigGroup("Gradient mask and tint", When(() => textured() && style.Picture.Enabled,

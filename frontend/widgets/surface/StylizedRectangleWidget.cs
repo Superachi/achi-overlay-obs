@@ -4,8 +4,9 @@ using Godot;
 
 // A box that is a plain colour or an image, with corners, outline, gradient, tint, a mask
 // image, tiling, scrolling and offset. All looks are in its RectangleStyle, drawn by a Surface.
-// Spec: https://github.com/Superachi/achi-overlay-obs/issues/43
-public partial class StylizedRectangleWidget : BoxWidget
+// Also the image widget: "Image" in Add widget is one set up for a picture.
+// Specs: https://github.com/Superachi/achi-overlay-obs/issues/43 and /38
+public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 {
 	// Keys in the layout file: "surface_*", and "surface_texture_image" and "surface_mask_image",
 	// which LayoutCleanup knows.
@@ -27,6 +28,12 @@ public partial class StylizedRectangleWidget : BoxWidget
 
 	public const string TypeId = "stylized_rectangle";
 	protected override string Type => TypeId;
+
+	// What Add widget asks for as "Image". It is saved as any stylized rectangle, and must
+	// not be "image", which old layouts have for a widget that is gone.
+	public const string ImagePresetId = "image_preset";
+	// What the ids of such widgets start with.
+	public const string ImageIdPrefix = "image";
 
 	public StylizedRectangleWidget() : base(400, 200) { }
 
@@ -57,6 +64,57 @@ public partial class StylizedRectangleWidget : BoxWidget
 		_maskNote.Visible = EditMode.Editing && _surface.MaskBroken;
 	}
 
+	// A new one for a picture: filled with a texture, stretched over the box.
+	public static StylizedRectangleWidget ForImage()
+	{
+		var widget = new StylizedRectangleWidget();
+		widget._style.Fill = RectangleStyle.TextureFill;
+		widget._style.Picture.Fit = TextureStyle.Stretch;
+		return widget;
+	}
+
+	// For a new widget on the overlay, made for a dropped file: a stored picture of this
+	// size, with the box to match.
+	public void ShowPicture(string fileName, Vector2 size)
+	{
+		_style.Picture.FileName = fileName;
+		Vector2 box = FittingSize(size);
+		(Width, Height) = (box.X, box.Y);
+	}
+
+	// Only a box that is waiting for a picture, having none or one that can't be read: a file
+	// dropped on any other is a new widget.
+	public bool TakeDroppedImage(string source, WidgetActions actions)
+	{
+		TextureStyle picture = _style.Picture;
+		string extension = source.GetExtension().ToLowerInvariant();
+		if (!_style.Textured || !_surface.PictureMissing
+			|| !ImageContent.Extensions.Contains(extension))
+			return false;
+
+		string fileName = ImageFileProperty.Copy(source);
+		if (fileName is null)
+			return false;
+
+		// The lost file itself, dropped again: nothing changes but that it can be read.
+		if (fileName == picture.FileName)
+			_surface.ReloadPicture();
+		else
+			TextureRows.SetFile(this, actions, picture, fileName, BoxFor(fileName));
+		return true;
+	}
+
+	// Asked before a stored picture is set: one for an empty box sets its size, while
+	// swapping pictures keeps the box.
+	private Vector2? BoxFor(string fileName)
+	{
+		if (_style.Picture.FileName != "")
+			return null;
+
+		Vector2 size = ImageContent.SizeOf(ImageContent.Folder + fileName);
+		return size == Vector2.Zero ? null : FittingSize(_style.Picture.Turned(size));
+	}
+
 	public override ConfigTab[] ConfigTabs(WidgetActions actions)
 	{
 		return [
@@ -65,7 +123,7 @@ public partial class StylizedRectangleWidget : BoxWidget
 				{
 					Label = "Widget transparency",
 					Tooltip = "How see-through the whole widget is, image and colour alike. 0 is solid, 1 is invisible.",
-				})], textureExtras: SizeButtons(actions)),
+				})], textureExtras: SizeButtons(actions), textureBox: BoxFor),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
 	}
@@ -98,7 +156,7 @@ public partial class StylizedRectangleWidget : BoxWidget
 			// The picture's proportions, so none of it is cut off.
 			Button("Fit box to texture", "Resizes the box to show the whole image, at the size it is drawn now.",
 				image => TextureLayout.WholePicture(Size, image, _style.Picture)),
-			Button("Original size", "Resizes the box to the image's own size in pixels, as an image widget shows it.",
+			Button("Original size", "Resizes the box to the image's own size in pixels.",
 				image => image, TellAlreadyOriginal),
 		];
 	}

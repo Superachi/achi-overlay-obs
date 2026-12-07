@@ -14,7 +14,7 @@ public static class Palette
 
 	// The see-through grey around widgets in edit mode, with Show bounds on.
 	public static readonly Color Bounds = new(0.6f, 0.6f, 0.6f, 0.5f);
-	// Guide lines drawn over a widget, such as where an image frame is sliced.
+	// Guide lines drawn over a widget, such as where a 9-slice is cut.
 	public static readonly Color Guide = new(1, 0.2f, 0.2f);
 
 	public static void Apply(Theme theme)

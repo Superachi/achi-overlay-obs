@@ -1,25 +1,10 @@
 using System;
 using Godot;
 
-// Blurs the node that draws an image. Its textures have to come from here, as
-// the blur needs their mipmaps.
-public class ImageBlur
+// Makes the textures of images ready to be blurred or shrunk: with mipmaps, and with
+// no dark fringes around see-through parts.
+public static class ImageTextures
 {
-	private const string BlurShader = "res://frontend/widgets/image_blur.gdshader";
-
-	// Each image needs its own.
-	private readonly ShaderMaterial _material = new() { Shader = GD.Load<Shader>(BlurShader) };
-
-	// Without blur the node is left as Godot draws it, as sharp as can be.
-	public void Apply(CanvasItem node, float radius)
-	{
-		_material.SetShaderParameter("blur", radius);
-		node.Material = radius > 0 ? _material : null;
-		node.TextureFilter = radius > 0
-			? CanvasItem.TextureFilterEnum.LinearWithMipmaps
-			: CanvasItem.TextureFilterEnum.ParentNode;
-	}
-
 	public static ImageTexture CreateTexture(Image image)
 	{
 		image.Convert(Image.Format.Rgba8);

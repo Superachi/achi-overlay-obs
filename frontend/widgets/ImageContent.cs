@@ -5,6 +5,9 @@ public static class ImageContent
 {
 	private static readonly Logger _log = Log.For("Image");
 
+	// Where our copies of images are stored.
+	public const string Folder = "user://images/";
+
 	// What can be drawn. GIF animates; the others are loaded by ImageLoader.
 	public static readonly string[] Extensions = ["png", "jpg", "jpeg", "gif", "ico", "svg"];
 
@@ -25,6 +28,14 @@ public static class ImageContent
 		return GifSprite.Create(gif);
 	}
 
+	// The picture's own size in pixels, or zero, after logging why, if it can't be used.
+	public static Vector2 SizeOf(string path)
+	{
+		CanvasItem content = Create(path, out Vector2 size);
+		content?.Free();
+		return content is null ? Vector2.Zero : size;
+	}
+
 	// Returns null, after logging why, if the file can't be used.
 	public static CanvasItem Create(string path, out Vector2 size)
 	{
@@ -42,7 +53,7 @@ public static class ImageContent
 		// Drawn at the picture's own size, whatever the texture's (an SVG's is larger).
 		return new TextureRect
 		{
-			Texture = ImageBlur.CreateTexture(image),
+			Texture = ImageTextures.CreateTexture(image),
 			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 			StretchMode = TextureRect.StretchModeEnum.Scale,
 			Size = size,

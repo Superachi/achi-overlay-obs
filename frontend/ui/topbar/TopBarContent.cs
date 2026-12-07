@@ -15,7 +15,7 @@ public static class TopBarContent
 		// The bar doesn't exist yet when the buttons that need it are made.
 		TopBar bar = null;
 		Dropdown debug = CreateDebugMenu(editMode.Panels, () => bar.FreeArea);
-		ToggleButton list = LayerListToggle.Create(host, editMode, config);
+		ToggleButton list = LayerListToggle.Create(editMode, config);
 		ActionButton background = CreateBackgroundButton(host, editMode.Panels, config.Background,
 			() => bar.FreeArea);
 

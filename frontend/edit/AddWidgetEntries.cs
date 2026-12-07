@@ -1,12 +1,10 @@
 using System;
-using Godot;
 
 // The one list of widgets that can be added, for every menu that adds them.
 public static class AddWidgetEntries
 {
-	// The host is any node in the game, for the modal. Choosing a widget calls
-	// add with its type, so each caller says where the widget goes.
-	public static MenuEntry[] Create(Node host, Action<string> add)
+	// Choosing a widget calls add with its type, so each caller says where the widget goes.
+	public static MenuEntry[] Create(Action<string> add)
 	{
 		MenuEntry Add(string label, string type) => new(label, () => add(type));
 
@@ -15,8 +13,7 @@ public static class AddWidgetEntries
 				Add("Chat stream", ChatWidget.TypeId),
 				Add("Clock", ClockWidget.TypeId),
 				Add("Reserved space", SpaceWidget.TypeId),
-				new MenuEntry("Image", () => ExplainImages(host)),
-				Add("Image frame", ImageFrameWidget.TypeId),
+				Add("Image", StylizedRectangleWidget.ImagePresetId),
 				Add("Stylized rectangle", StylizedRectangleWidget.TypeId),
 			]),
 			new MenuEntry("Interactive", Children: [
@@ -40,17 +37,5 @@ public static class AddWidgetEntries
 				Add("Application log", LogWidget.TypeId),
 			]),
 		];
-	}
-
-	// Images are added by dropping files, so we only say how.
-	private static void ExplainImages(Node host)
-	{
-		Modal modal = null;
-		var ok = new ActionButton(new MenuEntry("OK", () => modal.Close()));
-
-		modal = new Modal("Add an image",
-			"Drag PNG, JPG, GIF, ICO or SVG files from a folder onto the overlay " +
-			"while edit mode is on.", ok);
-		host.AddChild(modal);
 	}
 }

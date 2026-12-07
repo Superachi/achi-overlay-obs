@@ -48,7 +48,7 @@ Example: `StateTestWidget` (`test_state`).
 | Letter animations | Clock (whole text), chat (names and highlighted words) |
 | Enter and exit motion | Chat cards (`ChatCardMotion`) |
 | Rectangle (surface) | `StylizedRectangleWidget`; clock box, chat cards and chat panel, randomizer box (via `RectangleWindow`) |
-| Texture input | `ImageFrameWidget`; the rectangle's texture and mask |
+| Texture input | The rectangle's texture and mask |
 
 ## Changing saved settings
 
@@ -99,14 +99,14 @@ Add a texture input to a widget:
 
 | Step | Do |
 |---|---|
-| 1 | Hold a `TextureStyle` (`new(sliced: true)` to start as a 9-slice) |
+| 1 | Hold a `TextureStyle` |
 | 2 | In `_Ready`, add `new Surface(new SurfaceStyle()) { Picture = style }` to `Content`, full rect; for flips hold it in a `FlipHolder` |
 | 3 | List `TextureWindow.Create(this, actions, style, "Image", tooltip)` in a group: the image row and a button for its settings window |
 | 4 | `style.Load/Save(file, Name, "prefix")` |
 
 | Settings | Detail |
 |---|---|
-| Look | Filtering, rotation (quarter turns), flips: as if the file were turned, then flipped |
+| Look | Filtering, blur, rotation (quarter turns), flips: as if the file were turned, then flipped |
 | Animation | GIF speed, or a PNG cut into cells (see Sprite sheets) |
 | 9-slice | On: fills the box as a 9-slice, and Placement is hidden (see 9-slice) |
 | Placement | Fit (Stretch/Fill), tiling per axis, scale, offset, scroll speed and direction |
@@ -120,7 +120,7 @@ Add a texture input to a widget:
 | `TextureLayout` | Where one picture sits in the box and how big (`Place`), and the wrap length of scrolling (`Period`) |
 | `TextureSource` | Loads frames, one texture each, shared per file and cutting, and counted (`Load`/`Release`) |
 | `PictureLayer` | One image of a surface: its frames, playback, scroll and shader inputs |
-| `texture_layer.gdshaderinc` | How the shader reads a layer: turning, tiling, 9-slice |
+| `texture_layer.gdshaderinc` | How the shader reads a layer: turning, tiling, 9-slice, blur |
 | `Surface.Picture`, `Surface.Mask` | The two layers |
 | `Surface.InStep` | For many surfaces showing one animated image (chat cards): all on the same frame, else each starts at the first |
 | `TintRows` | The gradient mask and tint over a picture (the surface style's) |
@@ -138,6 +138,7 @@ A **mask image** (`surface.Mask = style`, widget prefix `mask`) cuts the box int
 | Tiling | The sampler repeats; `textureGrad` keeps the seams away. An axis that doesn't tile draws the image once, and shows nothing outside it |
 | Flip | The widget holds the `Surface` in a `FlipHolder`, so image, masks and corners mirror together; the placeholder stays outside it |
 | Filtering | Each layer has two samplers (`filter_linear_mipmap`, `filter_nearest`) set to the same texture; `_sharp` picks one |
+| Blur | `texture_blur.gdshaderinc`. A radius in pixels of the picture, from the smaller mipmaps (`ImageTextures.CreateTexture`), always read smoothly. Samples stay inside the picture unless it tiles; a 9-slice is blurred as the box shows it, so it has no seams |
 | No image | `Surface.PictureMissing`; the widget shows the `NineSlicePlaceholder` in edit mode |
 
 ### Rectangle: a background for any widget (issue #43)
@@ -166,6 +167,17 @@ Give a widget a background:
 | Outline | Colour mode only: it follows the box, not the image |
 | Shared textures | Cards of one chat share a loaded texture; each scrolls by itself |
 | Flip | A widget that flips holds the `Surface` in a `FlipHolder`, as `StylizedRectangleWidget` does |
+
+### The Image widget (issue #38)
+
+There is no image widget class: `Add widget` > `Image` and a dropped file give a `StylizedRectangleWidget` set up for a picture.
+
+| Piece | Detail |
+|---|---|
+| Preset | `ImagePresetId` in `LayoutLoader`: `Fill` = `Texture`, `Fit` = `Stretch`; ids `image_N`; saved as `stylized_rectangle` |
+| Drop on a waiting one | `IImageDropTarget`: only the topmost widget at the drop point, while textured with no picture it can read |
+| Box size | The first picture of an empty box sets it, as one undo step with the picture. Swapping keeps it |
+| Drop elsewhere | `ImageDropHandler` makes a new one (`ShowPicture`) |
 
 ## Padding (`frontend/widgets/`)
 
@@ -378,7 +390,7 @@ The widget picks the winner, so every style has the same odds. The style must en
 
 `Every.Reached(from, to, every)`: whether a run of things (letters, words) passed one that gets a sound.
 
-## 9-slice frame (`frontend/widgets/nine-slice/`)
+## 9-slice (`frontend/widgets/nine-slice/`)
 
 An image drawn as a 9-slice: corners keep their shape, edges and middle stretch or tile. Still, PNG sprite sheet or GIF; can be scaled up (issue #30).
 
@@ -390,21 +402,19 @@ An image drawn as a 9-slice: corners keep their shape, edges and middle stretch 
 | `NineSliceRows` | `Slicing`: the style's rows |
 | `NineSliceGuides` | The red, draggable border lines |
 | `NineSlicePlaceholder` | The edit-mode drop zone while there is no picture |
-| `ImageFrameWidget` | Type `image_frame`: a `Surface` with a `TextureStyle` that starts sliced. Keys: `sprite*` (image), `frame_*` (slicing) |
 
 | Good to know | Detail |
 |---|---|
 | Image scale | Borders get thicker, the box keeps its size. Not resampled |
 | Tile | Whole tiles only, as Godot's `TileFit` |
 | Borders | Each goes up to the size of one picture as shown, after turning (`NumberProperty.CurrentMax`; 4096 while there is none). Left + right wider than the picture or box shrink to fit, likewise top + bottom |
-| No image | In edit mode (`EditMode.Editing`) a drop zone (as in the menus' image fields) says so, lighting up while an image is dragged over it; an image dropped on an empty image frame in edit mode fills it (`IImageDropTarget`: any widget can take drops this way, but only the topmost one at the drop point, so a new image widget can't be dropped onto an empty frame) |
+| No image | In edit mode (`EditMode.Editing`) a drop zone (as in the menus' image fields) says so, lighting up while an image is dragged over it |
 | Guides | Built into `Surface`, so every 9-slice has them: nothing to wire up. They show while the widget around the surface is selected and the texture's settings window is open (`TextureStyle.SettingsOpen`, kept by `TextureWindow`). Many surfaces with one style, such as chat cards, each show them |
 | Dragging guides | `EditMode` asks `NineSliceGuides.DragAt` for a `SettingDrag`: the setting follows the mouse, then one undo step. The selection is padded while they show |
 | Padding | `OverlayWidget.SelectionPadding` draws the selection outline that many pixels outside the real bounds, so the picture's edges stay visible; clicks and bounds are unchanged |
-| New image | The cell size and frames start over (whole image), in the same undo step. The box takes the image's size (one picture of a sheet), scaled down to fit the canvas; one undo takes back both |
-| Flip | Mirrors the picture within the box |
+| New image | The cell size and frames start over (whole image), in the same undo step |
 
-Try it: `Add widget` > `Image frame`.
+Try it: `Add widget` > `Image`, then switch `9-slice` on in its texture settings.
 
 ## Sprite sheets
 

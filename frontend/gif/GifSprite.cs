@@ -23,7 +23,7 @@ public static class GifSprite
 		foreach (GifFrame frame in gif.Frames)
 		{
 			Image image = Image.CreateFromData(gif.Width, gif.Height, false, Image.Format.Rgba8, frame.Rgba);
-			frames.AddFrame(Animation, ImageBlur.CreateTexture(image), frame.DurationMs / 1000f);
+			frames.AddFrame(Animation, ImageTextures.CreateTexture(image), frame.DurationMs / 1000f);
 		}
 
 		return frames;

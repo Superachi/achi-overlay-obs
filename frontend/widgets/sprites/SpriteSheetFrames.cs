@@ -57,7 +57,7 @@ public class SpriteSheetFrames
 		{
 			var region = new Rect2I(i % columns * width, i / columns * height, width, height);
 			Texture2D cell = ownTextures
-				? ImageBlur.CreateTexture(_image.GetRegion(region))
+				? ImageTextures.CreateTexture(_image.GetRegion(region))
 				: new AtlasTexture { Atlas = _texture, Region = region };
 			frames.AddFrame(GifSprite.Animation, cell);
 		}
@@ -73,7 +73,7 @@ public class SpriteSheetFrames
 		_image = null;
 		_gif = null;
 
-		string path = ImageWidget.Folder + fileName;
+		string path = ImageContent.Folder + fileName;
 		if (!FileAccess.FileExists(path))
 		{
 			// The file name only: a dropped file arrives with its full path.
@@ -118,7 +118,7 @@ public class SpriteSheetFrames
 		_size = image.GetSize();
 		// Kept without mipmaps, for cutting cells out of.
 		_image = keepImage ? (Image)image.Duplicate() : null;
-		_texture = ImageBlur.CreateTexture(image);
+		_texture = ImageTextures.CreateTexture(image);
 		return true;
 	}
 }

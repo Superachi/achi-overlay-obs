@@ -12,6 +12,7 @@ public partial class TextureStyle : RefCounted
 	public const float MaxScrollSpeed = 2000;
 	// The most an offset can be, whatever the image: its rows narrow it to the image's size.
 	public const float MaxOffset = 16384;
+	public const float MaxBlur = 64;
 
 	public const int Stretch = 0;
 	public const int Fill = 1;
@@ -30,6 +31,7 @@ public partial class TextureStyle : RefCounted
 	private int _rotation;
 	private bool _flipH;
 	private bool _flipV;
+	private float _blur;
 
 	// Told after any value changed, by the user, by undo or by loading.
 	public event Action Changed;
@@ -38,14 +40,8 @@ public partial class TextureStyle : RefCounted
 	public bool Enabled { get => _enabled; set => Set(ref _enabled, value); }
 	private bool _enabled = true;
 
-	// Godot needs a constructor without parameters.
-	public TextureStyle() : this(false) { }
-
-	// sliced is whether it starts as a 9-slice, and what reset gives.
-	public TextureStyle(bool sliced)
+	public TextureStyle()
 	{
-		SlicedByDefault = sliced;
-		_sliced = sliced;
 		Sheet.Changed += () => Changed?.Invoke();
 		Slice.Changed += () => Changed?.Invoke();
 	}
@@ -54,7 +50,6 @@ public partial class TextureStyle : RefCounted
 	// fit, tiling, scale, offset and scrolling then play no part.
 	public bool Sliced { get => _sliced; set => Set(ref _sliced, value); }
 	private bool _sliced;
-	public bool SlicedByDefault { get; }
 	public NineSliceStyle Slice { get; } = new();
 
 	// The file, and how it is cut and plays if it is a sprite sheet or GIF. Its filtering is
@@ -118,6 +113,9 @@ public partial class TextureStyle : RefCounted
 	// Hard-edged pixels when scaled, instead of smoothed ones.
 	public bool Pixelated { get => _pixelated; set => Set(ref _pixelated, value); }
 
+	// Makes the picture hazy: a radius in pixels of the file, 0 for sharp.
+	public float Blur { get => _blur; set => Set(ref _blur, Mathf.Clamp(value, 0, MaxBlur)); }
+
 	// Colours the picture with the surface's colours, which are white otherwise.
 	public bool Tint { get => _tint; set => Set(ref _tint, value); }
 
@@ -146,6 +144,7 @@ public partial class TextureStyle : RefCounted
 		Rotation = file.GetValue(section, $"{prefix}_rotation", Rotation).AsInt32();
 		FlipHorizontally = file.GetValue(section, $"{prefix}_flip_h", FlipHorizontally).AsBool();
 		FlipVertically = file.GetValue(section, $"{prefix}_flip_v", FlipVertically).AsBool();
+		Blur = file.GetValue(section, $"{prefix}_blur", Blur).AsSingle();
 	}
 
 	public void Save(ConfigFile file, string section, string prefix, string imageKey = null,
@@ -169,6 +168,7 @@ public partial class TextureStyle : RefCounted
 		file.SetValue(section, $"{prefix}_rotation", Rotation);
 		file.SetValue(section, $"{prefix}_flip_h", FlipHorizontally);
 		file.SetValue(section, $"{prefix}_flip_v", FlipVertically);
+		file.SetValue(section, $"{prefix}_blur", Blur);
 	}
 
 	private void Set<T>(ref T field, T value)

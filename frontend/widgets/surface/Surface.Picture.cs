@@ -37,8 +37,12 @@ public partial class Surface
 	// True while a picture is set and its file has no usable image.
 	public bool PictureMissing => _pictureLayer?.Missing ?? false;
 
-	// The file the picture was last loaded for, which may have failed; empty before that.
-	public string PictureFile => _pictureLayer?.File ?? "";
+	// Reads the picture again, for a file that was missing and is back under the same name.
+	public void ReloadPicture()
+	{
+		_pictureLayer?.Release();
+		Apply();
+	}
 
 	// True while the mask names a file that is missing or can't be read: it then cuts nothing.
 	public bool MaskBroken => _maskLayer?.Broken ?? false;

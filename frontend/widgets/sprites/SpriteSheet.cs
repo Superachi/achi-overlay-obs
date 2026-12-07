@@ -33,7 +33,7 @@ public partial class SpriteSheet : RefCounted
 		_key = key;
 	}
 
-	// A plain file name in ImageWidget.Folder, or empty for none.
+	// A plain file name in ImageContent.Folder, or empty for none.
 	public string FileName { get => _file; set => Set(ref _file, value ?? ""); }
 
 	// PNG: 0 is the whole image. Larger than the image is cut down when playing.

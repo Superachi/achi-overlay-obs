@@ -1,5 +1,5 @@
 // A widget that takes an image file dropped on it in edit mode, instead of the drop
-// making a new image widget.
+// making a new widget.
 public interface IImageDropTarget
 {
 	// Takes the file if it wants it, setting it through the edit history. False leaves

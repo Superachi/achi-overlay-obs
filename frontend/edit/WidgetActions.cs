@@ -133,11 +133,11 @@ public class WidgetActions
 		_history.SetSetting(widget, settings, property, value, scrolled);
 	}
 
-	// Several such values at once, undone in one step.
+	// Several such values at once, undone in one step, with a new box size if one is given.
 	public void SetSettings(OverlayWidget widget, GodotObject settings,
-		IEnumerable<(StringName Property, Variant Value)> values)
+		IEnumerable<(StringName Property, Variant Value)> values, Vector2? box = null)
 	{
-		_history.SetSettings(widget, settings, values);
+		_history.SetSettings(widget, settings, values, box);
 	}
 
 	// For the whole widget, unless its parts have their own.
@@ -161,28 +161,10 @@ public class WidgetActions
 		};
 	}
 
-	public NumberProperty BlurProperty(ImageWidget widget)
-	{
-		return new NumberProperty("Blur", 0, ImageWidget.MaxBlur, 1,
-			() => widget.Blur,
-			(value, scrolled) => _history.SetNumber(widget, ImageWidget.PropertyName.Blur,
-				(float)value, scrolled),
-			Reset: 0, Preview: value => widget.Blur = (float)value)
-		{
-			Tooltip = "Makes the picture hazy. 0 is sharp.",
-		};
-	}
-
 	// A new width and height, as one step in the edit history.
 	public void Resize(BoxWidget widget, Vector2 size)
 	{
 		_history.Resize(widget, size);
-	}
-
-	// A new width and height as part of the last step, so one undo takes back both.
-	public void ResizeWithLast(BoxWidget widget, Vector2 size)
-	{
-		_history.ResizeWithLast(widget, size);
 	}
 
 	// Width and height, for widgets with a box of their own.
