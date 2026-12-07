@@ -48,7 +48,7 @@ Example: `StateTestWidget` (`test_state`).
 | Letter animations | Clock (whole text), chat (names and highlighted words) |
 | Enter and exit motion | Chat cards (`ChatCardMotion`) |
 | Rectangle (surface) | `StylizedRectangleWidget`; clock box, chat cards and chat panel, randomizer box (via `RectangleWindow`) |
-| 9-slice frame | `ImageFrameWidget` |
+| Texture input | `ImageFrameWidget`; the rectangle's texture and mask |
 
 ## Changing saved settings
 
@@ -91,18 +91,39 @@ Folder: `frontend/widgets/surface/`. A widget:
 | In a `PanelContainer` | Give the panel an empty stylebox and put the margins in a `MarginContainer`, so the surface fills the box: see `ChatCard` |
 | New effect | Add it to `SurfaceStyle`, the shader and `SurfaceRows` only |
 
-### Texture on a surface (issue #13)
+### Texture input (issues #13, #46)
 
-Give a `Surface` a `TextureStyle` (`surface.Picture = style`) and it fills the box with an image instead of a colour. Example: `StylizedRectangleWidget` (type `stylized_rectangle`), through `RectangleStyle`.
+An image and everything about how it is drawn. Give a `Surface` a `TextureStyle` (`surface.Picture = style`) and it fills the box with the image instead of a colour. Folder: `frontend/widgets/surface/texture/`.
+
+Add a texture input to a widget:
+
+| Step | Do |
+|---|---|
+| 1 | Hold a `TextureStyle` (`new(sliced: true)` to start as a 9-slice) |
+| 2 | In `_Ready`, add `new Surface(new SurfaceStyle()) { Picture = style }` to `Content`, full rect; for flips hold it in a `FlipHolder` |
+| 3 | List `TextureWindow.Create(this, actions, style, "Image", tooltip)` in a group: the image row and a button for its settings window |
+| 4 | `style.Load/Save(file, Name, "prefix")` |
+
+| Settings | Detail |
+|---|---|
+| Look | Filtering, rotation (quarter turns), flips: as if the file were turned, then flipped |
+| Animation | GIF speed, or a PNG cut into cells (see Sprite sheets) |
+| 9-slice | On: fills the box as a 9-slice, and Placement is hidden (see 9-slice) |
+| Placement | Fit (Stretch/Fill), tiling per axis, scale, offset, scroll speed and direction |
 
 | Piece | Job |
 |---|---|
-| `TextureStyle` | Image, filtering, fit (Stretch/Fill), tiling per axis, scale, scroll speed and direction, tint, invert (masks). `Load`/`Save(file, section, prefix)`: the image is `{prefix}_image` |
+| `TextureStyle` | The settings, with `Sheet` (`SpriteSheet`) and `Slice` (`NineSliceStyle`); raises `Changed`. Keys: `{prefix}_image` and `{prefix}_image_*` (animation), `{prefix}_slice_*`, `{prefix}_*` |
+| `TextureWindow` | The input: the image row and a linked window |
+| `TextureRows` | The rows; `SetFile` changes the image and resets the cutting, as one undo step |
 | `TextureLayout` | Where one picture sits in the box and how big (`Place`), and the wrap length of scrolling (`Period`) |
-| `TextureSource` | Loads a stored image as one texture, shared per file and counted (`Load`/`Release`); a GIF gives its first frame |
-| `PictureLayer` | One image of a surface: its texture, scroll and shader inputs. Loads on file change (also undo) |
-| `TextureRows` | `Image(..., mask)` (the texture's rows, or a mask image's), `Gradient` (the surface style's gradient as a see-through mask, and the tint) |
-| `Surface.Picture`, `Surface.Mask` | The two layers; `_Process` advances their scroll |
+| `TextureSource` | Loads frames, one texture each, shared per file and cutting, and counted (`Load`/`Release`) |
+| `PictureLayer` | One image of a surface: its frames, playback, scroll and shader inputs |
+| `texture_layer.gdshaderinc` | How the shader reads a layer: turning, tiling, 9-slice |
+| `Surface.Picture`, `Surface.Mask` | The two layers |
+| `TintRows` | The gradient mask and tint over a picture (the surface style's) |
+
+A new texture setting goes in `TextureStyle`, `TextureRows` and the shader (through `PictureLayer`).
 
 The offset (`OffsetX/Y`, in pixels of the image itself) has limits that follow the loaded image: `TextureStyle.ImageSize` is set by the `PictureLayer`, and the rows use `NumberProperty.CurrentMin/CurrentMax`.
 
@@ -113,7 +134,7 @@ A **mask image** (`surface.Mask = style`, widget prefix `mask`) cuts the box int
 | Mask and tint | The surface style's gradient colours multiply into the image: white unless `Tint`, see-through only while `Gradient` (the mask) is on. They don't scroll |
 | Corners | `SurfaceRows.Create(..., part: SurfacePart.Corners)` |
 | Tiling | The sampler repeats; `textureGrad` keeps the seams away. An axis that doesn't tile draws the image once, and shows nothing outside it |
-| Flip | The widget flips a holder around the `Surface` with a negative scale, so image, masks and corners mirror together; the placeholder stays outside it |
+| Flip | The widget holds the `Surface` in a `FlipHolder`, so image, masks and corners mirror together; the placeholder stays outside it |
 | Filtering | Each layer has two samplers (`filter_linear_mipmap`, `filter_nearest`) set to the same texture; `_sharp` picks one |
 | No image | `Surface.PictureMissing`; the widget shows the `NineSlicePlaceholder` in edit mode |
 
@@ -142,7 +163,7 @@ Give a widget a background:
 | Each mode keeps its values | Colour mode uses `Colours`, texture mode `Tint`; the corners are `Colours` in both |
 | Outline | Colour mode only: it follows the box, not the image |
 | Shared textures | Cards of one chat share a loaded texture; each scrolls by itself |
-| Flip | A widget that flips holds the `Surface` in a holder it scales negatively, as `StylizedRectangleWidget` does |
+| Flip | A widget that flips holds the `Surface` in a `FlipHolder`, as `StylizedRectangleWidget` does |
 
 ## Text style (`frontend/widgets/text/`)
 
@@ -349,32 +370,23 @@ The widget picks the winner, so every style has the same odds. The style must en
 
 An image drawn as a 9-slice: corners keep their shape, edges and middle stretch or tile. Still, PNG sprite sheet or GIF; can be scaled up (issue #30).
 
+9-slicing is a mode of the texture input (`TextureStyle.Sliced`, see "Texture input"), so any texture or mask can use it. The surface's shader does the slicing.
+
 | Piece | Job |
 |---|---|
-| `NineSliceStyle` | Borders, image scale, tile per axis, draw center. `Load`/`Save(file, section, prefix)`; no change event, `NineSlice` looks every frame |
-| `NineSlice` | `Control` holding a `NinePatchRect`; takes a `SpriteSheet` and a `NineSliceStyle`; plays the frames; follows its size |
-| `NineSliceClip` | Plays the frames of the sheet for `NineSlice` |
+| `NineSliceStyle` | Borders, image scale, edge tiling per axis, draw center. `Fitted` gives the borders as drawn. Raises `Changed` |
+| `NineSliceRows` | `Slicing`: the style's rows |
 | `NineSliceGuides` | The red, draggable border lines |
 | `NineSlicePlaceholder` | The edit-mode drop zone while there is no picture |
-| `NineSliceRows` | The rows: `Image` (the sprite rows) and `Slicing` (the style's) |
-| `ImageFrameWidget` | Type `image_frame`: a `BoxWidget` around a `NineSlice` |
-
-| Step | Do |
-|---|---|
-| 1 | Hold a `SpriteSheet` (key `sprite`, or one ending in `_sprite`) and a `NineSliceStyle` |
-| 2 | In `_Ready`, add `new NineSlice(sheet, style)` to `Content`, full rect; pass flips on in `ApplyFlip` |
-| 3 | Override `ConfigTabs`: `NineSliceRows.Image` (groups) and `NineSliceRows.Slicing` each in a tab, as `ImageFrameWidget` does |
-| 4 | `Load`/`Save` both; the style with its own key prefix |
+| `ImageFrameWidget` | Type `image_frame`: a `Surface` with a `TextureStyle` that starts sliced. Keys: `sprite*` (image), `frame_*` (slicing) |
 
 | Good to know | Detail |
 |---|---|
-| Image scale | The inner `NinePatchRect` is smaller and scaled up, so borders thicken but the box keeps its size. Not resampled |
-| Tile | Godot's `TileFit`: no cut-off tiles |
-| Borders | Each goes up to the size of one picture (`NumberProperty.CurrentMax`, follows the loaded image; 4096 while there is none). Left + right wider than the picture shrink to fit, likewise top + bottom |
-| Cells | `SpriteSheetFrames.Build(..., ownTextures: true)` gives each PNG cell its own texture, so smooth filtering and tiling don't bleed into neighbours |
-| Playback | `NineSlice` swaps the texture itself, as `NinePatchRect` has no player |
+| Image scale | Borders get thicker, the box keeps its size. Not resampled |
+| Tile | Whole tiles only, as Godot's `TileFit` |
+| Borders | Each goes up to the size of one picture as shown, after turning (`NumberProperty.CurrentMax`; 4096 while there is none). Left + right wider than the picture or box shrink to fit, likewise top + bottom |
 | No image | In edit mode (`EditMode.Editing`) a drop zone (as in the menus' image fields) says so, lighting up while a PNG or GIF is dragged over it; a PNG or GIF dropped on it in edit mode fills it (`IImageDropTarget`: any widget can take drops this way, but only the topmost one at the drop point, so a new image widget can't be dropped onto an empty frame) |
-| Guides | While the widget is selected in edit mode (`OverlayWidget.IsSelected`) and its Slicing tab is open (`ConfigTab.Showing`), lines show where the borders cut the picture |
+| Guides | While the image frame is selected in edit mode (`OverlayWidget.IsSelected`) and its image settings window is open (`TextureWindow`'s `showing`), lines show where the borders cut the picture |
 | Dragging guides | `IGuideDraggable.GuideDragAt` gives `EditMode` a `SettingDrag`: the setting follows the mouse, then one undo step |
 | Padding | `OverlayWidget.SelectionPadding` draws the selection outline that many pixels outside the real bounds, so the picture's edges stay visible; clicks and bounds are unchanged |
 | New image | The cell size and frames start over (whole image), in the same undo step. The box takes the image's size (one picture of a sheet), scaled down to fit the canvas; one undo takes back both |
@@ -393,7 +405,7 @@ Plays a PNG cut into cells, or a GIF, as an animation. Reference:
 | `SpriteSheetFrames`  | `Build` gives `SpriteFrames` and the frame size; caches the file |
 | `SpriteSheetRows`    | The file row and the settings; each only shown for its file type |
 
-All are in `frontend/widgets/sprites/`.
+All are in `frontend/widgets/sprites/`, with `SpriteSheetClip`, which plays frames for drawing that has no player. A widget that draws on a `Surface` uses the texture input instead, which includes all of this.
 
 ### Settings
 
