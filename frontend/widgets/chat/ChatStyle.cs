@@ -17,6 +17,9 @@ public partial class ChatStyle : RefCounted
 	public static RectangleStyle NewCard() =>
 		new(new SurfaceStyle { Color = Color.FromHtml("#1F1F21"), StartTransparency = 0.15f, Radius = 4 });
 
+	// Extra room inside each message's box, so its text clears a frame.
+	public PaddingStyle CardPadding { get; } = new();
+
 	public const float MaxTimeToLive = 600;
 
 	// Seconds a message stays, or 0 for as long as there is room.
@@ -121,6 +124,7 @@ public partial class ChatStyle : RefCounted
 		MaxMessages = Mathf.Clamp(max, MinMessages, MostMessages);
 
 		Card.Load(file, section, "card");
+		CardPadding.Load(file, section, "card");
 		float lifetime = file.GetValue(section, "time_to_live", TimeToLive).AsSingle();
 		TimeToLive = Mathf.Clamp(lifetime, 0, MaxTimeToLive);
 		SmoothScrolling = file.GetValue(section, "smooth_scrolling", SmoothScrolling).AsBool();
@@ -160,6 +164,7 @@ public partial class ChatStyle : RefCounted
 	{
 		file.SetValue(section, "max_messages", MaxMessages);
 		Card.Save(file, section, "card");
+		CardPadding.Save(file, section, "card");
 		file.SetValue(section, "time_to_live", TimeToLive);
 		file.SetValue(section, "smooth_scrolling", SmoothScrolling);
 		file.SetValue(section, "leaving_stays_put", LeavingStaysPut);

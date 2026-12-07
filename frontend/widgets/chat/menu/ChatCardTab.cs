@@ -8,6 +8,7 @@ public static class ChatCardTab
 				RectangleWindow.Create(widget, actions, widget.Style.Card, "Card box",
 					"Colour or texture, corners and mask of the box around each message, in a window of its own.",
 					ChatStyle.NewCard()),
+				.. PaddingRows.Create(widget, actions, widget.Style.CardPadding),
 			]),
 			new ConfigGroup("Time to live", [
 				TimeToLive(widget, actions),

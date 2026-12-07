@@ -166,6 +166,16 @@ Give a widget a background:
 | Shared textures | Cards of one chat share a loaded texture; each scrolls by itself |
 | Flip | A widget that flips holds the `Surface` in a `FlipHolder`, as `StylizedRectangleWidget` does |
 
+## Padding (`frontend/widgets/padding/`)
+
+Room between a box's edges and its content, for any widget (the chat's message cards use it).
+
+| Step | How |
+|---|---|
+| Hold | `public PaddingStyle Padding { get; } = new();`, with `Load`/`Save(file, section, prefix)` |
+| Rows | `PaddingRows.Create(widget, actions, Padding)`: one value, or one per side |
+| Apply | `Sides` gives left, top, right, bottom, such as for a `MarginContainer`'s `margin_*` overrides |
+
 ## Text style (`frontend/widgets/text/`)
 
 One shared set of text settings: font, size, colour, transparency, bold, italic,
