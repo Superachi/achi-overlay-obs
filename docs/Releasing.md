@@ -23,14 +23,10 @@ Spec: [#49](https://github.com/Superachi/achi-overlay-obs/issues/49).
 .\scripts\release\new-release.ps1 0.0.1-test1 -FromBranch
 ```
 
-Afterwards, delete the draft and its tag:
+Afterwards, delete the draft and its tag, here and on GitHub:
 
 ```powershell
 gh release delete v0.0.1-test1 --cleanup-tag --yes
-```
-
-```powershell
-git tag --delete v0.0.1-test1
 ```
 
 ## Parts
