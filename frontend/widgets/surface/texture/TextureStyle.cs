@@ -79,6 +79,10 @@ public partial class TextureStyle : RefCounted
 	// one. Set by the surface that draws it; not saved, and no change.
 	public Vector2 ImageSize { get; set; }
 
+	// How many windows with these settings are open, which is when guides show. Kept by
+	// TextureWindow; not saved, and no change.
+	public int SettingsOpen { get; set; }
+
 	// In pixels per second, along the direction in degrees: 0 is rightward, 90 downward.
 	public float ScrollSpeed { get => _scrollSpeed; set => Set(ref _scrollSpeed, Mathf.Clamp(value, 0, MaxScrollSpeed)); }
 	public float ScrollDirection { get => _scrollDirection; set => Set(ref _scrollDirection, Mathf.PosMod(value, 360)); }

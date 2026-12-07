@@ -7,11 +7,11 @@ using Godot;
 public static class TextureWindow
 {
 	// label names the image, such as "Texture" or "Mask image", and tooltip says what it is
-	// for. mask adds the settings only a mask has. showing is told when the window opens
-	// (true) and goes away (false), and fileChosen after an image is chosen.
+	// for. mask adds the settings only a mask has. fileChosen is called after an image is
+	// chosen.
 	public static WidgetProperty[] Create(OverlayWidget widget, WidgetActions actions,
 		TextureStyle texture, string label, string tooltip, bool mask = false,
-		Action<bool> showing = null, Action fileChosen = null)
+		Action fileChosen = null)
 	{
 		var window = new LinkedWindow($"{WidgetTitle.Of(widget.Name)} - {label}", () =>
 		{
@@ -22,11 +22,8 @@ public static class TextureWindow
 				Visible = true,
 			};
 			page.AddChild(new TextureMeasure(texture));
-			if (showing != null)
-			{
-				page.TreeEntered += () => showing(true);
-				page.TreeExiting += () => showing(false);
-			}
+			page.TreeEntered += () => texture.SettingsOpen++;
+			page.TreeExiting += () => texture.SettingsOpen--;
 
 			return page;
 		});

@@ -5,7 +5,7 @@ using Godot;
 // A box that is a plain colour or an image, with corners, outline, gradient, tint, a mask
 // image, tiling, scrolling and offset. All looks are in its RectangleStyle, drawn by a Surface.
 // Spec: https://github.com/Superachi/achi-overlay-obs/issues/43
-public partial class StylizedRectangleWidget : BoxWidget
+public partial class StylizedRectangleWidget : BoxWidget, IGuideDraggable
 {
 	// Keys in the layout file: "surface_*", and "surface_texture_image" and "surface_mask_image",
 	// which LayoutCleanup knows.
@@ -24,6 +24,12 @@ public partial class StylizedRectangleWidget : BoxWidget
 	};
 	private FlipHolder _flipper;
 	private Surface _surface;
+	// The 9-slice lines of the texture and of the mask image.
+	private NineSliceGuides _guides;
+	private NineSliceGuides _maskGuides;
+
+	public override float SelectionPadding =>
+		_guides?.Visible == true || _maskGuides?.Visible == true ? NineSliceGuides.SelectionRoom : 0;
 
 	public const string TypeId = "stylized_rectangle";
 	protected override string Type => TypeId;
@@ -46,6 +52,11 @@ public partial class StylizedRectangleWidget : BoxWidget
 		_surface.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
 		Content.AddChild(_placeholder);
+		// Outside the flipper, as the guides mirror themselves.
+		_guides = new NineSliceGuides(this, _style.Picture, () => _style.Textured);
+		_maskGuides = new NineSliceGuides(this, _style.Mask);
+		Content.AddChild(_guides);
+		Content.AddChild(_maskGuides);
 		Content.AddChild(_maskNote);
 		_maskNote.SetAnchorsAndOffsetsPreset(LayoutPreset.TopWide);
 		ApplyFlip();
@@ -128,6 +139,8 @@ public partial class StylizedRectangleWidget : BoxWidget
 		base.Save(file);
 		_style.Save(file, Name, StylePrefix);
 	}
+
+	public WidgetDrag GuideDragAt(Vector2 mouse) => _guides?.DragAt(mouse) ?? _maskGuides?.DragAt(mouse);
 
 	// Mirrors the image, the mask, the gradient and the corners together.
 	protected override void ApplyFlip() => _flipper?.Mirror(FlipH, FlipV);
