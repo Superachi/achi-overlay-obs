@@ -14,7 +14,8 @@ Shared parts a widget can hold, instead of drawing or configuring things itself.
 
 | Rule | Detail |
 |------|--------|
-| Widget kinds | Nothing to do: `IsLocked` changes only what edit mode picks, not drawing or use |
+| Widget kinds | `IsLocked` changes only what edit mode picks, not drawing or use |
+| Drop zones | A widget with a `NineSlicePlaceholder` sets `TakesDrops = !IsLocked \|\| IsSelected` |
 | Picking | Anything new that picks a widget by the mouse (box select, `Ctrl`+click) skips `IsLocked` ones |
 
 ## Widget state
