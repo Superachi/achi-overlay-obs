@@ -11,6 +11,8 @@ public class PictureLayer
 	private readonly ShaderMaterial _material;
 	private readonly string _name;
 	private Texture2D _texture;
+	// As stored, and as it shows once turned.
+	private Vector2 _fileSize;
 	private Vector2 _textureSize;
 	// The file the texture was loaded for. Also set when it failed, so it isn't tried every frame.
 	private string _loadedFile = "";
@@ -99,10 +101,13 @@ public class PictureLayer
 		{
 			Release();
 			_loadedFile = Style.FileName;
-			_texture = TextureSource.Load(_loadedFile, out _textureSize);
-			Style.ImageSize = _textureSize;
+			_texture = TextureSource.Load(_loadedFile, out _fileSize);
 			_scroll = Vector2.Zero;
 		}
+
+		// Where it goes and how far it can be moved follow the picture as it shows.
+		_textureSize = Style.Turned(_fileSize);
+		Style.ImageSize = _textureSize;
 
 		_material.SetShaderParameter($"{_name}_on", _texture != null);
 		if (_texture == null)
@@ -117,6 +122,9 @@ public class PictureLayer
 		_material.SetShaderParameter($"{_name}_extent", extent);
 		_material.SetShaderParameter($"{_name}_tile",
 			new Vector2(Style.TileHorizontally ? 1 : 0, Style.TileVertically ? 1 : 0));
+		_material.SetShaderParameter($"{_name}_turn", Style.Rotation / 90);
+		_material.SetShaderParameter($"{_name}_flip",
+			new Vector2(Style.FlipHorizontally ? 1 : 0, Style.FlipVertically ? 1 : 0));
 		if (_name == "mask")
 			_material.SetShaderParameter("mask_invert", Style.Invert);
 	}

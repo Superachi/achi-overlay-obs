@@ -29,6 +29,22 @@ public static class TextureRows
 				{
 					Tooltip = "How the image looks when scaled. Pixelated keeps pixel art sharp.",
 				},
+				new ChoiceProperty("Rotation", ["0°", "90°", "180°", "270°"], () => texture.Rotation / 90,
+					choice => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Rotation, choice * 90),
+					Reset: 0)
+				{
+					Tooltip = "Turns the image clockwise. The box, offset and scrolling stay as they are.",
+				},
+				new ToggleProperty("Flip horizontally", () => texture.FlipHorizontally,
+					on => actions.SetSetting(widget, texture, TextureStyle.PropertyName.FlipHorizontally, on), false)
+				{
+					Tooltip = "Mirrors the image left to right, after turning it.",
+				},
+				new ToggleProperty("Flip vertically", () => texture.FlipVertically,
+					on => actions.SetSetting(widget, texture, TextureStyle.PropertyName.FlipVertically, on), false)
+				{
+					Tooltip = "Mirrors the image top to bottom, after turning it.",
+				},
 			]),
 			new ConfigGroup("Placement", Placement(widget, actions, texture)),
 		];

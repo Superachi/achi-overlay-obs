@@ -27,6 +27,9 @@ public partial class TextureStyle : RefCounted
 	private bool _invert;
 	private float _offsetX;
 	private float _offsetY;
+	private int _rotation;
+	private bool _flipH;
+	private bool _flipV;
 
 	// Told after any value changed, by the user, by undo or by loading.
 	public event Action Changed;
@@ -70,6 +73,15 @@ public partial class TextureStyle : RefCounted
 		}
 	}
 
+	// The picture is drawn as if its file were turned clockwise, then mirrored. In degrees:
+	// 0, 90, 180 or 270.
+	public int Rotation { get => _rotation; set => Set(ref _rotation, Mathf.PosMod(value / 90, 4) * 90); }
+	public bool FlipHorizontally { get => _flipH; set => Set(ref _flipH, value); }
+	public bool FlipVertically { get => _flipV; set => Set(ref _flipV, value); }
+
+	// The size of a picture of this size once turned.
+	public Vector2 Turned(Vector2 size) => _rotation % 180 == 0 ? size : new Vector2(size.Y, size.X);
+
 	// Only for a mask: cuts where the image is see-through, instead of where it is opaque.
 	public bool Invert { get => _invert; set => Set(ref _invert, value); }
 
@@ -95,6 +107,9 @@ public partial class TextureStyle : RefCounted
 		Invert = file.GetValue(section, $"{prefix}_invert", Invert).AsBool();
 		OffsetX = file.GetValue(section, $"{prefix}_offset_x", OffsetX).AsSingle();
 		OffsetY = file.GetValue(section, $"{prefix}_offset_y", OffsetY).AsSingle();
+		Rotation = file.GetValue(section, $"{prefix}_rotation", Rotation).AsInt32();
+		FlipHorizontally = file.GetValue(section, $"{prefix}_flip_h", FlipHorizontally).AsBool();
+		FlipVertically = file.GetValue(section, $"{prefix}_flip_v", FlipVertically).AsBool();
 	}
 
 	public void Save(ConfigFile file, string section, string prefix)
@@ -111,6 +126,9 @@ public partial class TextureStyle : RefCounted
 		file.SetValue(section, $"{prefix}_invert", Invert);
 		file.SetValue(section, $"{prefix}_offset_x", OffsetX);
 		file.SetValue(section, $"{prefix}_offset_y", OffsetY);
+		file.SetValue(section, $"{prefix}_rotation", Rotation);
+		file.SetValue(section, $"{prefix}_flip_h", FlipHorizontally);
+		file.SetValue(section, $"{prefix}_flip_v", FlipVertically);
 	}
 
 	private void Set<T>(ref T field, T value)
