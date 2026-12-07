@@ -41,6 +41,8 @@ jobs:
           $godot = .\scripts\release\install-godot.ps1 "$env:RUNNER_TEMP\godot"
           "GODOT=$godot" >> $env:GITHUB_ENV
 
+      # A fresh checkout prints red ERROR lines here: the theme is loaded before its
+      # icons are imported. They are expected; the export step should show none.
       - name: Import the project
         run: |
           & $env:GODOT --headless --path . --import
@@ -59,7 +61,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $notes = .\scripts\release\write-notes.ps1 $env:GITHUB_REF_NAME
-          $options = @('--draft', '--verify-tag', '--title', $env:GITHUB_REF_NAME, '--notes-file', $notes)
-          if ($env:GITHUB_REF_NAME -like '*-*') { $options += '--prerelease' }
-          gh release create $env:GITHUB_REF_NAME $env:ZIP @options
-          if ($LASTEXITCODE -ne 0) { throw "Could not create the release." }
+          .\scripts\release\new-draft.ps1 $env:GITHUB_REF_NAME $env:ZIP $notes

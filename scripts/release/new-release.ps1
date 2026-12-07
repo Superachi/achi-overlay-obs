@@ -55,6 +55,9 @@ if ($Version -cnotmatch '^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.]
 if (-not $ProjectPath) { $ProjectPath = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent }
 $settings = Join-Path (Resolve-Path $ProjectPath).ProviderPath 'project.godot'
 $tag = "v$Version"
+# Git refuses some names that look like versions, such as 1.0.0-a..b.
+& git check-ref-format "refs/tags/$tag"
+if ($LASTEXITCODE -ne 0) { throw "Git cannot use '$tag' as a tag name." }
 
 if (Invoke-Git status --porcelain) {
 	throw 'There are uncommitted changes. Commit or remove them first.'
@@ -92,6 +95,7 @@ $start = Invoke-Git rev-parse HEAD
 # A test release commits on no branch, so the branch is left as it was.
 if ($FromBranch) { Invoke-Git switch --quiet --detach }
 
+$tagged = $false
 try {
 	if ($changed -cne $text) {
 		# Written without a byte order mark.
@@ -101,16 +105,18 @@ try {
 	}
 
 	Invoke-Git tag -a $tag -m "Release $Version"
-	try {
-		if ($FromBranch) { Invoke-Git push --quiet origin "refs/tags/$tag" }
-		else { Invoke-Git push --quiet --atomic origin main "refs/tags/$tag" }
-	}
-	catch {
-		# Leaves things as they were, so the command can simply be run again.
-		Invoke-Git tag --delete $tag
-		if (-not $FromBranch) { Invoke-Git reset --quiet --keep $start }
-		throw
-	}
+	$tagged = $true
+	if ($FromBranch) { Invoke-Git push --quiet origin "refs/tags/$tag" }
+	else { Invoke-Git push --quiet --atomic origin main "refs/tags/$tag" }
+}
+catch {
+	# Leaves things as they were, so the command can simply be run again. Nothing
+	# else is lost: there were no uncommitted changes when we started.
+	if ($tagged) { Invoke-Git tag --delete $tag }
+	Invoke-Git reset --quiet --soft $start
+	Invoke-Git checkout --quiet $start -- project.godot
+	Write-Host 'Nothing was released; the checkout is as it was.'
+	throw
 }
 finally {
 	if ($FromBranch) { Invoke-Git switch --quiet $branch }

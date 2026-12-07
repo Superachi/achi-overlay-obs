@@ -58,13 +58,17 @@ $changes = @()
 if ($previous) {
 	$subjects = Invoke-Git log --first-parent --merges --format=%s "$previous..$Tag"
 	foreach ($subject in $subjects) {
-		# "Merge feature/some-name: what it does (#1)". Merges of main are not changes.
-		if ($subject -notmatch "^Merge (?:branch ')?(?!origin/)[\w.-]+/([\w./-]+)'?:?\s*(.*)$") { continue }
-		$name = $Matches[1] -replace '-', ' '
-		$what = $Matches[2]
-		# Without a description, the branch name has to do.
-		if ($what -eq '' -or $what.StartsWith('(')) { $what = "$name $what".Trim() }
-		$changes += "- $($what.Substring(0, 1).ToUpper())$($what.Substring(1))"
+		# Merging main into a branch is not a change.
+		if ($subject -match "^Merge (?:remote-tracking )?(?:branch )?'?(?:origin/)?main(?![\w/-])") { continue }
+		$what = $subject -replace '^Merge ', '' -replace ' into [\w./-]+$', ''
+		# "feature/some-name: what it does (#1)". Other messages are listed as they are.
+		if ($what -match "^(?:branch )?'?(?:[\w.-]+/)?([\w./-]+)'?(?::\s*(.*)|\s*(\(#\d+\))?)$") {
+			$name = $Matches[1] -replace '-', ' '
+			$what = "$($Matches[2])$($Matches[3])"
+			# Without a description, the branch name has to do.
+			if ($what -eq '' -or $what.StartsWith('(')) { $what = "$name $what".Trim() }
+		}
+		$changes +="- $($what.Substring(0, 1).ToUpper())$($what.Substring(1))"
 	}
 	if (-not $changes) { $changes = @('- Small changes and fixes.') }
 }

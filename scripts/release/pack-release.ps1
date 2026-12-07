@@ -54,6 +54,9 @@ if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force $stage | Out-Null
 Copy-Item $exe $stage
 Copy-Item $data $stage -Recurse
+# Skia's debug symbols are 100 MB that the app never reads.
+$symbols = Join-Path $stage 'data_AchiOverlayOBS_windows_x86_64\libSkiaSharp.pdb'
+if (Test-Path $symbols) { Remove-Item $symbols }
 # The licences require that they travel with the app.
 Copy-Item (Join-Path $ProjectPath 'THIRD-PARTY-NOTICES.txt') $stage
 

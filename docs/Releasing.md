@@ -40,6 +40,7 @@ gh release delete v0.0.1-test1 --cleanup-tag --yes
 | `scripts/export/export-game.ps1` | Exports the app (also for local use) |
 | `scripts/release/pack-release.ps1` | Zips the export with the licence notices |
 | `scripts/release/write-notes.ps1` | Writes the release page text |
+| `scripts/release/new-draft.ps1` | Creates the draft release, replacing an earlier draft of the tag |
 | `scripts/release/write-notices.ps1` | Rewrites `THIRD-PARTY-NOTICES.txt` |
 
 ## Good to know
@@ -51,4 +52,5 @@ gh release delete v0.0.1-test1 --cleanup-tag --yes
 | Godot upgrade | The pipeline takes the version from the `.csproj` |
 | Upgrading Godot, SkiaSharp or the icons | Export once, then run `write-notices.ps1` and commit the result |
 | Suffixed versions | Godot warns that `0.1.0-beta1` is no valid file version; the exe's file properties lack it, the app is fine |
-| Failed run | No release is made. Re-run the job, or delete the tag and release again |
+| Failed run | Re-run the job: it replaces a draft left behind. Or delete the tag and release again |
+| Zip | Leaves out `libSkiaSharp.pdb`, 100 MB of debug symbols |

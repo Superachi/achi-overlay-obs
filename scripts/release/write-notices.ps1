@@ -74,8 +74,13 @@ func _init() -> void:
 	quit()
 '@, $utf8)
 	$arguments = @('--headless', '--path', "`"$temp`"", '--script', 'res://notices.gd')
-	$godot = Start-Process $GodotPath -ArgumentList $arguments -NoNewWindow -PassThru -Wait
-	if (-not (Test-Path $godotText)) { throw 'Godot did not write its licences.' }
+	$godot = Start-Process $GodotPath -ArgumentList $arguments -NoNewWindow -PassThru
+	$null = $godot.Handle  # Without this, ExitCode is empty on Windows PowerShell 5.1.
+	$godot.WaitForExit()
+	# A failed run could leave a list that is only partly written.
+	if ($godot.ExitCode -ne 0 -or -not (Test-Path $godotText)) {
+		throw "Godot did not write its licences (exit code $($godot.ExitCode))."
+	}
 	Add-Section 'Godot Engine' $godotText
 }
 finally {
