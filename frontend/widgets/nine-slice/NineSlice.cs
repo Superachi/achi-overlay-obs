@@ -24,7 +24,7 @@ public partial class NineSlice : Control
 	// How long the cutting has differed from what was built, and as what it was last seen.
 	private double _unsettled;
 	private (string, int, int, int) _seen;
-	private readonly NineSliceClip _clip;
+	private readonly SpriteSheetClip _clip = new();
 	private readonly NineSliceGuides _guides;
 	// The borders as drawn, in pixels of the image: left, top, right, bottom.
 	private Vector4 _borders;
@@ -36,7 +36,6 @@ public partial class NineSlice : Control
 	{
 		_sheet = sheet;
 		_style = style;
-		_clip = new NineSliceClip(sheet);
 		MouseFilter = MouseFilterEnum.Ignore;
 		// A box smaller than the picture's borders can't spill over its edge.
 		ClipContents = true;
@@ -89,7 +88,7 @@ public partial class NineSlice : Control
 
 		_placeholder.Empty = _frames is null;
 		Apply();
-		_clip.Advance(delta);
+		_clip.Advance(delta, _sheet);
 		_patch.Texture = _clip.Current;
 	}
 

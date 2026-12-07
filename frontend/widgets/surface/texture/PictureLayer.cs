@@ -1,23 +1,28 @@
 using Godot;
 
-// What a layer needs after a frame: nothing, its origin moved, or all of it given again.
-public enum PictureChange { None, Scroll, Reload }
-
-// One image of a Surface, drawn by surface.gdshader: its texture, how far it has scrolled,
+// One image of a Surface, drawn by surface.gdshader: its frames, how far it has scrolled,
 // and the shader inputs named after the layer ("picture" or "mask"). A Surface has two:
 // the picture it is filled with, and the mask that cuts it (issue #13).
 public class PictureLayer
 {
+	// How long the cutting has to stay the same before the cells are cut again, so a
+	// slider being dragged doesn't cut them at every step.
+	private const double Settle = 0.2;
+
 	private readonly ShaderMaterial _material;
 	private readonly string _name;
-	private Texture2D _texture;
-	// As stored, and as it shows once turned.
-	private Vector2 _fileSize;
+	private readonly SpriteSheetClip _clip = new();
+	// What was loaded, once something was tried. Also set when it failed, so it isn't tried
+	// every frame.
+	private TextureKey? _loaded;
+	private TextureFrames _frames;
+	// The size of the picture as it shows, once turned.
 	private Vector2 _textureSize;
-	// The file the texture was loaded for. Also set when it failed, so it isn't tried every frame.
-	private string _loadedFile = "";
 	// How far the picture has scrolled, in box pixels, wrapped to one period.
 	private Vector2 _scroll;
+	// A cutting that differs from what is loaded, and for how long it has stayed the same.
+	private TextureKey _seen;
+	private double _unsettled;
 
 	public PictureLayer(ShaderMaterial material, string name)
 	{
@@ -26,45 +31,83 @@ public class PictureLayer
 	}
 
 	// True once a file was tried and gave nothing: it is missing or can't be read.
-	public bool Broken => Style != null && Style.FileName != "" && _loadedFile == Style.FileName && _texture == null;
+	public bool Broken => Style != null && Style.FileName != "" && _loaded?.File == Style.FileName && _frames == null;
 
 	// Null for no layer.
 	public TextureStyle Style { get; set; }
 
 	// True while there is a style but its file has no usable image.
-	public bool Missing => Style != null && _texture == null;
+	public bool Missing => Style != null && _frames == null;
 
-	// Moves the scroll on, and says what has to be given to the shader: a new file needs
-	// Apply, a scroll only Move.
-	public PictureChange Advance(double delta, Vector2 box)
+	// Plays and scrolls. True if the image has to be given again with Apply, as for a new
+	// file or cutting.
+	public bool Advance(double delta, Vector2 box)
 	{
 		if (Style == null)
-			return PictureChange.None;
+			return false;
 
-		if (_loadedFile != Style.FileName)
-			return PictureChange.Reload;
+		if (Outdated(delta))
+			return true;
 
-		if (_texture == null)
-			return PictureChange.None;
+		if (_frames == null)
+			return false;
+
+		if (_clip.Advance(delta, Style.Sheet))
+			SetTexture();
 
 		// Stopped: back to where it rests, not wherever the scroll left it.
 		if (Style.ScrollSpeed <= 0)
 		{
-			bool moved = _scroll != Vector2.Zero;
-			_scroll = Vector2.Zero;
-			return moved ? PictureChange.Scroll : PictureChange.None;
+			if (_scroll != Vector2.Zero)
+			{
+				_scroll = Vector2.Zero;
+				Move(box);
+			}
+
+			return false;
 		}
 
 		_scroll += Style.ScrollVector * Style.ScrollSpeed * (float)delta;
 		Wrap(box);
-		return PictureChange.Scroll;
+		Move(box);
+		return false;
+	}
+
+	// A new file is loaded at once. Only the cutting changing waits for it to settle, after
+	// which the old frames are let go.
+	private bool Outdated(double delta)
+	{
+		TextureKey wanted = TextureKey.Of(Style.Sheet);
+		if (_loaded?.File != wanted.File)
+			return true;
+
+		if (_loaded == wanted)
+		{
+			_unsettled = 0;
+			return false;
+		}
+
+		// Changing again starts the wait over.
+		_unsettled = wanted == _seen ? _unsettled + delta : 0;
+		_seen = wanted;
+		if (_unsettled < Settle)
+			return false;
+
+		Release();
+		return true;
 	}
 
 	// Only where the picture starts, which is all that a scroll changes.
-	public void Move(Vector2 box)
+	private void Move(Vector2 box)
 	{
 		(Vector2 origin, _) = TextureLayout.Place(box, _textureSize, Style, _scroll);
 		_material.SetShaderParameter($"{_name}_origin", origin);
+	}
+
+	private void SetTexture()
+	{
+		_material.SetShaderParameter(_name, _clip.Current);
+		_material.SetShaderParameter($"{_name}_pixels", _clip.Current);
 	}
 
 	// Keeps the scroll within one period, so the number stays small however long it runs,
@@ -76,18 +119,32 @@ public class PictureLayer
 		_scroll = new Vector2(Mathf.PosMod(_scroll.X, period.X), Mathf.PosMod(_scroll.Y, period.Y));
 	}
 
-	// Gives the texture back to TextureSource, as when the layer leaves the tree. The next
-	// Apply loads it again.
+	// Gives the frames back to TextureSource, as when the layer leaves the tree. The next
+	// Apply loads them again.
 	public void Release()
 	{
-		if (_texture != null)
-			TextureSource.Release(_loadedFile);
+		if (_frames != null)
+			TextureSource.Release(_loaded.Value);
 
-		_texture = null;
-		_loadedFile = "";
+		_frames = null;
+		_loaded = null;
+		_clip.Set(null);
 	}
 
-	// Gives the shader what it needs; loads the texture first if the file changed.
+	private void Load()
+	{
+		TextureKey wanted = TextureKey.Of(Style.Sheet);
+		// A new cutting of the same file waits for Advance, which lets the old frames go.
+		if (_loaded?.File == wanted.File)
+			return;
+
+		Release();
+		_loaded = wanted;
+		_frames = TextureSource.Load(wanted);
+		_clip.Set(_frames?.Frames);
+	}
+
+	// Gives the shader what it needs; loads the image first if there is none for the file.
 	public void Apply(Vector2 box)
 	{
 		if (Style == null)
@@ -97,26 +154,18 @@ public class PictureLayer
 			return;
 		}
 
-		if (_loadedFile != Style.FileName)
-		{
-			Release();
-			_loadedFile = Style.FileName;
-			_texture = TextureSource.Load(_loadedFile, out _fileSize);
-			_scroll = Vector2.Zero;
-		}
-
+		Load();
+		_material.SetShaderParameter($"{_name}_on", _frames != null);
 		// Where it goes and how far it can be moved follow the picture as it shows.
-		_textureSize = Style.Turned(_fileSize);
+		_textureSize = Style.Turned(_frames?.Size ?? Vector2.Zero);
 		Style.ImageSize = _textureSize;
-
-		_material.SetShaderParameter($"{_name}_on", _texture != null);
-		if (_texture == null)
+		Style.Sheet.ImageSize = _frames?.FileSize ?? Vector2I.Zero;
+		if (_frames == null)
 			return;
 
 		Wrap(box);
 		(Vector2 origin, Vector2 extent) = TextureLayout.Place(box, _textureSize, Style, _scroll);
-		_material.SetShaderParameter(_name, _texture);
-		_material.SetShaderParameter($"{_name}_pixels", _texture);
+		SetTexture();
 		_material.SetShaderParameter($"{_name}_sharp", Style.Pixelated);
 		_material.SetShaderParameter($"{_name}_origin", origin);
 		_material.SetShaderParameter($"{_name}_extent", extent);

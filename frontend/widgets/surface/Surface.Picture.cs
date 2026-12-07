@@ -31,19 +31,11 @@ public partial class Surface
 	public override void _Process(double delta)
 	{
 		Vector2 box = Size.Max(Vector2.One);
-		PictureChange picture = _pictureLayer?.Advance(delta, box) ?? PictureChange.None;
-		PictureChange mask = _maskLayer?.Advance(delta, box) ?? PictureChange.None;
-		if (picture == PictureChange.Reload || mask == PictureChange.Reload)
-		{
-			ApplyPictures();
-			return;
-		}
-
-		// Scrolling only moves the origin, so the rest isn't given again every frame.
-		if (picture == PictureChange.Scroll)
-			_pictureLayer.Move(box);
-		if (mask == PictureChange.Scroll)
-			_maskLayer.Move(box);
+		// The layers give the shader the next frame and scroll themselves.
+		bool reload = _pictureLayer?.Advance(delta, box) == true;
+		reload |= _maskLayer?.Advance(delta, box) == true;
+		if (reload)
+			Apply();
 	}
 
 	// With a picture, the colours multiply into it: white unless tinted, and only
@@ -83,7 +75,7 @@ public partial class Surface
 		Apply();
 	}
 
-	// Only an image has anything to do every frame: it may scroll, or have to be loaded.
+	// Only an image has anything to do every frame: it may play, scroll, or have to be loaded.
 	private static bool HasImage(TextureStyle style) => style is { FileName: not "" };
 
 	// Only followed while in the tree, as the surface's own style is.

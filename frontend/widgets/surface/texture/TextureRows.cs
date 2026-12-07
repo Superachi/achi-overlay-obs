@@ -1,19 +1,50 @@
 using System;
+using System.Linq;
 using Godot;
 
 // The settings of a TextureStyle: the file, and how it is drawn. TextureWindow puts them
 // together for any widget with an image (issue #46).
 public static class TextureRows
 {
-	// The image itself.
+	// The image itself. fileChosen is called after one is chosen.
 	public static ImageFileProperty File(OverlayWidget widget, WidgetActions actions,
-		TextureStyle texture, string label, string tooltip)
+		TextureStyle texture, string label, string tooltip, Action fileChosen = null)
 	{
-		return new ImageFileProperty(label, () => texture.FileName,
-			file => actions.SetSetting(widget, texture, TextureStyle.PropertyName.FileName, file))
+		return new ImageFileProperty(label, () => texture.FileName, file =>
+		{
+			SetFile(widget, actions, texture, file);
+			if (file != "")
+				fileChosen?.Invoke();
+		})
 		{
 			Tooltip = tooltip,
 		};
+	}
+
+	// Chooses another image, as one undo step. The cutting belonged to the old one, so it
+	// starts over: the whole image, all cells.
+	public static void SetFile(OverlayWidget widget, WidgetActions actions, TextureStyle texture,
+		string fileName)
+	{
+		actions.SetSettings(widget, texture.Sheet, [
+			(SpriteSheet.PropertyName.FileName, fileName),
+			(SpriteSheet.PropertyName.CellWidth, 0),
+			(SpriteSheet.PropertyName.CellHeight, 0),
+			(SpriteSheet.PropertyName.Frames, 0),
+		]);
+	}
+
+	// How a sprite sheet is cut and plays, or how fast a GIF does. Other files have neither.
+	private static WidgetProperty[] Animation(OverlayWidget widget, WidgetActions actions,
+		SpriteSheet sheet)
+	{
+		return [.. SpriteSheetRows.Animation(sheet,
+				(property, value, scrolled) => actions.SetSetting(widget, sheet, property, value, scrolled))
+			.Select(row => row with
+			{
+				Shown = () => sheet.FileName.GetExtension().ToLowerInvariant() is "png" or "gif"
+					&& row.Shown?.Invoke() != false,
+			})];
 	}
 
 	// Everything but the file, in groups. mask adds Invert, which only a mask image has.
@@ -46,6 +77,7 @@ public static class TextureRows
 					Tooltip = "Mirrors the image top to bottom, after turning it.",
 				},
 			]),
+			new ConfigGroup("Animation", Animation(widget, actions, texture.Sheet)),
 			new ConfigGroup("Placement", Placement(widget, actions, texture)),
 		];
 	}

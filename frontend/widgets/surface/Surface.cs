@@ -80,6 +80,11 @@ public partial class Surface : ColorRect
 		radii = new Vector4(Mathf.Min(radii.X, most), Mathf.Min(radii.Y, most),
 			Mathf.Min(radii.Z, most), Mathf.Min(radii.W, most));
 
+		// Before the colours, which depend on whether there is an image.
+		// Textures are only held while in the tree: entering it applies again.
+		if (IsInsideTree())
+			ApplyPictures();
+
 		(Color start, Color end) = Colours(look);
 		// A direction of 0 degrees is left to right, 90 top to bottom.
 		float angle = Mathf.DegToRad(look.Direction);
@@ -92,9 +97,6 @@ public partial class Surface : ColorRect
 		_material.SetShaderParameter("end_color", end);
 		_material.SetShaderParameter("direction",
 			look.Gradient ? new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) : Vector2.Zero);
-		// Textures are only held while in the tree: entering it applies again.
-		if (IsInsideTree())
-			ApplyPictures();
 		SetProcess(HasImage(Picture) || HasImage(Mask));
 	}
 }
