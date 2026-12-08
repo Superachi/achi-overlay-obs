@@ -1,0 +1,49 @@
+--- run 1
+19:52:17 INF Log [LogFile.cs:59] Logging to user://logs, session 5928c202
+19:52:17 INF App [Main.cs:17] Started version 0.1.0, exported: False
+19:52:17 INF Twitch [SwitchingChatSource.cs:150] Reading chat through IRC.
+WARNING: 19:52:18 WRN Twitch [AnonymousIrcChatSource.cs:88] No Twitch channel set in user://config.cfg.
+19:52:19 INF Edit [EditMode.cs:169] edit mode on
+19:52:23 INF Edit [EditMode.cs:169] edit mode off
+19:52:24 INF Edit [EditMode.cs:169] edit mode on
+19:52:33 INF WindowTitle [WindowFollower.cs:35] Picked a window of uatplayer
+19:52:44 INF WindowTitle [WindowFollower.cs:84] Lost the window of uatplayer
+19:52:51 INF WindowTitle [WindowFollower.cs:92] Found a window of uatplayer
+19:52:53 INF WindowTitle [WindowFollower.cs:84] Lost the window of uatplayer
+19:52:59 INF WindowTitle [WindowFollower.cs:92] Found a window of uatplayer
+19:53:02 INF WindowTitle [WindowFollower.cs:84] Lost the window of uatplayer
+19:53:05 INF WindowTitle [WindowFollower.cs:92] Found a window of uatplayer
+19:53:07 INF Edit [EditMode.cs:169] edit mode off
+19:53:08 INF Edit [EditMode.cs:169] edit mode on
+19:53:17 INF WindowTitle [WindowFollower.cs:35] Picked a window of uatplayer
+19:53:22 INF WindowTitle [WindowFollower.cs:84] Lost the window of uatplayer
+19:53:28 INF Edit [EditMode.cs:169] edit mode off
+19:53:29 INF Edit [EditMode.cs:169] edit mode on
+19:53:38 INF WindowTitle [WindowFollower.cs:35] Picked a window of uatplayer
+19:53:43 INF WindowTitle [WindowFollower.cs:84] Lost the window of uatplayer
+19:53:46 INF WindowTitle [WindowFollower.cs:92] Found a window of uatplayer
+19:53:48 INF Edit [EditMode.cs:169] edit mode off
+19:53:49 INF Edit [EditMode.cs:169] edit mode on
+19:53:58 INF WindowTitle [WindowFollower.cs:35] Picked a window of uatplayer
+19:54:12 INF WindowTitle [WindowFollower.cs:84] Lost the window of uatplayer
+19:54:16 INF Edit [EditMode.cs:169] edit mode off
+19:54:16 INF Edit [EditMode.cs:169] edit mode on
+19:54:26 INF WindowTitle [WindowFollower.cs:35] Picked a window of uatplayer
+19:54:30 INF Data [LayoutSlots.cs:130] Saved slot uat with 2 widgets, overwrote: False
+19:54:30 INF Data [LayoutSwitcher.cs:40] Loading uat
+19:54:30 INF Data [LayoutSwitcher.cs:81] Backed up the autosave
+19:54:31 INF Data [LayoutSwitcher.cs:52] Loaded uat: 2 widgets, 0 skipped
+19:54:31 INF Edit [EditHistory.cs:274] edit history cleared
+19:54:31 INF WindowTitle [WindowFollower.cs:92] Found a window of uatplayer
+--- run 2
+19:54:35 INF Log [LogFile.cs:59] Logging to user://logs, session 59a04bf9
+19:54:35 INF App [Main.cs:17] Started version 0.1.0, exported: False
+19:54:36 INF Twitch [SwitchingChatSource.cs:150] Reading chat through IRC.
+WARNING: 19:54:36 WRN Twitch [AnonymousIrcChatSource.cs:88] No Twitch channel set in user://config.cfg.
+19:54:39 INF WindowTitle [WindowFollower.cs:92] Found a window of uatplayer
+--- run 3
+19:54:46 INF Log [LogFile.cs:59] Logging to user://logs, session 329725f1
+19:54:46 INF App [Main.cs:17] Started version 0.1.0, exported: False
+19:54:46 INF Twitch [SwitchingChatSource.cs:150] Reading chat through IRC.
+19:54:46 INF WindowTitle [WindowFollower.cs:92] Found a window of uatplayer
+WARNING: 19:54:47 WRN Twitch [AnonymousIrcChatSource.cs:88] No Twitch channel set in user://config.cfg.
