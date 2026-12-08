@@ -47,8 +47,9 @@ public partial class WindowTitleWidget : OverlayWidget
 
 	public override void _Process(double delta)
 	{
-		// Nothing is read for a widget that isn't shown, and at once when it is again.
-		if (IsDrawn)
+		// Also while hidden, so it never switches to a window opened meanwhile. Nothing
+		// is read for a deleted widget, and at once when it is brought back.
+		if (!Deleted)
 			_follower.Update(Program, delta);
 		else
 			_follower.ReadSoon();

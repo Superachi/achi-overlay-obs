@@ -1,8 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 
 // Follows one window's title, reading it about every second. Without a window it looks
-// for one of the same program. Not a node: its owner calls Update while the title is
-// wanted. Programs are logged by name, titles by length only.
+// for one of the same program, but never one that was open next to the window it lost:
+// that title may not be meant to be shown. Not a node: its owner calls Update, also
+// while the title isn't shown, so those windows are known. Programs are logged by name,
+// titles by length only.
 public class WindowFollower
 {
 	// Seconds between reads, somewhere in between so that several don't line up.
@@ -11,6 +15,8 @@ public class WindowFollower
 
 	private static readonly Logger _log = Log.For("WindowTitle");
 
+	// The program's other windows, seen while one was followed: never switched to.
+	private readonly HashSet<IntPtr> _others = new();
 	private string _program = "";
 	private WindowInfo _window;
 	private double _wait;
@@ -29,6 +35,7 @@ public class WindowFollower
 		_log.Info("Picked a window of {Program}", window.Program);
 		_program = window.Program;
 		_window = window;
+		_others.Clear();
 		LastTitle = window.Title;
 		_wait = 0;
 	}
@@ -46,6 +53,7 @@ public class WindowFollower
 		{
 			_program = program;
 			_window = null;
+			_others.Clear();
 			LastTitle = "";
 			_wait = 0;
 		}
@@ -60,11 +68,16 @@ public class WindowFollower
 
 	private void Read()
 	{
+		IReadOnlyList<WindowInfo> windows = WindowTitles.List();
 		if (_window is not null)
 		{
 			if (WindowTitles.TryRead(_window, out string title))
 			{
 				Show(title);
+				_others.UnionWith(windows
+					.Where(window => window.Handle != _window.Handle
+						&& window.Program.Equals(_program, StringComparison.OrdinalIgnoreCase))
+					.Select(window => window.Handle));
 				return;
 			}
 
@@ -72,7 +85,7 @@ public class WindowFollower
 			_window = null;
 		}
 
-		_window = WindowMatch.Find(WindowTitles.List(), _program);
+		_window = WindowMatch.Find(windows.Where(window => !_others.Contains(window.Handle)), _program);
 		if (_window is null)
 			return;
 

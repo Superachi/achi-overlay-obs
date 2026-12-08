@@ -90,7 +90,7 @@ Reading the titles of other programs' windows (issue #81). Windows only.
 | `WindowTitles` | `List()`: visible windows with a title. `TryRead(window)`: its title now, false once closed |
 | `WindowMatch` | A program's window, when only its name is known |
 | `TitleFilter` | Removes phrases, one per line, from a title |
-| `WindowFollower` | Reads one window about every second, and finds the program again |
+| `WindowFollower` | Reads one window about every second, and finds the program again. Never switches to a window that was open next to the lost one |
 | `WindowPicker` | The list of windows, as the content of a linked window |
 
 The last two are in `frontend/widgets/window-title/`.
@@ -98,7 +98,7 @@ The last two are in `frontend/widgets/window-title/`.
 | Good to know | Detail |
 |---|---|
 | Private | A title is never saved or logged. Keep it out of settings, so it can't reach the layout file or edit history |
-| Cost | `List()` is only for finding and picking: follow one window with `TryRead` |
+| Cost | `List()` usually takes under a millisecond, a few when new windows appear; a follower calls it once per read, to know the program's other windows |
 | Closed | A hidden or minimised window still exists. `List()` leaves hidden ones out |
 
 ## Changing saved settings
