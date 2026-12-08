@@ -36,29 +36,6 @@ public partial class MotionSwap : Control
 		AddChild(_player);
 	}
 
-	// Call it as often as you like: only another value starts a swap. While the old one
-	// is leaving, the latest value is what comes in. Not animated shows it at once.
-	public void Set(string value, bool animated)
-	{
-		_next = value;
-		if (!animated)
-		{
-			if (_shown != value || _player.IsPlaying)
-				Snap();
-		}
-		else if (!_leaving && _shown != value)
-		{
-			Leave();
-		}
-	}
-
-	// Plays a swap to the same value, to see what the motions look like.
-	public void Replay()
-	{
-		if (!_leaving && _shown != "")
-			Leave();
-	}
-
 	private void Leave()
 	{
 		if (_shown == "" || !_exit.HasEffect)
@@ -96,5 +73,28 @@ public partial class MotionSwap : Control
 
 		_shown = _next;
 		_show(_shown);
+	}
+
+	// Call it as often as you like: only another value starts a swap. While the old one
+	// is leaving, the latest value is what comes in. Not animated shows it at once.
+	public void Set(string value, bool animated)
+	{
+		_next = value;
+		if (!animated)
+		{
+			if (_shown != value || _player.IsPlaying)
+				Snap();
+		}
+		else if (!_leaving && _shown != value)
+		{
+			Leave();
+		}
+	}
+
+	// Plays a swap to the same value, to see what the motions look like.
+	public void Replay()
+	{
+		if (!_leaving && _shown != "")
+			Leave();
 	}
 }
