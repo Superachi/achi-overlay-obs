@@ -3,7 +3,7 @@ using Godot;
 
 // A floating panel that belongs to another one, its owner: it opens beside it, is
 // joined to it by a dotted line and closes with it. A ConfigPage as content makes
-// it as high as its settings, tabs of them make it grow for a bigger one; other
+// it as high as its settings, tabs of them make it grow when one needs more; other
 // content sets its own size.
 public partial class LinkedPanel : FloatingPanel
 {
@@ -63,7 +63,7 @@ public partial class LinkedPanel : FloatingPanel
 			if (_pages.Length == 1)
 				FitHeight(page, new Vector2(Width, 0));
 			else if (!IsUnseen)
-				GrowOnce(page, new Vector2(Width, 0));
+				GrowWithPage(page, new Vector2(Width, 0));
 		}
 
 		base._Process(delta);

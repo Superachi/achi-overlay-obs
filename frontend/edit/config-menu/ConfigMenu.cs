@@ -8,7 +8,7 @@ public partial class ConfigMenu : FloatingPanel
 {
 	private const float Gap = 12;
 	// We are as wide and high as our settings need, but never smaller than this. With
-	// tabs we only grow, for a bigger tab than seen so far.
+	// tabs we only grow, when the shown one needs more than we have.
 	private static readonly Vector2 Smallest = new(340, 160);
 
 	private readonly OverlayWidget _widget;
@@ -89,7 +89,7 @@ public partial class ConfigMenu : FloatingPanel
 		if (_fitted is not null)
 			FitHeight(_fitted, Smallest);
 		else if (_search is not null && !_userSized && !IsUnseen && Shown() is { } page)
-			GrowOnce(page, Smallest);
+			GrowWithPage(page, Smallest);
 
 		base._Process(delta);
 	}

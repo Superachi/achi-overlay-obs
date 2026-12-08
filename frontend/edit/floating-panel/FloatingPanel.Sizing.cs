@@ -21,11 +21,13 @@ public abstract partial class FloatingPanel
 		Size = CustomMinimumSize;
 	}
 
-	// For a panel with tabs: makes room for the shown page the first time it is
-	// complete. Not during a search, which leaves out settings. Call every frame.
-	protected async void GrowOnce(ConfigPage page, Vector2 smallest)
+	// For a panel with tabs: makes room for the shown page once it is complete, and
+	// again when a setting reveals more rows. Not during a search, which leaves out
+	// settings. Call every frame.
+	protected async void GrowWithPage(ConfigPage page, Vector2 smallest)
 	{
-		if (_isFitting || page is not { IsLaidOut: true, IsFitted: false, IsSearching: false })
+		if (_isFitting || !page.IsLaidOut || page.IsSearching
+			|| page.ContentSize.Y <= page.FittedHeight)
 			return;
 
 		_isFitting = true;
@@ -33,8 +35,8 @@ public abstract partial class FloatingPanel
 		_isFitting = false;
 	}
 
-	// Measures the page and grows for it. Takes a layout, and does nothing if the page
-	// is hidden or searched meanwhile.
+	// Measures the page and grows for it. Takes two layouts, and does nothing if the
+	// page is hidden or searched meanwhile.
 	private async Task Fit(ConfigPage page, Vector2 smallest)
 	{
 		// A scrollbar would narrow the rows, and so make them higher. At our largest
@@ -46,10 +48,16 @@ public abstract partial class FloatingPanel
 		if (IsGone())
 			return;
 
-		if (page.Visible && !page.IsSearching)
+		bool measured = page.Visible && !page.IsSearching;
+		if (measured)
 			GrowFor(page, smallest);
 
 		page.VerticalScrollMode = ScrollContainer.ScrollMode.Auto;
+		await NextLayout();
+		// Read with the scrollbar back, if there is one: the rows may be higher with it,
+		// which must not count as having grown.
+		if (!IsGone() && measured && page.Visible && !page.IsSearching)
+			page.FittedHeight = page.ContentSize.Y;
 	}
 
 	// Makes us wider and higher where the page and what is around it need that, as far
@@ -68,7 +76,6 @@ public abstract partial class FloatingPanel
 		width = Mathf.Min(width, FreeArea().Size.X);
 		CustomMinimumSize = new Vector2(width, height).Max(Size).Max(smallest);
 		Size = CustomMinimumSize;
-		page.IsFitted = true;
 	}
 
 	// The most we make ourselves. The user may still drag us higher.

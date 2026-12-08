@@ -30,8 +30,8 @@ public partial class ConfigPage : SmoothScroll
 	public bool IsBuilt { get; private set; }
 	// Built, and since then laid out, so ContentSize can be trusted.
 	public bool IsLaidOut => _framesBuilt >= 2;
-	// Whether the panel has made room for us, which it does once.
-	public bool IsFitted { get; set; }
+	// The content height the panel last made room for, so it knows when we outgrow it.
+	public float FittedHeight { get; set; }
 	public bool IsSearching => _search != "";
 	// What the rows shown need, without room for a scrollbar.
 	public Vector2 ContentSize => _rows.GetCombinedMinimumSize();

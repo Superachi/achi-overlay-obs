@@ -44,7 +44,7 @@ Only the tab being looked at costs anything.
 | Hiding something | Don't wait for a frame to clean up; use `VisibilityChanged`, as `Tooltip` does |
 | Search | Answered from the `ConfigTab` (group titles, labels, `Shown`), so unopened tabs are found |
 | `Shown` | Must work without the tab's rows having been built |
-| Size | Grows once for each bigger tab (`GrowOnce`), never shrinks, not during a search |
+| Size | Grows for a bigger tab, or when a setting reveals more rows (`GrowWithPage`); never shrinks, not during a search |
 | User's size | After the grip or a text box is dragged, a config menu no longer grows by itself |
 
 ## Linked windows
