@@ -8,10 +8,13 @@ public abstract partial class OverlayWidget
 	// Where it was moved to, if it was, and where it came from.
 	private Vector2? _pushedTo;
 	private Vector2 _pushedFrom;
+	// The scale it had then.
+	private Vector2 _pushedScale;
 
-	// Where it belongs, which is what gets saved. Moving it by hand ends the push.
+	// Where it belongs, which is what gets saved. Moving or scaling it ends the push.
 	private Vector2 ChosenPosition =>
-		_pushedTo is Vector2 pushed && Position.IsEqualApprox(pushed) ? _pushedFrom : Position;
+		_pushedTo is Vector2 pushed && Position.IsEqualApprox(pushed)
+			&& Scale.IsEqualApprox(_pushedScale) ? _pushedFrom : Position;
 
 	// Gives the widget a new size, keeping it on the screen.
 	protected void FitTo(Vector2 size)
@@ -25,6 +28,7 @@ public abstract partial class OverlayWidget
 		Vector2 kept = KeepOnScreen(chosen);
 		_pushedFrom = chosen;
 		_pushedTo = kept == chosen ? null : kept;
+		_pushedScale = Scale;
 		Position = kept;
 	}
 }
