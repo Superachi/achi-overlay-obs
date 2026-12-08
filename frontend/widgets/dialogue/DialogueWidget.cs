@@ -168,7 +168,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	private static void LogDropped(List<ChatMessage> dropped)
 	{
 		foreach (ChatMessage message in dropped)
-			_log.Warning("Dialogue queue is full: dropped the oldest message, from {User}",
+			_log.Info("Dialogue queue is full: dropped the oldest message, from {User}",
 				message.Username);
 	}
 
