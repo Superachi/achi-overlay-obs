@@ -1,0 +1,37 @@
+Godot Engine v4.6.2.stable.mono.official.71f334935 - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce GTX 1050
+
+19:24:29 INF Log [LogFile.cs:59] Logging to user://logs, session fd04f3ed
+19:24:29 INF App [Main.cs:17] Started version 0.1.0, exported: False
+19:24:30 INF Twitch [SwitchingChatSource.cs:150] Reading chat through IRC.
+WARNING: 19:24:30 WRN Twitch [AnonymousIrcChatSource.cs:88] No Twitch channel set in user://config.cfg.
+   at: void Log.Print(LogLevel, string) (res://backend/logging/Log.cs:102)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushWarning(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:396)
+       [1] void Log.Print(LogLevel, string) (D:\ClaudeScratchpad\uat81\run\backend\logging\Log.cs:102)
+       [2] void Log.Write(LogLevel, string, string, System.Object[], string, int) (D:\ClaudeScratchpad\uat81\run\backend\logging\Log.cs:93)
+       [3] void Logger.Warning(string, LogGuard, string, int) (D:\ClaudeScratchpad\uat81\run\backend\logging\Logger.cs:44)
+       [4] void AnonymousIrcChatSource.SendJoin() (D:\ClaudeScratchpad\uat81\run\backend\twitch-integration\AnonymousIrcChatSource.cs:88)
+       [5] void AnonymousIrcChatSource.LogIn() (D:\ClaudeScratchpad\uat81\run\backend\twitch-integration\AnonymousIrcChatSource.cs:82)
+       [6] void AnonymousIrcChatSource._Process(double) (D:\ClaudeScratchpad\uat81\run\backend\twitch-integration\AnonymousIrcChatSource.cs:38)
+       [7] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2640)
+       [8] bool AnonymousIrcChatSource.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (D:\ClaudeScratchpad\uat81\run\.godot\mono\temp\obj\Debug\Godot.SourceGenerators\Godot.SourceGenerators.ScriptMethodsGenerator\AnonymousIrcChatSource_ScriptMethods.generated.cs:128)
+       [9] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+19:24:32 INF Edit [EditMode.cs:169] edit mode on
+19:24:39 INF Edit [EditMode.cs:169] edit mode off
+19:24:41 INF Edit [EditMode.cs:169] edit mode on
+19:24:52 INF WindowTitle [WindowFollower.cs:29] Picked a window of uatplayer
+19:24:57 INF Edit [EditHistory.cs:285] undo: Set Program of Window title 1
+19:24:58 INF Edit [EditHistory.cs:294] redo: Set Program of Window title 1
+19:24:58 INF WindowTitle [WindowFollower.cs:79] Found a window of uatplayer
+19:25:18 INF WindowTitle [WindowFollower.cs:71] Lost the window of uatplayer
+19:25:23 INF WindowTitle [WindowFollower.cs:79] Found a window of uatplayer
+19:25:33 INF WindowTitle [WindowFollower.cs:71] Lost the window of uatplayer
+19:25:37 INF WindowTitle [WindowFollower.cs:79] Found a window of uatplayer
+19:25:40 INF Data [LayoutSlots.cs:130] Saved slot uat with 2 widgets, overwrote: False
+19:25:40 INF Data [LayoutSwitcher.cs:40] Loading uat
+19:25:40 INF Data [LayoutSwitcher.cs:81] Backed up the autosave
+19:25:40 INF Data [LayoutSwitcher.cs:52] Loaded uat: 2 widgets, 0 skipped
+19:25:40 INF Edit [EditHistory.cs:274] edit history cleared
+19:25:40 INF WindowTitle [WindowFollower.cs:79] Found a window of uatplayer
+19:25:43 INF WindowTitle [WindowFollower.cs:71] Lost the window of uatplayer
