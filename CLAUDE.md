@@ -45,8 +45,8 @@ Move the issue's Status as work goes:
 | Backlog     | Spec written, not yet agreed          |
 | Ready       | Agreed, not started                   |
 | In progress | Being built                           |
-| In review   | All iterations built: testing and code review |
-| Done        | Tested by the user and review accepted; close the issue |
+| In review   | All iterations built: pull request open, testing and code review |
+| Done        | Tested by the user, review accepted and pull request merged, which closes the issue |
 
 ## Building a spec
 
@@ -71,7 +71,18 @@ git switch --no-track -c feature/<feature-name> origin/main
 
 While implementing a spec, commit and push the feature branch without asking. Don't end a turn with uncommitted changes.
 
-No pull requests: this is a solo project. When the user approves closing a spec's issue, commit on its branch, merge it into `main` locally and push `main`.
+## Pull requests
+
+Every issue implementation reaches `main` through a pull request.
+
+- Open it without asking once all iterations are built and pushed: `feature/<feature-name>` into `main`, before the code review.
+- Keep the description short: `Closes #<issue>`, what changed (bullets) and what to watch when reviewing. Don't repeat the spec.
+- Never merge without the user's approval.
+- When approved, merge with a merge commit and this subject, because it becomes the release note. No squash or rebase:
+
+```
+gh pr merge <number> --merge --subject "Merge feature/<feature-name>: what it does (#<issue>)"
+```
 
 ## Code review
 
