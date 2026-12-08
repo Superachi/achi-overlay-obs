@@ -9,6 +9,10 @@ public partial class ConfigPage : SmoothScroll
 {
 	// Between settings, which are two lines each.
 	private const int SettingGap = 12;
+	// Frames the rows must be unchanged before the panel measures us, and before the
+	// scrollbar shows, which leaves the panel time to grow first.
+	private const int LaidOutFrames = 2;
+	private const int ScrollbarFrames = 4;
 	// The time per frame for building rows, in microseconds.
 	private const ulong RowBudget = 8000;
 
@@ -25,11 +29,13 @@ public partial class ConfigPage : SmoothScroll
 	private ulong _buildTime;
 	// Seconds until the next built row may pop in, so they come in from the top.
 	private double _popWait;
-	private int _framesBuilt;
+	// Frames since the rows last changed, counted while built.
+	private int _stillFrames;
 
 	public bool IsBuilt { get; private set; }
 	// Built, and since then laid out, so ContentSize can be trusted.
-	public bool IsLaidOut => _framesBuilt >= 2;
+	public bool IsLaidOut => _stillFrames >= LaidOutFrames;
+	public bool IsScrollbarBack => _stillFrames >= ScrollbarFrames;
 	// The content height the panel last made room for, so it knows when we outgrow it.
 	public float FittedHeight { get; set; }
 	public bool IsSearching => _search != "";
@@ -46,6 +52,7 @@ public partial class ConfigPage : SmoothScroll
 		Visible = false;
 		SizeFlagsVertical = SizeFlags.ExpandFill;
 		HorizontalScrollMode = ScrollMode.Disabled;
+		VerticalScrollMode = ScrollMode.ShowNever;
 
 		_rows.AddThemeConstantOverride("separation", SettingGap);
 		AddPadded(_rows);
@@ -66,10 +73,22 @@ public partial class ConfigPage : SmoothScroll
 
 		if (!IsBuilt)
 			BuildRows();
-		else if (!IsLaidOut)
-			_framesBuilt++;
 
 		Refresh();
+
+		if (IsBuilt && !IsScrollbarBack && ++_stillFrames == ScrollbarFrames)
+			VerticalScrollMode = ScrollMode.Auto;
+	}
+
+	// Until the rows have stopped changing, so it doesn't flash or keep resizing. Not
+	// if it is on screen already: taking it away would be a flash of its own.
+	public void HoldScrollbar()
+	{
+		if (GetVScrollBar().IsVisibleInTree())
+			return;
+
+		VerticalScrollMode = ScrollMode.ShowNever;
+		_stillFrames = 0;
 	}
 
 	// Shows only the settings that match. An empty search matches everything. False
@@ -114,14 +133,17 @@ public partial class ConfigPage : SmoothScroll
 	// to them.
 	private void Refresh()
 	{
+		bool revealed = false;
 		bool anyAbove = false;
 		foreach (Group group in _groups)
 		{
 			bool any = false;
 			foreach ((WidgetProperty property, Control slot) in group.Settings)
 			{
-				slot.Visible = IsWanted(property, group.Title);
-				any |= slot.Visible;
+				bool wanted = IsWanted(property, group.Title);
+				revealed |= wanted && !slot.Visible;
+				slot.Visible = wanted;
+				any |= wanted;
 			}
 
 			if (group.TitleSlot is not null)
@@ -132,6 +154,9 @@ public partial class ConfigPage : SmoothScroll
 
 			anyAbove |= any;
 		}
+
+		if (revealed)
+			HoldScrollbar();
 	}
 
 	// Per group a line between it and the one above, a faded title if it has one,

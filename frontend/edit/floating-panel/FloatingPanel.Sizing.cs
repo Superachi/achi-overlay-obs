@@ -27,36 +27,13 @@ public abstract partial class FloatingPanel
 			GrowFor(page, smallest);
 	}
 
-	// Grows for the page. A scrollbar would narrow the rows, which can make them wrap
-	// and so higher, so it is switched off meanwhile. All of it is laid out on the
-	// spot: nothing in between is drawn, so nothing blinks.
+	// Makes us wider and higher where the page and what is around it need that, as far
+	// as the limits allow. Never smaller than we are. The page holds its scrollbar back
+	// until after this, so its rows are measured at their full width.
 	private void GrowFor(ConfigPage page, Vector2 smallest)
 	{
-		// As it is now, to notice when it gets higher than this.
 		page.FittedHeight = page.ContentSize.Y;
-		// At the largest height there is nothing to gain, and big pages cost the most.
-		if (!page.GetVScrollBar().Visible || Size.Y >= LargestHeight())
-		{
-			Enlarge(page, smallest);
-			return;
-		}
 
-		int scrolled = page.ScrollVertical;
-		page.VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever;
-		LayOutNow(page);
-		Enlarge(page, smallest);
-
-		// Laid out at the new size first, or the old scrollbar could come back for it.
-		LayOutNow(this);
-		page.VerticalScrollMode = ScrollContainer.ScrollMode.Auto;
-		LayOutNow(this);
-		page.ScrollVertical = scrolled;
-	}
-
-	// Makes us wider and higher where the page and what is around it need that, as far
-	// as the limits allow. Never smaller than we are.
-	private void Enlarge(ConfigPage page, Vector2 smallest)
-	{
 		Vector2 content = page.ContentSize;
 		float around = Size.Y - page.Size.Y;
 		float height = Mathf.Min(around + content.Y, LargestHeight());
@@ -69,22 +46,6 @@ public abstract partial class FloatingPanel
 		width = Mathf.Min(width, FreeArea().Size.X);
 		CustomMinimumSize = new Vector2(width, height).Max(Size).Max(smallest);
 		Size = CustomMinimumSize;
-	}
-
-	// Sorts what is shown from here down now, instead of at the end of the frame, and
-	// has the sizes worked out again, which are otherwise kept until then.
-	private static void LayOutNow(Node node)
-	{
-		if (node is Control { Visible: false })
-			return;
-
-		if (node is Container container)
-			container.Notification((int)Container.NotificationSortChildren);
-
-		foreach (Node child in node.GetChildren())
-			LayOutNow(child);
-
-		(node as Control)?.UpdateMinimumSize();
 	}
 
 	// The most we make ourselves. The user may still drag us higher.

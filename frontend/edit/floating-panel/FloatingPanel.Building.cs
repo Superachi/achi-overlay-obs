@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using Godot;
 
@@ -8,30 +9,35 @@ public abstract partial class FloatingPanel
 	// meanwhile. False if we were closed, and so should not be shown.
 	protected async Task<bool> Prepare(Vector2 smallest, ConfigPage page)
 	{
+		if (!await Until(() => page.IsBuilt))
+			return false;
+
+		// A hidden panel isn't laid out, so its wrapped text can't be measured.
+		Visible = true;
+		page.HoldScrollbar();
+		if (!await Until(() => page.IsLaidOut))
+			return false;
+
+		GrowFor(page, smallest);
+		// For a scrollbar to be in place before we are seen.
+		if (!await Until(() => page.IsScrollbarBack))
+			return false;
+
+		await NextLayout();
+		return !IsGone();
+	}
+
+	// Waits frame by frame. False if we were closed meanwhile.
+	private async Task<bool> Until(Func<bool> done)
+	{
 		SceneTree tree = GetTree();
-		while (!page.IsBuilt)
+		while (!done())
 		{
 			await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
 			if (IsGone())
 				return false;
 		}
 
-		// A hidden panel isn't laid out, so its wrapped text can't be measured.
-		Visible = true;
-		// Unseen, the scrollbar can simply be off while we measure.
-		page.VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever;
-		await NextLayout();
-		if (IsGone())
-			return false;
-
-		GrowFor(page, smallest);
-		page.VerticalScrollMode = ScrollContainer.ScrollMode.Auto;
-		// For a scrollbar to be in place before we are seen, which makes rows higher.
-		await NextLayout();
-		if (IsGone())
-			return false;
-
-		page.FittedHeight = page.ContentSize.Y;
 		return true;
 	}
 

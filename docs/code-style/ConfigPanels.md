@@ -39,6 +39,7 @@ Only the tab being looked at costs anything.
 | Rule | Detail |
 |------|--------|
 | First opening | A tab builds when first shown; its rows pop in from the top. After that it shows at once |
+| Scrollbar | Held back while rows load or are revealed (`HoldScrollbar`), so it appears once, after the panel has grown |
 | Hidden | The page has `ProcessMode = Disabled`; switching away mid-build pauses the building |
 | Fields | Never rely on updating while hidden: they catch up on the first frame shown again |
 | Hiding something | Don't wait for a frame to clean up; use `VisibilityChanged`, as `Tooltip` does |
