@@ -50,7 +50,14 @@ public static class DialogueTabs
 					Tooltip = "On: the box leaves when no message is left. Off: it stays, empty.",
 				},
 			]),
-			new ConfigGroup("Sounds", ChatSoundRows.Enter(widget, actions, widget.Sound)),
+			new ConfigGroup("Sounds", [
+				SoundRow.Create(widget, actions, "First message sound",
+					"Played when a message appears while none was shown or waiting.",
+					widget.Sound.Enter),
+				ChatSoundRows.Quiet(widget, actions, widget.Sound),
+				SoundRow.Create(widget, actions, "Every message sound",
+					"Played at the start of every message, the first one too.", widget.Sound.Each),
+			]),
 		];
 	}
 

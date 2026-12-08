@@ -86,7 +86,8 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 			Begin(next);
 	}
 
-	private void Begin(ChatMessage message)
+	// followsAnother: it takes the place of the message before it.
+	private void Begin(ChatMessage message, bool followsAnother = false)
 	{
 		_card = new ChatCard(message, Style, PlayLetterSounds) { AlignRight = FlipH };
 		_box.Hold(_card);
@@ -96,15 +97,16 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		_typedFor = 0;
 		// Min time, or max where that is lower. A text shown at once has its time already.
 		_hold = Style.Typewriter.Speed > 0 ? Math.Min(Settings.MinTime, _time) : 0;
-		Sound.PlayForMessage();
+		Sound.PlayForMessage(followsAnother);
 	}
 
 	private void End()
 	{
+		Sound.MessageEnded();
 		// The next one takes its place at once, so the box is never empty in between.
 		if (_queue.TryTake(out ChatMessage next))
 		{
-			Begin(next);
+			Begin(next, followsAnother: true);
 			return;
 		}
 
