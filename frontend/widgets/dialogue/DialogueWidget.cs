@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 
@@ -18,6 +19,9 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	// How long the shown message has been there, and how long it gets.
 	private double _shownFor;
 	private double _time;
+	// The same for its whole text: how long it has been typed, and must be.
+	private double _typedFor;
+	private double _hold;
 	// Seconds left of the gap after a message.
 	private double _gap;
 
@@ -69,8 +73,10 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		if (_card is not null)
 		{
 			_shownFor += delta;
-			// A slow typewriter gets to finish.
-			if (_shownFor >= _time && _card.IsTyped)
+			if (_card.IsTyped)
+				_typedFor += delta;
+			// A slow typewriter gets to finish, and leaves time to read what it typed.
+			if (_shownFor >= _time && _typedFor >= _hold)
 				End();
 			return;
 		}
@@ -87,6 +93,9 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		_shownFor = 0;
 		_time = DialogueTiming.Seconds(DialogueTiming.Letters(message), Settings.BaseTime,
 			Settings.TimePerLetter, Settings.MinTime, Settings.MaxTime);
+		_typedFor = 0;
+		// Min time, or max where that is lower. A text shown at once has its time already.
+		_hold = Style.TypewriterSpeed > 0 ? Math.Min(Settings.MinTime, _time) : 0;
 		Sound.PlayForMessage();
 	}
 

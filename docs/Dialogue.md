@@ -21,7 +21,7 @@ flowchart LR
 |---|---|
 | Letters | Spaces count; an emote counts as one |
 | Min above max | Max wins |
-| Slow typewriter | The message stays until it is typed, also past max |
+| Typewriter | The whole text stays for min after the last letter, also past max. Min above max: max |
 | When it applies | Read as a message appears; a change counts from the next one |
 
 ## Pieces
