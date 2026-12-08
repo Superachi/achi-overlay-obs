@@ -4,7 +4,7 @@ using System.Linq;
 using Godot;
 
 // The window listing all widgets in edit mode, the one drawn on top first. Selects,
-// hides and reorders them. See GitHub issue #22.
+// hides, locks and reorders them. See GitHub issues #22 and #51.
 public partial class LayerList : FloatingPanel
 {
 	private static readonly Logger _log = Log.For("Edit");
@@ -149,7 +149,7 @@ public partial class LayerList : FloatingPanel
 		{
 			if (!_byWidget.TryGetValue(shown[i], out LayerRow row))
 			{
-				row = new LayerRow(shown[i], Select, ToggleHidden, _openMenu);
+				row = new LayerRow(shown[i], Select, ToggleHidden, ToggleLocked, _openMenu);
 				_byWidget[shown[i]] = row;
 				_list.AddChild(row);
 				// A new widget may have been selected before it had a row.
@@ -188,6 +188,11 @@ public partial class LayerList : FloatingPanel
 	private void ToggleHidden(OverlayWidget widget)
 	{
 		_history.SetHidden(widget, !widget.IsHidden);
+	}
+
+	private void ToggleLocked(OverlayWidget widget)
+	{
+		_history.SetLocked(widget, !widget.IsLocked);
 	}
 
 	// slot is how many rows are above where it was dropped, itself included.

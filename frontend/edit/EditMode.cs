@@ -351,7 +351,7 @@ public partial class EditMode : CanvasLayer
 	{
 		_nudger.End();
 		_box.Target = widget;
-		_menu.Open(widget.Menu(_actions), mouse, FreeArea());
+		_menu.Open(_actions.MenuFor(widget), mouse, FreeArea());
 	}
 
 	// Does nothing while we are off, it isn't wanted, or it is there already.
@@ -401,15 +401,17 @@ public partial class EditMode : CanvasLayer
 		return Widgets().OrderBy(widget => widget.ZIndex);
 	}
 
-	// What a click at that point is for: the widget drawn on top there, or else the
-	// selected one if it is hidden, so it can still be placed.
+	// What a click at that point is for: the topmost widget there that is drawn and not
+	// locked, or else the selected one, so a hidden or locked one can still be placed.
 	private OverlayWidget Under(Vector2 point)
 	{
-		OverlayWidget drawn = InRenderOrder()
-			.LastOrDefault(widget => !widget.IsHidden && widget.Bounds.HasPoint(point));
-		if (drawn is not null)
-			return drawn;
+		OverlayWidget top = InRenderOrder().LastOrDefault(widget =>
+			!widget.IsHidden && !widget.IsLocked && widget.Bounds.HasPoint(point));
+		if (top is not null)
+			return top;
 
-		return _box.Target is { IsHidden: true } hidden && hidden.Bounds.HasPoint(point) ? hidden : null;
+		OverlayWidget selected = _box.Target;
+		return selected is not null && (selected.IsHidden || selected.IsLocked)
+			&& selected.Bounds.HasPoint(point) ? selected : null;
 	}
 }

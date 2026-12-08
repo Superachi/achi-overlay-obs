@@ -61,6 +61,8 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 	public override void _Process(double delta)
 	{
 		_placeholder.Empty = _surface.PictureMissing;
+		// Drops go through a locked widget, unless it is selected.
+		_placeholder.TakesDrops = !IsLocked || IsSelected;
 		_maskNote.Visible = EditMode.Editing && _surface.MaskBroken;
 	}
 

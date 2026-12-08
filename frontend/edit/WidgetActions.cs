@@ -35,11 +35,18 @@ public class WidgetActions
 		_auth = auth;
 	}
 
+	// What right-clicking a widget opens. A locked one can only be hidden, shown or
+	// unlocked, whatever its class adds, so nothing in the menu alters it.
+	public MenuEntry[] MenuFor(OverlayWidget widget)
+	{
+		return widget.IsLocked ? [HideEntry(widget), LockEntry(widget)] : widget.Menu(this);
+	}
+
 	// The menu every widget gets, unless its class changes it.
 	public MenuEntry[] Defaults(OverlayWidget widget)
 	{
-		return [DeleteEntry(widget), DuplicateEntry(widget), HideEntry(widget), Transform(widget),
-			PositionEntry(widget), Ordering(widget), PropertiesEntry(widget)];
+		return [DeleteEntry(widget), DuplicateEntry(widget), HideEntry(widget), LockEntry(widget),
+			Transform(widget), PositionEntry(widget), Ordering(widget), PropertiesEntry(widget)];
 	}
 
 	public MenuEntry DeleteEntry(OverlayWidget widget)
@@ -59,6 +66,13 @@ public class WidgetActions
 		bool hidden = widget.IsHidden;
 		return new MenuEntry(hidden ? "Show" : "Hide", () => _history.SetHidden(widget, !hidden),
 			Icon: Icons.Load(hidden ? "eye" : "eye-slash"));
+	}
+
+	public MenuEntry LockEntry(OverlayWidget widget)
+	{
+		bool locked = widget.IsLocked;
+		return new MenuEntry(locked ? "Unlock" : "Lock", () => _history.SetLocked(widget, !locked),
+			Icon: Icons.Load(locked ? "lock-open" : "lock"));
 	}
 
 	public MenuEntry DuplicateEntry(OverlayWidget widget)
