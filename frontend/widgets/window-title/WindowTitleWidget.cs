@@ -12,7 +12,7 @@ public partial class WindowTitleWidget : OverlayWidget
 	private readonly IconText _row;
 	private readonly MotionSwap _swap;
 	private readonly WindowFollower _follower = new();
-	// Whether the text was drawn last frame. Not before the first one.
+	// Whether the text was in sight the last time it was set. Not before the first time.
 	private bool _wasDrawn;
 
 	public const string TypeId = "window_title";
@@ -70,9 +70,14 @@ public partial class WindowTitleWidget : OverlayWidget
 		else
 			_follower.ReadSoon();
 
-		// The first text, and what changed while not drawn, is just shown.
-		_swap.Set(Wanted(), IsDrawn && _wasDrawn);
-		_wasDrawn = IsDrawn;
+		// Hiding takes a moment: the title is left as it is until it is out of sight, or
+		// it would jump. The first text, and what changed out of sight, is just shown.
+		if (IsDrawn || !Content.Visible)
+		{
+			_swap.Set(Wanted(), IsDrawn && _wasDrawn);
+			_wasDrawn = IsDrawn;
+		}
+
 		FitContent();
 	}
 
