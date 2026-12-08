@@ -27,7 +27,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	protected override string Type => TypeId;
 
 	// The looks and motions, as the chat has them. What is only about a list is not used.
-	public ChatStyle Style { get; } = new() { TypewriterSpeed = DefaultTypewriterSpeed };
+	public ChatStyle Style { get; } = new() { Typewriter = { Speed = DefaultTypewriterSpeed } };
 
 	public ChatSound Sound { get; } = new();
 
@@ -95,7 +95,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 			Settings.TimePerLetter, Settings.MinTime, Settings.MaxTime);
 		_typedFor = 0;
 		// Min time, or max where that is lower. A text shown at once has its time already.
-		_hold = Style.TypewriterSpeed > 0 ? Math.Min(Settings.MinTime, _time) : 0;
+		_hold = Style.Typewriter.Speed > 0 ? Math.Min(Settings.MinTime, _time) : 0;
 		Sound.PlayForMessage();
 	}
 
@@ -139,7 +139,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	{
 		// A deleted or hidden widget has to be silent.
 		if (IsDrawn)
-			Sound.PlayForLetters(from, to);
+			Style.Typewriter.PlayForLetters(from, to);
 	}
 
 	private void Receive(ChatMessage message)

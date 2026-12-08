@@ -14,29 +14,4 @@ public static class ChatSoundRows
 				ChatSound.PropertyName.Quiet, 0, ChatSound.MaxQuiet, 1, 0),
 		];
 	}
-
-	// For each letter the typewriter types.
-	public static WidgetProperty[] Letter(OverlayWidget widget, WidgetActions actions,
-		ChatSound sound)
-	{
-		return [
-			SoundRow.Create(widget, actions, "Letter sound",
-				"A sound played while letters are typed.", sound.Letter),
-			Every(widget, actions, sound),
-		];
-	}
-
-	// A whole number, so not one of ChatRows' rows.
-	private static NumberProperty Every(OverlayWidget widget, WidgetActions actions,
-		ChatSound sound)
-	{
-		return new NumberProperty("Letter sound every X letters", 1, ChatSound.MaxLetterEvery, 1,
-			() => sound.LetterEvery,
-			(value, scrolled) => actions.SetSetting(widget, sound, ChatSound.PropertyName.LetterEvery,
-				(int)value, scrolled),
-			Reset: 1, Preview: value => sound.LetterEvery = (int)value)
-		{
-			Tooltip = "1 plays it for every letter, 3 for every third.",
-		};
-	}
 }

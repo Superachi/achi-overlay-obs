@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Godot;
 
 // A message's text, with the sender's name in front of it when the two go side by side.
@@ -9,35 +8,20 @@ using Godot;
 // The name and highlighted words each have letter animations of their own.
 public partial class ChatText : RichTextLabel
 {
-	// Letters a second, or 0 to show them all at once. As when the message arrived.
 	// Read as it is now, for the highlights.
 	private readonly ChatStyle _style;
-	private readonly float _typeSpeed;
-	private readonly Untyped _untyped;
-	// Null unless letters not yet typed show as made-up ones.
-	private DecodeEffect _decode;
-	// Null without bobbing.
-	private readonly BobEffect _bob;
+	// Types the message, not the name.
+	private readonly Typewriter _typewriter;
 	private double _age;
 	// The name and the highlighted words each have their own.
 	private readonly LetterEffectSet _nameEffects;
 	private readonly LetterEffectSet _wordEffects;
-	// Told as the typewriter gets to letters, at most once a frame: how many it had
-	// got to before, and has now. Spaces don't count.
-	private readonly Action<int, int> _lettersTyped;
-	private int _letterCount;
-	private Rune[] _letters = [];
-	// How many of them, spaces too, it has got to.
-	private int _typed;
-	// How many characters come before the message.
-	private int _start;
 
 	// Godot needs a constructor without parameters.
 	public ChatText() { }
 
 	public ChatText(ChatStyle style, Action<int, int> lettersTyped)
 	{
-		_lettersTyped = lettersTyped;
 		ThemeTypeVariation = "ChatText";
 		FitContent = true;
 		// Or an outline is cut off at the edges.
@@ -53,32 +37,18 @@ public partial class ChatText : RichTextLabel
 		_style = style;
 		_nameEffects = new LetterEffectSet(style.NameLetters);
 		_wordEffects = new LetterEffectSet(style.WordLetters);
-		_typeSpeed = style.TypewriterSpeed;
-		_untyped = (Untyped)style.TypewriterUntyped;
-		if (style.BobHeight > 0)
-		{
-			// With the typewriter, each letter hops as it appears.
-			double delay = _typeSpeed > 0 ? 1 / _typeSpeed : style.BobDelay;
-			_bob = new BobEffect
-			{
-				Height = style.BobHeight,
-				Delay = delay,
-				HopSeconds = 1 / style.BobSpeed
-			};
-		}
+		_typewriter = new Typewriter(this, style.Typewriter, lettersTyped);
 	}
+
+	// Whether the message has been typed.
+	public bool IsTyped => _typewriter.IsTyped;
 
 	public override void _Process(double delta)
 	{
 		_age += delta;
 		_nameEffects.Age = _age;
 		_wordEffects.Age = _age;
-		if (_bob is not null)
-			_bob.Age = _age;
-		if (_decode is not null)
-			_decode.Age = _age;
-
-		Type();
+		_typewriter.Advance(delta);
 		ShowEmotes();
 	}
 
@@ -93,9 +63,6 @@ public partial class ChatText : RichTextLabel
 		// The message as shown, with one character for each picture.
 		string shown = string.Concat(parts.Select(part => part.Picture is null
 			? part.Text : Picture.ToString()));
-		KeepTypingPlace(Sources(parts));
-		_letters = shown.EnumerateRunes().ToArray();
-		CountTypedLetters();
 
 		if (name is not null)
 		{
@@ -114,15 +81,7 @@ public partial class ChatText : RichTextLabel
 			AddText(" ");
 		}
 
-		_start = GetTotalCharacterCount();
-		if (_bob is not null)
-			PushCustomfx(_bob, []);
-		if (_typeSpeed > 0 && _untyped != Untyped.Hidden)
-		{
-			_decode = new DecodeEffect(shown, _untyped == Untyped.Binary) { Age = _age };
-			PushCustomfx(_decode, []);
-		}
-
+		_typewriter.Push(shown, Sources(parts));
 		int longest = LongestHighlight(parts);
 		foreach ((string piece, EmotePicture picture) in parts)
 		{
@@ -132,13 +91,7 @@ public partial class ChatText : RichTextLabel
 				AddEmote(picture);
 		}
 
-		if (_decode is not null)
-			Pop();
-		if (_bob is not null)
-			Pop();
-
-		// At once, so the whole text never shows first.
-		Type();
+		_typewriter.Pop();
 		ShowEmotes();
 	}
 

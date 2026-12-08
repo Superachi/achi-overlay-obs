@@ -46,32 +46,7 @@ public static class ChatContentTab
 					"Shows Twitch emotes such as Kappa as pictures. Off shows them as words.",
 					ChatStyle.PropertyName.Emotes, reset: true),
 			]),
-			new ConfigGroup("Typewriter", [
-				ChatRows.Number(widget, actions, style, "Letters a second (0 is off)",
-					"Types messages out letter by letter, at this speed.",
-					ChatStyle.PropertyName.TypewriterSpeed, 0, ChatStyle.MaxTypewriterSpeed, 1, 0),
-				new ChoiceProperty("Letters not yet typed", ["Hidden", "Random letters", "Binary"],
-					() => style.TypewriterUntyped,
-					choice => actions.SetSetting(widget, style,
-						ChatStyle.PropertyName.TypewriterUntyped, choice),
-					Reset: (int)Untyped.Hidden)
-				{
-					Tooltip = "What stands in for letters still to come: nothing, random letters or 0s and 1s.",
-				},
-				.. ChatSoundRows.Letter(widget, actions, widget.Sound),
-			]),
-			new ConfigGroup("Bobbing", [
-				ChatRows.Number(widget, actions, style, "Height (0 is off)",
-					"Makes letters hop once. This is how high, in pixels.",
-					ChatStyle.PropertyName.BobHeight, 0, ChatStyle.MaxBobHeight, 1, 0),
-				ChatRows.Number(widget, actions, style, "Speed",
-					"How quick each hop is. Higher is faster.", ChatStyle.PropertyName.BobSpeed,
-					1, ChatStyle.MaxBobSpeed, 0.5, ChatStyle.DefaultBobSpeed),
-				ChatRows.Number(widget, actions, style, "Delay between letters (without typewriter)",
-					"The pause before the next letter hops, in seconds.",
-					ChatStyle.PropertyName.BobDelay, 0, ChatStyle.MaxBobDelay, 0.01,
-					ChatStyle.DefaultBobDelay),
-			]),
+			.. TypewriterRows.Groups(widget, actions, style.Typewriter),
 			new ConfigGroup("Highlights", [
 				ChatRows.Toggle(widget, actions, "Highlight words",
 					"Turns colouring of certain words on or off.", ChatStyle.PropertyName.HighlightsOn,

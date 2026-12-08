@@ -156,7 +156,7 @@ public partial class ChatWidget : BoxWidget, IChatListener
 	private void PlayLetterSounds(ChatEntry entry, int from, int to)
 	{
 		if (IsDrawn && _list.GetChild(-1) == entry)
-			Sound.PlayForLetters(from, to);
+			Style.Typewriter.PlayForLetters(from, to);
 	}
 
 	public override void Load(ConfigFile file)

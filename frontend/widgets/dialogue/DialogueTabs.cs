@@ -45,13 +45,8 @@ public static class DialogueTabs
 					Tooltip = "On: the box leaves when no message is left. Off: it stays, empty.",
 				},
 			]),
-			new ConfigGroup("Typewriter", [
-				ChatRows.Number(widget, actions, widget.Style, "Letters a second (0 is off)",
-					"Types messages out letter by letter, at this speed.",
-					ChatStyle.PropertyName.TypewriterSpeed, 0, ChatStyle.MaxTypewriterSpeed, 1,
-					DialogueWidget.DefaultTypewriterSpeed),
-				.. ChatSoundRows.Letter(widget, actions, widget.Sound),
-			]),
+			.. TypewriterRows.Groups(widget, actions, widget.Style.Typewriter,
+				DialogueWidget.DefaultTypewriterSpeed),
 			new ConfigGroup("Enter and leave", [
 				ChatMotionWindow.Create(widget, actions, widget.Style),
 				.. ChatSoundRows.Enter(widget, actions, widget.Sound),

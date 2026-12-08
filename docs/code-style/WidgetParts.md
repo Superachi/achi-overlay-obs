@@ -358,6 +358,26 @@ isn't a whole control, such as a number or a drawn shape.
 
 Edit mode, `Add widget` > `Test` > `Motion test`, then `Properties`.
 
+## Typewriter (`frontend/widgets/typewriter/`)
+
+Types a `RichTextLabel` out letter by letter, with made-up letters for the ones to come and a hop per letter.
+
+| Piece | Job |
+|---|---|
+| `TypewriterStyle` | Speed, untyped letters, bobbing and the letter sound; `Load`/`Save(file, section)`, `PlayForLetters` |
+| `Typewriter` | The typing of one label. `Push`/`Pop` around the text, `Advance` every frame, `IsTyped` |
+| `TypewriterRows` | The `Typewriter` and `Bobbing` groups for a config tab |
+| `DecodeEffect`, `BobEffect` | The letter effects it uses |
+
+| Step | Do |
+|---|---|
+| 1 | Hold a `TypewriterStyle`; load and save it |
+| 2 | On a `RichTextLabel` with `VisibleCharactersBehavior = CharsAfterShaping`, make a `Typewriter(label, style, lettersTyped)` |
+| 3 | `Push(text)`, `AddText(text)`, `Pop()`; call `Advance(delta)` in `_Process` |
+| 4 | Play the sound from `lettersTyped`, only while `IsDrawn` |
+
+Settings count from the next `Typewriter`. Reference: `ChatText`.
+
 ## Looping letter animations (`text-animation/`)
 
 | Piece                | Job                                                              |
