@@ -9,8 +9,11 @@ public static class DialogueTabs
 			new ConfigTab("Dialogue", Dialogue(widget, actions), "Messages, one at a time"),
 			new ConfigTab("Message box", Box(widget, actions), "The box around the message"),
 			new ConfigTab("Message content",
-				ChatContentTab.Create(widget, actions, widget.Style,
-					DialogueWidget.DefaultTypewriterSpeed),
+				[
+					Badge(widget, actions),
+					.. ChatContentTab.Create(widget, actions, widget.Style,
+						DialogueWidget.DefaultTypewriterSpeed),
+				],
 				"What is in the box"),
 			new ConfigTab("Widget", ChatTabs.Widget(widget, actions),
 				"Everything in this widget together"),
@@ -73,6 +76,28 @@ public static class DialogueTabs
 				ChatMotionWindow.Create(widget, actions, widget.Style),
 			]),
 		];
+	}
+
+	private static ConfigGroup Badge(DialogueWidget widget, WidgetActions actions)
+	{
+		RemainingBadgeStyle badge = widget.Badge;
+		return new ConfigGroup("Remaining badge", [
+			new ChoiceProperty("Show", ["Off", "X", "X of Y"], () => badge.Shown,
+				choice => actions.SetSetting(widget, badge, RemainingBadgeStyle.PropertyName.Shown,
+					choice), Reset: (int)RemainingShown.Off)
+			{
+				Tooltip = "X: messages still waiting. X of Y: waiting, out of all since the box " +
+					"was last empty.",
+			},
+			RectangleWindow.Create(widget, actions, badge.Box, "Badge box",
+				"Colour or texture and corners of the badge, in a window of its own.",
+				RemainingBadgeStyle.NewBox()),
+			.. TextStyleRows.Create(badge.Text,
+				(property, value, scrolled) =>
+					actions.SetSetting(widget, badge.Text, property, value, scrolled),
+				options: new TextStyleRowOptions(ChatStyle.MaxFontSize,
+					Defaults: RemainingBadgeStyle.NewText())),
+		]);
 	}
 
 	private static NumberProperty Number(DialogueWidget widget, WidgetActions actions, string label,

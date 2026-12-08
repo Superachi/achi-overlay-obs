@@ -16,6 +16,9 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	private DialogueBox _box;
 	// The message shown, or null with none to show.
 	private ChatCard _card;
+	private RemainingBadge _badge;
+	// Messages shown since there was last nothing to show, the current one too.
+	private int _inRun;
 	// How long the shown message has been there, and how long it gets.
 	private double _shownFor;
 	private double _time;
@@ -32,6 +35,8 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	public ChatSound Sound { get; } = new();
 
 	public DialogueSettings Settings { get; } = new();
+
+	public RemainingBadgeStyle Badge { get; } = new();
 
 	public ChatTester Tester { get; }
 
@@ -60,6 +65,9 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		// While hidden or deleted, messages wait.
 		if (IsDrawn)
 			Advance(delta);
+		// A box that is leaving keeps the numbers it had.
+		if (_card is not null)
+			CountRemaining();
 		ShowBox();
 	}
 
@@ -89,7 +97,10 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	// followsAnother: it takes the place of the message before it.
 	private void Begin(ChatMessage message, bool followsAnother = false)
 	{
-		_card = new ChatCard(message, Style, PlayLetterSounds) { AlignRight = FlipH };
+		_badge = new RemainingBadge(Badge);
+		_card = new ChatCard(message, Style, PlayLetterSounds) { AlignRight = FlipH, Badge = _badge };
+		_inRun = followsAnother ? _inRun + 1 : 1;
+		CountRemaining();
 		_box.Hold(_card);
 		_shownFor = 0;
 		_time = DialogueTiming.Seconds(DialogueTiming.Letters(message), Settings.BaseTime,
@@ -99,6 +110,8 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		_hold = Style.Typewriter.Speed > 0 ? Math.Min(Settings.MinTime, _time) : 0;
 		Sound.PlayForMessage(followsAnother);
 	}
+
+	private void CountRemaining() => _badge.Count(_queue.Count, _inRun + _queue.Count);
 
 	private void End()
 	{
@@ -180,6 +193,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		Style.Load(file, Name);
 		Sound.Load(file, Name);
 		Settings.Load(file, Name);
+		Badge.Load(file, Name);
 	}
 
 	public override void Save(ConfigFile file)
@@ -189,5 +203,6 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		Style.Save(file, Name);
 		Sound.Save(file, Name);
 		Settings.Save(file, Name);
+		Badge.Save(file, Name);
 	}
 }

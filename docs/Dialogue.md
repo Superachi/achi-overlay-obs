@@ -33,6 +33,7 @@ flowchart LR
 | `DialogueSettings` | Timing and queue settings |
 | `DialogueBox` | The box: enters and leaves, holds one card, grows upward for a long message |
 | `DialogueTabs` | The config menu |
+| `RemainingBadge`, `RemainingBadgeStyle` | The messages remaining, in a card's `Badge` slot |
 
 ## Behaviour
 
@@ -41,6 +42,15 @@ flowchart LR
 | Hidden or deleted | Messages wait (up to `Max queue`), nothing plays |
 | `Hide when empty` on | The box leaves when no message is left, with the last one still in it. Edit mode keeps the box, empty |
 | Restart, copy, loading a layout | The queue starts empty: it is not saved |
+
+## Sounds and badge
+
+| Thing | Rule |
+|---|---|
+| First message sound | A message that arrives while none is shown or waiting, at least `Play after X seconds` after the last one ended |
+| Every message sound | Each message as it appears, the first too |
+| Badge `X` | Messages waiting; hidden at 0 |
+| Badge `X of Y` | Waiting, out of all since the box last had nothing to show. Skipped ones don't count |
 
 ## Extending
 
