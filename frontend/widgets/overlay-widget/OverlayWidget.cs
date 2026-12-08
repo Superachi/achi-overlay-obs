@@ -221,7 +221,7 @@ public abstract partial class OverlayWidget : Control
 		string section = Name;
 
 		file.SetValue(section, "type", Type);
-		file.SetValue(section, "position", Position);
+		file.SetValue(section, "position", ChosenPosition);
 		file.SetValue(section, "scale", Scale.X);
 		file.SetValue(section, "layer", ZIndex);
 		file.SetValue(section, "flip_h", FlipH);

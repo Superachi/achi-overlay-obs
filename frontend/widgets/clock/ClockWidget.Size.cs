@@ -31,9 +31,6 @@ public partial class ClockWidget
 		// With some room at the edges, which grows with the letters.
 		var text = new Vector2(Width(measured) + Style.Size,
 			font.GetHeight(Style.Size) + Style.Size * 0.25f);
-		Size = SmallestSize.Max(text.Ceil());
-		// Shrinking must not take a clock that hangs off the screen out of reach.
-		if (IsInsideTree())
-			Position = KeepOnScreen(Position);
+		FitTo(SmallestSize.Max(text.Ceil()));
 	}
 }

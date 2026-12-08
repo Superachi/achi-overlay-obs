@@ -120,12 +120,7 @@ public partial class IconLabelWidget : OverlayWidget
 	{
 		_row.Refresh();
 		Vector2 wanted = _row.GetCombinedMinimumSize().Max(Vector2.One * MinVisible);
-		if (Size == wanted)
-			return;
-
-		Size = wanted;
-		// Shrinking must not take a widget that hangs off the screen out of reach.
-		if (IsInsideTree())
-			Position = KeepOnScreen(Position);
+		if (Size != wanted)
+			FitTo(wanted);
 	}
 }

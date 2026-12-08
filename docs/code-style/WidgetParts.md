@@ -10,6 +10,10 @@ Shared parts a widget can hold, instead of drawing or configuring things itself.
 | Sound | Check `IsDrawn` before playing anything by itself |
 | Layout | Controls in an undrawn `Content` aren't laid out: don't act on their sizes |
 
+## Widgets as big as their content
+
+Set the size with `FitTo(size)`, not `Size`: it keeps the widget on the screen, and brings it back when it grows again (`overlay-widget/OverlayWidget.Fit.cs`). Examples: clock, icon + label.
+
 ## Locked widgets
 
 | Rule | Detail |
