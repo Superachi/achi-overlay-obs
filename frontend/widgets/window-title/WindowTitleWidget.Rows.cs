@@ -1,0 +1,37 @@
+// The window title widget's config menu.
+public partial class WindowTitleWidget
+{
+	public override ConfigTab[] ConfigTabs(WidgetActions actions)
+	{
+		return [
+			new ConfigTab("Content", [new ConfigGroup(null, ContentRows(actions))],
+				"Which window's title is shown"),
+			new ConfigTab("Text", [
+				new ConfigGroup(null, TextStyleRows.Create(Style, (property, value, scrolled) =>
+					actions.SetSetting(this, Style, property, value, scrolled))),
+			], "How the text looks"),
+			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
+		];
+	}
+
+	private WidgetProperty[] ContentRows(WidgetActions actions)
+	{
+		var list = new LinkedWindow("Open windows",
+			() => new WindowPicker(() => _follower.Handle, window => Pick(actions, window)));
+
+		return [
+			new LinkedProperty("Choose window", list)
+			{
+				Tooltip = "Pick the window whose title to show. The list shows all your window "
+					+ "titles, also on stream while it is open.",
+			},
+		];
+	}
+
+	// Another window of the same program changes no setting, so adds no undo step.
+	private void Pick(WidgetActions actions, WindowInfo window)
+	{
+		_follower.Pick(window);
+		actions.SetSetting(this, this, PropertyName.Program, window.Program);
+	}
+}
