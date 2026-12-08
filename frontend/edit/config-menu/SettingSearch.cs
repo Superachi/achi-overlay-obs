@@ -7,6 +7,10 @@ public static class SettingSearch
 	// Every word has to be part of the group's title or the setting's name.
 	public static bool Matches(string search, string groupTitle, string label)
 	{
+		// Asked for every setting, every frame: don't build strings for nothing.
+		if (search == "")
+			return true;
+
 		string text = Normalize($"{groupTitle} {label}");
 		return Normalize(search).Split(' ', StringSplitOptions.RemoveEmptyEntries)
 			.All(text.Contains);

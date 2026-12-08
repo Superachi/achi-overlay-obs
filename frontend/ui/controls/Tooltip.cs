@@ -45,14 +45,20 @@ public partial class Tooltip : CanvasLayer
 			if (@event is InputEventMouseButton { Pressed: true })
 				Dismiss();
 		};
+		// A layer stays visible when its parent is hidden, so check. Gone at once, as we
+		// may be paused along with what we explain, such as a config menu's hidden tab.
+		_target.VisibilityChanged += () =>
+		{
+			if (_target.IsVisibleInTree())
+				return;
+
+			Dismiss();
+			_transition.Snap(false);
+		};
 	}
 
 	public override void _Process(double delta)
 	{
-		// A layer stays visible when its parent is hidden, so check.
-		if (!_target.IsVisibleInTree())
-			Dismiss();
-
 		if (_hovered && !_transition.IsShowing)
 		{
 			_waited += delta;

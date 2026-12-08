@@ -30,6 +30,12 @@ public partial class ConfigPage : SmoothScroll
 		rows.AddThemeConstantOverride("separation", SettingGap);
 		AddPadded(rows);
 		_pending = Build(rows, tab, onTextArea).GetEnumerator();
+		VisibilityChanged += PauseWhileHidden;
+	}
+
+	public override void _Ready()
+	{
+		PauseWhileHidden();
 	}
 
 	// Conditions can change at any time, also by an undo.
@@ -51,6 +57,13 @@ public partial class ConfigPage : SmoothScroll
 	{
 		_search = search;
 		return Refresh();
+	}
+
+	// A hidden page, and so every field on it, does nothing each frame. The fields
+	// catch up on the first frame it is shown again.
+	private void PauseWhileHidden()
+	{
+		ProcessMode = Visible ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
 	}
 
 	// Shows the settings that match the search and whose condition holds, and the
