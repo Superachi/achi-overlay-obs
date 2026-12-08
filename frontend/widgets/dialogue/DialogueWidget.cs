@@ -37,6 +37,9 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 
 	public ChatTester Tester { get; }
 
+	// Whether the box is there also without a message in it.
+	private bool BoxStays => _queue.Count > 0 || !Settings.HideWhenEmpty || EditMode.Editing;
+
 	// Text upside down would be unreadable.
 	public override bool CanFlipVertically => false;
 
@@ -102,7 +105,9 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	private void End()
 	{
 		_card = null;
-		_box.Hold(null);
+		// A box about to leave takes its message with it.
+		if (BoxStays)
+			_box.Hold(null);
 		_gap = Settings.Gap;
 		if (_queue.Count == 0)
 			_log.Debug("Dialogue queue is empty");
@@ -111,8 +116,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	// Brings the box in or takes it away, by whether there is anything to put in it.
 	private void ShowBox()
 	{
-		bool wanted = _card is not null || _queue.Count > 0 || !Settings.HideWhenEmpty
-			|| EditMode.Editing;
+		bool wanted = _card is not null || BoxStays;
 		if (wanted && _box is null)
 		{
 			_box = new DialogueBox(Style);

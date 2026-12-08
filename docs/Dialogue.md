@@ -40,7 +40,7 @@ flowchart LR
 | When | Then |
 |---|---|
 | Hidden or deleted | Messages wait (up to `Max queue`), nothing plays |
-| `Hide when empty` on | The box leaves when no message is left. Edit mode keeps it, to place it |
+| `Hide when empty` on | The box leaves when no message is left, with the last one still in it. Edit mode keeps the box, empty |
 | Restart, copy, loading a layout | The queue starts empty: it is not saved |
 
 ## Extending
