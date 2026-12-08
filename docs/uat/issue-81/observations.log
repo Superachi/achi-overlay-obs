@@ -1,0 +1,26 @@
+T1 added by menu, text=[Window title]
+T1 outside edit mode, text=[Window title]
+T2 rows shown: uatplayer: "UAT Zebra - First song"; only test windows=True
+T3 picked, text=[UAT Zebra - First song] program=uatplayer
+T3 after 2 s, text=[UAT Zebra - Second song]
+T3 one undo after a song change, text=[Window title] program=[]
+T3 redo, text=[UAT Zebra - Second song]
+T4 minimised, text=[UAT Zebra - While minimised]
+T4 window hidden (tray-like), text=[UAT Zebra - While hidden]
+T5 size 64, widget size=(787, 88)
+T6 widget shown again, text=[UAT Zebra - Changed while widget hidden]
+T12 example, text=[Ariana Grande - Best song ever]
+T12 two phrases in other capitals, text=[Ariana Grande - ever]
+T12 emptied, text=[Youtube: Ariana Grande - Best song ever]
+T13 whole title, text=[] program=uatplayer
+T7 window closed, text=[] size=(20, 20)
+T9 program started again, text=[UAT Zebra - Back again]
+T8 keep=True
+T8 closed with keep on, text=[UAT Zebra - Back again]
+T10 slot save: ok
+T10 slot load: ok
+T10 after layout load, text=[UAT Zebra - Layout switch]
+T11 started without the program, text=[] program=uatplayer
+T11 program opened, text=[UAT Zebra - Opened later]
+T10 restart with the program open, text=[UAT Zebra - Already open]
+SPOTIFY listed and picked, text matches its title=True

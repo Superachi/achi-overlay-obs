@@ -1,0 +1,23 @@
+PASS new widget: text=[Window title] expected=[Window title]
+PASS A1 picked: text=[UAT A1] expected=[UAT A1]
+PASS follows a title change: text=[UAT A1 new song] expected=[UAT A1 new song]
+PASS follows while minimised: text=[UAT A1 minimised] expected=[UAT A1 minimised]
+PASS follows while hidden, as in the tray: text=[UAT A1 hidden] expected=[UAT A1 hidden]
+PASS JUMP one process: closed A1, A2 open: text=[] expected=[]
+PASS a window opened afterwards is followed: text=[UAT A3] expected=[UAT A3]
+PASS closed A3, A2 still open: text=[] expected=[]
+PASS program quit and started again: text=[UAT A4] expected=[UAT A4]
+PASS only window closed: text=[] expected=[]
+PASS JUMP two processes, keep on: closed B1, B2 open: text=[UAT B1] expected=[UAT B1]
+PASS keep off again: text=[] expected=[]
+PASS picking the other window by hand: text=[UAT B2] expected=[UAT B2]
+PASS new program after all were closed: text=[UAT C1] expected=[UAT C1]
+widget bounds before picking C1: (860, 518), (114, 45)
+PASS hidden widget shows the current title again: text=[UAT C1 changed while widget hidden] expected=[UAT C1 changed while widget hidden]
+PASS JUMP closed while widget hidden, C2 open: text=[] expected=[]
+slot save: ok
+slot load: ok
+PASS followed after a layout switch: text=[UAT C2] expected=[UAT C2]
+PASS overlay restarted without the program: text=[] expected=[]
+PASS program opened later: text=[UAT D1] expected=[UAT D1]
+restart with two windows open: text=[UAT E2] (either one is right)

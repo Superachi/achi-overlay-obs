@@ -16,6 +16,7 @@ public static class AddWidgetEntries
 				Add("Reserved space", SpaceWidget.TypeId),
 				Add("Image", StylizedRectangleWidget.ImagePresetId),
 				Add("Stylized rectangle", StylizedRectangleWidget.TypeId),
+				Add("Window title", WindowTitleWidget.TypeId),
 			]),
 			new MenuEntry("Interactive", Children: [
 				new MenuEntry("Word randomizer", Children: [
