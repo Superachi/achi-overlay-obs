@@ -12,8 +12,29 @@ public partial class WindowTitleWidget
 			], "How the text looks"),
 			new ConfigTab("Animation", TextAnimationRows.Create(this, actions, Letters),
 				"How the letters move"),
+			MotionTab(actions),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
+	}
+
+	private ConfigTab MotionTab(WidgetActions actions)
+	{
+		var preview = new ButtonProperty("Preview", () =>
+		{
+			if (IsDrawn)
+				_swap.Replay();
+		})
+		{
+			Tooltip = "Lets the shown title leave and come in again, as when it changes.",
+		};
+
+		return new ConfigTab("Motion", [
+			new ConfigGroup(null, [preview]),
+			new ConfigGroup("Enter", MotionRows.Create(this, actions, Enter, "Slide from",
+				withSound: false)),
+			new ConfigGroup("Leave", MotionRows.Create(this, actions, Exit, "Slide to",
+				withSound: false)),
+		], "How a new title replaces the old one");
 	}
 
 	private WidgetProperty[] ContentRows(WidgetActions actions)
