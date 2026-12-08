@@ -18,8 +18,21 @@ public abstract partial class FloatingPanel
 
 		// A hidden panel isn't laid out, so its wrapped text can't be measured.
 		Visible = true;
-		await Fit(page, smallest);
-		return !IsGone();
+		// Unseen, the scrollbar can simply be off while we measure.
+		page.VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever;
+		await NextLayout();
+		if (IsGone())
+			return false;
+
+		GrowFor(page, smallest);
+		page.VerticalScrollMode = ScrollContainer.ScrollMode.Auto;
+		// For a scrollbar to be in place before we are seen, which makes rows higher.
+		await NextLayout();
+		if (IsGone())
+			return false;
+
+		page.FittedHeight = page.ContentSize.Y;
+		return true;
 	}
 
 	private bool IsGone()
