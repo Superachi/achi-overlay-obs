@@ -37,20 +37,21 @@ public static class ImageContent
 	}
 
 	// Returns null, after logging why, if the file can't be used.
-	public static CanvasItem Create(string path, out Vector2 size)
+	// svgSide is as in ImageLoader.Load.
+	public static CanvasItem Create(string path, out Vector2 size, int svgSide = 0)
 	{
 		size = Vector2.Zero;
 		if (path.GetExtension().ToLowerInvariant() == "gif")
 			return CreateAnimated(path, out size);
 
-		Image image = ImageLoader.Load(path, out size);
+		Image image = ImageLoader.Load(path, out size, svgSide);
 		if (image == null)
 		{
 			_log.Warning("\"{File}\" is not a readable PNG, JPG, GIF, ICO or SVG.", path.GetFile());
 			return null;
 		}
 
-		// Drawn at the picture's own size, whatever the texture's (an SVG's is larger).
+		// Drawn at the picture's own size, whatever the texture's (an SVG's differs).
 		return new TextureRect
 		{
 			Texture = ImageTextures.CreateTexture(image),

@@ -1,0 +1,103 @@
+17:27:55 INF Log [LogFile.cs:59] Logging to user://logs, session ec030e7b
+17:27:55 INF App [Main.cs:17] Started version 0.1.0, exported: False
+17:27:55 INF Twitch [SwitchingChatSource.cs:150] Reading chat through IRC.
+17:27:56 INF Edit [EditMode.cs:169] edit mode on
+WARNING: 17:27:56 WRN Twitch [AnonymousIrcChatSource.cs:88] No Twitch channel set in user://config.cfg.
+[M1.1] listed under General: True
+[M1.1 new] widget=(87, 45) icon(visible=False) pos=(0, 0) size=(0, 0) label pos=(0, 0) size=(87, 45) content=83x45 centreY icon=0 label=22.5
+17:27:57 INF Edit [EditMode.cs:169] edit mode off
+17:27:58 INF Edit [EditMode.cs:169] edit mode on
+[M1.1] widget=(260, 64) icon(visible=True) pos=(0, 0) size=(64, 64) label pos=(76, 9) size=(184, 45) content=180x45 centreY icon=32 label=31.5
+17:27:58 INF Edit [EditMode.cs:169] edit mode off
+17:27:59 INF Edit [EditMode.cs:169] edit mode on
+17:28:01 INF Edit [EditMode.cs:169] edit mode off
+17:28:02 INF Edit [EditMode.cs:169] edit mode on
+[M1.2 icon 160] widget=(356, 160) icon(visible=True) pos=(0, 0) size=(160, 160) label pos=(172, 57) size=(184, 45) content=180x45 centreY icon=80 label=79.5
+17:28:02 INF Edit [EditMode.cs:169] edit mode off
+17:28:03 INF Edit [EditMode.cs:169] edit mode on
+[M1.2 text 96] widget=(627, 132) icon(visible=True) pos=(0, 34) size=(64, 64) label pos=(76, 0) size=(551, 132) content=541x132 centreY icon=66 label=66
+17:28:04 INF Edit [EditMode.cs:169] edit mode off
+17:28:05 INF Edit [EditMode.cs:169] edit mode on
+[M1.3 style] widget=(345, 67) icon(visible=True) pos=(0, 1) size=(64, 64) label pos=(76, 0) size=(269, 67) content=264x67 centreY icon=33 label=33.5
+17:28:05 INF Edit [EditMode.cs:169] edit mode off
+17:28:06 INF Edit [EditMode.cs:169] edit mode on
+[M1.3 gif] frames=200 playing=True frame=0
+17:28:07 INF Edit [EditMode.cs:169] edit mode off
+17:28:08 INF Edit [EditMode.cs:169] edit mode on
+[M1.3 gif] later frame=67
+17:28:09 INF Edit [EditMode.cs:169] edit mode off
+17:28:10 INF Edit [EditMode.cs:169] edit mode on
+[M1.4 off] widget=(269, 67) icon(visible=False) pos=(0, 0) size=(200, 99) label pos=(0, 0) size=(269, 67) content=264x67 centreY icon=49.5 label=33.5
+17:28:10 INF Edit [EditMode.cs:169] edit mode off
+17:28:11 INF Edit [EditMode.cs:169] edit mode on
+[M1.4 on] widget=(481, 99) icon(visible=True) pos=(0, 0) size=(200, 99) label pos=(212, 16) size=(269, 67) content=264x67 centreY icon=49.5 label=49.5
+17:28:12 INF Edit [EditMode.cs:169] edit mode off
+17:28:13 INF Edit [EditMode.cs:169] edit mode on
+[X.1 Left] widget=(641, 134) icon(visible=True) pos=(0, 19) size=(96, 96) label pos=(108, 0) size=(533, 134) content=528x134 centreY icon=67 label=67
+17:28:13 INF Edit [EditMode.cs:169] edit mode off
+17:28:14 INF Edit [EditMode.cs:169] edit mode on
+[X.1 Right] widget=(641, 134) icon(visible=True) pos=(545, 19) size=(96, 96) label pos=(0, 0) size=(533, 134) content=528x134 centreY icon=67 label=67
+17:28:15 INF Edit [EditMode.cs:169] edit mode off
+17:28:16 INF Edit [EditMode.cs:169] edit mode on
+[X.1 Above] widget=(533, 242) icon(visible=True) pos=(218, 0) size=(96, 96) label pos=(0, 108) size=(533, 134) content=528x134 centreY icon=48 label=175
+17:28:16 INF Edit [EditMode.cs:169] edit mode off
+17:28:17 INF Edit [EditMode.cs:169] edit mode on
+[X.1 Below] widget=(533, 242) icon(visible=True) pos=(218, 146) size=(96, 96) label pos=(0, 0) size=(533, 134) content=528x134 centreY icon=194 label=67
+17:28:18 INF Edit [EditMode.cs:169] edit mode off
+17:28:19 INF Edit [EditMode.cs:169] edit mode on
+17:28:19 INF Edit [EditHistory.cs:285] undo: Set IconPosition of Icon label 1
+[X.2] after undo position=Above
+17:28:19 INF Edit [EditHistory.cs:294] redo: Set IconPosition of Icon label 1
+[X.2] after redo position=Below
+[X.3] saved type=icon_label
+[X.3] saved position=(1056.0, 378.0)
+[X.3] saved scale=1.0
+[X.3] saved layer=11
+[X.3] saved flip_h=false
+[X.3] saved flip_v=false
+[X.3] saved dim=0.0
+[X.3] saved show_icon=true
+[X.3] saved icon_size=96
+[X.3] saved icon_image=icon.svg
+[X.3] saved icon_position=3
+[X.3] saved spacing=12
+[X.3] saved text=youtube.com/superachi
+@superachi
+[X.3] saved text_font=comic.ttf
+[X.3] saved text_size=48
+[X.3] saved text_colour=(1.0, 1.0, 0.0, 1.0)
+[X.3] saved text_transparency=0.0
+[X.3] saved text_bold=true
+[X.3] saved text_italic=true
+[X.3] saved text_underline=false
+[X.3] saved text_strikethrough=false
+[X.3] saved text_outline=true
+[X.3] saved text_outline_colour=(0.0, 0.0, 0.0, 1.0)
+[X.3] saved text_outline_thickness=6
+[X.3] reloaded icon_label_1 text=youtube.com/superachi|@superachi icon=icon.svg size=96 position=Below font=comic.ttf iconKept=True
+[X.3] reloaded icon_label_2 text=youtube.com/superachi|@superachi icon=icon.svg size=96 position=Below font=comic.ttf iconKept=True
+WARNING: 17:28:22 WRN Image [IconView.cs:100] Icon "not-there.png" is missing, so none is shown.
+[X.4 missing] widget=(533, 134) icon(visible=False) pos=(218, 146) size=(96, 96) label pos=(0, 0) size=(533, 134) content=528x134 centreY icon=194 label=67
+17:28:22 INF Edit [EditMode.cs:169] edit mode off
+17:28:23 INF Edit [EditMode.cs:169] edit mode on
+[X.4] empty widget size=(20, 20)
+[F.1] raster before=128 redraws while scaling=0 during=128
+[F.1] raster after settling=1024
+[F.1] raster back at scale 1=128
+[F.2] Right: with icon=Right without=Left
+17:28:28 INF Edit [EditMode.cs:169] edit mode off
+17:28:29 INF Edit [EditMode.cs:169] edit mode on
+[F.2] Above: with icon=Center without=Left
+17:28:30 INF Edit [EditMode.cs:169] edit mode off
+17:28:31 INF Edit [EditMode.cs:169] edit mode on
+[F.3 icon] start x=-619 shrunk x=-27 width=47 saved x=-619
+17:28:32 INF Edit [EditHistory.cs:285] undo: Set ShowIcon of Icon label 1
+[F.3 icon] after undo x=-619 width=659 saved x=-619
+17:28:33 INF Edit [EditHistory.cs:294] redo: Set ShowIcon of Icon label 1
+[F.3 icon] after redo x=-27 saved x=-619
+[F.3 icon] moved by hand to 500, grown again x=500
+[F.3 clock] start x=-672 shrunk x=-180 saved x=-672
+17:28:36 INF Edit [EditHistory.cs:285] undo: Set Size of Clock 1
+[F.3 clock] after undo x=-672 saved x=-672
+[F.4 clock] pushed x=-180 after scaling x=-180 saved x=-180
+[F.4 icon] pushed x=-27 after scaling x=-27 saved x=-27

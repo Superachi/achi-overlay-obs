@@ -79,7 +79,7 @@ A key starting with `*` matches any key with that ending, so a widget's `banner_
 needs no change. An unknown key means its file is removed.
 
 A new image format is added to `ImageLoader` and `ImageContent.Extensions`; a new font
-format to `Fonts.Extensions`. SVG is rasterised once at 1024 px on its longest side.
+format to `Fonts.Extensions`. SVG is rasterised once at 1024 px on its longest side, unless a size is asked for (`IconView`).
 `FilesTestWidget` (`Add widget` > `Test`) shows both settings in use.
 
 A new kind needs a record, a control, and a line in `PropertyRow`. A control with
