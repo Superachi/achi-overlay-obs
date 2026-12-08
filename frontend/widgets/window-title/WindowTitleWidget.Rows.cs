@@ -10,6 +10,8 @@ public partial class WindowTitleWidget
 				new ConfigGroup(null, TextStyleRows.Create(Style, (property, value, scrolled) =>
 					actions.SetSetting(this, Style, property, value, scrolled))),
 			], "How the text looks"),
+			new ConfigTab("Animation", TextAnimationRows.Create(this, actions, Letters),
+				"How the letters move"),
 			new ConfigTab("Widget", [new ConfigGroup(null, Properties(actions))], "The widget itself"),
 		];
 	}

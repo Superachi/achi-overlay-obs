@@ -22,7 +22,9 @@ public partial class WindowTitleWidget : OverlayWidget
 	// The text has its own.
 	public override bool HasTransparency => false;
 
+	// How the title looks, and how its letters move.
 	public TextStyle Style { get; } = new(DefaultTextSize);
+	public TextAnimation Letters { get; } = new();
 
 	// The process name of the program to follow, or empty for none.
 	public string Program { get; set; } = "";
@@ -35,7 +37,7 @@ public partial class WindowTitleWidget : OverlayWidget
 
 	public WindowTitleWidget()
 	{
-		_row = new IconText(Style) { ShowIcon = false, Text = Placeholder };
+		_row = new IconText(Style, Letters) { ShowIcon = false, Text = Placeholder };
 	}
 
 	public override void _Ready()
@@ -71,6 +73,7 @@ public partial class WindowTitleWidget : OverlayWidget
 		FilterOut = file.GetValue(section, "filter_out", FilterOut).AsString();
 		KeepText = file.GetValue(section, "keep_text", KeepText).AsBool();
 		Style.Load(file, section, "text");
+		Letters.Load(file, section);
 	}
 
 	public override void Save(ConfigFile file)
@@ -82,6 +85,7 @@ public partial class WindowTitleWidget : OverlayWidget
 		file.SetValue(section, "filter_out", FilterOut);
 		file.SetValue(section, "keep_text", KeepText);
 		Style.Save(file, section, "text");
+		Letters.Save(file, section);
 	}
 
 	private string Wanted()
