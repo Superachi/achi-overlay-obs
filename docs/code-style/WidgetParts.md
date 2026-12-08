@@ -59,6 +59,7 @@ Example: `StateTestWidget` (`test_state`).
 |---|---|
 | Text style | Clock, chat, icon + label |
 | Icon and text | `IconLabelWidget` |
+| Other programs' window titles | `WindowTitleWidget` |
 | Letter animations | Clock (whole text), chat (names and highlighted words) |
 | Enter and exit motion | Chat cards (`ChatCardMotion`) |
 | Rectangle (surface) | `StylizedRectangleWidget`; clock box, chat cards and chat panel, randomizer box (via `RectangleWindow`) |
@@ -79,6 +80,26 @@ An image next to text, for anything that wants the pair (issue #16).
 | Size | After a change, call `Refresh()` before reading `GetCombinedMinimumSize()` in the same frame |
 | Sharp SVG | Give `IconView.ShownScale` the scale it ends up at; it is rasterised in powers of two, 64 to 2048 px |
 | Saving | Save the file name under a `*_image` key |
+
+## Window titles (`backend/window-titles/`)
+
+Reading the titles of other programs' windows (issue #81). Windows only.
+
+| Piece | Job |
+|---|---|
+| `WindowTitles` | `List()`: visible windows with a title. `TryRead(window)`: its title now, false once closed |
+| `WindowMatch` | A program's window, when only its name is known |
+| `TitleFilter` | Removes phrases, one per line, from a title |
+| `WindowFollower` | Reads one window about every second, and finds the program again |
+| `WindowPicker` | The list of windows, as the content of a linked window |
+
+The last two are in `frontend/widgets/window-title/`.
+
+| Good to know | Detail |
+|---|---|
+| Private | A title is never saved or logged. Keep it out of settings, so it can't reach the layout file or edit history |
+| Cost | `List()` is only for finding and picking: follow one window with `TryRead` |
+| Closed | A hidden or minimised window still exists. `List()` leaves hidden ones out |
 
 ## Changing saved settings
 

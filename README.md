@@ -19,6 +19,10 @@ unzip it anywhere and start `AchiOverlayOBS.exe`. The release page has the detai
 | Image               | A picture or GIF                               |
 | Stylized rectangle  | A box with colours, textures, corners and outlines |
 | Word randomizer     | Picks a word, as a flash or a reel             |
+| Window title        | The title of another window, such as the song playing |
+
+**Window titles can show private things on stream**, such as a mail subject in your
+browser. That also goes for the list of windows while you choose one.
 
 Layouts can be saved and switched. Connecting Twitch is optional.
 

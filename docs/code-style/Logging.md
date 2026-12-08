@@ -53,6 +53,7 @@ _log.Info("Saved slot {Slot} with {Count} widgets", name, count);
 | `Layout` | Saving, loading and cleaning up layouts |
 | `Edit`, `Window` | Edit mode, undo history, panels and the top bar |
 | `Data` | Anything that removes or changes user data, and the logging switches |
+| `WindowTitle` | Windows picked, lost and found, by program name. Titles are private: only their length |
 
 - Log events and failures, not every frame or every mouse move.
 - A new area gets its own category.
@@ -63,6 +64,7 @@ _log.Info("Saved slot {Slot} with {Count} widgets", name, count);
 |------------------------------------------------|----------------------------------|
 | Twitch tokens, client secrets, device codes, or a URL that holds them | `Log.Secret(value)`: shows `***`, never stored |
 | Full chat message text above Debug             | Username and length              |
+| Titles of other programs' windows, at any level | The program's name, or the length |
 | A viewer's message inside an event (cheer, resub) | Info: `DescribeWithoutMessage()`, with the length. Debug: the full `Describe()`. Do the same for any new event type that carries chat |
 | Absolute paths with the user's name            | `user://` paths                  |
 

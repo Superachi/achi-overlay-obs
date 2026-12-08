@@ -1,8 +1,8 @@
 using System;
 
 // Follows one window's title, reading it about every second. Without a window it looks
-// for one of the same program. Not a node: its owner calls
-// Update while the title is wanted. Programs are logged by name, titles by length only.
+// for one of the same program. Not a node: its owner calls Update while the title is
+// wanted. Programs are logged by name, titles by length only.
 public class WindowFollower
 {
 	// Seconds between reads, somewhere in between so that several don't line up.
