@@ -38,10 +38,6 @@ public static class DialogueTabs
 			]),
 			new ConfigGroup("Queue", [
 				MaxQueue(widget, actions),
-				Number(widget, actions, "Between messages",
-					"Seconds the box is empty between two messages.",
-					DialogueSettings.PropertyName.Gap, 0, DialogueSettings.MaxGap, 0.1,
-					DialogueSettings.DefaultGap),
 				new ToggleProperty("Hide when empty", () => settings.HideWhenEmpty,
 					on => actions.SetSetting(widget, settings,
 						DialogueSettings.PropertyName.HideWhenEmpty, on), Reset: true)

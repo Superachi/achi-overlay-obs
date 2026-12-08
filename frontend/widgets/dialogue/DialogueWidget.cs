@@ -14,7 +14,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	private readonly ChatFeed _feed;
 	// Null while there is no box on screen.
 	private DialogueBox _box;
-	// The message shown, or null between messages.
+	// The message shown, or null with none to show.
 	private ChatCard _card;
 	// How long the shown message has been there, and how long it gets.
 	private double _shownFor;
@@ -22,8 +22,6 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	// The same for its whole text: how long it has been typed, and must be.
 	private double _typedFor;
 	private double _hold;
-	// Seconds left of the gap after a message.
-	private double _gap;
 
 	public const string TypeId = "dialogue";
 	protected override string Type => TypeId;
@@ -84,8 +82,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 			return;
 		}
 
-		_gap -= delta;
-		if (_gap <= 0 && _box is { IsLeaving: false } && _queue.TryTake(out ChatMessage next))
+		if (_box is { IsLeaving: false } && _queue.TryTake(out ChatMessage next))
 			Begin(next);
 	}
 
@@ -104,13 +101,18 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 
 	private void End()
 	{
+		// The next one takes its place at once, so the box is never empty in between.
+		if (_queue.TryTake(out ChatMessage next))
+		{
+			Begin(next);
+			return;
+		}
+
 		_card = null;
 		// A box about to leave takes its message with it.
 		if (BoxStays)
 			_box.Hold(null);
-		_gap = Settings.Gap;
-		if (_queue.Count == 0)
-			_log.Debug("Dialogue queue is empty");
+		_log.Debug("Dialogue queue is empty");
 	}
 
 	// Brings the box in or takes it away, by whether there is anything to put in it.

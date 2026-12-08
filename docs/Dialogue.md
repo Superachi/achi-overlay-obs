@@ -9,8 +9,7 @@ flowchart LR
     chat[Chat source or Test tab] --> queue[DialogueQueue]
     queue -- full --> dropped[Oldest skipped, logged]
     queue -- next --> card[ChatCard in DialogueBox]
-    card -- time up and typed --> gap[Between messages]
-    gap --> queue
+    card -- time up and typed --> queue
 ```
 
 ## Time on screen

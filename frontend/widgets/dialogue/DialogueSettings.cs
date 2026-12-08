@@ -16,15 +16,12 @@ public partial class DialogueSettings : RefCounted
 	public const int LeastQueue = 1;
 	public const int MostQueue = 100;
 	public const int DefaultMaxQueue = 20;
-	public const float MaxGap = 10;
-	public const float DefaultGap = 0.3f;
 
 	private float _baseTime = DefaultBaseTime;
 	private float _timePerLetter = DefaultTimePerLetter;
 	private float _minTime = DefaultMinTime;
 	private float _maxTime = DefaultMaxTime;
 	private int _maxQueue = DefaultMaxQueue;
-	private float _gap = DefaultGap;
 
 	// Seconds every message gets, plus TimePerLetter for each of its letters.
 	public float BaseTime
@@ -59,13 +56,6 @@ public partial class DialogueSettings : RefCounted
 		set => _maxQueue = Mathf.Clamp(value, LeastQueue, MostQueue);
 	}
 
-	// Seconds the box is empty between two messages.
-	public float Gap
-	{
-		get => _gap;
-		set => _gap = Mathf.Clamp(value, 0, MaxGap);
-	}
-
 	// The box leaves while there is nothing to show.
 	public bool HideWhenEmpty { get; set; } = true;
 
@@ -77,7 +67,6 @@ public partial class DialogueSettings : RefCounted
 		MinTime = file.GetValue(section, "min_time", MinTime).AsSingle();
 		MaxTime = file.GetValue(section, "max_time", MaxTime).AsSingle();
 		MaxQueue = file.GetValue(section, "max_queue", MaxQueue).AsInt32();
-		Gap = file.GetValue(section, "gap", Gap).AsSingle();
 		HideWhenEmpty = file.GetValue(section, "hide_when_empty", HideWhenEmpty).AsBool();
 	}
 
@@ -88,7 +77,9 @@ public partial class DialogueSettings : RefCounted
 		file.SetValue(section, "min_time", MinTime);
 		file.SetValue(section, "max_time", MaxTime);
 		file.SetValue(section, "max_queue", MaxQueue);
-		file.SetValue(section, "gap", Gap);
+		// The removed pause between messages, in layouts saved before.
+		if (file.HasSectionKey(section, "gap"))
+			file.EraseSectionKey(section, "gap");
 		file.SetValue(section, "hide_when_empty", HideWhenEmpty);
 	}
 }

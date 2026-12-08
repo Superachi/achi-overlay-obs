@@ -15,6 +15,8 @@ public partial class DialogueBox : Control
 	private readonly Surface _surface;
 	private readonly ChatCardMotion _motion;
 	private ChatCard _card;
+	// The message before it, shown until the new one has its layout.
+	private ChatCard _previous;
 	// Frames the card has been drawn: its height is only right after its first layout.
 	private int _age;
 
@@ -48,7 +50,19 @@ public partial class DialogueBox : Control
 	// Replaces the message in the box, or empties it with null.
 	public void Hold(ChatCard card)
 	{
-		_card?.QueueFree();
+		// One that never showed has nothing to hand over.
+		if (card is not null && _age > 1)
+		{
+			Remove(ref _previous);
+			_previous = _card;
+		}
+		else
+		{
+			_card?.QueueFree();
+			if (card is null)
+				Remove(ref _previous);
+		}
+
 		_card = card;
 		_age = 0;
 		if (card is not null)
@@ -61,6 +75,17 @@ public partial class DialogueBox : Control
 		}
 
 		Fit();
+	}
+
+	// Hidden at once: freeing waits for the end of the frame.
+	private static void Remove(ref ChatCard card)
+	{
+		if (card is null)
+			return;
+
+		card.Visible = false;
+		card.QueueFree();
+		card = null;
 	}
 
 	// Calls gone once it has left.
@@ -81,7 +106,10 @@ public partial class DialogueBox : Control
 			{
 				height = Mathf.Max(height, _card.GetCombinedMinimumSize().Y);
 				_card.Modulate = Colors.White;
+				Remove(ref _previous);
 			}
+			else if (_previous is not null)
+				height = Mathf.Max(height, _previous.Size.Y);
 
 			_card.Size = new Vector2(Size.X, height);
 		}
