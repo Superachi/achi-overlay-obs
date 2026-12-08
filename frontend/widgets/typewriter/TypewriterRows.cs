@@ -7,34 +7,57 @@ public static class TypewriterRows
 	{
 		return [
 			new ConfigGroup("Typewriter", [
-				ChatRows.Number(widget, actions, style, "Letters a second (0 is off)",
-					"Types messages out letter by letter, at this speed.",
-					TypewriterStyle.PropertyName.Speed, 0, TypewriterStyle.MaxSpeed, 1, speedReset),
-				new ChoiceProperty("Letters not yet typed", ["Hidden", "Random letters", "Binary"],
-					() => style.UntypedLetters,
-					choice => actions.SetSetting(widget, style,
-						TypewriterStyle.PropertyName.UntypedLetters, choice),
-					Reset: (int)Untyped.Hidden)
-				{
-					Tooltip = "What stands in for letters still to come: nothing, random letters or 0s and 1s.",
-				},
-				SoundRow.Create(widget, actions, "Letter sound",
-					"A sound played while letters are typed.", style.Sound),
-				Every(widget, actions, style),
+				.. Typing(widget, actions, style, speedReset),
+				.. Sound(widget, actions, style),
 			]),
-			new ConfigGroup("Bobbing", [
-				ChatRows.Number(widget, actions, style, "Height (0 is off)",
-					"Makes letters hop once. This is how high, in pixels.",
-					TypewriterStyle.PropertyName.BobHeight, 0, TypewriterStyle.MaxBobHeight, 1, 0),
-				ChatRows.Number(widget, actions, style, "Speed",
-					"How quick each hop is. Higher is faster.", TypewriterStyle.PropertyName.BobSpeed,
-					1, TypewriterStyle.MaxBobSpeed, 0.5, TypewriterStyle.DefaultBobSpeed),
-				ChatRows.Number(widget, actions, style, "Delay between letters (without typewriter)",
-					"The pause before the next letter hops, in seconds.",
-					TypewriterStyle.PropertyName.BobDelay, 0, TypewriterStyle.MaxBobDelay, 0.01,
-					TypewriterStyle.DefaultBobDelay),
-			]),
+			Bobbing(widget, actions, style),
 		];
+	}
+
+	// These three are for a menu that places them itself, such as sounds apart.
+	public static WidgetProperty[] Typing(OverlayWidget widget, WidgetActions actions,
+		TypewriterStyle style, float speedReset = 0)
+	{
+		return [
+			ChatRows.Number(widget, actions, style, "Letters a second (0 is off)",
+				"Types messages out letter by letter, at this speed.",
+				TypewriterStyle.PropertyName.Speed, 0, TypewriterStyle.MaxSpeed, 1, speedReset),
+			new ChoiceProperty("Letters not yet typed", ["Hidden", "Random letters", "Binary"],
+				() => style.UntypedLetters,
+				choice => actions.SetSetting(widget, style,
+					TypewriterStyle.PropertyName.UntypedLetters, choice),
+				Reset: (int)Untyped.Hidden)
+			{
+				Tooltip = "What stands in for letters still to come: nothing, random letters or 0s and 1s.",
+			},
+		];
+	}
+
+	public static WidgetProperty[] Sound(OverlayWidget widget, WidgetActions actions,
+		TypewriterStyle style)
+	{
+		return [
+			SoundRow.Create(widget, actions, "Letter sound",
+				"A sound played while letters are typed.", style.Sound),
+			Every(widget, actions, style),
+		];
+	}
+
+	public static ConfigGroup Bobbing(OverlayWidget widget, WidgetActions actions,
+		TypewriterStyle style)
+	{
+		return new ConfigGroup("Bobbing", [
+			ChatRows.Number(widget, actions, style, "Height (0 is off)",
+				"Makes letters hop once. This is how high, in pixels.",
+				TypewriterStyle.PropertyName.BobHeight, 0, TypewriterStyle.MaxBobHeight, 1, 0),
+			ChatRows.Number(widget, actions, style, "Speed",
+				"How quick each hop is. Higher is faster.", TypewriterStyle.PropertyName.BobSpeed,
+				1, TypewriterStyle.MaxBobSpeed, 0.5, TypewriterStyle.DefaultBobSpeed),
+			ChatRows.Number(widget, actions, style, "Delay between letters (without typewriter)",
+				"The pause before the next letter hops, in seconds.",
+				TypewriterStyle.PropertyName.BobDelay, 0, TypewriterStyle.MaxBobDelay, 0.01,
+				TypewriterStyle.DefaultBobDelay),
+		]);
 	}
 
 	// A whole number, so not one of ChatRows' rows.

@@ -52,11 +52,23 @@ flowchart LR
 | Badge `X` | Messages waiting; hidden at 0 |
 | Badge `X of Y` | Waiting, out of all since the box last had nothing to show. Skipped ones don't count |
 
+## Config menu
+
+| Tab | Holds |
+|---|---|
+| Dialogue | Channel, time on screen, queue |
+| Box | Box and padding, enter and leave motion |
+| Text | Name position, fonts, emotes, highlights |
+| Typing | Typewriter, bobbing |
+| Badges | Role icon, remaining messages |
+| Sounds | First message, every message, typing |
+| Widget, Test | Size and effects; made-up messages |
+
 ## Extending
 
 | To change | Edit |
 |---|---|
-| The look | `DialogueWidget.Style` is a `ChatStyle`: the config menu reuses the chat's `ChatContentTab` and `ChatCardTab` rows, so a new chat look setting shows up here too |
+| The look | `DialogueWidget.Style` is a `ChatStyle`: the config menu reuses the chat's `ChatContentTab` and `ChatCardTab` rows. A new chat setting needs adding to `DialogueTabs` only if it is a new group or row of its own there |
 | The timing | `DialogueTiming`, `DialogueSettings`, `DialogueTabs` |
 | What gets queued, such as skipping commands | `DialogueWidget.Receive` |
 

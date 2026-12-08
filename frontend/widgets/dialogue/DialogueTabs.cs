@@ -1,20 +1,18 @@
 using Godot;
 
-// The pages of the dialogue widget's config menu.
+// The pages of the dialogue widget's config menu. Most rows are the chat's, sorted for a
+// widget that shows one message.
 public static class DialogueTabs
 {
 	public static ConfigTab[] Create(DialogueWidget widget, WidgetActions actions)
 	{
 		return [
-			new ConfigTab("Dialogue", Dialogue(widget, actions), "Messages, one at a time"),
-			new ConfigTab("Message box", Box(widget, actions), "The box around the message"),
-			new ConfigTab("Message content",
-				[
-					Badge(widget, actions),
-					.. ChatContentTab.Create(widget, actions, widget.Style,
-						DialogueWidget.DefaultTypewriterSpeed),
-				],
-				"What is in the box"),
+			new ConfigTab("Dialogue", Dialogue(widget, actions), "When and how long messages show"),
+			new ConfigTab("Box", Box(widget, actions), "The box around the message"),
+			new ConfigTab("Text", Text(widget, actions), "Names and messages"),
+			new ConfigTab("Typing", Typing(widget, actions), "How a message appears, letter by letter"),
+			new ConfigTab("Badges", Badges(widget, actions), "The small extras beside the name"),
+			new ConfigTab("Sounds", Sounds(widget, actions), "Everything you hear"),
 			new ConfigTab("Widget", ChatTabs.Widget(widget, actions),
 				"Everything in this widget together"),
 			new ConfigTab("Test", ChatTestTab.Create(widget.Tester), "Made-up messages, to try it"),
@@ -53,14 +51,6 @@ public static class DialogueTabs
 					Tooltip = "On: the box leaves when no message is left. Off: it stays, empty.",
 				},
 			]),
-			new ConfigGroup("Sounds", [
-				SoundRow.Create(widget, actions, "First message sound",
-					"Played when a message appears while none was shown or waiting.",
-					widget.Sound.Enter),
-				ChatSoundRows.Quiet(widget, actions, widget.Sound),
-				SoundRow.Create(widget, actions, "Every message sound",
-					"Played at the start of every message, the first one too.", widget.Sound.Each),
-			]),
 		];
 	}
 
@@ -78,26 +68,68 @@ public static class DialogueTabs
 		];
 	}
 
-	private static ConfigGroup Badge(DialogueWidget widget, WidgetActions actions)
+	private static ConfigGroup[] Text(DialogueWidget widget, WidgetActions actions)
+	{
+		ChatStyle style = widget.Style;
+		return [
+			new ConfigGroup(null, [ChatContentTab.NamePosition(widget, actions, style)]),
+			ChatContentTab.NameFont(widget, actions, style),
+			ChatContentTab.MessageFont(widget, actions, style),
+			ChatContentTab.Emotes(widget, actions, style),
+			ChatContentTab.Highlights(widget, actions, style),
+		];
+	}
+
+	private static ConfigGroup[] Typing(DialogueWidget widget, WidgetActions actions)
+	{
+		TypewriterStyle typewriter = widget.Style.Typewriter;
+		return [
+			new ConfigGroup("Typewriter", TypewriterRows.Typing(widget, actions, typewriter,
+				DialogueWidget.DefaultTypewriterSpeed)),
+			TypewriterRows.Bobbing(widget, actions, typewriter),
+		];
+	}
+
+	private static ConfigGroup[] Badges(DialogueWidget widget, WidgetActions actions)
 	{
 		RemainingBadgeStyle badge = widget.Badge;
-		return new ConfigGroup("Remaining badge", [
-			new ChoiceProperty("Show", ["Off", "X", "X of Y"], () => badge.Shown,
-				choice => actions.SetSetting(widget, badge, RemainingBadgeStyle.PropertyName.Shown,
-					choice), Reset: (int)RemainingShown.Off)
-			{
-				Tooltip = "X: messages still waiting. X of Y: waiting, out of all since the box " +
-					"was last empty.",
-			},
-			RectangleWindow.Create(widget, actions, badge.Box, "Badge box",
-				"Colour or texture and corners of the badge, in a window of its own.",
-				RemainingBadgeStyle.NewBox()),
-			.. TextStyleRows.Create(badge.Text,
+		return [
+			new ConfigGroup("Role", [ChatContentTab.RoleIcon(widget, actions, widget.Style)]),
+			new ConfigGroup("Remaining messages", [
+				new ChoiceProperty("Show", ["Off", "X", "X of Y"], () => badge.Shown,
+					choice => actions.SetSetting(widget, badge, RemainingBadgeStyle.PropertyName.Shown,
+						choice), Reset: (int)RemainingShown.Off)
+				{
+					Tooltip = "X: messages still waiting. X of Y: waiting, out of all since the box " +
+						"was last empty.",
+				},
+				RectangleWindow.Create(widget, actions, badge.Box, "Badge box",
+					"Colour or texture and corners of the badge, in a window of its own.",
+					RemainingBadgeStyle.NewBox()),
+			]),
+			new ConfigGroup("Remaining messages font", TextStyleRows.Create(badge.Text,
 				(property, value, scrolled) =>
 					actions.SetSetting(widget, badge.Text, property, value, scrolled),
 				options: new TextStyleRowOptions(ChatStyle.MaxFontSize,
-					Defaults: RemainingBadgeStyle.NewText())),
-		]);
+					Defaults: RemainingBadgeStyle.NewText()))),
+		];
+	}
+
+	private static ConfigGroup[] Sounds(DialogueWidget widget, WidgetActions actions)
+	{
+		return [
+			new ConfigGroup("First message", [
+				SoundRow.Create(widget, actions, "First message sound",
+					"Played when a message appears while none was shown or waiting.",
+					widget.Sound.Enter),
+				ChatSoundRows.Quiet(widget, actions, widget.Sound),
+			]),
+			new ConfigGroup("Every message", [
+				SoundRow.Create(widget, actions, "Every message sound",
+					"Played at the start of every message, the first one too.", widget.Sound.Each),
+			]),
+			new ConfigGroup("Typing", TypewriterRows.Sound(widget, actions, widget.Style.Typewriter)),
+		];
 	}
 
 	private static NumberProperty Number(DialogueWidget widget, WidgetActions actions, string label,

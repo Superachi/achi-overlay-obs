@@ -6,7 +6,7 @@ public static class ChatTabs
 		return [
 			new ConfigTab("Panel", ChatPanelTab.Create(widget, actions), "The chat as a whole"),
 			new ConfigTab("Message card", ChatCardTab.Create(widget, actions), "The box around each message"),
-			new ConfigTab("Message content", ChatContentTab.Create(widget, actions, widget.Style), "What is in the box"),
+			new ConfigTab("Message content", ChatContentTab.Create(widget, actions), "What is in the box"),
 			new ConfigTab("Widget", Widget(widget, actions), "Everything in this widget together"),
 			new ConfigTab("Test", ChatTestTab.Create(widget.Tester), "Made-up messages, to try the looks"),
 		];
