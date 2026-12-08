@@ -10,7 +10,10 @@ public partial class WindowTitleWidget : OverlayWidget
 	private const int DefaultTextSize = 32;
 
 	private readonly IconText _row;
+	private readonly MotionSwap _swap;
 	private readonly WindowFollower _follower = new();
+	// Whether the text was in sight the last time it was set. Not before the first time.
+	private bool _wasDrawn;
 
 	public const string TypeId = "window_title";
 	protected override string Type => TypeId;
@@ -22,7 +25,13 @@ public partial class WindowTitleWidget : OverlayWidget
 	// The text has its own.
 	public override bool HasTransparency => false;
 
+	// How the title looks, and how its letters move.
 	public TextStyle Style { get; } = new(DefaultTextSize);
+	public TextAnimation Letters { get; } = new();
+
+	// How a title comes in, and how the one before it leaves.
+	public Motion Enter { get; } = new("enter");
+	public Motion Exit { get; } = new("exit");
 
 	// The process name of the program to follow, or empty for none.
 	public string Program { get; set; } = "";
@@ -35,12 +44,19 @@ public partial class WindowTitleWidget : OverlayWidget
 
 	public WindowTitleWidget()
 	{
-		_row = new IconText(Style) { ShowIcon = false, Text = Placeholder };
+		_row = new IconText(Style, Letters) { ShowIcon = false, Text = Placeholder };
+		_swap = new MotionSwap(Enter, Exit, Placeholder, text =>
+		{
+			_row.Text = text;
+			FitContent();
+		});
 	}
 
 	public override void _Ready()
 	{
-		Content.AddChild(_row);
+		Content.AddChild(_swap);
+		_swap.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+		_swap.AddChild(_row);
 		_row.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 		FitContent();
 	}
@@ -54,10 +70,13 @@ public partial class WindowTitleWidget : OverlayWidget
 		else
 			_follower.ReadSoon();
 
-		// Setting the text builds the label anew, so only when it differs.
-		string wanted = Wanted();
-		if (_row.Text != wanted)
-			_row.Text = wanted;
+		// Hiding takes a moment: the title is left as it is until it is out of sight, or
+		// it would jump. The first text, and what changed out of sight, is just shown.
+		if (IsDrawn || !Content.Visible)
+		{
+			_swap.Set(Wanted(), IsDrawn && _wasDrawn);
+			_wasDrawn = IsDrawn;
+		}
 
 		FitContent();
 	}
@@ -71,6 +90,9 @@ public partial class WindowTitleWidget : OverlayWidget
 		FilterOut = file.GetValue(section, "filter_out", FilterOut).AsString();
 		KeepText = file.GetValue(section, "keep_text", KeepText).AsBool();
 		Style.Load(file, section, "text");
+		Letters.Load(file, section);
+		Enter.Load(file, section);
+		Exit.Load(file, section);
 	}
 
 	public override void Save(ConfigFile file)
@@ -82,6 +104,9 @@ public partial class WindowTitleWidget : OverlayWidget
 		file.SetValue(section, "filter_out", FilterOut);
 		file.SetValue(section, "keep_text", KeepText);
 		Style.Save(file, section, "text");
+		Letters.Save(file, section);
+		Enter.Save(file, section);
+		Exit.Save(file, section);
 	}
 
 	private string Wanted()

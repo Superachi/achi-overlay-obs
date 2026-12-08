@@ -10,20 +10,23 @@ public enum IconSide { Left, Right, Above, Below }
 public partial class IconText : BoxContainer
 {
 	private readonly TextStyle _style;
+	private readonly TextAnimation _animation;
 	private readonly StyledLabel _label;
 	private IconSide _side;
 	private bool _showIcon = true;
 	// What the label's size was last worked out for.
-	private (string Text, int Style) _sizedFor;
+	private (string Text, int Style, bool Smooth) _sizedFor;
 
 	// Godot needs a constructor without parameters.
 	public IconText() : this(new TextStyle()) { }
 
-	public IconText(TextStyle style)
+	// Given a TextAnimation, the letters are animated.
+	public IconText(TextStyle style, TextAnimation animation = null)
 	{
 		_style = style;
+		_animation = animation;
 		// Lines stay as typed: the box grows instead of wrapping them.
-		_label = new StyledLabel(style) { AutowrapMode = TextServer.AutowrapMode.Off };
+		_label = new StyledLabel(style, animation) { AutowrapMode = TextServer.AutowrapMode.Off };
 
 		MouseFilter = MouseFilterEnum.Ignore;
 		Alignment = AlignmentMode.Center;
@@ -72,13 +75,15 @@ public partial class IconText : BoxContainer
 		_label.Visible = _label.Value != "";
 		Align();
 
-		(string, int) wanted = (_label.Value, _style.Signature());
+		// Animated letters use another font, which can differ in width.
+		bool smooth = _animation is { Any: true, Smooth: true };
+		(string, int, bool) wanted = (_label.Value, _style.Signature(), smooth);
 		if (_sizedFor == wanted)
 			return;
 
 		_sizedFor = wanted;
 		// The label is a RichTextLabel, which doesn't say how wide its text is.
-		Vector2 text = _style.CreateFont().GetMultilineStringSize(
+		Vector2 text = _style.CreateFont(smooth).GetMultilineStringSize(
 			_label.Value, HorizontalAlignment.Left, -1, _style.Size);
 		// With a little room, which grows with the letters, for slanted ones.
 		_label.CustomMinimumSize = (text + new Vector2(_style.Size * 0.1f, 0)).Ceil();

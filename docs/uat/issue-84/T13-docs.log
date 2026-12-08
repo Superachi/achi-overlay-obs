@@ -1,0 +1,9 @@
+# docs/code-style/WidgetParts.md and README.md
+docs/code-style/WidgetParts.md:62:| Other programs' window titles | `WindowTitleWidget` |
+docs/code-style/WidgetParts.md:63:| Letter animations | Clock and window title (whole text), chat (names and highlighted words) |
+docs/code-style/WidgetParts.md:64:| Enter and exit motion | Chat cards (`ChatCardMotion`), window title (a new title, through `MotionSwap`) |
+docs/code-style/WidgetParts.md:84:## Window titles (`backend/window-titles/`)
+docs/code-style/WidgetParts.md:293:| `MotionSwap`   | Changes a shown value: the old leaves, then the new comes in        |
+docs/code-style/WidgetParts.md:299:| 1 | `new MotionSwap(Enter, Exit, startValue, show)`: `show` puts a value in the content |
+README.md:22:| Window title        | The title of another window, such as the song playing, with optional animations |
+README.md:24:**Window titles can show private things on stream**, such as a mail subject in your

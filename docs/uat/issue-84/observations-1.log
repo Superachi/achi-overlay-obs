@@ -1,0 +1,20 @@
+M1 existing widget: text=[UAT Zebra - First song] letters on=False enter effect=False leave effect=False
+M1 title change with defaults: [UAT Zebra - First song] at rest 0.00-0.42s | [UAT Zebra - Second song] at rest 0.44-2.00s
+T12 widget size=(975, 45) position=(600, 390)
+T3 new title=[UAT Zebra - Third song] hop=True colour=True
+T4 swap: [UAT Zebra - Third song] 0.02-1.30s alpha 1.00->0.03 (min 0.03) x 0->194 (min 0, max 194) scale 1.00->1.00 | [UAT Zebra - Fourth song] 1.32-3.50s alpha 0.00->1.00 (min 0.00) x -200->0 (min -200, max 0) scale 0.00->1.00
+T5 preview: [UAT Zebra - Fourth song] 0.01-2.21s alpha 1.00->1.00 (min 0.00) x 1->0 (min -200, max 197) scale 1.00->1.00
+T6 closed: [UAT Zebra - Fourth song] 0.01-1.75s alpha 1.00->0.00 (min 0.00) x 0->200 (min 0, max 200) scale 1.00->1.00 | [] at rest 1.77-3.00s final text=[] size=(20, 20)
+T6 reopened: [] at rest 0.01-0.71s | [UAT Zebra - Back again] 0.75-3.51s alpha 0.00->1.00 (min 0.00) x -200->0 (min -200, max 0) scale 0.00->1.00
+T7 second change while leaving: [UAT Zebra - Back again] 0.02-3.82s alpha 0.99->0.00 (min 0.00) x 3->200 (min 3, max 200) scale 1.00->1.00 | [UAT Zebra - Change B (while leaving)] 3.83-12.00s alpha 0.00->1.00 (min 0.00) x -200->0 (min -200, max 0) scale 0.00->1.00 end=[UAT Zebra - Change B (while leaving)] alpha=1.00 offset=(0,0) scale=1.00
+T7 halfway in: text=[UAT Zebra - Change C] alpha=0.76 offset=(-48,0) scale=1.00
+T7 second change while coming in: [UAT Zebra - Change C] 0.00-5.07s alpha 0.77->0.00 (min 0.00) x -47->157 (min -47, max 157) scale 1.00->1.00 | [UAT Zebra - Change D (while coming in)] 5.09-13.00s alpha 0.00->1.00 (min 0.00) x -200->0 (min -200, max 0) scale 0.00->1.00 end=[UAT Zebra - Change D (while coming in)] alpha=1.00 offset=(0,0) scale=1.00
+T8 shown again: [UAT Zebra - Changed while hidden] at rest 0.01-1.51s text=[UAT Zebra - Changed while hidden] alpha=1.00 offset=(0,0) scale=1.00
+T8 hidden mid-motion: text=[UAT Zebra - Hide me halfway] alpha=1.00 offset=(0,0) scale=1.00
+T8 shown after mid-motion: [UAT Zebra - Hide me halfway] at rest 0.00-1.00s text=[UAT Zebra - Hide me halfway] alpha=1.00 offset=(0,0) scale=1.00
+T8 delete then undo: [UAT Zebra - Changed while deleted] at rest 0.00-2.01s text=[UAT Zebra - Changed while deleted] alpha=1.00 offset=(0,0) scale=1.00
+Extra preview while hidden: [UAT Zebra - Changed while deleted] at rest 0.02-1.02s
+T9 only the filtered part changed: [UAT Zebra - Filtered song] at rest 0.02-2.50s
+T11 enter fade: before=True changed=False after undo=True saved=true
+Extra enter only: [UAT Zebra - Filtered song] at rest 0.00-0.31s | [UAT Zebra - Enter only] 0.32-2.51s alpha 0.00->1.00 (min 0.00) x -200->0 (min -200, max 0) scale 0.00->1.00 end=[UAT Zebra - Enter only] alpha=1.00 offset=(0,0) scale=1.00
+Extra leave only (shrink): [UAT Zebra - Enter only] 0.00-1.60s alpha 1.00->1.00 (min 1.00) x 0->0 (min 0, max 0) scale 1.00->0.00 | [UAT Zebra - Leave only] at rest 1.62-2.50s end=[UAT Zebra - Leave only] alpha=1.00 offset=(0,0) scale=1.00

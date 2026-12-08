@@ -1,0 +1,8 @@
+# App log, WindowTitle lines (no titles)
+{"@t":"2026-12-08T19:12:48.5701488Z","@mt":"Found a window of {Program}","@l":"Information","Program":"uatplayer","Category":"WindowTitle","Session":"62b4bcad","Version":"0.1.0"}
+{"@t":"2026-12-08T19:13:12.1765890Z","@mt":"Lost the window of {Program}","@l":"Information","Program":"uatplayer","Category":"WindowTitle","Session":"62b4bcad","Version":"0.1.0"}
+{"@t":"2026-12-08T19:13:16.0656451Z","@mt":"Found a window of {Program}","@l":"Information","Program":"uatplayer","Category":"WindowTitle","Session":"62b4bcad","Version":"0.1.0"}
+{"@t":"2026-12-08T19:14:53.9529225Z","@mt":"Found a window of {Program}","@l":"Information","Program":"uatplayer","Category":"WindowTitle","Session":"331fcd7b","Version":"0.1.0"}
+{"@t":"2026-12-08T19:14:57.6461095Z","@mt":"Found a window of {Program}","@l":"Information","Program":"uatplayer","Category":"WindowTitle","Session":"331fcd7b","Version":"0.1.0"}
+# Lines of the app log holding a test title: 0
+# Lines of the saved layout holding a test title: 0
