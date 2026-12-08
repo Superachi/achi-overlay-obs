@@ -53,11 +53,28 @@ Example: `StateTestWidget` (`test_state`).
 
 | Part | Real widgets using it |
 |---|---|
-| Text style | Clock, chat |
+| Text style | Clock, chat, icon + label |
+| Icon and text | `IconLabelWidget` |
 | Letter animations | Clock (whole text), chat (names and highlighted words) |
 | Enter and exit motion | Chat cards (`ChatCardMotion`) |
 | Rectangle (surface) | `StylizedRectangleWidget`; clock box, chat cards and chat panel, randomizer box (via `RectangleWindow`) |
 | Texture input | The rectangle's texture and mask |
+
+## Icon and text (`frontend/widgets/icon-label/`)
+
+An image next to text, for anything that wants the pair (issue #16).
+
+| Piece | Job |
+|---|---|
+| `IconView` | A stored image at a chosen longest side; no image, no size. A GIF animates |
+| `IconText` | An `IconView` and a `StyledLabel`: `Side`, `Spacing`, `ShowIcon`, `Text`. Its minimum size fits both |
+| `IconLabelWidget` | The widget (type `icon_label`): settings, and a size that follows the content |
+
+| Good to know | Detail |
+|---|---|
+| Size | After a change, call `Refresh()` before reading `GetCombinedMinimumSize()` in the same frame |
+| Sharp SVG | Give `IconView.ShownScale` the scale it ends up at; it is rasterised in powers of two, 64 to 2048 px |
+| Saving | Save the file name under a `*_image` key |
 
 ## Changing saved settings
 
