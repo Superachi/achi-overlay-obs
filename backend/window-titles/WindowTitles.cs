@@ -16,6 +16,8 @@ public static class WindowTitles
 	private static readonly Logger _log = Log.For("WindowTitle");
 	// Process names by id, as asking for them is slow.
 	private static readonly Dictionary<int, string> _names = new();
+	// The windows of the last list, with their process ids.
+	private static HashSet<(IntPtr, int)> _seen = [];
 	private static bool _failed;
 
 	// The visible windows with a title, without our own, the front one first.
@@ -27,8 +29,12 @@ public static class WindowTitles
 		try
 		{
 			List<(IntPtr Handle, int ProcessId, string Title)> found = Find();
-			if (found.Any(window => !_names.ContainsKey(window.ProcessId)))
+			// Windows reuses process ids, so a known id may be another program by now.
+			// That one has a window we haven't seen, so the names are read again then.
+			if (found.Any(window => !_seen.Contains((window.Handle, window.ProcessId))))
 				ReadNames();
+
+			_seen = found.Select(window => (window.Handle, window.ProcessId)).ToHashSet();
 
 			// A program that closed meanwhile has no name, and is left out.
 			return found.Where(window => _names.ContainsKey(window.ProcessId))
