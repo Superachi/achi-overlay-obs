@@ -3,7 +3,7 @@
 ## Working style
 
 - Work in small iterations that a human can follow.
-- Spec first: write a spec as a GitHub issue (see Specs) and get it agreed before implementing.
+- Spec first: write a spec as a GitHub issue (see Specs) and get it agreed before implementing. Fixes need none.
 - Every full spec (see Spec size) has a "Maintainability and reusability" section: what existing code it reuses, what new parts others can reuse, how it stays easy to change, and how it gets documented.
 - Every full spec has a "Logging" part in its technical details: which events and failures it logs, in which category, at which level (see `docs/code-style/Logging.md`).
 - Before specifying or building anything, check the spec issues and `docs/` for specs and notes on existing features, and reuse them (e.g. buttons are `ActionButton`).
@@ -36,6 +36,8 @@ Pick the size first. When in doubt, full.
 | Full  | Everything else | Full spec |
 
 A change that outgrows its size gets the bigger one: say so.
+
+A fix still gets its own branch and pull request. With no issue: no `Closes`, no number in the merge subject, and the code review reads the pull request's problem line and comments there.
 
 A short spec holds only the branch line, one or two sentences of summary, Defaults and a Testing table (`Do`, `You should see`). At most 1,500 characters and 5 cases. No review comment.
 
@@ -105,7 +107,7 @@ While implementing a spec, commit and push the feature branch without asking. Do
 Every issue implementation reaches `main` through a pull request.
 
 - Open it without asking once all iterations are built and pushed: `feature/<feature-name>` into `main`, before the code review.
-- Keep the description short: `Closes #<issue>`, what changed (bullets) and what to watch when reviewing. Don't repeat the spec.
+- Keep the description short: `Closes #<issue>`, `Size: fix`, `small` or `full`, what changed (bullets) and what to watch when reviewing. Don't repeat the spec.
 - Never merge without the user's approval.
 - When approved, merge with a merge commit and this subject, because it becomes the release note. No squash or rebase:
 

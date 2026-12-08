@@ -18,7 +18,7 @@ flowchart TD
   A -->|fail| B
 ```
 
-You act at **5 (go)** and **12 (merge)**. In between you hear from Claude only for the [exceptions](#exceptions).
+You decide three things: **go** (5), **which review findings to fix** (9) and **merge** (12). Otherwise you hear from Claude only for the [exceptions](#exceptions).
 
 ## 1. Idea 🟢
 
@@ -114,7 +114,7 @@ Hooks 🔜 [#75](https://github.com/Superachi/achi-overlay-obs/issues/75):
 Status **In review**.
 
 ```
-Closes #73
+Closes #<issue>
 Size: small
 
 - Double-click opens the properties menu (EditMode)
@@ -191,6 +191,7 @@ Acceptance: 4 pass, 1 not tested (needs a release)
 ❌ tests 41/42: StreamEventParserTests.Raid
 ✅ build  ✅ format  ✅ rules
 Tests changed: 1 (StreamEventParserTests: assertion removed)
+Checks changed: .github/workflows/checks.yml
 Acceptance: stale, code changed after the run
 ```
 
@@ -200,7 +201,7 @@ Acceptance: stale, code changed after the run
 
 | You say | Result |
 |---|---|
-| "Merge" | Merge commit `Merge feature/<name>: what it does (#73)`; issue closes, **Done** |
+| "Merge" | Merge commit `Merge feature/<name>: what it does (#<issue>)`; issue closes, **Done** |
 | "Change X" | Back to build; checks, review and tests run again for what changed |
 | Nothing | Stays open. Claude never merges on its own |
 
@@ -225,7 +226,7 @@ When you are interrupted between go and merge:
 |---|---|---|
 | Instructions 🟢 | `CLAUDE.md`, this page | Yes, by mistake |
 | Hooks 🔜 | Finish gate, ask-first, spec limits | Not by accident; shell commands can work around some |
-| GitHub 🔜 | Checks and protected `main` | No, unless it changes the settings with your login, which a hook refuses |
+| GitHub 🔜 | Checks and protected `main` | Depends on [#76](https://github.com/Superachi/achi-overlay-obs/issues/76): with an admin bypass, your login can get past, and only the hooks stop Claude |
 | You 🟢 | Go and merge | No |
 
 ## Build order
