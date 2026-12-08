@@ -14,6 +14,7 @@ unzip it anywhere and start `AchiOverlayOBS.exe`. The release page has the detai
 |---------------------|------------------------------------------------|
 | Chat stream         | Shows your Twitch chat, with emotes            |
 | Clock               | Shows the time                                 |
+| Dialogue            | Chat one message at a time, as in an RPG       |
 | Icon + label        | An image next to text, such as your socials    |
 | Reserved space      | Marks where your game capture goes             |
 | Image               | A picture or GIF                               |

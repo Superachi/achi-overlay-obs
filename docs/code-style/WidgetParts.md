@@ -58,10 +58,12 @@ Example: `StateTestWidget` (`test_state`).
 | Part | Real widgets using it |
 |---|---|
 | Text style | Clock, chat, icon + label |
+| Chat messages (`ChatFeed`, `ChatCard`, `ChatSound`, `ChatTester`) | `ChatWidget`, `DialogueWidget` (see [Dialogue](../Dialogue.md)). `IChatListener` gets a widget the chat |
+| One at a time, from a queue | `DialogueWidget` (`DialogueQueue`) |
 | Icon and text | `IconLabelWidget` |
 | Other programs' window titles | `WindowTitleWidget` |
 | Letter animations | Clock and window title (whole text), chat (names and highlighted words) |
-| Enter and exit motion | Chat cards (`ChatCardMotion`), window title (a new title, through `MotionSwap`) |
+| Enter and exit motion | Chat cards and the dialogue box (`ChatCardMotion`), window title (a new title, through `MotionSwap`) |
 | Rectangle (surface) | `StylizedRectangleWidget`; clock box, chat cards and chat panel, randomizer box (via `RectangleWindow`) |
 | Texture input | The rectangle's texture and mask |
 
