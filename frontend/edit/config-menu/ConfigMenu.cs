@@ -8,12 +8,15 @@ public partial class ConfigMenu : FloatingPanel
 {
 	private const float Gap = 12;
 	// We are as wide and high as our settings need, but never smaller than this. With
-	// tabs that is worked out once, so that switching doesn't change the size.
+	// tabs we only grow, for a bigger tab than seen so far.
 	private static readonly Vector2 Smallest = new(340, 160);
 
 	private readonly OverlayWidget _widget;
+	private readonly ConfigPage[] _pages;
 	// The only page while its height follows its settings, or else null.
 	private SmoothScroll _fitted;
+	// Once the user has resized us, or a text box in us.
+	private bool _userSized;
 	// Both null for a single page, which has no search.
 	private readonly ConfigSearch _search;
 	// Switches the search on and off, on the title bar.
@@ -42,20 +45,20 @@ public partial class ConfigMenu : FloatingPanel
 		else
 		{
 			var tabBar = new ConfigTabBar(Rows, tabs, Padding, GrowWith);
-			_search = new ConfigSearch(Rows.GetChildren().OfType<ConfigPage>().ToArray(), tabBar,
-				() => _searchButton.SwitchOff());
+			_search = new ConfigSearch(tabBar, () => _searchButton.SwitchOff());
 			Rows.AddChild(_search.NothingFound);
 			var entry = new MenuEntry("", Tooltip: "Search", Icon: Icons.Load("magnifying-glass"));
 			_searchButton = AddTitleSwap(entry, _search.Box, _search.SetOpen);
 		}
+
+		_pages = Rows.GetChildren().OfType<ConfigPage>().ToArray();
 
 		// Ends the list, and its scrollbar, above the grip.
 		Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, Padding / 2) });
 		// Last, so it is on top in its corner.
 		AddChild(new ResizeGrip(corner =>
 		{
-			// From now on the size is the user's.
-			_fitted = null;
+			KeepUserSize();
 			ResizeTo(corner);
 		}));
 	}
@@ -68,26 +71,16 @@ public partial class ConfigMenu : FloatingPanel
 		Frost.Apply(this);
 	}
 
-	// Builds the settings first. The open page's ones pop in along with the menu.
+	// Builds the open page's settings first, which pop in along with the menu. The
+	// other pages build when they are first shown.
 	protected override async void Open()
 	{
-		ConfigPage[] pages = Rows.GetChildren().OfType<ConfigPage>().ToArray();
-		if (!await Prepare(Smallest, pages))
+		ConfigPage page = Shown();
+		if (!await Prepare(Smallest, page))
 			return;
 
 		base.Open();
-		foreach (ConfigPage page in pages)
-		{
-			if (page.Visible)
-				PopInSequence.Play(page);
-
-			// From now on, each time its tab is selected.
-			page.VisibilityChanged += () =>
-			{
-				if (page.Visible && _search?.IsFiltering != true)
-					PopInSequence.Play(page);
-			};
-		}
+		PopInSequence.Play(page);
 	}
 
 	public override void _Process(double delta)
@@ -95,6 +88,8 @@ public partial class ConfigMenu : FloatingPanel
 		// Every frame, as heights are only known after layout.
 		if (_fitted is not null)
 			FitHeight(_fitted, Smallest);
+		else if (_search is not null && !_userSized && !IsUnseen && Shown() is { } page)
+			GrowOnce(page, Smallest);
 
 		base._Process(delta);
 	}
@@ -142,6 +137,16 @@ public partial class ConfigMenu : FloatingPanel
 		PivotOffset = new Vector2(!fitsRight && fitsLeft ? size.X : 0, 0);
 	}
 
+	// The page that is on. None while a search finds nothing.
+	private ConfigPage Shown() => _pages.FirstOrDefault(page => page.Visible);
+
+	// From now on the size is the user's, so we no longer change it.
+	private void KeepUserSize()
+	{
+		_fitted = null;
+		_userSized = true;
+	}
+
 	// Moves the bottom right corner, within the free part of the screen.
 	private void ResizeTo(Vector2 corner)
 	{
@@ -179,7 +184,7 @@ public partial class ConfigMenu : FloatingPanel
 
 		area.DragStarted += () =>
 		{
-			_fitted = null;
+			KeepUserSize();
 			start = Size;
 			// Right of the box, and below the list it is in, so it stays in sight.
 			margin = new Vector2(Position.X + Size.X - area.BoxRect.End.X,

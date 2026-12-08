@@ -40,7 +40,11 @@ public class ConfigTabBar
 	public bool Filter(string search)
 	{
 		foreach ((ToggleButton button, ConfigPage page) in _tabs)
+		{
 			button.Visible = page.Filter(search);
+			// Back to the top, as what was in view may be gone.
+			page.ScrollVertical = 0;
+		}
 
 		bool any = _tabs.Any(tab => tab.Button.Visible);
 		_buttons.Visible = any;

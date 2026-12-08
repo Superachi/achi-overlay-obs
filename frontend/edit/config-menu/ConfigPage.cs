@@ -3,18 +3,38 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// One page of the config menu: its groups of settings, in a list that scrolls. The
-// rows are built one at a time, by BuildNext.
+// One page of the config menu: its groups of settings, in a list that scrolls. It is
+// empty until shown, then builds its rows over frames, and does nothing while hidden.
 public partial class ConfigPage : SmoothScroll
 {
 	// Between settings, which are two lines each.
 	private const int SettingGap = 12;
+	// The time per frame for building rows, in microseconds.
+	private const ulong RowBudget = 8000;
 
-	// What a search and the settings' conditions hide and show, per group.
+	private static readonly Logger _log = Log.For("Edit");
+
+	private readonly ConfigTab _tab;
+	private readonly VBoxContainer _rows = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+	// What a search and the settings' conditions hide and show, per built group.
 	private readonly List<Group> _groups = [];
 	private string _search = "";
 	// The rows still to be built.
 	private readonly IEnumerator<bool> _pending;
+	// Spent on building so far, in microseconds.
+	private ulong _buildTime;
+	// Seconds until the next built row may pop in, so they come in from the top.
+	private double _popWait;
+	private int _framesBuilt;
+
+	public bool IsBuilt { get; private set; }
+	// Built, and since then laid out, so ContentSize can be trusted.
+	public bool IsLaidOut => _framesBuilt >= 2;
+	// Whether the panel has made room for us, which it does once.
+	public bool IsFitted { get; set; }
+	public bool IsSearching => _search != "";
+	// What the rows shown need, without room for a scrollbar.
+	public Vector2 ContentSize => _rows.GetCombinedMinimumSize();
 
 	// Godot needs a constructor without parameters.
 	public ConfigPage() { }
@@ -22,14 +42,14 @@ public partial class ConfigPage : SmoothScroll
 	// Hidden and empty at first. Each text area is handed to onTextArea.
 	public ConfigPage(ConfigTab tab, Action<TextArea> onTextArea)
 	{
+		_tab = tab;
 		Visible = false;
 		SizeFlagsVertical = SizeFlags.ExpandFill;
 		HorizontalScrollMode = ScrollMode.Disabled;
 
-		var rows = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
-		rows.AddThemeConstantOverride("separation", SettingGap);
-		AddPadded(rows);
-		_pending = Build(rows, tab, onTextArea).GetEnumerator();
+		_rows.AddThemeConstantOverride("separation", SettingGap);
+		AddPadded(_rows);
+		_pending = Build(onTextArea).GetEnumerator();
 		VisibilityChanged += PauseWhileHidden;
 	}
 
@@ -42,21 +62,24 @@ public partial class ConfigPage : SmoothScroll
 	public override void _Process(double delta)
 	{
 		base._Process(delta);
+		_popWait = Math.Max(0, _popWait - delta);
+
+		if (!IsBuilt)
+			BuildRows();
+		else if (!IsLaidOut)
+			_framesBuilt++;
+
 		Refresh();
 	}
 
-	// Builds the next setting's row. False once there are none left.
-	public bool BuildNext()
-	{
-		return _pending.MoveNext();
-	}
-
-	// Shows only the settings that match. An empty search matches everything.
-	// False if nothing is left.
+	// Shows only the settings that match. An empty search matches everything. False
+	// if nothing is left, also for settings that have no row yet.
 	public bool Filter(string search)
 	{
 		_search = search;
-		return Refresh();
+		Refresh();
+		return _tab.Groups.Any(group =>
+			group.Properties.Any(property => IsWanted(property, group.Title)));
 	}
 
 	// A hidden page, and so every field on it, does nothing each frame. The fields
@@ -66,9 +89,30 @@ public partial class ConfigPage : SmoothScroll
 		ProcessMode = Visible ? ProcessModeEnum.Inherit : ProcessModeEnum.Disabled;
 	}
 
-	// Shows the settings that match the search and whose condition holds, and the
-	// titles and lines belonging to them.
-	private bool Refresh()
+	// As many rows as fit in this frame's time.
+	private void BuildRows()
+	{
+		ulong start = Time.GetTicksUsec();
+		IsBuilt = !FrameBudget.Run(RowBudget, _pending.MoveNext);
+		_buildTime += Time.GetTicksUsec() - start;
+
+		if (IsBuilt)
+		{
+			_log.Debug("Built tab {Tab}: {Count} settings in {Milliseconds} ms", _tab.Name,
+				_groups.Sum(group => group.Settings.Count), _buildTime / 1000);
+		}
+	}
+
+	// Whether a setting matches the search and its condition holds.
+	private bool IsWanted(WidgetProperty property, string groupTitle)
+	{
+		return property.Shown?.Invoke() != false
+			&& SettingSearch.Matches(_search, groupTitle, property.Label);
+	}
+
+	// Shows the built settings that are wanted, and the titles and lines belonging
+	// to them.
+	private void Refresh()
 	{
 		bool anyAbove = false;
 		foreach (Group group in _groups)
@@ -76,8 +120,7 @@ public partial class ConfigPage : SmoothScroll
 			bool any = false;
 			foreach ((WidgetProperty property, Control slot) in group.Settings)
 			{
-				slot.Visible = property.Shown?.Invoke() != false
-					&& SettingSearch.Matches(_search, group.Title, property.Label);
+				slot.Visible = IsWanted(property, group.Title);
 				any |= slot.Visible;
 			}
 
@@ -89,25 +132,23 @@ public partial class ConfigPage : SmoothScroll
 
 			anyAbove |= any;
 		}
-
-		return anyAbove;
 	}
 
 	// Per group a line between it and the one above, a faded title if it has one,
 	// then each setting with its name above its controls. Yields after each setting.
-	private IEnumerable<bool> Build(VBoxContainer rows, ConfigTab tab, Action<TextArea> onTextArea)
+	private IEnumerable<bool> Build(Action<TextArea> onTextArea)
 	{
-		foreach (ConfigGroup group in tab.Groups)
+		foreach (ConfigGroup group in _tab.Groups)
 		{
 			HSeparator separator = null;
-			if (group != tab.Groups[0])
-				rows.AddChild(separator = new HSeparator());
+			if (group != _tab.Groups[0])
+				_rows.AddChild(separator = new HSeparator());
 
 			PopInSlot titleSlot = null;
 			if (group.Title is not null)
 			{
 				var title = new Label { Text = group.Title, ThemeTypeVariation = "GroupTitle" };
-				rows.AddChild(titleSlot = new PopInSlot(title));
+				titleSlot = AddSlot(title);
 			}
 
 			var settings = new List<(WidgetProperty, Control)>();
@@ -122,15 +163,20 @@ public partial class ConfigPage : SmoothScroll
 				if (setting.GetChild(-1) is TextArea area)
 					onTextArea(area);
 
-				var slot = new PopInSlot(setting);
-				rows.AddChild(slot);
-				settings.Add((property, slot));
+				settings.Add((property, AddSlot(setting)));
 				yield return true;
 			}
 		}
+	}
 
-		// Before we are measured.
-		Refresh();
+	// Adds it to the list, popping in after those before it.
+	private PopInSlot AddSlot(Control content)
+	{
+		var slot = new PopInSlot(content);
+		_rows.AddChild(slot);
+		slot.PopIn(_popWait);
+		_popWait = PopInSequence.After(_popWait);
+		return slot;
 	}
 
 	// A group's controls. The separator above it and its title can be null.

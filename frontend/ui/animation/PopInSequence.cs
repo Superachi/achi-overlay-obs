@@ -9,6 +9,9 @@ public static class PopInSequence
 	// Later ones come with this one, so a long list never takes long.
 	private const int LastStep = 12;
 
+	// The delay of the one that follows, for a list that gets its slots one by one.
+	public static double After(double delay) => Math.Min(delay + StepSeconds, LastStep * StepSeconds);
+
 	public static void Play(ScrollContainer list)
 	{
 		PopInSlot[] slots = list.FindChildren("*", owned: false).OfType<PopInSlot>().ToArray();

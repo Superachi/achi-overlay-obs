@@ -4,7 +4,6 @@ using Godot;
 // The config menu's search: the box to type in, and filtering the pages by it.
 public class ConfigSearch
 {
-	private readonly ConfigPage[] _pages;
 	private readonly ConfigTabBar _tabBar;
 
 	public LineEdit Box { get; } = new()
@@ -24,13 +23,9 @@ public class ConfigSearch
 		SizeFlagsVertical = Control.SizeFlags.ExpandFill,
 	};
 
-	// True while pages are being shown and hidden, which then shouldn't pop in.
-	public bool IsFiltering { get; private set; }
-
 	// close is called for Escape in the box.
-	public ConfigSearch(ConfigPage[] pages, ConfigTabBar tabBar, Action close)
+	public ConfigSearch(ConfigTabBar tabBar, Action close)
 	{
-		_pages = pages;
 		_tabBar = tabBar;
 		Box.TextChanged += Filter;
 		Box.GuiInput += @event =>
@@ -67,13 +62,7 @@ public class ConfigSearch
 
 	private void Filter(string text)
 	{
-		IsFiltering = true;
 		bool any = _tabBar.Filter(text);
 		NothingFound.Visible = !any;
-		// Back to the top, as what was in view may be gone.
-		foreach (ConfigPage page in _pages)
-			page.ScrollVertical = 0;
-
-		IsFiltering = false;
 	}
 }
