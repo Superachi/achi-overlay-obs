@@ -39,9 +39,10 @@ public abstract partial class FloatingPanel
 	// page is hidden or searched meanwhile.
 	private async Task Fit(ConfigPage page, Vector2 smallest)
 	{
-		// A scrollbar would narrow the rows, and so make them higher. At our largest
-		// height it stays anyway, so don't make it blink.
-		if (Size.Y < LargestHeight())
+		float heightBefore = Size.Y;
+		// A scrollbar would narrow the rows, and so make them higher. Hidden only if it
+		// won't be back, or it would blink; unseen, that doesn't matter.
+		if (IsUnseen || Size.Y - page.Size.Y + page.ContentSize.Y <= LargestHeight())
 			page.VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever;
 
 		await NextLayout();
@@ -54,10 +55,25 @@ public abstract partial class FloatingPanel
 
 		page.VerticalScrollMode = ScrollContainer.ScrollMode.Auto;
 		await NextLayout();
+		if (IsGone() || !measured || !page.Visible || page.IsSearching)
+			return;
+
+		TrimSpare(page, Mathf.Max(heightBefore, smallest.Y));
 		// Read with the scrollbar back, if there is one: the rows may be higher with it,
 		// which must not count as having grown.
-		if (!IsGone() && measured && page.Visible && !page.IsSearching)
-			page.FittedHeight = page.ContentSize.Y;
+		page.FittedHeight = page.ContentSize.Y;
+	}
+
+	// Takes back height we grew by that the page turned out not to need: rows measured
+	// beside a scrollbar can get lower once it is gone. Never below the least given.
+	private void TrimSpare(ConfigPage page, float least)
+	{
+		float spare = page.Size.Y - page.ContentSize.Y;
+		if (page.GetVScrollBar().Visible || spare <= 0 || Size.Y <= least)
+			return;
+
+		CustomMinimumSize = new Vector2(Size.X, Mathf.Max(Size.Y - spare, least));
+		Size = CustomMinimumSize;
 	}
 
 	// Makes us wider and higher where the page and what is around it need that, as far
