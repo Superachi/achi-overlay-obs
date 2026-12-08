@@ -1,0 +1,7 @@
+T2 7s later: box=none shown=[]
+T4 defaults. Expect: 'hello' = 2 + 5 x 0.06 = 2.3, 200 letters = 12 (max)
+T4: [] lasted 0.03s
+T4: [hello] lasted 2.27s
+T4: [] lasted 0.32s
+T4: [abcd abcd abcd abcd abcd abcd ... (200)] lasted 12.02s
+T4: end [] box=none waiting=0
