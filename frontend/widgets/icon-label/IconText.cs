@@ -38,7 +38,7 @@ public partial class IconText : BoxContainer
 	public IconSide Side
 	{
 		get => _side;
-		set { _side = value; Arrange(); }
+		set { _side = value; Arrange(); Refresh(); }
 	}
 
 	public int Spacing
@@ -70,6 +70,7 @@ public partial class IconText : BoxContainer
 	{
 		Icon.Visible = _showIcon && Icon.HasImage;
 		_label.Visible = _label.Value != "";
+		Align();
 
 		(string, int) wanted = (_label.Value, _style.Signature());
 		if (_sizedFor == wanted)
@@ -83,18 +84,25 @@ public partial class IconText : BoxContainer
 		_label.CustomMinimumSize = (text + new Vector2(_style.Size * 0.1f, 0)).Ceil();
 	}
 
-	// Several lines hug the icon, and are centred under or above it.
-	private void Arrange()
+	// Several lines hug the icon, and are centred under or above it. Without an icon
+	// they are left aligned, wherever it would have been.
+	private void Align()
 	{
-		Vertical = _side is IconSide.Above or IconSide.Below;
-		MoveChild(Icon, _side is IconSide.Left or IconSide.Above ? 0 : 1);
-
-		_label.HorizontalAlignment = _side switch
+		HorizontalAlignment wanted = !Icon.Visible ? HorizontalAlignment.Left : _side switch
 		{
 			IconSide.Left => HorizontalAlignment.Left,
 			IconSide.Right => HorizontalAlignment.Right,
 			_ => HorizontalAlignment.Center,
 		};
+
+		if (_label.HorizontalAlignment != wanted)
+			_label.HorizontalAlignment = wanted;
+	}
+
+	private void Arrange()
+	{
+		Vertical = _side is IconSide.Above or IconSide.Below;
+		MoveChild(Icon, _side is IconSide.Left or IconSide.Above ? 0 : 1);
 
 		foreach (Control part in new Control[] { Icon, _label })
 		{
