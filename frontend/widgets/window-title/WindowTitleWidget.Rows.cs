@@ -25,6 +25,11 @@ public partial class WindowTitleWidget
 				Tooltip = "Pick the window whose title to show. The list shows all your window "
 					+ "titles, also on stream while it is open.",
 			},
+			new TextProperty("Filter out", () => FilterOut,
+				text => actions.SetSetting(this, this, PropertyName.FilterOut, text), Multiline: true)
+			{
+				Tooltip = "Phrases to remove from the title, one per line. Capitals don't matter.",
+			},
 			new ToggleProperty("Keep text when closed", () => KeepText,
 				on => actions.SetSetting(this, this, PropertyName.KeepText, on), false)
 			{
