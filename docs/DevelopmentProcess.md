@@ -133,7 +133,7 @@ Size: small
 | State | Meaning |
 |---|---|
 | All green | Goes on to review |
-| Any red | Claude fixes it; with protection on, merging is blocked 🔜 [#76](https://github.com/Superachi/achi-overlay-obs/issues/76) |
+| Any red | Claude fixes it; with protection on, only you can merge, by choosing to bypass 🔜 [#76](https://github.com/Superachi/achi-overlay-obs/issues/76) |
 | Size warning | `Marked small, but changes CI files.` Doesn't block; you judge |
 
 ## 9. Code review 🟢
@@ -226,7 +226,7 @@ When you are interrupted between go and merge:
 |---|---|---|
 | Instructions 🟢 | `CLAUDE.md`, this page | Yes, by mistake |
 | Hooks 🔜 | Finish gate, ask-first, spec limits | Not by accident; shell commands can work around some |
-| GitHub 🔜 | Checks and protected `main` | Depends on [#76](https://github.com/Superachi/achi-overlay-obs/issues/76): with an admin bypass, your login can get past, and only the hooks stop Claude |
+| GitHub 🔜 | Checks and protected `main` | Your admin bypass stays, so releasing works ([#76](https://github.com/Superachi/achi-overlay-obs/issues/76)). Claude uses your login: only the hooks stop it getting past |
 | You 🟢 | Go and merge | No |
 
 ## Build order
