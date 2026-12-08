@@ -60,8 +60,8 @@ Example: `StateTestWidget` (`test_state`).
 | Text style | Clock, chat, icon + label |
 | Icon and text | `IconLabelWidget` |
 | Other programs' window titles | `WindowTitleWidget` |
-| Letter animations | Clock (whole text), chat (names and highlighted words) |
-| Enter and exit motion | Chat cards (`ChatCardMotion`) |
+| Letter animations | Clock and window title (whole text), chat (names and highlighted words) |
+| Enter and exit motion | Chat cards (`ChatCardMotion`), window title (a new title, through `MotionSwap`) |
 | Rectangle (surface) | `StylizedRectangleWidget`; clock box, chat cards and chat panel, randomizer box (via `RectangleWindow`) |
 | Texture input | The rectangle's texture and mask |
 
@@ -72,7 +72,7 @@ An image next to text, for anything that wants the pair (issue #16).
 | Piece | Job |
 |---|---|
 | `IconView` | A stored image at a chosen longest side; no image, no size. A GIF animates |
-| `IconText` | An `IconView` and a `StyledLabel`: `Side`, `Spacing`, `ShowIcon`, `Text`. Its minimum size fits both |
+| `IconText` | An `IconView` and a `StyledLabel`: `Side`, `Spacing`, `ShowIcon`, `Text`. Its minimum size fits both. Given a `TextAnimation`, the letters move |
 | `IconLabelWidget` | The widget (type `icon_label`): settings, and a size that follows the content |
 
 | Good to know | Detail |
@@ -290,6 +290,18 @@ duration and an optional sound.
 | `Motion`       | Settings of one direction; `Load`/`Save(file, section)`             |
 | `MotionPlayer` | Plays a `Motion` on a `Control`; `Finished` signal; can turn around |
 | `MotionRows`   | The settings rows for a config tab, undoable                        |
+| `MotionSwap`   | Changes a shown value: the old leaves, then the new comes in        |
+
+### Changing a value with motions
+
+| Step | Do |
+|------|----|
+| 1 | `new MotionSwap(Enter, Exit, startValue, show)`: `show` puts a value in the content |
+| 2 | Add it to `Content`, full rect, and the content in it, full rect |
+| 3 | Every frame: `swap.Set(value, animated)`; pass false to show it at once, such as while not drawn |
+| 4 | `swap.Replay()` for a preview button |
+
+Example: `WindowTitleWidget`.
 
 ### Using it
 
