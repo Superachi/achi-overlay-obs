@@ -1,0 +1,24 @@
+Godot Engine v4.6.2.stable.mono.official.71f334935 - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce GTX 1050
+
+20:14:53 INF Log [LogFile.cs:59] Logging to user://logs, session 331fcd7b
+20:14:53 INF App [Main.cs:17] Started version 0.1.0, exported: False
+20:14:53 INF Twitch [SwitchingChatSource.cs:150] Reading chat through IRC.
+20:14:53 INF WindowTitle [WindowFollower.cs:92] Found a window of uatplayer
+WARNING: 20:14:54 WRN Twitch [AnonymousIrcChatSource.cs:88] No Twitch channel set in user://config.cfg.
+   at: void Log.Print(LogLevel, string) (res://backend/logging/Log.cs:102)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushWarning(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:396)
+       [1] void Log.Print(LogLevel, string) (D:\ClaudeScratchpad\uat-84\app\backend\logging\Log.cs:102)
+       [2] void Log.Write(LogLevel, string, string, System.Object[], string, int) (D:\ClaudeScratchpad\uat-84\app\backend\logging\Log.cs:93)
+       [3] void Logger.Warning(string, LogGuard, string, int) (D:\ClaudeScratchpad\uat-84\app\backend\logging\Logger.cs:44)
+       [4] void AnonymousIrcChatSource.SendJoin() (D:\ClaudeScratchpad\uat-84\app\backend\twitch-integration\AnonymousIrcChatSource.cs:88)
+       [5] void AnonymousIrcChatSource.LogIn() (D:\ClaudeScratchpad\uat-84\app\backend\twitch-integration\AnonymousIrcChatSource.cs:82)
+       [6] void AnonymousIrcChatSource._Process(double) (D:\ClaudeScratchpad\uat-84\app\backend\twitch-integration\AnonymousIrcChatSource.cs:38)
+       [7] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2640)
+       [8] bool AnonymousIrcChatSource.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (D:\ClaudeScratchpad\uat-84\app\.godot\mono\temp\obj\Debug\Godot.SourceGenerators\Godot.SourceGenerators.ScriptMethodsGenerator\AnonymousIrcChatSource_ScriptMethods.generated.cs:128)
+       [9] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+UAT T10 restart: [UAT Zebra - After restart] at rest 0.17-3.01s
+UAT T3 after restart: hop=True enter fade=True slide=1 duration=2 leave size=1
+20:14:57 INF WindowTitle [WindowFollower.cs:92] Found a window of uatplayer
+UAT T10 duplicate: [UAT Zebra - After restart] at rest 0.04-3.01s

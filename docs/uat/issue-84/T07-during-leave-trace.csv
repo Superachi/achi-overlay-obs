@@ -1,0 +1,721 @@
+seconds,text,alpha,x,y,scale
+0.016,"UAT Zebra - Back again",0.986,2.8,0.0,1.000
+0.033,"UAT Zebra - Back again",0.986,2.9,0.0,1.000
+0.049,"UAT Zebra - Back again",0.985,3.0,0.0,1.000
+0.066,"UAT Zebra - Back again",0.984,3.1,0.0,1.000
+0.084,"UAT Zebra - Back again",0.984,3.3,0.0,1.000
+0.100,"UAT Zebra - Back again",0.983,3.4,0.0,1.000
+0.116,"UAT Zebra - Back again",0.982,3.5,0.0,1.000
+0.133,"UAT Zebra - Back again",0.982,3.7,0.0,1.000
+0.149,"UAT Zebra - Back again",0.981,3.8,0.0,1.000
+0.166,"UAT Zebra - Back again",0.980,3.9,0.0,1.000
+0.183,"UAT Zebra - Back again",0.980,4.1,0.0,1.000
+0.199,"UAT Zebra - Back again",0.979,4.2,0.0,1.000
+0.216,"UAT Zebra - Back again",0.978,4.4,0.0,1.000
+0.233,"UAT Zebra - Back again",0.977,4.5,0.0,1.000
+0.250,"UAT Zebra - Back again",0.976,4.7,0.0,1.000
+0.268,"UAT Zebra - Back again",0.976,4.9,0.0,1.000
+0.284,"UAT Zebra - Back again",0.975,5.0,0.0,1.000
+0.299,"UAT Zebra - Back again",0.974,5.2,0.0,1.000
+0.316,"UAT Zebra - Back again",0.973,5.4,0.0,1.000
+0.333,"UAT Zebra - Back again",0.972,5.6,0.0,1.000
+0.350,"UAT Zebra - Back again",0.971,5.8,0.0,1.000
+0.366,"UAT Zebra - Back again",0.970,6.0,0.0,1.000
+0.383,"UAT Zebra - Back again",0.969,6.2,0.0,1.000
+0.400,"UAT Zebra - Back again",0.968,6.4,0.0,1.000
+0.418,"UAT Zebra - Back again",0.967,6.6,0.0,1.000
+0.433,"UAT Zebra - Back again",0.966,6.8,0.0,1.000
+0.450,"UAT Zebra - Back again",0.965,7.0,0.0,1.000
+0.466,"UAT Zebra - Back again",0.964,7.2,0.0,1.000
+0.483,"UAT Zebra - Back again",0.963,7.4,0.0,1.000
+0.500,"UAT Zebra - Back again",0.962,7.6,0.0,1.000
+0.516,"UAT Zebra - Back again",0.961,7.9,0.0,1.000
+0.533,"UAT Zebra - Back again",0.960,8.1,0.0,1.000
+0.550,"UAT Zebra - Back again",0.958,8.3,0.0,1.000
+0.567,"UAT Zebra - Back again",0.957,8.6,0.0,1.000
+0.584,"UAT Zebra - Back again",0.956,8.8,0.0,1.000
+0.601,"UAT Zebra - Back again",0.955,9.1,0.0,1.000
+0.618,"UAT Zebra - Back again",0.953,9.3,0.0,1.000
+0.633,"UAT Zebra - Back again",0.952,9.6,0.0,1.000
+0.649,"UAT Zebra - Back again",0.951,9.9,0.0,1.000
+0.666,"UAT Zebra - Back again",0.949,10.1,0.0,1.000
+0.683,"UAT Zebra - Back again",0.948,10.4,0.0,1.000
+0.699,"UAT Zebra - Back again",0.947,10.7,0.0,1.000
+0.716,"UAT Zebra - Back again",0.945,11.0,0.0,1.000
+0.733,"UAT Zebra - Back again",0.944,11.3,0.0,1.000
+0.749,"UAT Zebra - Back again",0.942,11.6,0.0,1.000
+0.768,"UAT Zebra - Back again",0.941,11.9,0.0,1.000
+0.784,"UAT Zebra - Back again",0.939,12.2,0.0,1.000
+0.801,"UAT Zebra - Back again",0.938,12.5,0.0,1.000
+0.816,"UAT Zebra - Back again",0.936,12.8,0.0,1.000
+0.833,"UAT Zebra - Back again",0.934,13.1,0.0,1.000
+0.849,"UAT Zebra - Back again",0.933,13.4,0.0,1.000
+0.866,"UAT Zebra - Back again",0.931,13.8,0.0,1.000
+0.883,"UAT Zebra - Back again",0.929,14.1,0.0,1.000
+0.899,"UAT Zebra - Back again",0.928,14.5,0.0,1.000
+0.916,"UAT Zebra - Back again",0.926,14.8,0.0,1.000
+0.933,"UAT Zebra - Back again",0.924,15.2,0.0,1.000
+0.950,"UAT Zebra - Back again",0.922,15.5,0.0,1.000
+0.968,"UAT Zebra - Back again",0.921,15.9,0.0,1.000
+0.984,"UAT Zebra - Back again",0.919,16.3,0.0,1.000
+1.001,"UAT Zebra - Back again",0.917,16.7,0.0,1.000
+1.016,"UAT Zebra - Back again",0.915,17.0,0.0,1.000
+1.033,"UAT Zebra - Back again",0.913,17.4,0.0,1.000
+1.049,"UAT Zebra - Back again",0.911,17.8,0.0,1.000
+1.066,"UAT Zebra - Back again",0.909,18.2,0.0,1.000
+1.083,"UAT Zebra - Back again",0.907,18.6,0.0,1.000
+1.099,"UAT Zebra - Back again",0.905,19.0,0.0,1.000
+1.116,"UAT Zebra - Back again",0.903,19.5,0.0,1.000
+1.133,"UAT Zebra - Back again",0.901,19.9,0.0,1.000
+1.149,"UAT Zebra - Back again",0.898,20.3,0.0,1.000
+1.168,"UAT Zebra - Back again",0.896,20.8,0.0,1.000
+1.184,"UAT Zebra - Back again",0.894,21.2,0.0,1.000
+1.201,"UAT Zebra - Back again",0.892,21.7,0.0,1.000
+1.216,"UAT Zebra - Back again",0.889,22.1,0.0,1.000
+1.233,"UAT Zebra - Back again",0.887,22.6,0.0,1.000
+1.249,"UAT Zebra - Back again",0.885,23.1,0.0,1.000
+1.266,"UAT Zebra - Back again",0.882,23.5,0.0,1.000
+1.283,"UAT Zebra - Back again",0.880,24.0,0.0,1.000
+1.299,"UAT Zebra - Back again",0.877,24.5,0.0,1.000
+1.316,"UAT Zebra - Back again",0.875,25.0,0.0,1.000
+1.333,"UAT Zebra - Back again",0.872,25.5,0.0,1.000
+1.349,"UAT Zebra - Back again",0.870,26.0,0.0,1.000
+1.368,"UAT Zebra - Back again",0.867,26.5,0.0,1.000
+1.384,"UAT Zebra - Back again",0.865,27.1,0.0,1.000
+1.400,"UAT Zebra - Back again",0.862,27.6,0.0,1.000
+1.416,"UAT Zebra - Back again",0.859,28.1,0.0,1.000
+1.433,"UAT Zebra - Back again",0.857,28.7,0.0,1.000
+1.449,"UAT Zebra - Back again",0.854,29.2,0.0,1.000
+1.466,"UAT Zebra - Back again",0.851,29.8,0.0,1.000
+1.483,"UAT Zebra - Back again",0.848,30.3,0.0,1.000
+1.499,"UAT Zebra - Back again",0.845,30.9,0.0,1.000
+1.516,"UAT Zebra - Back again",0.843,31.5,0.0,1.000
+1.533,"UAT Zebra - Back again",0.840,32.1,0.0,1.000
+1.549,"UAT Zebra - Back again",0.837,32.7,0.0,1.000
+1.566,"UAT Zebra - Back again",0.834,33.3,0.0,1.000
+1.584,"UAT Zebra - Back again",0.831,33.9,0.0,1.000
+1.601,"UAT Zebra - Back again",0.828,34.5,0.0,1.000
+1.616,"UAT Zebra - Back again",0.824,35.1,0.0,1.000
+1.633,"UAT Zebra - Back again",0.821,35.8,0.0,1.000
+1.649,"UAT Zebra - Back again",0.818,36.4,0.0,1.000
+1.666,"UAT Zebra - Back again",0.815,37.0,0.0,1.000
+1.683,"UAT Zebra - Back again",0.812,37.7,0.0,1.000
+1.699,"UAT Zebra - Back again",0.808,38.3,0.0,1.000
+1.716,"UAT Zebra - Back again",0.805,39.0,0.0,1.000
+1.733,"UAT Zebra - Back again",0.802,39.7,0.0,1.000
+1.751,"UAT Zebra - Back again",0.798,40.4,0.0,1.000
+1.766,"UAT Zebra - Back again",0.795,41.1,0.0,1.000
+1.783,"UAT Zebra - Back again",0.791,41.8,0.0,1.000
+1.799,"UAT Zebra - Back again",0.788,42.5,0.0,1.000
+1.816,"UAT Zebra - Back again",0.784,43.2,0.0,1.000
+1.833,"UAT Zebra - Back again",0.780,43.9,0.0,1.000
+1.849,"UAT Zebra - Back again",0.777,44.7,0.0,1.000
+1.866,"UAT Zebra - Back again",0.773,45.4,0.0,1.000
+1.883,"UAT Zebra - Back again",0.769,46.1,0.0,1.000
+1.899,"UAT Zebra - Back again",0.766,46.9,0.0,1.000
+1.917,"UAT Zebra - Back again",0.762,47.7,0.0,1.000
+1.933,"UAT Zebra - Back again",0.758,48.4,0.0,1.000
+1.951,"UAT Zebra - Back again",0.754,49.2,0.0,1.000
+1.966,"UAT Zebra - Back again",0.750,50.0,0.0,1.000
+1.983,"UAT Zebra - Back again",0.746,50.8,0.0,1.000
+1.999,"UAT Zebra - Back again",0.742,51.6,0.0,1.000
+2.016,"UAT Zebra - Back again",0.738,52.4,0.0,1.000
+2.033,"UAT Zebra - Back again",0.734,53.2,0.0,1.000
+2.049,"UAT Zebra - Back again",0.730,54.1,0.0,1.000
+2.066,"UAT Zebra - Back again",0.725,54.9,0.0,1.000
+2.083,"UAT Zebra - Back again",0.721,55.8,0.0,1.000
+2.099,"UAT Zebra - Back again",0.717,56.6,0.0,1.000
+2.117,"UAT Zebra - Back again",0.713,57.5,0.0,1.000
+2.134,"UAT Zebra - Back again",0.708,58.4,0.0,1.000
+2.151,"UAT Zebra - Back again",0.704,59.3,0.0,1.000
+2.166,"UAT Zebra - Back again",0.699,60.1,0.0,1.000
+2.183,"UAT Zebra - Back again",0.695,61.0,0.0,1.000
+2.199,"UAT Zebra - Back again",0.690,62.0,0.0,1.000
+2.216,"UAT Zebra - Back again",0.686,62.9,0.0,1.000
+2.233,"UAT Zebra - Back again",0.681,63.8,0.0,1.000
+2.249,"UAT Zebra - Back again",0.676,64.7,0.0,1.000
+2.266,"UAT Zebra - Back again",0.672,65.7,0.0,1.000
+2.283,"UAT Zebra - Back again",0.667,66.7,0.0,1.000
+2.299,"UAT Zebra - Back again",0.662,67.6,0.0,1.000
+2.318,"UAT Zebra - Back again",0.657,68.6,0.0,1.000
+2.334,"UAT Zebra - Back again",0.652,69.6,0.0,1.000
+2.351,"UAT Zebra - Back again",0.647,70.6,0.0,1.000
+2.366,"UAT Zebra - Back again",0.642,71.6,0.0,1.000
+2.383,"UAT Zebra - Back again",0.637,72.6,0.0,1.000
+2.399,"UAT Zebra - Back again",0.632,73.6,0.0,1.000
+2.416,"UAT Zebra - Back again",0.627,74.6,0.0,1.000
+2.433,"UAT Zebra - Back again",0.622,75.7,0.0,1.000
+2.449,"UAT Zebra - Back again",0.616,76.7,0.0,1.000
+2.466,"UAT Zebra - Back again",0.611,77.8,0.0,1.000
+2.483,"UAT Zebra - Back again",0.606,78.9,0.0,1.000
+2.499,"UAT Zebra - Back again",0.600,79.9,0.0,1.000
+2.518,"UAT Zebra - Back again",0.595,81.0,0.0,1.000
+2.534,"UAT Zebra - Back again",0.589,82.1,0.0,1.000
+2.551,"UAT Zebra - Back again",0.584,83.2,0.0,1.000
+2.566,"UAT Zebra - Back again",0.578,84.4,0.0,1.000
+2.583,"UAT Zebra - Back again",0.573,85.5,0.0,1.000
+2.599,"UAT Zebra - Back again",0.567,86.6,0.0,1.000
+2.616,"UAT Zebra - Back again",0.561,87.8,0.0,1.000
+2.633,"UAT Zebra - Back again",0.555,88.9,0.0,1.000
+2.649,"UAT Zebra - Back again",0.549,90.1,0.0,1.000
+2.666,"UAT Zebra - Back again",0.544,91.3,0.0,1.000
+2.683,"UAT Zebra - Back again",0.538,92.5,0.0,1.000
+2.699,"UAT Zebra - Back again",0.532,93.7,0.0,1.000
+2.718,"UAT Zebra - Back again",0.526,94.9,0.0,1.000
+2.734,"UAT Zebra - Back again",0.519,96.1,0.0,1.000
+2.751,"UAT Zebra - Back again",0.513,97.4,0.0,1.000
+2.766,"UAT Zebra - Back again",0.507,98.6,0.0,1.000
+2.783,"UAT Zebra - Back again",0.501,99.9,0.0,1.000
+2.799,"UAT Zebra - Back again",0.494,101.1,0.0,1.000
+2.816,"UAT Zebra - Back again",0.488,102.4,0.0,1.000
+2.833,"UAT Zebra - Back again",0.482,103.7,0.0,1.000
+2.849,"UAT Zebra - Back again",0.475,105.0,0.0,1.000
+2.866,"UAT Zebra - Back again",0.469,106.3,0.0,1.000
+2.883,"UAT Zebra - Back again",0.462,107.6,0.0,1.000
+2.899,"UAT Zebra - Back again",0.455,108.9,0.0,1.000
+2.917,"UAT Zebra - Back again",0.449,110.3,0.0,1.000
+2.934,"UAT Zebra - Back again",0.442,111.6,0.0,1.000
+2.951,"UAT Zebra - Back again",0.435,113.0,0.0,1.000
+2.966,"UAT Zebra - Back again",0.428,114.3,0.0,1.000
+2.983,"UAT Zebra - Back again",0.421,115.7,0.0,1.000
+2.999,"UAT Zebra - Back again",0.414,117.1,0.0,1.000
+3.016,"UAT Zebra - Back again",0.407,118.5,0.0,1.000
+3.033,"UAT Zebra - Back again",0.400,119.9,0.0,1.000
+3.049,"UAT Zebra - Back again",0.393,121.4,0.0,1.000
+3.066,"UAT Zebra - Back again",0.386,122.8,0.0,1.000
+3.083,"UAT Zebra - Back again",0.379,124.3,0.0,1.000
+3.099,"UAT Zebra - Back again",0.371,125.7,0.0,1.000
+3.116,"UAT Zebra - Back again",0.364,127.2,0.0,1.000
+3.134,"UAT Zebra - Back again",0.357,128.7,0.0,1.000
+3.151,"UAT Zebra - Back again",0.349,130.2,0.0,1.000
+3.166,"UAT Zebra - Back again",0.342,131.7,0.0,1.000
+3.183,"UAT Zebra - Back again",0.334,133.2,0.0,1.000
+3.199,"UAT Zebra - Back again",0.326,134.7,0.0,1.000
+3.216,"UAT Zebra - Back again",0.319,136.3,0.0,1.000
+3.233,"UAT Zebra - Back again",0.311,137.8,0.0,1.000
+3.249,"UAT Zebra - Back again",0.303,139.4,0.0,1.000
+3.266,"UAT Zebra - Back again",0.295,141.0,0.0,1.000
+3.283,"UAT Zebra - Back again",0.287,142.6,0.0,1.000
+3.299,"UAT Zebra - Back again",0.279,144.2,0.0,1.000
+3.316,"UAT Zebra - Back again",0.271,145.8,0.0,1.000
+3.334,"UAT Zebra - Back again",0.263,147.4,0.0,1.000
+3.351,"UAT Zebra - Back again",0.255,149.0,0.0,1.000
+3.366,"UAT Zebra - Back again",0.247,150.7,0.0,1.000
+3.383,"UAT Zebra - Back again",0.238,152.4,0.0,1.000
+3.399,"UAT Zebra - Back again",0.230,154.0,0.0,1.000
+3.416,"UAT Zebra - Back again",0.221,155.7,0.0,1.000
+3.433,"UAT Zebra - Back again",0.213,157.4,0.0,1.000
+3.449,"UAT Zebra - Back again",0.204,159.1,0.0,1.000
+3.466,"UAT Zebra - Back again",0.196,160.9,0.0,1.000
+3.483,"UAT Zebra - Back again",0.187,162.6,0.0,1.000
+3.499,"UAT Zebra - Back again",0.178,164.3,0.0,1.000
+3.516,"UAT Zebra - Back again",0.170,166.1,0.0,1.000
+3.534,"UAT Zebra - Back again",0.161,167.9,0.0,1.000
+3.551,"UAT Zebra - Back again",0.152,169.7,0.0,1.000
+3.566,"UAT Zebra - Back again",0.143,171.5,0.0,1.000
+3.583,"UAT Zebra - Back again",0.134,173.3,0.0,1.000
+3.599,"UAT Zebra - Back again",0.125,175.1,0.0,1.000
+3.616,"UAT Zebra - Back again",0.115,176.9,0.0,1.000
+3.633,"UAT Zebra - Back again",0.106,178.8,0.0,1.000
+3.649,"UAT Zebra - Back again",0.097,180.6,0.0,1.000
+3.666,"UAT Zebra - Back again",0.087,182.5,0.0,1.000
+3.683,"UAT Zebra - Back again",0.078,184.4,0.0,1.000
+3.701,"UAT Zebra - Back again",0.068,186.3,0.0,1.000
+3.717,"UAT Zebra - Back again",0.059,188.2,0.0,1.000
+3.733,"UAT Zebra - Back again",0.049,190.1,0.0,1.000
+3.751,"UAT Zebra - Back again",0.040,192.1,0.0,1.000
+3.766,"UAT Zebra - Back again",0.030,194.0,0.0,1.000
+3.783,"UAT Zebra - Back again",0.020,196.0,0.0,1.000
+3.799,"UAT Zebra - Back again",0.010,198.0,0.0,1.000
+3.816,"UAT Zebra - Back again",0.000,200.0,0.0,1.000
+3.833,"UAT Zebra - Change B (while leaving)",0.000,-200.0,0.0,0.001
+3.849,"UAT Zebra - Change B (while leaving)",0.010,-198.0,0.0,1.000
+3.866,"UAT Zebra - Change B (while leaving)",0.020,-196.0,0.0,1.000
+3.883,"UAT Zebra - Change B (while leaving)",0.030,-194.1,0.0,1.000
+3.899,"UAT Zebra - Change B (while leaving)",0.039,-192.1,0.0,1.000
+3.917,"UAT Zebra - Change B (while leaving)",0.049,-190.2,0.0,1.000
+3.934,"UAT Zebra - Change B (while leaving)",0.059,-188.2,0.0,1.000
+3.951,"UAT Zebra - Change B (while leaving)",0.068,-186.3,0.0,1.000
+3.966,"UAT Zebra - Change B (while leaving)",0.078,-184.4,0.0,1.000
+3.983,"UAT Zebra - Change B (while leaving)",0.087,-182.5,0.0,1.000
+3.999,"UAT Zebra - Change B (while leaving)",0.097,-180.7,0.0,1.000
+4.016,"UAT Zebra - Change B (while leaving)",0.106,-178.8,0.0,1.000
+4.033,"UAT Zebra - Change B (while leaving)",0.115,-176.9,0.0,1.000
+4.049,"UAT Zebra - Change B (while leaving)",0.124,-175.1,0.0,1.000
+4.066,"UAT Zebra - Change B (while leaving)",0.134,-173.3,0.0,1.000
+4.083,"UAT Zebra - Change B (while leaving)",0.143,-171.5,0.0,1.000
+4.099,"UAT Zebra - Change B (while leaving)",0.152,-169.7,0.0,1.000
+4.117,"UAT Zebra - Change B (while leaving)",0.161,-167.9,0.0,1.000
+4.133,"UAT Zebra - Change B (while leaving)",0.169,-166.1,0.0,1.000
+4.150,"UAT Zebra - Change B (while leaving)",0.178,-164.4,0.0,1.000
+4.166,"UAT Zebra - Change B (while leaving)",0.187,-162.6,0.0,1.000
+4.183,"UAT Zebra - Change B (while leaving)",0.196,-160.9,0.0,1.000
+4.199,"UAT Zebra - Change B (while leaving)",0.204,-159.1,0.0,1.000
+4.216,"UAT Zebra - Change B (while leaving)",0.213,-157.4,0.0,1.000
+4.233,"UAT Zebra - Change B (while leaving)",0.221,-155.7,0.0,1.000
+4.249,"UAT Zebra - Change B (while leaving)",0.230,-154.1,0.0,1.000
+4.266,"UAT Zebra - Change B (while leaving)",0.238,-152.4,0.0,1.000
+4.283,"UAT Zebra - Change B (while leaving)",0.246,-150.7,0.0,1.000
+4.299,"UAT Zebra - Change B (while leaving)",0.255,-149.1,0.0,1.000
+4.317,"UAT Zebra - Change B (while leaving)",0.263,-147.4,0.0,1.000
+4.334,"UAT Zebra - Change B (while leaving)",0.271,-145.8,0.0,1.000
+4.351,"UAT Zebra - Change B (while leaving)",0.279,-144.2,0.0,1.000
+4.366,"UAT Zebra - Change B (while leaving)",0.287,-142.6,0.0,1.000
+4.383,"UAT Zebra - Change B (while leaving)",0.295,-141.0,0.0,1.000
+4.399,"UAT Zebra - Change B (while leaving)",0.303,-139.4,0.0,1.000
+4.416,"UAT Zebra - Change B (while leaving)",0.311,-137.9,0.0,1.000
+4.433,"UAT Zebra - Change B (while leaving)",0.319,-136.3,0.0,1.000
+4.449,"UAT Zebra - Change B (while leaving)",0.326,-134.8,0.0,1.000
+4.466,"UAT Zebra - Change B (while leaving)",0.334,-133.2,0.0,1.000
+4.483,"UAT Zebra - Change B (while leaving)",0.341,-131.7,0.0,1.000
+4.499,"UAT Zebra - Change B (while leaving)",0.349,-130.2,0.0,1.000
+4.517,"UAT Zebra - Change B (while leaving)",0.357,-128.7,0.0,1.000
+4.534,"UAT Zebra - Change B (while leaving)",0.364,-127.2,0.0,1.000
+4.551,"UAT Zebra - Change B (while leaving)",0.371,-125.7,0.0,1.000
+4.566,"UAT Zebra - Change B (while leaving)",0.379,-124.3,0.0,1.000
+4.583,"UAT Zebra - Change B (while leaving)",0.386,-122.8,0.0,1.000
+4.599,"UAT Zebra - Change B (while leaving)",0.393,-121.4,0.0,1.000
+4.616,"UAT Zebra - Change B (while leaving)",0.400,-120.0,0.0,1.000
+4.633,"UAT Zebra - Change B (while leaving)",0.407,-118.5,0.0,1.000
+4.649,"UAT Zebra - Change B (while leaving)",0.414,-117.1,0.0,1.000
+4.666,"UAT Zebra - Change B (while leaving)",0.421,-115.7,0.0,1.000
+4.683,"UAT Zebra - Change B (while leaving)",0.428,-114.4,0.0,1.000
+4.699,"UAT Zebra - Change B (while leaving)",0.435,-113.0,0.0,1.000
+4.717,"UAT Zebra - Change B (while leaving)",0.442,-111.6,0.0,1.000
+4.734,"UAT Zebra - Change B (while leaving)",0.449,-110.3,0.0,1.000
+4.751,"UAT Zebra - Change B (while leaving)",0.455,-108.9,0.0,1.000
+4.766,"UAT Zebra - Change B (while leaving)",0.462,-107.6,0.0,1.000
+4.783,"UAT Zebra - Change B (while leaving)",0.469,-106.3,0.0,1.000
+4.799,"UAT Zebra - Change B (while leaving)",0.475,-105.0,0.0,1.000
+4.816,"UAT Zebra - Change B (while leaving)",0.482,-103.7,0.0,1.000
+4.833,"UAT Zebra - Change B (while leaving)",0.488,-102.4,0.0,1.000
+4.849,"UAT Zebra - Change B (while leaving)",0.494,-101.1,0.0,1.000
+4.866,"UAT Zebra - Change B (while leaving)",0.501,-99.9,0.0,1.000
+4.883,"UAT Zebra - Change B (while leaving)",0.507,-98.6,0.0,1.000
+4.899,"UAT Zebra - Change B (while leaving)",0.513,-97.4,0.0,1.000
+4.917,"UAT Zebra - Change B (while leaving)",0.519,-96.1,0.0,1.000
+4.934,"UAT Zebra - Change B (while leaving)",0.525,-94.9,0.0,1.000
+4.950,"UAT Zebra - Change B (while leaving)",0.531,-93.7,0.0,1.000
+4.966,"UAT Zebra - Change B (while leaving)",0.537,-92.5,0.0,1.000
+4.983,"UAT Zebra - Change B (while leaving)",0.543,-91.3,0.0,1.000
+4.999,"UAT Zebra - Change B (while leaving)",0.549,-90.1,0.0,1.000
+5.016,"UAT Zebra - Change B (while leaving)",0.555,-89.0,0.0,1.000
+5.033,"UAT Zebra - Change B (while leaving)",0.561,-87.8,0.0,1.000
+5.049,"UAT Zebra - Change B (while leaving)",0.567,-86.6,0.0,1.000
+5.066,"UAT Zebra - Change B (while leaving)",0.572,-85.5,0.0,1.000
+5.083,"UAT Zebra - Change B (while leaving)",0.578,-84.4,0.0,1.000
+5.099,"UAT Zebra - Change B (while leaving)",0.584,-83.3,0.0,1.000
+5.116,"UAT Zebra - Change B (while leaving)",0.589,-82.1,0.0,1.000
+5.134,"UAT Zebra - Change B (while leaving)",0.595,-81.0,0.0,1.000
+5.151,"UAT Zebra - Change B (while leaving)",0.600,-80.0,0.0,1.000
+5.167,"UAT Zebra - Change B (while leaving)",0.606,-78.9,0.0,1.000
+5.183,"UAT Zebra - Change B (while leaving)",0.611,-77.8,0.0,1.000
+5.199,"UAT Zebra - Change B (while leaving)",0.616,-76.7,0.0,1.000
+5.216,"UAT Zebra - Change B (while leaving)",0.622,-75.7,0.0,1.000
+5.233,"UAT Zebra - Change B (while leaving)",0.627,-74.7,0.0,1.000
+5.249,"UAT Zebra - Change B (while leaving)",0.632,-73.6,0.0,1.000
+5.266,"UAT Zebra - Change B (while leaving)",0.637,-72.6,0.0,1.000
+5.283,"UAT Zebra - Change B (while leaving)",0.642,-71.6,0.0,1.000
+5.299,"UAT Zebra - Change B (while leaving)",0.647,-70.6,0.0,1.000
+5.316,"UAT Zebra - Change B (while leaving)",0.652,-69.6,0.0,1.000
+5.334,"UAT Zebra - Change B (while leaving)",0.657,-68.6,0.0,1.000
+5.351,"UAT Zebra - Change B (while leaving)",0.662,-67.6,0.0,1.000
+5.368,"UAT Zebra - Change B (while leaving)",0.667,-66.7,0.0,1.000
+5.383,"UAT Zebra - Change B (while leaving)",0.671,-65.7,0.0,1.000
+5.399,"UAT Zebra - Change B (while leaving)",0.676,-64.8,0.0,1.000
+5.416,"UAT Zebra - Change B (while leaving)",0.681,-63.8,0.0,1.000
+5.433,"UAT Zebra - Change B (while leaving)",0.686,-62.9,0.0,1.000
+5.449,"UAT Zebra - Change B (while leaving)",0.690,-62.0,0.0,1.000
+5.466,"UAT Zebra - Change B (while leaving)",0.695,-61.1,0.0,1.000
+5.483,"UAT Zebra - Change B (while leaving)",0.699,-60.2,0.0,1.000
+5.499,"UAT Zebra - Change B (while leaving)",0.704,-59.3,0.0,1.000
+5.517,"UAT Zebra - Change B (while leaving)",0.708,-58.4,0.0,1.000
+5.534,"UAT Zebra - Change B (while leaving)",0.712,-57.5,0.0,1.000
+5.551,"UAT Zebra - Change B (while leaving)",0.717,-56.6,0.0,1.000
+5.566,"UAT Zebra - Change B (while leaving)",0.721,-55.8,0.0,1.000
+5.583,"UAT Zebra - Change B (while leaving)",0.725,-54.9,0.0,1.000
+5.599,"UAT Zebra - Change B (while leaving)",0.730,-54.1,0.0,1.000
+5.616,"UAT Zebra - Change B (while leaving)",0.734,-53.3,0.0,1.000
+5.633,"UAT Zebra - Change B (while leaving)",0.738,-52.4,0.0,1.000
+5.649,"UAT Zebra - Change B (while leaving)",0.742,-51.6,0.0,1.000
+5.666,"UAT Zebra - Change B (while leaving)",0.746,-50.8,0.0,1.000
+5.683,"UAT Zebra - Change B (while leaving)",0.750,-50.0,0.0,1.000
+5.699,"UAT Zebra - Change B (while leaving)",0.754,-49.2,0.0,1.000
+5.716,"UAT Zebra - Change B (while leaving)",0.758,-48.4,0.0,1.000
+5.733,"UAT Zebra - Change B (while leaving)",0.762,-47.7,0.0,1.000
+5.751,"UAT Zebra - Change B (while leaving)",0.765,-46.9,0.0,1.000
+5.766,"UAT Zebra - Change B (while leaving)",0.769,-46.1,0.0,1.000
+5.783,"UAT Zebra - Change B (while leaving)",0.773,-45.4,0.0,1.000
+5.799,"UAT Zebra - Change B (while leaving)",0.777,-44.7,0.0,1.000
+5.816,"UAT Zebra - Change B (while leaving)",0.780,-43.9,0.0,1.000
+5.833,"UAT Zebra - Change B (while leaving)",0.784,-43.2,0.0,1.000
+5.849,"UAT Zebra - Change B (while leaving)",0.788,-42.5,0.0,1.000
+5.866,"UAT Zebra - Change B (while leaving)",0.791,-41.8,0.0,1.000
+5.885,"UAT Zebra - Change B (while leaving)",0.795,-41.1,0.0,1.000
+5.905,"UAT Zebra - Change B (while leaving)",0.798,-40.4,0.0,1.000
+5.919,"UAT Zebra - Change B (while leaving)",0.801,-39.7,0.0,1.000
+5.938,"UAT Zebra - Change B (while leaving)",0.805,-39.0,0.0,1.000
+5.952,"UAT Zebra - Change B (while leaving)",0.808,-38.4,0.0,1.000
+5.972,"UAT Zebra - Change B (while leaving)",0.812,-37.7,0.0,1.000
+5.985,"UAT Zebra - Change B (while leaving)",0.815,-37.0,0.0,1.000
+6.005,"UAT Zebra - Change B (while leaving)",0.818,-36.4,0.0,1.000
+6.018,"UAT Zebra - Change B (while leaving)",0.821,-35.8,0.0,1.000
+6.038,"UAT Zebra - Change B (while leaving)",0.824,-35.1,0.0,1.000
+6.052,"UAT Zebra - Change B (while leaving)",0.827,-34.5,0.0,1.000
+6.071,"UAT Zebra - Change B (while leaving)",0.831,-33.9,0.0,1.000
+6.085,"UAT Zebra - Change B (while leaving)",0.834,-33.3,0.0,1.000
+6.105,"UAT Zebra - Change B (while leaving)",0.837,-32.7,0.0,1.000
+6.118,"UAT Zebra - Change B (while leaving)",0.840,-32.1,0.0,1.000
+6.138,"UAT Zebra - Change B (while leaving)",0.843,-31.5,0.0,1.000
+6.152,"UAT Zebra - Change B (while leaving)",0.845,-30.9,0.0,1.000
+6.171,"UAT Zebra - Change B (while leaving)",0.848,-30.3,0.0,1.000
+6.185,"UAT Zebra - Change B (while leaving)",0.851,-29.8,0.0,1.000
+6.205,"UAT Zebra - Change B (while leaving)",0.854,-29.2,0.0,1.000
+6.216,"UAT Zebra - Change B (while leaving)",0.857,-28.7,0.0,1.000
+6.233,"UAT Zebra - Change B (while leaving)",0.859,-28.1,0.0,1.000
+6.249,"UAT Zebra - Change B (while leaving)",0.862,-27.6,0.0,1.000
+6.266,"UAT Zebra - Change B (while leaving)",0.865,-27.1,0.0,1.000
+6.283,"UAT Zebra - Change B (while leaving)",0.867,-26.5,0.0,1.000
+6.301,"UAT Zebra - Change B (while leaving)",0.870,-26.0,0.0,1.000
+6.318,"UAT Zebra - Change B (while leaving)",0.872,-25.5,0.0,1.000
+6.333,"UAT Zebra - Change B (while leaving)",0.875,-25.0,0.0,1.000
+6.350,"UAT Zebra - Change B (while leaving)",0.877,-24.5,0.0,1.000
+6.366,"UAT Zebra - Change B (while leaving)",0.880,-24.0,0.0,1.000
+6.383,"UAT Zebra - Change B (while leaving)",0.882,-23.5,0.0,1.000
+6.399,"UAT Zebra - Change B (while leaving)",0.885,-23.1,0.0,1.000
+6.417,"UAT Zebra - Change B (while leaving)",0.887,-22.6,0.0,1.000
+6.435,"UAT Zebra - Change B (while leaving)",0.889,-22.1,0.0,1.000
+6.451,"UAT Zebra - Change B (while leaving)",0.892,-21.7,0.0,1.000
+6.466,"UAT Zebra - Change B (while leaving)",0.894,-21.2,0.0,1.000
+6.483,"UAT Zebra - Change B (while leaving)",0.896,-20.8,0.0,1.000
+6.500,"UAT Zebra - Change B (while leaving)",0.898,-20.3,0.0,1.000
+6.516,"UAT Zebra - Change B (while leaving)",0.901,-19.9,0.0,1.000
+6.533,"UAT Zebra - Change B (while leaving)",0.903,-19.5,0.0,1.000
+6.549,"UAT Zebra - Change B (while leaving)",0.905,-19.0,0.0,1.000
+6.568,"UAT Zebra - Change B (while leaving)",0.907,-18.6,0.0,1.000
+6.584,"UAT Zebra - Change B (while leaving)",0.909,-18.2,0.0,1.000
+6.600,"UAT Zebra - Change B (while leaving)",0.911,-17.8,0.0,1.000
+6.616,"UAT Zebra - Change B (while leaving)",0.913,-17.4,0.0,1.000
+6.633,"UAT Zebra - Change B (while leaving)",0.915,-17.0,0.0,1.000
+6.649,"UAT Zebra - Change B (while leaving)",0.917,-16.7,0.0,1.000
+6.666,"UAT Zebra - Change B (while leaving)",0.919,-16.3,0.0,1.000
+6.683,"UAT Zebra - Change B (while leaving)",0.920,-15.9,0.0,1.000
+6.700,"UAT Zebra - Change B (while leaving)",0.922,-15.5,0.0,1.000
+6.718,"UAT Zebra - Change B (while leaving)",0.924,-15.2,0.0,1.000
+6.733,"UAT Zebra - Change B (while leaving)",0.926,-14.8,0.0,1.000
+6.749,"UAT Zebra - Change B (while leaving)",0.928,-14.5,0.0,1.000
+6.766,"UAT Zebra - Change B (while leaving)",0.929,-14.1,0.0,1.000
+6.783,"UAT Zebra - Change B (while leaving)",0.931,-13.8,0.0,1.000
+6.801,"UAT Zebra - Change B (while leaving)",0.933,-13.5,0.0,1.000
+6.818,"UAT Zebra - Change B (while leaving)",0.934,-13.1,0.0,1.000
+6.833,"UAT Zebra - Change B (while leaving)",0.936,-12.8,0.0,1.000
+6.849,"UAT Zebra - Change B (while leaving)",0.938,-12.5,0.0,1.000
+6.866,"UAT Zebra - Change B (while leaving)",0.939,-12.2,0.0,1.000
+6.883,"UAT Zebra - Change B (while leaving)",0.941,-11.9,0.0,1.000
+6.899,"UAT Zebra - Change B (while leaving)",0.942,-11.6,0.0,1.000
+6.916,"UAT Zebra - Change B (while leaving)",0.944,-11.3,0.0,1.000
+6.935,"UAT Zebra - Change B (while leaving)",0.945,-11.0,0.0,1.000
+6.950,"UAT Zebra - Change B (while leaving)",0.947,-10.7,0.0,1.000
+6.966,"UAT Zebra - Change B (while leaving)",0.948,-10.4,0.0,1.000
+6.983,"UAT Zebra - Change B (while leaving)",0.949,-10.1,0.0,1.000
+6.999,"UAT Zebra - Change B (while leaving)",0.951,-9.9,0.0,1.000
+7.018,"UAT Zebra - Change B (while leaving)",0.952,-9.6,0.0,1.000
+7.034,"UAT Zebra - Change B (while leaving)",0.953,-9.3,0.0,1.000
+7.049,"UAT Zebra - Change B (while leaving)",0.955,-9.1,0.0,1.000
+7.066,"UAT Zebra - Change B (while leaving)",0.956,-8.8,0.0,1.000
+7.083,"UAT Zebra - Change B (while leaving)",0.957,-8.6,0.0,1.000
+7.099,"UAT Zebra - Change B (while leaving)",0.958,-8.3,0.0,1.000
+7.118,"UAT Zebra - Change B (while leaving)",0.960,-8.1,0.0,1.000
+7.134,"UAT Zebra - Change B (while leaving)",0.961,-7.9,0.0,1.000
+7.150,"UAT Zebra - Change B (while leaving)",0.962,-7.6,0.0,1.000
+7.166,"UAT Zebra - Change B (while leaving)",0.963,-7.4,0.0,1.000
+7.183,"UAT Zebra - Change B (while leaving)",0.964,-7.2,0.0,1.000
+7.199,"UAT Zebra - Change B (while leaving)",0.965,-7.0,0.0,1.000
+7.218,"UAT Zebra - Change B (while leaving)",0.966,-6.8,0.0,1.000
+7.233,"UAT Zebra - Change B (while leaving)",0.967,-6.6,0.0,1.000
+7.250,"UAT Zebra - Change B (while leaving)",0.968,-6.4,0.0,1.000
+7.266,"UAT Zebra - Change B (while leaving)",0.969,-6.2,0.0,1.000
+7.283,"UAT Zebra - Change B (while leaving)",0.970,-6.0,0.0,1.000
+7.299,"UAT Zebra - Change B (while leaving)",0.971,-5.8,0.0,1.000
+7.318,"UAT Zebra - Change B (while leaving)",0.972,-5.6,0.0,1.000
+7.334,"UAT Zebra - Change B (while leaving)",0.973,-5.4,0.0,1.000
+7.349,"UAT Zebra - Change B (while leaving)",0.974,-5.2,0.0,1.000
+7.366,"UAT Zebra - Change B (while leaving)",0.975,-5.0,0.0,1.000
+7.383,"UAT Zebra - Change B (while leaving)",0.976,-4.9,0.0,1.000
+7.399,"UAT Zebra - Change B (while leaving)",0.976,-4.7,0.0,1.000
+7.418,"UAT Zebra - Change B (while leaving)",0.977,-4.6,0.0,1.000
+7.433,"UAT Zebra - Change B (while leaving)",0.978,-4.4,0.0,1.000
+7.449,"UAT Zebra - Change B (while leaving)",0.979,-4.2,0.0,1.000
+7.466,"UAT Zebra - Change B (while leaving)",0.980,-4.1,0.0,1.000
+7.483,"UAT Zebra - Change B (while leaving)",0.980,-3.9,0.0,1.000
+7.499,"UAT Zebra - Change B (while leaving)",0.981,-3.8,0.0,1.000
+7.516,"UAT Zebra - Change B (while leaving)",0.982,-3.7,0.0,1.000
+7.534,"UAT Zebra - Change B (while leaving)",0.982,-3.5,0.0,1.000
+7.549,"UAT Zebra - Change B (while leaving)",0.983,-3.4,0.0,1.000
+7.566,"UAT Zebra - Change B (while leaving)",0.984,-3.3,0.0,1.000
+7.583,"UAT Zebra - Change B (while leaving)",0.984,-3.1,0.0,1.000
+7.599,"UAT Zebra - Change B (while leaving)",0.985,-3.0,0.0,1.000
+7.616,"UAT Zebra - Change B (while leaving)",0.986,-2.9,0.0,1.000
+7.633,"UAT Zebra - Change B (while leaving)",0.986,-2.8,0.0,1.000
+7.649,"UAT Zebra - Change B (while leaving)",0.987,-2.7,0.0,1.000
+7.668,"UAT Zebra - Change B (while leaving)",0.987,-2.5,0.0,1.000
+7.683,"UAT Zebra - Change B (while leaving)",0.988,-2.4,0.0,1.000
+7.699,"UAT Zebra - Change B (while leaving)",0.988,-2.3,0.0,1.000
+7.716,"UAT Zebra - Change B (while leaving)",0.989,-2.2,0.0,1.000
+7.733,"UAT Zebra - Change B (while leaving)",0.989,-2.1,0.0,1.000
+7.749,"UAT Zebra - Change B (while leaving)",0.990,-2.0,0.0,1.000
+7.768,"UAT Zebra - Change B (while leaving)",0.990,-1.9,0.0,1.000
+7.784,"UAT Zebra - Change B (while leaving)",0.991,-1.9,0.0,1.000
+7.800,"UAT Zebra - Change B (while leaving)",0.991,-1.8,0.0,1.000
+7.816,"UAT Zebra - Change B (while leaving)",0.992,-1.7,0.0,1.000
+7.833,"UAT Zebra - Change B (while leaving)",0.992,-1.6,0.0,1.000
+7.849,"UAT Zebra - Change B (while leaving)",0.992,-1.5,0.0,1.000
+7.866,"UAT Zebra - Change B (while leaving)",0.993,-1.4,0.0,1.000
+7.884,"UAT Zebra - Change B (while leaving)",0.993,-1.4,0.0,1.000
+7.900,"UAT Zebra - Change B (while leaving)",0.993,-1.3,0.0,1.000
+7.916,"UAT Zebra - Change B (while leaving)",0.994,-1.2,0.0,1.000
+7.933,"UAT Zebra - Change B (while leaving)",0.994,-1.2,0.0,1.000
+7.949,"UAT Zebra - Change B (while leaving)",0.994,-1.1,0.0,1.000
+7.966,"UAT Zebra - Change B (while leaving)",0.995,-1.0,0.0,1.000
+7.984,"UAT Zebra - Change B (while leaving)",0.995,-1.0,0.0,1.000
+8.001,"UAT Zebra - Change B (while leaving)",0.995,-0.9,0.0,1.000
+8.016,"UAT Zebra - Change B (while leaving)",0.996,-0.9,0.0,1.000
+8.033,"UAT Zebra - Change B (while leaving)",0.996,-0.8,0.0,1.000
+8.049,"UAT Zebra - Change B (while leaving)",0.996,-0.8,0.0,1.000
+8.066,"UAT Zebra - Change B (while leaving)",0.996,-0.7,0.0,1.000
+8.084,"UAT Zebra - Change B (while leaving)",0.997,-0.7,0.0,1.000
+8.101,"UAT Zebra - Change B (while leaving)",0.997,-0.6,0.0,1.000
+8.116,"UAT Zebra - Change B (while leaving)",0.997,-0.6,0.0,1.000
+8.133,"UAT Zebra - Change B (while leaving)",0.997,-0.5,0.0,1.000
+8.149,"UAT Zebra - Change B (while leaving)",0.997,-0.5,0.0,1.000
+8.168,"UAT Zebra - Change B (while leaving)",0.998,-0.5,0.0,1.000
+8.184,"UAT Zebra - Change B (while leaving)",0.998,-0.4,0.0,1.000
+8.201,"UAT Zebra - Change B (while leaving)",0.998,-0.4,0.0,1.000
+8.216,"UAT Zebra - Change B (while leaving)",0.998,-0.4,0.0,1.000
+8.233,"UAT Zebra - Change B (while leaving)",0.998,-0.3,0.0,1.000
+8.249,"UAT Zebra - Change B (while leaving)",0.998,-0.3,0.0,1.000
+8.268,"UAT Zebra - Change B (while leaving)",0.999,-0.3,0.0,1.000
+8.284,"UAT Zebra - Change B (while leaving)",0.999,-0.3,0.0,1.000
+8.301,"UAT Zebra - Change B (while leaving)",0.999,-0.2,0.0,1.000
+8.316,"UAT Zebra - Change B (while leaving)",0.999,-0.2,0.0,1.000
+8.333,"UAT Zebra - Change B (while leaving)",0.999,-0.2,0.0,1.000
+8.349,"UAT Zebra - Change B (while leaving)",0.999,-0.2,0.0,1.000
+8.368,"UAT Zebra - Change B (while leaving)",0.999,-0.2,0.0,1.000
+8.384,"UAT Zebra - Change B (while leaving)",0.999,-0.1,0.0,1.000
+8.400,"UAT Zebra - Change B (while leaving)",0.999,-0.1,0.0,1.000
+8.416,"UAT Zebra - Change B (while leaving)",0.999,-0.1,0.0,1.000
+8.433,"UAT Zebra - Change B (while leaving)",0.999,-0.1,0.0,1.000
+8.449,"UAT Zebra - Change B (while leaving)",1.000,-0.1,0.0,1.000
+8.466,"UAT Zebra - Change B (while leaving)",1.000,-0.1,0.0,1.000
+8.484,"UAT Zebra - Change B (while leaving)",1.000,-0.1,0.0,1.000
+8.501,"UAT Zebra - Change B (while leaving)",1.000,-0.1,0.0,1.000
+8.516,"UAT Zebra - Change B (while leaving)",1.000,-0.1,0.0,1.000
+8.533,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.549,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.566,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.583,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.600,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.616,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.633,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.649,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.666,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.684,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.701,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.716,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.733,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.749,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.766,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.783,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.800,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.816,"UAT Zebra - Change B (while leaving)",1.000,-0.0,0.0,1.000
+8.833,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+8.849,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+8.866,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+8.884,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+8.899,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+8.916,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+8.933,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+8.949,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+8.968,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+8.984,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.000,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.016,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.032,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.049,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.066,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.083,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.099,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.116,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.132,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.149,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.166,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.183,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.200,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.216,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.232,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.249,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.266,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.283,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.299,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.316,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.332,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.349,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.366,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.383,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.401,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.416,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.433,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.449,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.466,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.483,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.499,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.516,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.533,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.549,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.566,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.583,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.600,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.616,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.633,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.649,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.666,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.683,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.699,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.716,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.733,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.749,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.766,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.782,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.799,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.816,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.834,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.849,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.866,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.882,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.899,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.916,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.934,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.949,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.966,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.983,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+9.999,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.016,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.032,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.049,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.068,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.083,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.099,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.116,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.132,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.149,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.166,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.182,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.199,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.216,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.232,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.249,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.266,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.282,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.300,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.316,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.333,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.349,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.366,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.382,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.401,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.418,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.432,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.449,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.466,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.482,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.500,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.516,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.533,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.549,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.566,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.583,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.601,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.618,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.633,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.649,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.666,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.682,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.699,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.716,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.733,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.749,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.766,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.782,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.799,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.816,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.834,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.849,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.866,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.882,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.899,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.916,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.933,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.949,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.966,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.982,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+10.999,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.016,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.032,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.051,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.068,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.082,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.099,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.116,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.132,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.149,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.168,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.182,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.199,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.216,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.232,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.250,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.266,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.283,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.299,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.316,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.332,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.351,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.366,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.383,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.399,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.416,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.432,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.449,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.468,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.483,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.499,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.516,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.532,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.549,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.566,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.583,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.599,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.616,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.632,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.649,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.666,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.683,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.699,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.716,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.732,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.749,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.766,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.782,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.799,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.818,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.832,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.849,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.866,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.883,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.899,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.916,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.932,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.949,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.966,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+11.984,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
+12.001,"UAT Zebra - Change B (while leaving)",1.000,0.0,0.0,1.000
