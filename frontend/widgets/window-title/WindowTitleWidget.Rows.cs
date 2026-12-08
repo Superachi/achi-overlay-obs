@@ -25,6 +25,11 @@ public partial class WindowTitleWidget
 				Tooltip = "Pick the window whose title to show. The list shows all your window "
 					+ "titles, also on stream while it is open.",
 			},
+			new ToggleProperty("Keep text when closed", () => KeepText,
+				on => actions.SetSetting(this, this, PropertyName.KeepText, on), false)
+			{
+				Tooltip = "On: the last title stays after the window closes. Off: the text is cleared.",
+			},
 		];
 	}
 

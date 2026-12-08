@@ -1,6 +1,7 @@
 using System;
 
-// Follows one window's title, reading it about every second. Not a node: its owner calls
+// Follows one window's title, reading it about every second. Without a window it looks
+// for one of the same program. Not a node: its owner calls
 // Update while the title is wanted. Programs are logged by name, titles by length only.
 public class WindowFollower
 {
@@ -59,17 +60,24 @@ public class WindowFollower
 
 	private void Read()
 	{
+		if (_window is not null)
+		{
+			if (WindowTitles.TryRead(_window, out string title))
+			{
+				Show(title);
+				return;
+			}
+
+			_log.Info("Lost the window of {Program}", _program);
+			_window = null;
+		}
+
+		_window = WindowMatch.Find(WindowTitles.List(), _program);
 		if (_window is null)
 			return;
 
-		if (WindowTitles.TryRead(_window, out string title))
-		{
-			Show(title);
-			return;
-		}
-
-		_log.Info("Lost the window of {Program}", _program);
-		_window = null;
+		_log.Info("Found a window of {Program}", _program);
+		Show(_window.Title);
 	}
 
 	private void Show(string title)

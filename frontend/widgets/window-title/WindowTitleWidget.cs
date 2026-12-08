@@ -27,6 +27,9 @@ public partial class WindowTitleWidget : OverlayWidget
 	// The process name of the program to follow, or empty for none.
 	public string Program { get; set; } = "";
 
+	// Whether the last title stays after its window closed. Only while we run.
+	public bool KeepText { get; set; }
+
 	public WindowTitleWidget()
 	{
 		_row = new IconText(Style) { ShowIcon = false, Text = Placeholder };
@@ -61,6 +64,7 @@ public partial class WindowTitleWidget : OverlayWidget
 
 		string section = Name;
 		Program = file.GetValue(section, "program", Program).AsString();
+		KeepText = file.GetValue(section, "keep_text", KeepText).AsBool();
 		Style.Load(file, section, "text");
 	}
 
@@ -70,6 +74,7 @@ public partial class WindowTitleWidget : OverlayWidget
 
 		string section = Name;
 		file.SetValue(section, "program", Program);
+		file.SetValue(section, "keep_text", KeepText);
 		Style.Save(file, section, "text");
 	}
 
@@ -78,7 +83,7 @@ public partial class WindowTitleWidget : OverlayWidget
 		if (Program == "")
 			return Placeholder;
 
-		return _follower.Found ? _follower.LastTitle : "";
+		return _follower.Found || KeepText ? _follower.LastTitle : "";
 	}
 
 	// As big as the text needs, but never too small to click.
