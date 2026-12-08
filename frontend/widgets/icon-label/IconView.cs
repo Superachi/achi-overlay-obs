@@ -11,7 +11,12 @@ public partial class IconView : Control
 	// doesn't redraw it every frame.
 	private const int SmallestRaster = 64;
 	private const int LargestRaster = 2048;
+	// Redrawing a big one takes long enough to notice, so it waits until the size has
+	// stopped changing for this long. Meanwhile the old pixels are stretched.
+	private const double SettleSeconds = 0.25;
 
+	// How long the size has been the same.
+	private double _settled;
 	private string _file = "";
 	private float _longestSide = 64;
 	private float _shownScale = 1;
@@ -26,6 +31,17 @@ public partial class IconView : Control
 		MouseFilter = MouseFilterEnum.Ignore;
 		// Smooth when scaled down, which the textures' mipmaps are made for.
 		TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+	}
+
+	public override void _Process(double delta)
+	{
+		// Only an SVG has a raster to redraw.
+		if (_content == null || _raster == 0 || _raster == WantedRaster())
+			return;
+
+		_settled += delta;
+		if (_settled >= SettleSeconds)
+			Reload();
 	}
 
 	// A plain file name in ImageContent.Folder, or empty for none.
@@ -98,12 +114,7 @@ public partial class IconView : Control
 
 	private void Resize()
 	{
-		if (_content != null && IsSvg && _raster != WantedRaster())
-		{
-			Reload();
-			return;
-		}
-
+		_settled = 0;
 		if (_content == null)
 		{
 			CustomMinimumSize = Vector2.Zero;
