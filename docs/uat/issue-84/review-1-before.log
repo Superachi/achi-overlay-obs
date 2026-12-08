@@ -1,0 +1,8 @@
+First title after load: always fully shown=True
+Normal swap: old faded to 0.04, new from 0.00, end [UAT Zebra - Swap] seen=1.00 x=0
+Hide mid-leave: before 0.19, brightest after 0.72, end [UAT Zebra - Hidden mid leave] seen=0.00 x=0
+Shown again: [UAT Zebra - Hidden mid leave] seen=1.00 x=0, offset zero throughout=True
+Delete mid-enter: before 0.10, brightest after 0.72, largest step up 0.62, end [UAT Zebra - Deleted mid enter] seen=0.00 x=0
+Undo delete: [UAT Zebra - Deleted mid enter] seen=1.00 x=0, offset zero throughout=True
+Hide and show within 0.1 s: before 0.49, largest step up 0.26, end [UAT Zebra - Quick toggle] seen=1.00 x=0
+Changed while hidden, then shown: text always new=True, no slide=True, end [UAT Zebra - Changed while hidden] seen=1.00 x=0
