@@ -12,7 +12,8 @@ public static class ChatTabs
 		];
 	}
 
-	private static ConfigGroup[] Widget(ChatWidget widget, WidgetActions actions)
+	// Also for other widgets that show chat.
+	public static ConfigGroup[] Widget(BoxWidget widget, WidgetActions actions)
 	{
 		return [
 			new ConfigGroup("Size", [actions.ScaleProperty(widget), .. actions.SizeProperties(widget)]),

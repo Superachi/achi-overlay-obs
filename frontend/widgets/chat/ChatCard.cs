@@ -69,6 +69,15 @@ public partial class ChatCard : PanelContainer
 		}
 	}
 
+	// False for a widget that draws the box itself, around the card.
+	public bool BoxShown
+	{
+		set => _box.Visible = value;
+	}
+
+	// Whether the typewriter is done, if there is one. Only right once in the tree.
+	public bool IsTyped => _text.IsTyped;
+
 	// The theme is only known once in the tree.
 	public override void _Ready()
 	{

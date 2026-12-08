@@ -1,0 +1,176 @@
+using System.Collections.Generic;
+using Godot;
+
+// Shows chat one message at a time in a box, as an RPG does its dialogue (issue #42).
+// Messages wait their turn in a queue, which is not saved.
+public partial class DialogueWidget : BoxWidget, IChatListener
+{
+	private static readonly Logger _log = Log.For("Chat");
+
+	public const float DefaultTypewriterSpeed = 30;
+
+	private readonly DialogueQueue<ChatMessage> _queue = new();
+	private readonly ChatFeed _feed;
+	// Null while there is no box on screen.
+	private DialogueBox _box;
+	// The message shown, or null between messages.
+	private ChatCard _card;
+	// How long the shown message has been there, and how long it gets.
+	private double _shownFor;
+	private double _time;
+	// Seconds left of the gap after a message.
+	private double _gap;
+
+	public const string TypeId = "dialogue";
+	protected override string Type => TypeId;
+
+	// The looks and motions, as the chat has them. What is only about a list is not used.
+	public ChatStyle Style { get; } = new() { TypewriterSpeed = DefaultTypewriterSpeed };
+
+	public ChatSound Sound { get; } = new();
+
+	public DialogueSettings Settings { get; } = new();
+
+	public ChatTester Tester { get; }
+
+	// Text upside down would be unreadable.
+	public override bool CanFlipVertically => false;
+
+	public DialogueWidget() : base(600, 150)
+	{
+		_feed = new ChatFeed(Receive);
+		Tester = new ChatTester(this, Receive);
+		ZIndex = 10;
+	}
+
+	public override void _Ready()
+	{
+		AddChild(Tester);
+	}
+
+	public override void _Process(double delta)
+	{
+		// Here too, as the setting can be lowered while messages wait.
+		LogDropped(_queue.Trim(Settings.MaxQueue));
+		// While hidden or deleted, messages wait.
+		if (IsDrawn)
+			Advance(delta);
+		ShowBox();
+	}
+
+	public override void _ExitTree()
+	{
+		_feed.Stop();
+	}
+
+	// Ends the shown message once its time is up, and brings the next.
+	private void Advance(double delta)
+	{
+		if (_card is not null)
+		{
+			_shownFor += delta;
+			// A slow typewriter gets to finish.
+			if (_shownFor >= _time && _card.IsTyped)
+				End();
+			return;
+		}
+
+		_gap -= delta;
+		if (_gap <= 0 && _box is { IsLeaving: false } && _queue.TryTake(out ChatMessage next))
+			Begin(next);
+	}
+
+	private void Begin(ChatMessage message)
+	{
+		_card = new ChatCard(message, Style, PlayLetterSounds) { AlignRight = FlipH };
+		_box.Hold(_card);
+		_shownFor = 0;
+		_time = DialogueTiming.Seconds(DialogueTiming.Letters(message), Settings.BaseTime,
+			Settings.TimePerLetter, Settings.MinTime, Settings.MaxTime);
+		Sound.PlayForMessage();
+	}
+
+	private void End()
+	{
+		_card = null;
+		_box.Hold(null);
+		_gap = Settings.Gap;
+		if (_queue.Count == 0)
+			_log.Debug("Dialogue queue is empty");
+	}
+
+	// Brings the box in or takes it away, by whether there is anything to put in it.
+	private void ShowBox()
+	{
+		bool wanted = _card is not null || _queue.Count > 0 || !Settings.HideWhenEmpty
+			|| EditMode.Editing;
+		if (wanted && _box is null)
+		{
+			_box = new DialogueBox(Style);
+			Content.AddChild(_box);
+		}
+		else if (!wanted && _box is { IsLeaving: false })
+		{
+			DialogueBox leaving = _box;
+			leaving.Leave(() =>
+			{
+				leaving.QueueFree();
+				_box = null;
+			});
+		}
+	}
+
+	private void PlayLetterSounds(int from, int to)
+	{
+		// A deleted or hidden widget has to be silent.
+		if (IsDrawn)
+			Sound.PlayForLetters(from, to);
+	}
+
+	private void Receive(ChatMessage message)
+	{
+		var dropped = _queue.Add(message, Settings.MaxQueue);
+		_log.Debug("Dialogue queued a message from {User}, {Waiting} waiting",
+			message.Username, _queue.Count);
+		LogDropped(dropped);
+	}
+
+	private static void LogDropped(List<ChatMessage> dropped)
+	{
+		foreach (ChatMessage message in dropped)
+			_log.Warning("Dialogue queue is full: dropped the oldest message, from {User}",
+				message.Username);
+	}
+
+	public void Listen(IChatSource source) => _feed.Listen(source);
+
+	public override MenuEntry[] Menu(WidgetActions actions) => [Tester.Entry(), .. base.Menu(actions)];
+
+	public override ConfigTab[] ConfigTabs(WidgetActions actions) =>
+		DialogueTabs.Create(this, actions);
+
+	// Text is never mirrored: flipping aligns it to the right instead.
+	protected override void ApplyFlip()
+	{
+		if (_card is not null)
+			_card.AlignRight = FlipH;
+	}
+
+	public override void Load(ConfigFile file)
+	{
+		base.Load(file);
+
+		Style.Load(file, Name);
+		Sound.Load(file, Name);
+		Settings.Load(file, Name);
+	}
+
+	public override void Save(ConfigFile file)
+	{
+		base.Save(file);
+
+		Style.Save(file, Name);
+		Sound.Save(file, Name);
+		Settings.Save(file, Name);
+	}
+}

@@ -11,6 +11,9 @@ public partial class ChatText
 	// letter, at the start of its word.
 	private int[] _sources = [];
 
+	// Whether every letter has been typed.
+	public bool IsTyped => _typeSpeed <= 0 || _typed >= _letters.Length;
+
 	private static int[] Sources(List<(string Text, EmotePicture Picture)> parts)
 	{
 		var sources = new List<int>();
