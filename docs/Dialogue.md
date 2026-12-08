@@ -46,7 +46,7 @@ flowchart LR
 
 | To change | Edit |
 |---|---|
-| The look | `DialogueWidget.Style` is a `ChatStyle`: add rows to `DialogueTabs` for the settings it already has (card, fonts, name position) |
+| The look | `DialogueWidget.Style` is a `ChatStyle`: the config menu reuses the chat's `ChatContentTab` and `ChatCardTab` rows, so a new chat look setting shows up here too |
 | The timing | `DialogueTiming`, `DialogueSettings`, `DialogueTabs` |
 | What gets queued, such as skipping commands | `DialogueWidget.Receive` |
 

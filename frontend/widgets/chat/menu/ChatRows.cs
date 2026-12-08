@@ -18,16 +18,15 @@ public static class ChatRows
 	}
 
 	// A number from 0 to 1, such as a transparency.
-	public static NumberProperty Fraction(ChatWidget widget, WidgetActions actions,
-		string label, string tooltip, StringName property, float reset)
+	public static NumberProperty Fraction(OverlayWidget widget, WidgetActions actions,
+		ChatStyle style, string label, string tooltip, StringName property, float reset)
 	{
-		return Number(widget, actions, widget.Style, label, tooltip, property, 0, 1, 0.01, reset);
+		return Number(widget, actions, style, label, tooltip, property, 0, 1, 0.01, reset);
 	}
 
-	public static ColorProperty Colour(ChatWidget widget, WidgetActions actions,
-		string tooltip, StringName property, Color reset)
+	public static ColorProperty Colour(OverlayWidget widget, WidgetActions actions,
+		ChatStyle style, string tooltip, StringName property, Color reset)
 	{
-		ChatStyle style = widget.Style;
 		return new ColorProperty("Colour", () => style.Get(property).AsColor(),
 			value => actions.SetSetting(widget, style, property, value),
 			value => style.Set(property, value), reset)
@@ -36,10 +35,9 @@ public static class ChatRows
 		};
 	}
 
-	public static ToggleProperty Toggle(ChatWidget widget, WidgetActions actions,
-		string label, string tooltip, StringName property, bool reset)
+	public static ToggleProperty Toggle(OverlayWidget widget, WidgetActions actions,
+		ChatStyle style, string label, string tooltip, StringName property, bool reset)
 	{
-		ChatStyle style = widget.Style;
 		return new ToggleProperty(label, () => style.Get(property).AsBool(),
 			on => actions.SetSetting(widget, style, property, on), reset)
 		{

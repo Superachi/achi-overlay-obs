@@ -7,6 +7,11 @@ public static class DialogueTabs
 	{
 		return [
 			new ConfigTab("Dialogue", Dialogue(widget, actions), "Messages, one at a time"),
+			new ConfigTab("Message box", Box(widget, actions), "The box around the message"),
+			new ConfigTab("Message content",
+				ChatContentTab.Create(widget, actions, widget.Style,
+					DialogueWidget.DefaultTypewriterSpeed),
+				"What is in the box"),
 			new ConfigTab("Widget", ChatTabs.Widget(widget, actions),
 				"Everything in this widget together"),
 			new ConfigTab("Test", ChatTestTab.Create(widget.Tester), "Made-up messages, to try it"),
@@ -45,11 +50,20 @@ public static class DialogueTabs
 					Tooltip = "On: the box leaves when no message is left. Off: it stays, empty.",
 				},
 			]),
-			.. TypewriterRows.Groups(widget, actions, widget.Style.Typewriter,
-				DialogueWidget.DefaultTypewriterSpeed),
+			new ConfigGroup("Sounds", ChatSoundRows.Enter(widget, actions, widget.Sound)),
+		];
+	}
+
+	// The chat's card settings that make sense for a single box.
+	private static ConfigGroup[] Box(DialogueWidget widget, WidgetActions actions)
+	{
+		return [
+			new ConfigGroup("Box", [
+				ChatCardTab.BoxWindow(widget, actions, widget.Style),
+				.. ChatCardTab.BoxContent(widget, actions, widget.Style),
+			]),
 			new ConfigGroup("Enter and leave", [
 				ChatMotionWindow.Create(widget, actions, widget.Style),
-				.. ChatSoundRows.Enter(widget, actions, widget.Sound),
 			]),
 		];
 	}
