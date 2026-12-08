@@ -1,0 +1,83 @@
+17:20:22 INF Log [LogFile.cs:59] Logging to user://logs, session a6aacf95
+17:20:22 INF App [Main.cs:17] Started version 0.1.0, exported: False
+17:20:22 INF Twitch [SwitchingChatSource.cs:150] Reading chat through IRC.
+17:20:23 INF Edit [EditMode.cs:169] edit mode on
+WARNING: 17:20:23 WRN Twitch [AnonymousIrcChatSource.cs:88] No Twitch channel set in user://config.cfg.
+[M1.1] listed under General: True
+[M1.1 new] widget=(87, 45) icon(visible=False) pos=(0, 0) size=(0, 0) label pos=(0, 0) size=(87, 45) content=83x45 centreY icon=0 label=22.5
+17:20:24 INF Edit [EditMode.cs:169] edit mode off
+17:20:25 INF Edit [EditMode.cs:169] edit mode on
+[M1.1] widget=(260, 64) icon(visible=True) pos=(0, 0) size=(64, 64) label pos=(76, 9) size=(184, 45) content=180x45 centreY icon=32 label=31.5
+17:20:25 INF Edit [EditMode.cs:169] edit mode off
+17:20:26 INF Edit [EditMode.cs:169] edit mode on
+17:20:28 INF Edit [EditMode.cs:169] edit mode off
+17:20:29 INF Edit [EditMode.cs:169] edit mode on
+[M1.2 icon 160] widget=(356, 160) icon(visible=True) pos=(0, 0) size=(160, 160) label pos=(172, 57) size=(184, 45) content=180x45 centreY icon=80 label=79.5
+17:20:29 INF Edit [EditMode.cs:169] edit mode off
+17:20:30 INF Edit [EditMode.cs:169] edit mode on
+[M1.2 text 96] widget=(627, 132) icon(visible=True) pos=(0, 34) size=(64, 64) label pos=(76, 0) size=(551, 132) content=541x132 centreY icon=66 label=66
+17:20:31 INF Edit [EditMode.cs:169] edit mode off
+17:20:32 INF Edit [EditMode.cs:169] edit mode on
+[M1.3 style] widget=(345, 67) icon(visible=True) pos=(0, 1) size=(64, 64) label pos=(76, 0) size=(269, 67) content=264x67 centreY icon=33 label=33.5
+17:20:32 INF Edit [EditMode.cs:169] edit mode off
+17:20:33 INF Edit [EditMode.cs:169] edit mode on
+[M1.3 gif] frames=200 playing=True frame=0
+17:20:34 INF Edit [EditMode.cs:169] edit mode off
+17:20:35 INF Edit [EditMode.cs:169] edit mode on
+[M1.3 gif] later frame=66
+17:20:36 INF Edit [EditMode.cs:169] edit mode off
+17:20:37 INF Edit [EditMode.cs:169] edit mode on
+[M1.4 off] widget=(269, 67) icon(visible=False) pos=(0, 0) size=(200, 99) label pos=(0, 0) size=(269, 67) content=264x67 centreY icon=49.5 label=33.5
+17:20:37 INF Edit [EditMode.cs:169] edit mode off
+17:20:38 INF Edit [EditMode.cs:169] edit mode on
+[M1.4 on] widget=(481, 99) icon(visible=True) pos=(0, 0) size=(200, 99) label pos=(212, 16) size=(269, 67) content=264x67 centreY icon=49.5 label=49.5
+17:20:39 INF Edit [EditMode.cs:169] edit mode off
+17:20:40 INF Edit [EditMode.cs:169] edit mode on
+[X.1 Left] widget=(641, 134) icon(visible=True) pos=(0, 19) size=(96, 96) label pos=(108, 0) size=(533, 134) content=528x134 centreY icon=67 label=67
+17:20:40 INF Edit [EditMode.cs:169] edit mode off
+17:20:41 INF Edit [EditMode.cs:169] edit mode on
+[X.1 Right] widget=(641, 134) icon(visible=True) pos=(545, 19) size=(96, 96) label pos=(0, 0) size=(533, 134) content=528x134 centreY icon=67 label=67
+17:20:42 INF Edit [EditMode.cs:169] edit mode off
+17:20:43 INF Edit [EditMode.cs:169] edit mode on
+[X.1 Above] widget=(533, 242) icon(visible=True) pos=(218, 0) size=(96, 96) label pos=(0, 108) size=(533, 134) content=528x134 centreY icon=48 label=175
+17:20:43 INF Edit [EditMode.cs:169] edit mode off
+17:20:44 INF Edit [EditMode.cs:169] edit mode on
+[X.1 Below] widget=(533, 242) icon(visible=True) pos=(218, 146) size=(96, 96) label pos=(0, 0) size=(533, 134) content=528x134 centreY icon=194 label=67
+17:20:45 INF Edit [EditMode.cs:169] edit mode off
+17:20:46 INF Edit [EditMode.cs:169] edit mode on
+17:20:46 INF Edit [EditHistory.cs:285] undo: Set IconPosition of Icon label 1
+[X.2] after undo position=Above
+17:20:46 INF Edit [EditHistory.cs:294] redo: Set IconPosition of Icon label 1
+[X.2] after redo position=Below
+[X.3] saved type=icon_label
+[X.3] saved position=(1056.0, 378.0)
+[X.3] saved scale=1.0
+[X.3] saved layer=11
+[X.3] saved flip_h=false
+[X.3] saved flip_v=false
+[X.3] saved dim=0.0
+[X.3] saved show_icon=true
+[X.3] saved icon_size=96
+[X.3] saved icon_image=icon.svg
+[X.3] saved icon_position=3
+[X.3] saved spacing=12
+[X.3] saved text=youtube.com/superachi
+@superachi
+[X.3] saved text_font=comic.ttf
+[X.3] saved text_size=48
+[X.3] saved text_colour=(1.0, 1.0, 0.0, 1.0)
+[X.3] saved text_transparency=0.0
+[X.3] saved text_bold=true
+[X.3] saved text_italic=true
+[X.3] saved text_underline=false
+[X.3] saved text_strikethrough=false
+[X.3] saved text_outline=true
+[X.3] saved text_outline_colour=(0.0, 0.0, 0.0, 1.0)
+[X.3] saved text_outline_thickness=6
+[X.3] reloaded icon_label_1 text=youtube.com/superachi|@superachi icon=icon.svg size=96 position=Below font=comic.ttf iconKept=True
+[X.3] reloaded icon_label_2 text=youtube.com/superachi|@superachi icon=icon.svg size=96 position=Below font=comic.ttf iconKept=True
+WARNING: 17:20:49 WRN Image [IconView.cs:84] Icon "not-there.png" is missing, so none is shown.
+[X.4 missing] widget=(533, 134) icon(visible=False) pos=(218, 146) size=(96, 96) label pos=(0, 0) size=(533, 134) content=528x134 centreY icon=194 label=67
+17:20:49 INF Edit [EditMode.cs:169] edit mode off
+17:20:50 INF Edit [EditMode.cs:169] edit mode on
+[X.4] empty widget size=(20, 20)
