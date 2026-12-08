@@ -16,7 +16,9 @@ public abstract partial class FloatingPanel
 				return false;
 		}
 
-		await FitFirst(page, smallest);
+		// A hidden panel isn't laid out, so its wrapped text can't be measured.
+		Visible = true;
+		await Fit(page, smallest);
 		return !IsGone();
 	}
 

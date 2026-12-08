@@ -7,6 +7,9 @@ public abstract partial class FloatingPanel
 	// How much of the window's height a panel may take by itself.
 	private const float TallestShare = 0.6f;
 
+	// True while a page is being measured, which takes a few frames.
+	private bool _isFitting;
+
 	// Makes us as high as what is around the page plus all of its content, as far
 	// as the limit allows. Call every frame: heights are only known after layout.
 	protected void FitHeight(SmoothScroll page, Vector2 smallest)
@@ -20,26 +23,32 @@ public abstract partial class FloatingPanel
 
 	// For a panel with tabs: makes room for the shown page the first time it is
 	// complete. Not during a search, which leaves out settings. Call every frame.
-	protected void GrowOnce(ConfigPage page, Vector2 smallest)
+	protected async void GrowOnce(ConfigPage page, Vector2 smallest)
 	{
-		if (page is { IsLaidOut: true, IsFitted: false, IsSearching: false })
-			GrowFor(page, smallest);
-	}
-
-	// Sizes us for the page before we appear. Takes a layout, so call it while we are
-	// still see-through.
-	private async Task FitFirst(ConfigPage page, Vector2 smallest)
-	{
-		// A hidden panel isn't laid out, so its wrapped text can't be measured.
-		Visible = true;
-		// A scrollbar would narrow the rows, and so make them higher.
-		page.VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever;
-
-		await NextLayout();
-		if (!IsInstanceValid(this))
+		if (_isFitting || page is not { IsLaidOut: true, IsFitted: false, IsSearching: false })
 			return;
 
-		GrowFor(page, smallest);
+		_isFitting = true;
+		await Fit(page, smallest);
+		_isFitting = false;
+	}
+
+	// Measures the page and grows for it. Takes a layout, and does nothing if the page
+	// is hidden or searched meanwhile.
+	private async Task Fit(ConfigPage page, Vector2 smallest)
+	{
+		// A scrollbar would narrow the rows, and so make them higher. At our largest
+		// height it stays anyway, so don't make it blink.
+		if (Size.Y < LargestHeight())
+			page.VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever;
+
+		await NextLayout();
+		if (IsGone())
+			return;
+
+		if (page.Visible && !page.IsSearching)
+			GrowFor(page, smallest);
+
 		page.VerticalScrollMode = ScrollContainer.ScrollMode.Auto;
 	}
 
