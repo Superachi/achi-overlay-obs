@@ -4,7 +4,7 @@ using Godot;
 public static class ChatRows
 {
 	// With a slider, so only for what is safe to preview.
-	public static NumberProperty Number(ChatWidget widget, WidgetActions actions,
+	public static NumberProperty Number(OverlayWidget widget, WidgetActions actions,
 		GodotObject settings, string label, string tooltip, StringName property, double min,
 		double max, double step, float reset)
 	{

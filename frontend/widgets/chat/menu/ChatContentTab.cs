@@ -58,7 +58,7 @@ public static class ChatContentTab
 				{
 					Tooltip = "What stands in for letters still to come: nothing, random letters or 0s and 1s.",
 				},
-				.. ChatSoundRows.Letter(widget, actions),
+				.. ChatSoundRows.Letter(widget, actions, widget.Sound),
 			]),
 			new ConfigGroup("Bobbing", [
 				ChatRows.Number(widget, actions, style, "Height (0 is off)",

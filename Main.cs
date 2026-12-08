@@ -44,7 +44,7 @@ public partial class Main : Node
 		// Every chat widget listens, also one that is added later as a copy.
 		ChildEnteredTree += node =>
 		{
-			if (node is ChatWidget chat)
+			if (node is IChatListener chat)
 				chat.Listen(chatSource);
 		};
 

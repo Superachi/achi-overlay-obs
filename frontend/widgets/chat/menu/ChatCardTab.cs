@@ -17,8 +17,8 @@ public static class ChatCardTab
 				TimeToLive(widget, actions),
 			]),
 			new ConfigGroup("Enter and leave", [
-				ChatMotionWindow.Create(widget, actions),
-				.. ChatSoundRows.Enter(widget, actions),
+				ChatMotionWindow.Create(widget, actions, widget.Style),
+				.. ChatSoundRows.Enter(widget, actions, widget.Sound),
 			]),
 		];
 	}
