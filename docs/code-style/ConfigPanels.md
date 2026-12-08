@@ -10,7 +10,7 @@ the chat widget's (tabs).
 | Settings | Described as `WidgetProperty` records in `ConfigGroup`s, shown by `ConfigPage` |
 | Never | Add `PropertyRow`s straight to the panel: it stretches to the screen's height |
 | One page | At least 340 x 160, height follows the settings (`FitHeight`) |
-| Tabs | As high as the tallest one, worked out once (`FitPages`, in `Prepare`) |
+| Tabs | Sized for the first one, then only grow (see Tabs) |
 | Size | Never fixed: width follows the content; by itself no higher than 60% of the window |
 | Spacing | A separator below the title, `Padding / 2` below the list |
 | Opening | Override `Open`: `await Prepare(...)`, stop if false, then `base.Open()` (see below) |
@@ -24,12 +24,29 @@ A `ConfigPage` starts empty, so that opening a big menu doesn't freeze the overl
 
 | Rule | Detail |
 |------|--------|
-| Who builds | `FloatingPanel.Prepare`: rows for 8 ms per frame (`RowBudget`), then `FitPages`. A page without it stays empty |
+| Who builds | The page itself, while shown: rows for 8 ms per frame (`RowBudget`) |
+| Opening | `Prepare` waits for the shown page, then sizes the panel for it |
 | Meanwhile | Clicks and drops pass the panel by; skip its shortcuts while `IsUnseen` (`Visible` is true during sizing) |
 | Closed meanwhile | `Prepare` returns false: don't show |
-| Rows | Don't expect them in the constructor or `_Ready` |
+| Rows | Don't expect them in the constructor or `_Ready`, or at all on a tab that was never opened |
 | Cheap fields | A row is the smallest step: make costly parts on first use, as `ColorField` does its picker |
 | Other long lists | `FrameBudget.Run`, as `SystemFontPicker` does |
+
+## Tabs
+
+Only the tab being looked at costs anything.
+
+| Rule | Detail |
+|------|--------|
+| First opening | A tab builds when first shown; its rows pop in from the top. After that it shows at once |
+| Scrollbar | Held back while rows load or are revealed (`HoldScrollbar`), so it appears once, after the panel has grown |
+| Hidden | The page has `ProcessMode = Disabled`; switching away mid-build pauses the building |
+| Fields | Never rely on updating while hidden: they catch up on the first frame shown again |
+| Hiding something | Don't wait for a frame to clean up; use `VisibilityChanged`, as `Tooltip` does |
+| Search | Answered from the `ConfigTab` (group titles, labels, `Shown`), so unopened tabs are found |
+| `Shown` | Must work without the tab's rows having been built |
+| Size | Grows for a bigger tab, or when a setting reveals more rows (`GrowWithPage`); never shrinks, not during a search |
+| User's size | After the grip or a text box is dragged, a config menu no longer grows by itself |
 
 ## Linked windows
 

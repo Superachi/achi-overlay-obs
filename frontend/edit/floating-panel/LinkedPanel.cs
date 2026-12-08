@@ -3,7 +3,8 @@ using Godot;
 
 // A floating panel that belongs to another one, its owner: it opens beside it, is
 // joined to it by a dotted line and closes with it. A ConfigPage as content makes
-// it as high as its settings; other content sets its own size.
+// it as high as its settings, tabs of them make it grow when one needs more; other
+// content sets its own size.
 public partial class LinkedPanel : FloatingPanel
 {
 	private const float Gap = 48;
@@ -42,22 +43,13 @@ public partial class LinkedPanel : FloatingPanel
 	// A page of settings is built first, and pops in along with us.
 	protected override async void Open()
 	{
-		if (_pages.Length > 0 && !await Prepare(new Vector2(Width, 0), _pages))
+		ConfigPage page = Shown();
+		if (page is not null && !await Prepare(new Vector2(Width, 0), page))
 			return;
 
 		base.Open();
-		if (Shown() is { } page)
+		if (page is not null)
 			PopInSequence.Play(page);
-
-		// From now on, each time another tab is selected.
-		foreach (ConfigPage tab in _pages)
-		{
-			tab.VisibilityChanged += () =>
-			{
-				if (tab.Visible)
-					PopInSequence.Play(tab);
-			};
-		}
 	}
 
 	// The page that is on, if there are pages.
@@ -67,7 +59,12 @@ public partial class LinkedPanel : FloatingPanel
 	{
 		// Every frame, as heights are only known after layout.
 		if (Shown() is { } page)
-			FitHeight(page, new Vector2(Width, 0));
+		{
+			if (_pages.Length == 1)
+				FitHeight(page, new Vector2(Width, 0));
+			else if (!IsUnseen)
+				GrowWithPage(page, new Vector2(Width, 0));
+		}
 
 		base._Process(delta);
 	}

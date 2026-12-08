@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading.Tasks;
 using Godot;
 
@@ -19,51 +18,33 @@ public abstract partial class FloatingPanel
 		Size = CustomMinimumSize;
 	}
 
-	// Makes us as wide as the widest of the pages and what is around them needs, and
-	// as high as FitHeight would for the tallest. One page is visible. Takes two
-	// layouts, so call it while we are still see-through.
-	protected async Task FitPages(SmoothScroll[] pages, Vector2 smallest)
+	// For a panel with tabs: makes room for the shown page once it is complete, and
+	// again when a setting reveals more rows. Not during a search, which leaves out
+	// settings. Call every frame.
+	protected void GrowWithPage(ConfigPage page, Vector2 smallest)
 	{
-		SmoothScroll open = pages.First(page => page.Visible);
-		// A hidden page isn't laid out, so its wrapped text can't be measured.
-		Visible = true;
-		foreach (SmoothScroll page in pages)
-		{
-			page.Visible = true;
-			// A scrollbar would narrow the rows, and so make them higher.
-			page.VerticalScrollMode = ScrollContainer.ScrollMode.ShowNever;
-		}
+		if (page.IsLaidOut && !page.IsSearching && page.ContentSize.Y > page.FittedHeight)
+			GrowFor(page, smallest);
+	}
 
-		await NextLayout();
-		if (!IsInstanceValid(this))
-			return;
+	// Makes us wider and higher where the page and what is around it need that, as far
+	// as the limits allow. Never smaller than we are. The page holds its scrollbar back
+	// until after this, so its rows are measured at their full width.
+	private void GrowFor(ConfigPage page, Vector2 smallest)
+	{
+		page.FittedHeight = page.ContentSize.Y;
 
-		// With every page shown, our minimum covers all of them.
-		float width = GetCombinedMinimumSize().X;
-		Vector2[] contents = pages.Select(page => page.GetChild<Control>(0).GetCombinedMinimumSize())
-			.ToArray();
-		float tallest = contents.Max(content => content.Y);
-		foreach (SmoothScroll page in pages)
-		{
-			page.Visible = page == open;
-			page.VerticalScrollMode = ScrollContainer.ScrollMode.Auto;
-		}
-
-		await NextLayout();
-		if (!IsInstanceValid(this))
-			return;
-
-		float height = Mathf.Min(Size.Y - open.Size.Y + tallest, LargestHeight());
+		Vector2 content = page.ContentSize;
+		float around = Size.Y - page.Size.Y;
+		float height = Mathf.Min(around + content.Y, LargestHeight());
+		float width = Size.X - page.Size.X + content.X;
 		// A page too high for that gets a scrollbar, which takes width beside its rows,
-		// with a gap. That only widens us if those rows are what we are widest for.
-		float listHeight = height - (Size.Y - open.Size.Y);
-		float scrollBar = open.GetVScrollBar().GetCombinedMinimumSize().X + Padding;
-		float sides = Size.X - open.Size.X;
-		foreach (Vector2 content in contents.Where(content => content.Y > listHeight))
-			width = Mathf.Max(width, content.X + sides + scrollBar);
+		// with a gap.
+		if (content.Y > height - around)
+			width += page.GetVScrollBar().GetCombinedMinimumSize().X + Padding;
 
 		width = Mathf.Min(width, FreeArea().Size.X);
-		CustomMinimumSize = new Vector2(width, height).Max(smallest);
+		CustomMinimumSize = new Vector2(width, height).Max(Size).Max(smallest);
 		Size = CustomMinimumSize;
 	}
 

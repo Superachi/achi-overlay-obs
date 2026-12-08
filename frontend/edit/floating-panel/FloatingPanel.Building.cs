@@ -1,43 +1,44 @@
+using System;
 using System.Threading.Tasks;
 using Godot;
 
 // Getting a panel with settings ready before it is shown.
 public abstract partial class FloatingPanel
 {
-	// The time per frame for building rows, in microseconds.
-	private const ulong RowBudget = 8000;
+	// Waits for the shown page to build its rows, then sizes us for it. We are unseen
+	// meanwhile. False if we were closed, and so should not be shown.
+	protected async Task<bool> Prepare(Vector2 smallest, ConfigPage page)
+	{
+		if (!await Until(() => page.IsBuilt))
+			return false;
 
-	// Builds the pages' rows a few per frame, then sizes us as FitPages does. We are
-	// unseen meanwhile. False if we were closed, and so should not be shown.
-	protected async Task<bool> Prepare(Vector2 smallest, params ConfigPage[] pages)
+		// A hidden panel isn't laid out, so its wrapped text can't be measured.
+		Visible = true;
+		page.HoldScrollbar();
+		if (!await Until(() => page.IsLaidOut))
+			return false;
+
+		GrowFor(page, smallest);
+		// For a scrollbar to be in place before we are seen.
+		if (!await Until(() => page.IsScrollbarBack))
+			return false;
+
+		await NextLayout();
+		return !IsGone();
+	}
+
+	// Waits frame by frame. False if we were closed meanwhile.
+	private async Task<bool> Until(Func<bool> done)
 	{
 		SceneTree tree = GetTree();
-		int next = 0;
-		bool BuildRow()
-		{
-			while (next < pages.Length)
-			{
-				if (pages[next].BuildNext())
-					return true;
-
-				next++;
-			}
-
-			return false;
-		}
-
-		bool more = true;
-		while (more)
+		while (!done())
 		{
 			await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
 			if (IsGone())
 				return false;
-
-			more = FrameBudget.Run(RowBudget, BuildRow);
 		}
 
-		await FitPages(pages, smallest);
-		return !IsGone();
+		return true;
 	}
 
 	private bool IsGone()
