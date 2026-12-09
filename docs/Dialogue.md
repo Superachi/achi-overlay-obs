@@ -66,7 +66,7 @@ Spec: [#89](https://github.com/Superachi/achi-overlay-obs/issues/89). Needs a Tw
 
 | Rule | Detail |
 |---|---|
-| Test messages | Sent with the signed-in user's number, so they show your avatar |
+| Test messages | Without an avatar, so a real sender's can't carry over. The right-click entry `Send test message with avatar` sends one with a flat white square, also without a Twitch login |
 | Flip | `Left` and `Right` swap |
 | Live | Show, position, size, spacing and roundness change the message on screen |
 | Memory | Pictures are in memory only, the last 100 senders, at 150 px |

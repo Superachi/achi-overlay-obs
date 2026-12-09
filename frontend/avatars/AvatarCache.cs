@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -64,8 +65,16 @@ public partial class AvatarCache : Node
 
 	private bool SignedIn => _auth is { State: AuthState.Connected };
 
-	// The user number of whoever is signed in, or "".
-	public static string OwnUserId => _instance is { SignedIn: true } ? _instance._auth.UserId : "";
+	// The made-up sender of a test message with an avatar: a flat white square, shown also
+	// without a Twitch login.
+	public const string TestUserId = "test-avatar";
+
+	private static readonly Lazy<Texture2D> _testPicture = new(() =>
+	{
+		var image = Image.CreateEmpty(8, 8, false, Image.Format.Rgba8);
+		image.Fill(Colors.White);
+		return ImageTexture.CreateFromImage(image);
+	});
 
 	// Whether the user's avatar is there, coming, or not to be had; with the picture once
 	// ready. Cheap enough to call every frame: the first call starts the lookup. Without a
@@ -73,12 +82,24 @@ public partial class AvatarCache : Node
 	public static AvatarState Check(string userId, out Texture2D picture)
 	{
 		picture = null;
+		if (userId == TestUserId)
+		{
+			picture = _testPicture.Value;
+			return AvatarState.Ready;
+		}
+
 		return _instance?.Find(userId, out picture) ?? AvatarState.Unavailable;
 	}
 
 	private AvatarState Find(string userId, out Texture2D picture)
 	{
 		picture = null;
+		if (userId == TestUserId)
+		{
+			picture = _testPicture.Value;
+			return AvatarState.Ready;
+		}
+
 		if (!SignedIn || !IsNumber(userId))
 			return AvatarState.Unavailable;
 

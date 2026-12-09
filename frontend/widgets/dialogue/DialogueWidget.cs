@@ -49,7 +49,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	public DialogueWidget() : base(600, 150)
 	{
 		_feed = new ChatFeed(Receive);
-		Tester = new ChatTester(this, ReceiveTest);
+		Tester = new ChatTester(this, Receive);
 		ZIndex = 10;
 	}
 
@@ -182,7 +182,12 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 
 	public void Listen(IChatSource source) => _feed.Listen(source);
 
-	public override MenuEntry[] Menu(WidgetActions actions) => [Tester.Entry(), .. base.Menu(actions)];
+	public override MenuEntry[] Menu(WidgetActions actions) =>
+	[
+		Tester.Entry(),
+		new MenuEntry("Send test message with avatar", ReceiveTestWithAvatar, Icon: Icons.Load("bug")),
+		.. base.Menu(actions),
+	];
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions) =>
 		DialogueTabs.Create(this, actions);

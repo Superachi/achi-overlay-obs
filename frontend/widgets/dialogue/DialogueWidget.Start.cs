@@ -70,8 +70,7 @@ public partial class DialogueWidget
 			card.Accessory = new AvatarView(Avatar, picture);
 	}
 
-	// A test message has no sender: it is from whoever is signed in, so the avatar can be
-	// tried without viewers.
-	private void ReceiveTest(ChatMessage message) =>
-		Receive(message with { UserId = AvatarCache.OwnUserId });
+	// A made-up message with an avatar, a flat white square, to try the avatar settings.
+	private void ReceiveTestWithAvatar() =>
+		Receive(ChatTestMessage.Create() with { UserId = AvatarCache.TestUserId });
 }
