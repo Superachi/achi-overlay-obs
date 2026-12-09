@@ -94,6 +94,7 @@ public static class DialogueTabs
 	private static ConfigGroup[] Avatar(DialogueWidget widget, WidgetActions actions)
 	{
 		AvatarStyle avatar = widget.Avatar;
+		System.Func<bool> shown = () => avatar.Show;
 		return [
 			new ConfigGroup(null, [
 				new ToggleProperty("Show avatar", () => avatar.Show,
@@ -104,7 +105,39 @@ public static class DialogueTabs
 						"one, messages show without it.",
 				},
 			]),
+			new ConfigGroup("Look", [
+				new ChoiceProperty("Position", System.Enum.GetNames<IconSide>(), () => avatar.Side,
+					side => actions.SetSetting(widget, avatar, AvatarStyle.PropertyName.Side, side),
+					Reset: (int)IconSide.Left)
+				{
+					Tooltip = "Where the avatar is, compared to the name and text. Flipping the " +
+						"widget swaps left and right.",
+					Shown = shown,
+				},
+				WholeNumber(widget, actions, avatar, "Size", AvatarStyle.PropertyName.Size,
+					AvatarStyle.MinSize, AvatarStyle.MaxSize, AvatarStyle.DefaultSize,
+					"How big the avatar is, in pixels on a side.", shown),
+				WholeNumber(widget, actions, avatar, "Spacing", AvatarStyle.PropertyName.Spacing,
+					0, AvatarStyle.MaxSpacing, AvatarStyle.DefaultSpacing,
+					"The space between the avatar and the text, in pixels.", shown),
+				ChatRows.Number(widget, actions, avatar, "Roundness",
+					"0 is a square, 1 is a circle.", AvatarStyle.PropertyName.Roundness, 0, 1, 0.01,
+					1) with { Shown = shown },
+			]),
 		];
+	}
+
+	private static NumberProperty WholeNumber(DialogueWidget widget, WidgetActions actions,
+		AvatarStyle avatar, string label, StringName property, int min, int max, int reset,
+		string tooltip, System.Func<bool> shown)
+	{
+		return new NumberProperty(label, min, max, 1, () => avatar.Get(property).AsInt32(),
+			(value, scrolled) => actions.SetSetting(widget, avatar, property, (int)value, scrolled),
+			Reset: reset, Preview: value => avatar.Set(property, (int)value))
+		{
+			Tooltip = tooltip,
+			Shown = shown,
+		};
 	}
 
 	private static ConfigGroup[] Badges(DialogueWidget widget, WidgetActions actions)
