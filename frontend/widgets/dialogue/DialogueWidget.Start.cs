@@ -48,6 +48,9 @@ public partial class DialogueWidget
 		if (_box is null)
 			return;
 
+		if (WaitsForAvatar(_held))
+			_log.Debug("Message shown without waiting any longer for its avatar");
+
 		Begin(_held);
 		_held = null;
 	}
