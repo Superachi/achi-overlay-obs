@@ -109,7 +109,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		AddAvatar(_card, message);
 		_inRun = followsAnother ? _inRun + 1 : 1;
 		CountRemaining();
-		_box.Hold(_card);
+		_box.Hold(_card, followsAnother);
 		_shownFor = 0;
 		_time = DialogueTiming.Seconds(DialogueTiming.Letters(message), Settings.BaseTime,
 			Settings.TimePerLetter, Settings.MinTime, Settings.MaxTime);
@@ -144,7 +144,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		bool wanted = _card is not null || BoxStays;
 		if (wanted && _box is null)
 		{
-			_box = new DialogueBox(Style);
+			_box = new DialogueBox(Style, Accent);
 			Content.AddChild(_box);
 		}
 		else if (!wanted && _box is { IsLeaving: false })
@@ -203,6 +203,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		Settings.Load(file, Name);
 		Badge.Load(file, Name);
 		Avatar.Load(file, Name);
+		Accent.Load(file, Name);
 	}
 
 	public override void Save(ConfigFile file)
@@ -214,5 +215,6 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		Settings.Save(file, Name);
 		Badge.Save(file, Name);
 		Avatar.Save(file, Name);
+		Accent.Save(file, Name);
 	}
 }

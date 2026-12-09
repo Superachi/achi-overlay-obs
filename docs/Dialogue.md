@@ -71,6 +71,18 @@ Spec: [#89](https://github.com/Superachi/achi-overlay-obs/issues/89). Needs a Tw
 | Live | Show, position, size, spacing and roundness change the message on screen |
 | Memory | Pictures are in memory only, the last 100 senders, at 150 px |
 
+## Next message motion
+
+`Box` tab, `Next message motion`: `Hop`, `Bulge`, `Wobble`, `Wiggle` or `Shake`, played once as a message takes another's place. `None` (the start) keeps the box still.
+
+| Rule | Detail |
+|---|---|
+| Which messages | Only one that takes another's place. The first of a run has the enter motion, if one is set |
+| When | As the message shows, after its layout, so not a frame earlier |
+| What moves | The whole box and its message, around the middle of the message's frame |
+| Settings | `Strength` (1 is usual, 0.25 to 3) and `Duration` (0.4 s to start, 0.05 to 5). A change counts from the next message |
+| Overlap | A new message while one plays starts it over, from rest |
+
 ## Config menu
 
 | Tab | Holds |

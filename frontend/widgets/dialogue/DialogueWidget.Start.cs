@@ -14,6 +14,9 @@ public partial class DialogueWidget
 
 	public AvatarStyle Avatar { get; } = new();
 
+	// The movement of the box as a message takes another's place.
+	public AccentStyle Accent { get; } = new();
+
 	// Whether the held message can start: its avatar is there or isn't coming, or it has
 	// waited long enough. The box waits as well, so box and message appear together.
 	private bool HeldReady => _held is not null

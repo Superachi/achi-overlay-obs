@@ -329,6 +329,18 @@ Example: `WindowTitleWidget`.
 | Turn around | Playing the other way mid-motion continues from where it is              |
 | Unlike motions | Turning around jumps if the two differ: `LeaveFromHere(exit)` leaves from the current look instead, as chat cards do |
 
+### One short movement (`AccentStyle`)
+
+A movement of a whole control, played once now and then: `Hop`, `Bulge`, `Wobble`, `Wiggle`, `Shake`. Unlike a `Motion` it ends where it started.
+
+| Piece | Job |
+|---|---|
+| `AccentStyle` | Effect, strength, duration; `Load`/`Save(file, section)` under `accent_*` |
+| `AccentPlayer(target, style)` | `Play(pivot)` once, `Stop()` back at rest. The target rests at (0, 0), unscaled and unturned: a plain control around the content, not the widget |
+| `AccentRows` | The effect, strength and duration rows |
+
+Example: `DialogueBox`. A new effect goes in `AccentEffect`, `AccentPlayer._Process` and its constants.
+
 ### Curves for other things
 
 `Curves` (`frontend/ui/animation/`) is the math alone, to animate something that

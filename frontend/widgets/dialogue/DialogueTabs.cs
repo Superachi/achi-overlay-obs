@@ -65,6 +65,7 @@ public static class DialogueTabs
 			]),
 			new ConfigGroup("Enter and leave", [
 				ChatMotionWindow.Create(widget, actions, widget.Style),
+				.. AccentRows.Create(widget, actions, widget.Accent, "Next message motion"),
 			]),
 		];
 	}
