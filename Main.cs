@@ -37,6 +37,7 @@ public partial class Main : Node
 		// Before the widgets that play through it.
 		AddChild(new Sounds());
 		AddChild(new EmoteCache());
+		AddChild(new AvatarCache(auth));
 
 		// Tells drop zones what is being dragged over them.
 		AddChild(new FileDrag());

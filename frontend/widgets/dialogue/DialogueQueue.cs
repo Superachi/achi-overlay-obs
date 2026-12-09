@@ -8,6 +8,9 @@ public class DialogueQueue<T>
 
 	public int Count => _waiting.Count;
 
+	// What is waiting, the oldest first.
+	public IEnumerable<T> Waiting => _waiting;
+
 	// Gives what had to go to stay within max, oldest first.
 	public List<T> Add(T item, int max)
 	{

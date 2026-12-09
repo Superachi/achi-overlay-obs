@@ -41,7 +41,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	public ChatTester Tester { get; }
 
 	// Whether the box is there also without a message in it.
-	private bool BoxStays => _queue.Count > 0 || !Settings.HideWhenEmpty || EditMode.Editing;
+	private bool BoxStays => HeldReady || !Settings.HideWhenEmpty || EditMode.Editing;
 
 	// Text upside down would be unreadable.
 	public override bool CanFlipVertically => false;
@@ -49,7 +49,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	public DialogueWidget() : base(600, 150)
 	{
 		_feed = new ChatFeed(Receive);
-		Tester = new ChatTester(this, Receive);
+		Tester = new ChatTester(this, ReceiveTest);
 		ZIndex = 10;
 	}
 
@@ -64,10 +64,17 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		LogDropped(_queue.Trim(Settings.MaxQueue));
 		// While hidden or deleted, messages wait.
 		if (IsDrawn)
+		{
 			Advance(delta);
+			RequestAvatars();
+		}
+
 		// A box that is leaving keeps the numbers it had.
 		if (_card is not null)
+		{
 			CountRemaining();
+			_card.PlaceAccessory((IconSide)Avatar.Side, Avatar.Spacing);
+		}
 		ShowBox();
 	}
 
@@ -90,8 +97,8 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 			return;
 		}
 
-		if (_box is { IsLeaving: false } && _queue.TryTake(out ChatMessage next))
-			Begin(next);
+		if (_box is not { IsLeaving: true })
+			StartNext(delta);
 	}
 
 	// followsAnother: it takes the place of the message before it.
@@ -99,6 +106,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	{
 		_badge = new RemainingBadge(Badge);
 		_card = new ChatCard(message, Style, PlayLetterSounds) { AlignRight = FlipH, Badge = _badge };
+		AddAvatar(_card, message);
 		_inRun = followsAnother ? _inRun + 1 : 1;
 		CountRemaining();
 		_box.Hold(_card);
@@ -194,6 +202,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		Sound.Load(file, Name);
 		Settings.Load(file, Name);
 		Badge.Load(file, Name);
+		Avatar.Load(file, Name);
 	}
 
 	public override void Save(ConfigFile file)
@@ -204,5 +213,6 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		Sound.Save(file, Name);
 		Settings.Save(file, Name);
 		Badge.Save(file, Name);
+		Avatar.Save(file, Name);
 	}
 }

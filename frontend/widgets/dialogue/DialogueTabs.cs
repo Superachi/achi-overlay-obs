@@ -11,6 +11,7 @@ public static class DialogueTabs
 			new ConfigTab("Box", Box(widget, actions), "The box around the message"),
 			new ConfigTab("Text", Text(widget, actions), "Names and messages"),
 			new ConfigTab("Typing", Typing(widget, actions), "How a message appears, letter by letter"),
+			new ConfigTab("Avatar", Avatar(widget, actions), "The sender's Twitch picture"),
 			new ConfigTab("Badges", Badges(widget, actions), "The small extras beside the name"),
 			new ConfigTab("Sounds", Sounds(widget, actions), "Everything you hear"),
 			new ConfigTab("Widget", ChatTabs.Widget(widget, actions),
@@ -87,6 +88,22 @@ public static class DialogueTabs
 			new ConfigGroup("Typewriter", TypewriterRows.Typing(widget, actions, typewriter,
 				DialogueWidget.DefaultTypewriterSpeed)),
 			TypewriterRows.Bobbing(widget, actions, typewriter),
+		];
+	}
+
+	private static ConfigGroup[] Avatar(DialogueWidget widget, WidgetActions actions)
+	{
+		AvatarStyle avatar = widget.Avatar;
+		return [
+			new ConfigGroup(null, [
+				new ToggleProperty("Show avatar", () => avatar.Show,
+					on => actions.SetSetting(widget, avatar, AvatarStyle.PropertyName.Show, on),
+					Reset: false)
+				{
+					Tooltip = "Shows the sender's Twitch avatar. Needs a Twitch login: without " +
+						"one, messages show without it.",
+				},
+			]),
 		];
 	}
 

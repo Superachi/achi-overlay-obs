@@ -30,7 +30,8 @@ public static class EventSubChatParser
 		if (e.TryGetProperty("message", out JsonElement message) && message.ValueKind == JsonValueKind.Object)
 			text = ReadFragments(message, emotes);
 
-		return new ChatMessage(name, text, Text(e, "color"), ReadRole(e), emotes);
+		return new ChatMessage(name, text, Text(e, "color"), ReadRole(e), emotes,
+			Text(e, "chatter_user_id"));
 	}
 
 	// The text is the parts joined. An emote's place is counted in Unicode characters, as
