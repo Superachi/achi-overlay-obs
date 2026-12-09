@@ -34,6 +34,7 @@ flowchart LR
 | `DialogueBox` | The box: enters and leaves, holds one card, grows upward for a long message |
 | `DialogueTabs` | The config menu |
 | `RemainingBadge`, `RemainingBadgeStyle` | The messages remaining, in a card's `Badge` slot |
+| `DialogueWidget.Start`, `AvatarStyle`, `AvatarView` | The held message and its wait; the avatar's settings and picture (see Avatar) |
 
 ## Behaviour
 
@@ -52,6 +53,24 @@ flowchart LR
 | Badge `X` | Messages waiting; hidden at 0 |
 | Badge `X of Y` | Waiting, out of all since the box last had nothing to show. Skipped ones don't count |
 
+## Avatar
+
+Spec: [#89](https://github.com/Superachi/achi-overlay-obs/issues/89). Needs a Twitch login; without one, messages show without it.
+
+| Step | What happens |
+|---|---|
+| Queued | Nothing yet. While the widget is drawn and `Show avatar` is on, every waiting message asks `AvatarCache` for its sender |
+| Its turn | The message leaves the queue and waits at most `MaxAvatarWait` (1 s) while its avatar loads. The box waits too, so both appear together |
+| Starts | The avatar goes in the card if it is ready, else the message shows without one for good |
+| Follows another | No wait: the next message starts at once, with or without its avatar |
+
+| Rule | Detail |
+|---|---|
+| Test messages | Sent with the signed-in user's number, so they show your avatar |
+| Flip | `Left` and `Right` swap |
+| Live | Show, position, size, spacing and roundness change the message on screen |
+| Memory | Pictures are in memory only, the last 100 senders, at 150 px |
+
 ## Config menu
 
 | Tab | Holds |
@@ -60,6 +79,7 @@ flowchart LR
 | Box | Box and padding, enter and leave motion |
 | Text | Name position, fonts, emotes, highlights |
 | Typing | Typewriter, bobbing |
+| Avatar | Show, position, size, spacing, roundness |
 | Badges | Role icon, remaining messages |
 | Sounds | First message, every message, typing |
 | Widget, Test | Size and effects; made-up messages |

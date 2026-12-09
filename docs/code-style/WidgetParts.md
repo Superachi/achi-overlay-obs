@@ -58,7 +58,7 @@ Example: `StateTestWidget` (`test_state`).
 | Part | Real widgets using it |
 |---|---|
 | Text style | Clock, chat, icon + label |
-| Chat messages (`ChatFeed`, `ChatCard`, `ChatSound`, `ChatTester`) | `ChatWidget`, `DialogueWidget` (see [Dialogue](../Dialogue.md)). `IChatListener` gets a widget the chat |
+| Chat messages (`ChatFeed`, `ChatCard`, `ChatSound`, `ChatTester`; `ChatMessage.UserId`, `AvatarCache`) | `ChatWidget`, `DialogueWidget` (see [Dialogue](../Dialogue.md)). `IChatListener` gets a widget the chat |
 | One at a time, from a queue | `DialogueWidget` (`DialogueQueue`) |
 | Icon and text | `IconLabelWidget` |
 | Other programs' window titles | `WindowTitleWidget` |
@@ -542,6 +542,29 @@ All are in `frontend/widgets/sprites/`, with `SpriteSheetClip`, which plays fram
 sheet a key ending in `_sprite`.
 
 Try it: `Add widget` > `Test` > `Sprite test`.
+
+## Avatars (`frontend/avatars/`)
+
+A Twitch user's picture, to show beside their message (issue #89).
+
+| Piece | Job |
+|---|---|
+| `AvatarCache` | `Check(userId, out picture)`: `Unavailable`, `Loading` or `Ready`. The first call starts the lookup. Memory only, last 100 users, 150 px. Added by `Main` |
+| `AvatarImage` | Bytes of a PNG, JPEG or WebP into a texture |
+| `AvatarStyle` | Show, side, size, spacing, roundness; `Load`/`Save(file, section)` under `avatar_*` |
+| `AvatarView` | The rounded picture (`avatar.gdshader`); follows the style |
+
+| Step | Do |
+|---|---|
+| 1 | Hold an `AvatarStyle`; load and save it |
+| 2 | While drawn, call `AvatarCache.Check(message.UserId, ...)` for what you will show, so it loads early |
+| 3 | When `Ready`, give a `ChatCard` `Accessory = new AvatarView(style, picture)`; call `PlaceAccessory(side, spacing)` every frame |
+
+| Good to know | Detail |
+|---|---|
+| Signed out | `Unavailable`, also for a picture kept from before |
+| Failures | Tried again after a minute; logged as a warning, never with the user's name |
+| Wait | `DialogueWidget.Start` shows how a first message waits for it |
 
 ## Emotes (`frontend/emotes/`)
 
