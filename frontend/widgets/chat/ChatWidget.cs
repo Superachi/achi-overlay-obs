@@ -2,7 +2,7 @@ using System.Linq;
 using Godot;
 
 // Shows chat messages in a box, newest at the bottom edge.
-public partial class ChatWidget : BoxWidget
+public partial class ChatWidget : BoxWidget, IChatListener
 {
 	// Behind the messages, as big as the widget.
 	private readonly Surface _background;
@@ -14,6 +14,7 @@ public partial class ChatWidget : BoxWidget
 	private bool _justAdded;
 	// False after a frame we were not drawn, whose heights can't be trusted.
 	private bool _laidOut = true;
+	private readonly ChatFeed _feed;
 
 	public const string TypeId = "chat";
 	protected override string Type => TypeId;
@@ -23,6 +24,8 @@ public partial class ChatWidget : BoxWidget
 
 	public ChatSound Sound { get; } = new();
 
+	public ChatTester Tester { get; }
+
 	// Text upside down would be unreadable.
 	public override bool CanFlipVertically => false;
 
@@ -30,13 +33,15 @@ public partial class ChatWidget : BoxWidget
 	public ChatWidget() : base(395, 310)
 	{
 		_background = new Surface(Style.Background);
+		_feed = new ChatFeed(AddMessage);
+		Tester = new ChatTester(this, AddMessage);
 		Position = new Vector2(1511, 600);
 		ZIndex = 10;
 	}
 
 	public override void _Ready()
 	{
-		AddTestTimer();
+		AddChild(Tester);
 
 		Content.AddChild(_background);
 		_background.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
@@ -68,6 +73,8 @@ public partial class ChatWidget : BoxWidget
 	}
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions) => ChatTabs.Create(this, actions);
+
+	public override MenuEntry[] Menu(WidgetActions actions) => [Tester.Entry(), .. base.Menu(actions)];
 
 	// Text is never mirrored: flipping aligns it to the right instead.
 	protected override void ApplyFlip()
@@ -149,7 +156,7 @@ public partial class ChatWidget : BoxWidget
 	private void PlayLetterSounds(ChatEntry entry, int from, int to)
 	{
 		if (IsDrawn && _list.GetChild(-1) == entry)
-			Sound.PlayForLetters(from, to);
+			Style.Typewriter.PlayForLetters(from, to);
 	}
 
 	public override void Load(ConfigFile file)
@@ -168,26 +175,10 @@ public partial class ChatWidget : BoxWidget
 		Sound.Save(file, Name);
 	}
 
-	// The source we listen to, so we can stop when removed (such as by loading a layout).
-	private IChatSource _source;
-
-	public void Listen(IChatSource source)
-	{
-		StopListening();
-		_source = source;
-		source.MessageReceived += AddMessage;
-	}
+	public void Listen(IChatSource source) => _feed.Listen(source);
 
 	public override void _ExitTree()
 	{
-		StopListening();
-	}
-
-	private void StopListening()
-	{
-		if (_source is not null)
-			_source.MessageReceived -= AddMessage;
-
-		_source = null;
+		_feed.Stop();
 	}
 }

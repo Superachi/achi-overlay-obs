@@ -58,10 +58,12 @@ Example: `StateTestWidget` (`test_state`).
 | Part | Real widgets using it |
 |---|---|
 | Text style | Clock, chat, icon + label |
+| Chat messages (`ChatFeed`, `ChatCard`, `ChatSound`, `ChatTester`) | `ChatWidget`, `DialogueWidget` (see [Dialogue](../Dialogue.md)). `IChatListener` gets a widget the chat |
+| One at a time, from a queue | `DialogueWidget` (`DialogueQueue`) |
 | Icon and text | `IconLabelWidget` |
 | Other programs' window titles | `WindowTitleWidget` |
 | Letter animations | Clock and window title (whole text), chat (names and highlighted words) |
-| Enter and exit motion | Chat cards (`ChatCardMotion`), window title (a new title, through `MotionSwap`) |
+| Enter and exit motion | Chat cards and the dialogue box (`ChatCardMotion`), window title (a new title, through `MotionSwap`) |
 | Rectangle (surface) | `StylizedRectangleWidget`; clock box, chat cards and chat panel, randomizer box (via `RectangleWindow`) |
 | Texture input | The rectangle's texture and mask |
 
@@ -355,6 +357,26 @@ isn't a whole control, such as a number or a drawn shape.
 ### Try it
 
 Edit mode, `Add widget` > `Test` > `Motion test`, then `Properties`.
+
+## Typewriter (`frontend/widgets/typewriter/`)
+
+Types a `RichTextLabel` out letter by letter, with made-up letters for the ones to come and a hop per letter.
+
+| Piece | Job |
+|---|---|
+| `TypewriterStyle` | Speed, untyped letters, bobbing and the letter sound; `Load`/`Save(file, section)`, `PlayForLetters` |
+| `Typewriter` | The typing of one label. `Push`/`Pop` around the text, `Advance` every frame, `IsTyped` |
+| `TypewriterRows` | The `Typewriter` and `Bobbing` groups for a config tab |
+| `DecodeEffect`, `BobEffect` | The letter effects it uses |
+
+| Step | Do |
+|---|---|
+| 1 | Hold a `TypewriterStyle`; load and save it |
+| 2 | On a `RichTextLabel` with `VisibleCharactersBehavior = CharsAfterShaping`, make a `Typewriter(label, style, lettersTyped)` |
+| 3 | `Push(text)`, `AddText(text)`, `Pop()`; call `Advance(delta)` in `_Process` |
+| 4 | Play the sound from `lettersTyped`, only while `IsDrawn` |
+
+Settings count from the next `Typewriter`. Reference: `ChatText`.
 
 ## Looping letter animations (`text-animation/`)
 

@@ -75,22 +75,8 @@ public partial class ChatStyle : RefCounted
 	// The name style's colour for every name, instead of each user's own.
 	public bool OneNameColor { get; set; }
 
-	public const float MaxTypewriterSpeed = 100;
-	public const float MaxBobHeight = 20;
-	public const float MaxBobDelay = 0.5f;
-	public const float DefaultBobDelay = 0.04f;
-	public const float MaxBobSpeed = 20;
-	public const float DefaultBobSpeed = 4;
-
-	// Letters a second, or 0 to show a message all at once.
-	public float TypewriterSpeed { get; set; }
-	// An Untyped.
-	public int TypewriterUntyped { get; set; }
-	// How many pixels each letter hops, or 0 for none, and the seconds between letters.
-	public float BobHeight { get; set; }
-	public float BobDelay { get; set; } = DefaultBobDelay;
-	// A higher speed makes each hop shorter: at 1 it takes a second.
-	public float BobSpeed { get; set; } = DefaultBobSpeed;
+	// Typing the message out, and bobbing.
+	public TypewriterStyle Typewriter { get; } = new();
 
 	// Emotes as pictures instead of words.
 	public bool Emotes { get; set; } = true;

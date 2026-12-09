@@ -12,6 +12,7 @@ public static class AddWidgetEntries
 			new MenuEntry("General", Children: [
 				Add("Chat stream", ChatWidget.TypeId),
 				Add("Clock", ClockWidget.TypeId),
+				Add("Dialogue", DialogueWidget.TypeId),
 				Add("Icon + label", IconLabelWidget.TypeId),
 				Add("Reserved space", SpaceWidget.TypeId),
 				Add("Image", StylizedRectangleWidget.ImagePresetId),

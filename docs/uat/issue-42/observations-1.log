@@ -1,0 +1,87 @@
+T1 added: name=dialogue_1 size=(600, 150) position=(400, 375) typewriter=30
+T1 outside edit mode, hide when empty on: box=none
+T2 shown=[Kappa] waiting=0
+T2: [Kappa] lasted 0.44s
+T2: end [] box=there waiting=0
+T3 after sending: shown=[first message] waiting=2
+T3: [first message] lasted 1.67s
+T3: [] lasted 0.32s
+T3: [second message] lasted 2.85s
+T3: [] lasted 0.32s
+T3: [third message] lasted 2.84s
+T3: end [] box=there waiting=0
+T4 (already 4s in): [abcd abcd abcd abcd abcd abcd ... (200)] lasted 10.65s
+T4 (already 4s in): end [] box=none waiting=0
+T5 base 1, per letter 0.2, min 3, max 6, typewriter off. Expect: 'a' = 3 (min), 15 letters = 4, 200 letters = 6 (max)
+T5: [] lasted 0.03s
+T5: [a] lasted 3.00s
+T5: [] lasted 0.31s
+T5: [fifteen letters] lasted 4.02s
+T5: [] lasted 0.32s
+T5: [abcd abcd abcd abcd abcd abcd ... (200)] lasted 6.03s
+T5: end [] box=none waiting=0
+T5 slow typewriter: max 2, 20 a second, 100 letters. Expect about 5 (stays until typed)
+T5 typed: [] lasted 0.02s
+T5 typed: [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... (100)] lasted 4.99s
+T5 typed: end [] box=none waiting=0
+T6 most waiting=10 waiting now=10 shown=[]
+T6: [] lasted 0.01s
+T6: [flood number 31] lasted 4.01s
+T6: [] lasted 0.32s
+T6: [flood number 32] lasted 4.03s
+T6: [] lasted 0.32s
+T6: [flood number 33] lasted 4.02s
+T6: [] lasted 0.32s
+T6: [flood number 34] lasted 4.02s
+T6: [] lasted 0.32s
+T6: [flood number 35] lasted 4.04s
+T6: [] lasted 0.32s
+T6: [flood number 36] lasted 4.02s
+T6: [] lasted 0.32s
+T6: [flood number 37] lasted 4.02s
+T6: [] lasted 0.32s
+T6: [flood number 38] lasted 4.02s
+T6: [] lasted 0.32s
+T6: [flood number 39] lasted 4.02s
+T6: [] lasted 0.32s
+T6: [flood number 40] lasted 4.04s
+T6: end [] box=none waiting=0
+T7 hide on, empty: box=none
+T7 hide on, new message: box=there shown=[I am back]
+T7 hide off, empty: box=there shown=[]
+T7 hide off: [and again] lasted 2.00s
+T7 hide off: end [] box=there waiting=0
+X1 motion 0.00s no box
+X1 motion 0.41s alpha=0.65 y=69 leaving=False shown=[sliding in and out]
+X1 motion 0.81s alpha=0.92 y=17 leaving=False shown=[sliding in and out]
+X1 motion 1.21s alpha=1.00 y=1 leaving=False shown=[sliding in and out]
+X1 motion 1.60s alpha=1.00 y=0 leaving=False shown=[sliding in and out]
+X1 motion 2.01s alpha=1.00 y=0 leaving=False shown=[sliding in and out]
+X1 motion 2.40s alpha=1.00 y=0 leaving=False shown=[sliding in and out]
+X1 motion 2.81s alpha=1.00 y=0 leaving=False shown=[sliding in and out]
+X1 motion 3.21s alpha=1.00 y=0 leaving=False shown=[sliding in and out]
+X1 motion 3.60s alpha=1.00 y=0 leaving=False shown=[sliding in and out]
+X1 motion 4.00s alpha=1.00 y=0 leaving=False shown=[sliding in and out]
+X1 motion 4.41s alpha=1.00 y=0 leaving=False shown=[sliding in and out]
+X1 motion 4.80s alpha=1.00 y=1 leaving=True shown=[]
+X1 motion 5.21s alpha=0.93 y=14 leaving=True shown=[]
+X1 motion 5.61s alpha=0.69 y=62 leaving=True shown=[]
+X1 motion 6.00s alpha=0.16 y=168 leaving=True shown=[]
+X1 motion 6.41s no box
+X1 motion 6.80s no box
+X2 visible: voices=1
+X2 hidden 5s: waiting=2 shown=[] voices before=1 after=1
+X2 shown again: [] lasted 0.01s
+X2 shown again: [while hidden one] lasted 4.19s
+X2 shown again: [] lasted 0.32s
+X2 shown again: end [while hidden two] box=there waiting=0
+X2 voices after showing=3
+X3 rest: [a long message that wraps a lo... (473)] lasted 5.30s
+X3 rest: end [] box=none waiting=0
+X5 source message: dialogue=[this came through the chat sou... (33)] chat cards=1
+X5 chat menu + auto test: cards 1 -> 2
+T8 set: base=4 queue=7
+T8 undone twice: base=1 queue=10
+T8 redone twice: base=4 queue=7
+X6 duplicate: name=dialogue_2 base=4 queue=7 waiting=0
+T8 before closing: waiting=4

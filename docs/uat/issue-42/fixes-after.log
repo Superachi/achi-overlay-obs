@@ -1,0 +1,16 @@
+F1 defaults, 500 letters: shown 18.67s, complete for the last 2.04s
+F1 5 a second, 40 letters: shown 10.04s, complete for the last 2.03s
+T4 defaults, 5 letters: shown 2.32s, complete for the last 2.15s
+T4 defaults, 200 letters: shown 12.01s, complete for the last 5.34s
+T5 typewriter off, min: shown 3.03s, complete for the last 3.03s
+T5 typewriter off, sum: shown 4.03s, complete for the last 4.03s
+T5 typewriter off, max: shown 6.03s, complete for the last 6.03s
+T5 typewriter off, min above max: shown 2.03s, complete for the last 2.03s
+T5 slow typewriter, max 2, min 3, 100 letters: shown 7.05s, complete for the last 2.04s
+F2 leaving: box=leaving (alpha 0.96) text in box=[the last message stays while the box leaves]
+F2 message during leave, 2s later: box=there text in box=[arrived while leaving]
+F2 after leaving: box=none
+gap between two: box=there text in box=[]
+T7 hide off, after message: box=there text in box=[]
+edit mode, after message: box=there text in box=[]
+no leave motion, after message: box=none

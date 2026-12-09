@@ -1,37 +1,36 @@
-// Made-up and typed messages, to try the looks.
+// Made-up and typed messages, to try a chat widget.
 public static class ChatTestTab
 {
-	public static ConfigGroup[] Create(ChatWidget widget)
+	public static ConfigGroup[] Create(ChatTester tester)
 	{
 		return [
 			new ConfigGroup(null, [
-				new ButtonProperty("Send test message", widget.SendTestMessage)
+				new ButtonProperty("Send test message", tester.Send)
 				{
-					Tooltip = "Adds a made-up message, to see how your chat looks.",
+					Tooltip = "Adds a made-up message, to see how it looks.",
 				},
-				AutoTest(widget),
+				AutoTest(tester),
 			]),
 			new ConfigGroup("Your own message", [
-				new TextProperty("Message", () => widget.TypedTestText,
-					text => widget.TypedTestText = text)
+				new TextProperty("Message", () => tester.TypedText, text => tester.TypedText = text)
 				{
 					Tooltip = "What to send. Kappa, LUL, PogChamp and DinoDance show as emotes.",
 				},
-				new ButtonProperty("Send typed message", widget.SendTypedTestMessage)
+				new ButtonProperty("Send typed message", tester.SendTyped)
 				{
-					Tooltip = "Adds your message from a made-up viewer, in this chat only.",
+					Tooltip = "Adds your message from a made-up viewer, in this widget only.",
 				},
 			]),
 		];
 	}
 
-	// Not a setting of the chat's looks, so there is nothing to save or undo.
-	private static NumberProperty AutoTest(ChatWidget widget)
+	// Not a setting of the widget's looks, so there is nothing to save or undo.
+	private static NumberProperty AutoTest(ChatTester tester)
 	{
 		return new NumberProperty("Test message every X seconds (0 is off)",
-			0, ChatWidget.MaxTestInterval, 0.1,
-			() => widget.TestInterval, (value, _) => widget.TestInterval = value,
-			Reset: 0, Preview: value => widget.TestInterval = value)
+			0, ChatTester.MaxInterval, 0.1,
+			() => tester.Interval, (value, _) => tester.Interval = value,
+			Reset: 0, Preview: value => tester.Interval = value)
 		{
 			Tooltip = "Keeps adding made-up messages. Turns off when the app restarts.",
 		};

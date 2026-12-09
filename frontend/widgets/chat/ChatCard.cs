@@ -27,6 +27,8 @@ public partial class ChatCard : PanelContainer
 		(float NameMix, bool OneName, bool Readable) Colors,(bool, bool, bool, bool) Letters, int Emotes,
 		Vector4 Padding) _shown;
 	private bool _alignRight;
+	// Null without one.
+	private Control _badge;
 
 	// Godot needs a constructor without parameters.
 	public ChatCard() { }
@@ -68,6 +70,26 @@ public partial class ChatCard : PanelContainer
 			PlaceIcon();
 		}
 	}
+
+	// Something more to show beside the role icon. Set once.
+	public Control Badge
+	{
+		set
+		{
+			_badge = value;
+			_header.AddChild(value);
+			PlaceIcon();
+		}
+	}
+
+	// False for a widget that draws the box itself, around the card.
+	public bool BoxShown
+	{
+		set => _box.Visible = value;
+	}
+
+	// Whether the typewriter is done, if there is one. Only right once in the tree.
+	public bool IsTyped => _text.IsTyped;
 
 	// The theme is only known once in the tree.
 	public override void _Ready()
@@ -151,18 +173,29 @@ public partial class ChatCard : PanelContainer
 		label.AddThemeColorOverride("font_outline_color", text.Faded(text.OutlineColour));
 	}
 
-	// In the row that holds the name, at its end, or its start when aligned right.
+	// In the row that holds the name, at its end, or its start when aligned right. The
+	// badge goes between the icon and the rest.
 	private void PlaceIcon()
 	{
 		HBoxContainer row = _style.NameBeside ? _body : _header;
-		if (_icon.GetParent() != row)
+		MoveInto(row, _icon);
+		row.MoveChild(_icon, _alignRight ? 0 : -1);
+		if (_badge is null)
+			return;
+
+		MoveInto(row, _badge);
+		row.MoveChild(_badge, 1);
+	}
+
+	private void MoveInto(HBoxContainer row, Control control)
+	{
+		if (control.GetParent() != row)
 		{
-			_icon.GetParent().RemoveChild(_icon);
-			row.AddChild(_icon);
+			control.GetParent().RemoveChild(control);
+			row.AddChild(control);
 		}
 
 		// Beside a long text it stays at the top.
-		_icon.SizeFlagsVertical = _style.NameBeside ? SizeFlags.ShrinkBegin : SizeFlags.ShrinkCenter;
-		row.MoveChild(_icon, _alignRight ? 0 : 1);
+		control.SizeFlagsVertical = _style.NameBeside ? SizeFlags.ShrinkBegin : SizeFlags.ShrinkCenter;
 	}
 }

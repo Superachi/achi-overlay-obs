@@ -29,6 +29,22 @@ public partial class ChatText
 		return parts;
 	}
 
+	// For each letter as shown, where it is in the message as sent. A picture is one
+	// letter, at the start of its word.
+	private static int[] Sources(List<(string Text, EmotePicture Picture)> parts)
+	{
+		var sources = new List<int>();
+		int at = 0;
+		foreach ((string text, EmotePicture picture) in parts)
+		{
+			int length = text.EnumerateRunes().Count();
+			sources.AddRange(Enumerable.Range(at, picture is null ? length : 1));
+			at += length;
+		}
+
+		return sources.ToArray();
+	}
+
 	// As tall as a line of the text. Only call from ShowMessage, in the order of the text.
 	private void AddEmote(EmotePicture picture)
 	{
@@ -46,7 +62,7 @@ public partial class ChatText
 		};
 
 		// Its place in the message, as the effects count it.
-		int index = GetTotalCharacterCount() - _start;
+		int index = _typewriter.NextIndex;
 		_emotes.Add((letter, index));
 		var tint = new Color(1, 1, 1, 1 - _style.MessageText.Transparency);
 		AddImage(letter, Mathf.RoundToInt(height * picture.Aspect), height, tint);
@@ -59,9 +75,8 @@ public partial class ChatText
 		foreach ((EmoteLetter letter, int index) in _emotes)
 		{
 			letter.Animate();
-			letter.Offset = _bob?.OffsetOf(index) ?? Vector2.Zero;
-			letter.Standing = _decode is not null && _decode.IsMadeUp(index)
-				? _decode.MadeUp(index) : '\0';
+			letter.Offset = _typewriter.OffsetOf(index);
+			letter.Standing = _typewriter.StandingFor(index);
 			moved |= letter.Offset != Vector2.Zero || letter.Standing != '\0';
 		}
 
