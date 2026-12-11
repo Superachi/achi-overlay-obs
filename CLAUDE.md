@@ -3,9 +3,9 @@
 ## Working style
 
 - Work in small iterations that a human can follow.
-- Spec first: write a spec as a GitHub issue (see Specs) and get it agreed before implementing.
-- Every spec has a "Maintainability and reusability" section: what existing code it reuses, what new parts others can reuse, how it stays easy to change, and how it gets documented.
-- Every spec has a "Logging" part in its technical details: which events and failures it logs, in which category, at which level (see `docs/code-style/Logging.md`).
+- Spec first: write a spec as a GitHub issue (see Specs) and get it agreed before implementing. Fixes need none.
+- Every full spec (see Spec size) has a "Maintainability and reusability" section: what existing code it reuses, what new parts others can reuse, how it stays easy to change, and how it gets documented.
+- Every full spec has a "Logging" part in its technical details: which events and failures it logs, in which category, at which level (see `docs/code-style/Logging.md`).
 - Before specifying or building anything, check the spec issues and `docs/` for specs and notes on existing features, and reuse them (e.g. buttons are `ActionButton`).
 - In a spec's iterations table, mark the current iteration with ➡️ in the `#` column: the one being built or checked, or else the next one. Move it when an iteration is done; remove it when all are.
 - Keep files small, ideally under 200 lines.
@@ -23,16 +23,47 @@ Specs are issues in `Superachi/achi-overlay-obs`, tracked on the [OBS overlay pr
 - Only the technical details may be verbose. Put them in a collapsible `<details><summary>Technical details</summary>` block, and keep the whole body under GitHub's 65,536 character limit.
 - `docs/ai-specs/` holds older specs: read them, but don't add new ones. A change to one gets a new issue that links to it.
 
+Here these rules replace the global spec layout and spec review. Every step, with examples: `docs/DevelopmentProcess.md`.
+
+### Spec size
+
+Pick the size first. When in doubt, full.
+
+| Size  | When | What to write |
+|-------|------|---------------|
+| Fix   | One obvious fix; no new behaviour | No issue: the pull request says what was wrong |
+| Small | Reuses existing behaviour; no change to saved data, login, network, CI or hooks; no new control | Short spec |
+| Full  | Everything else | Full spec |
+
+A change that outgrows its size gets the bigger one: say so.
+
+A fix still gets its own branch and pull request. With no issue: no `Closes`, no number in the merge subject, and the code review reads the pull request's problem line and comments there.
+
+A short spec holds only the branch line, one or two sentences of summary, Defaults and a Testing table (`Do`, `You should see`). At most 1,500 characters and 5 cases. No review comment.
+
+### Asking less
+
+- An open question is only one with no sensible default, whose answer the user would notice. At most 3.
+- Everything else is decided and listed under Defaults, one line each, for the user to overrule.
+- Edge cases belong in tests and code review, not in the spec.
+
+### Spec review
+
+Full specs only. An independent agent checks the spec against the code on `origin/main`. Fix wrong facts in the spec. Post a comment (starting `<!-- ai-spec-review -->`) only if something needs the user: those items, nothing else. Building still waits for the user's go.
+
+### Full spec layout
+
 Order the body like this:
 
 | # | Part              | Holds                                                           |
 |---|-------------------|-----------------------------------------------------------------|
 | 0 | Branch (first line) | ``**Branch:** `<branch-name>` ``, so it can be checked out by hand. The planned name until built; then the branch actually used |
 | 1 | Summary           | What and why, briefly, easy for humans to understand            |
-| 2 | Open questions    | What still needs deciding                                       |
-| 3 | Iterations        | The proposed iterations, with the current one marked            |
-| 4 | Testing           | The feature's behaviour, written as what the user should test   |
-| 5 | Technical details | Everything else, including "Maintainability and reusability"    |
+| 2 | Open questions    | What still needs deciding, with a proposal                      |
+| 3 | Defaults          | Choices made for the user, one line each                        |
+| 4 | Iterations        | The proposed iterations, with the current one marked            |
+| 5 | Testing           | The feature's behaviour, written as what the user should test   |
+| 6 | Technical details | Everything else, including "Maintainability and reusability"    |
 
 When an open question is answered, remove it and work the answer into the rest of the spec. Drop the section once it is empty.
 
@@ -76,7 +107,7 @@ While implementing a spec, commit and push the feature branch without asking. Do
 Every issue implementation reaches `main` through a pull request.
 
 - Open it without asking once all iterations are built and pushed: `feature/<feature-name>` into `main`, before the code review.
-- Keep the description short: `Closes #<issue>`, what changed (bullets) and what to watch when reviewing. Don't repeat the spec.
+- Keep the description short: `Closes #<issue>`, `Size: fix`, `small` or `full`, what changed (bullets) and what to watch when reviewing. Don't repeat the spec.
 - Never merge without the user's approval.
 - When approved, merge with a merge commit and this subject, because it becomes the release note. No squash or rebase:
 
