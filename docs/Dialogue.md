@@ -67,7 +67,8 @@ Spec: [#89](https://github.com/Superachi/achi-overlay-obs/issues/89). Needs a Tw
 | Rule | Detail |
 |---|---|
 | Test messages | Without an avatar, so a real sender's can't carry over. The right-click entry `Send test message with avatar` sends one with a flat white square, also without a Twitch login |
-| Flip | `Left` and `Right` swap |
+| Positions | `Left`, `Right`, `Above`, `Below` of name and text; `Left of name`, `Right of name` on the name's line, which grows to the avatar's height. With the name beside the text, the name positions act as `Left` |
+| Flip | `Left` and `Right` swap, also those of the name |
 | Live | Show, position, size, spacing and roundness change the message on screen |
 | Memory | Pictures are in memory only, the last 100 senders, at 150 px |
 

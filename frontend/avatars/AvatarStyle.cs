@@ -10,7 +10,7 @@ public partial class AvatarStyle : RefCounted
 	public const int MaxSpacing = 40;
 	public const int DefaultSpacing = 10;
 
-	private int _side = (int)IconSide.Left;
+	private int _side = (int)AccessorySide.Left;
 	private int _size = DefaultSize;
 	private int _spacing = DefaultSpacing;
 	private float _roundness = 1;
@@ -18,11 +18,11 @@ public partial class AvatarStyle : RefCounted
 	// Off to start with: avatars need a Twitch login.
 	public bool Show { get; set; }
 
-	// An IconSide: where the avatar is, compared to the name and text.
+	// An AccessorySide: where the avatar is, compared to the name and text.
 	public int Side
 	{
 		get => _side;
-		set => _side = Mathf.Clamp(value, 0, (int)IconSide.Below);
+		set => _side = Mathf.Clamp(value, 0, (int)AccessorySide.NameRight);
 	}
 
 	// Pixels on a side.

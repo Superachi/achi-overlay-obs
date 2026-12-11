@@ -73,7 +73,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		if (_card is not null)
 		{
 			CountRemaining();
-			_card.PlaceAccessory((IconSide)Avatar.Side, Avatar.Spacing);
+			_card.PlaceAccessory((AccessorySide)Avatar.Side, Avatar.Spacing);
 		}
 		ShowBox();
 	}

@@ -570,7 +570,7 @@ A Twitch user's picture, to show beside their message (issue #89).
 |---|---|
 | 1 | Hold an `AvatarStyle`; load and save it |
 | 2 | While drawn, call `AvatarCache.Check(message.UserId, ...)` for what you will show, so it loads early |
-| 3 | When `Ready`, give a `ChatCard` `Accessory = new AvatarView(style, picture)`; call `PlaceAccessory(side, spacing)` every frame |
+| 3 | When `Ready`, give a `ChatCard` `Accessory = new AvatarView(style, picture)`; call `PlaceAccessory(AccessorySide, spacing)` every frame |
 
 | Good to know | Detail |
 |---|---|

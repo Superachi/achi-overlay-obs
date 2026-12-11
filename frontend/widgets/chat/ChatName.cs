@@ -21,6 +21,12 @@ public partial class ChatName : Control
 	private readonly LetterEffectSet _effects;
 	private string _name = "";
 	private double _age;
+	// Something kept beside the name, or null.
+	private Control _follower;
+	private bool _followerAfter;
+	private int _followerGap;
+	// The follower's width and height as last laid out, zero while there is none.
+	private Vector2 _followed;
 
 	// Godot needs a constructor without parameters.
 	public ChatName() { }
@@ -37,7 +43,21 @@ public partial class ChatName : Control
 
 	public HorizontalAlignment Alignment
 	{
-		set => _label.HorizontalAlignment = value;
+		set
+		{
+			_label.HorizontalAlignment = value;
+			Layout();
+		}
+	}
+
+	// Keeps a control of ours right before or after the name's letters, gap pixels away,
+	// in its minimum size. A hidden one takes no room. Null stops.
+	public void Follow(Control follower, bool after, int gap)
+	{
+		_follower = follower;
+		_followerAfter = after;
+		_followerGap = gap;
+		Layout();
 	}
 
 	// Call once in the tree, and again after the name's style changes.
@@ -46,14 +66,36 @@ public partial class ChatName : Control
 		_name = name;
 		TextStyle text = _style.NameText;
 		ChatCard.ShowText(_label, text, colour, _effects.Smooth);
-		CustomMinimumSize = new Vector2(0, text.CreateFont(_effects.Smooth).GetHeight(text.Size));
-		Build();
+		Layout();
 	}
 
 	public override void _Process(double delta)
 	{
 		_age += delta;
 		_effects.Age = _age;
+		// The follower's size and visibility can change under us.
+		if (_follower is not null && _followed != FollowerSize())
+			Layout();
+	}
+
+	private Vector2 FollowerSize() =>
+		_follower is { Visible: true } ? _follower.GetCombinedMinimumSize() : Vector2.Zero;
+
+	// The room the follower takes from the name's line.
+	private float Taken => _followed.X > 0 ? _followed.X + _followerGap : 0;
+
+	// Sets our height, makes room for the follower and builds the name beside it.
+	private void Layout()
+	{
+		TextStyle text = _style.NameText;
+		float line = text.CreateFont(_effects.Smooth).GetHeight(text.Size);
+		_followed = FollowerSize();
+		float height = Mathf.Max(line, _followed.Y);
+		CustomMinimumSize = new Vector2(Taken, height);
+		_label.OffsetLeft = _followerAfter ? 0 : Taken;
+		_label.OffsetRight = _followerAfter ? -Taken : 0;
+		_label.OffsetTop = (height - line) / 2;
+		Build();
 	}
 
 	private void Build()
@@ -63,6 +105,24 @@ public partial class ChatName : Control
 		_effects.Push(_label, shown.EnumerateRunes().Count(), _style.NameText.Size);
 		_label.AddText(shown);
 		_effects.Pop(_label);
+		PlaceFollower(shown);
+	}
+
+	// Against the letters, which sit at the left or right of the room the label has.
+	private void PlaceFollower(string shown)
+	{
+		if (_follower is null || _followed == Vector2.Zero)
+			return;
+
+		TextStyle text = _style.NameText;
+		float width = text.CreateFont(_effects.Smooth)
+			.GetStringSize(shown, HorizontalAlignment.Left, -1, text.Size).X;
+		float start = _label.HorizontalAlignment == HorizontalAlignment.Right
+			? Size.X - (_followerAfter ? Taken : 0) - width
+			: _followerAfter ? 0 : Taken;
+		float x = _followerAfter ? start + width + _followerGap : start - _followerGap - _followed.X;
+		_follower.Size = _followed;
+		_follower.Position = new Vector2(x, (CustomMinimumSize.Y - _followed.Y) / 2).Round();
 	}
 
 	// The name, or as much of it as fits with an ellipsis after it.
@@ -71,7 +131,7 @@ public partial class ChatName : Control
 		TextStyle text = _style.NameText;
 		Font font = text.CreateFont(_effects.Smooth);
 		bool Fits(string line) => font.GetStringSize(line, HorizontalAlignment.Left, -1,
-			text.Size).X <= Size.X;
+			text.Size).X <= Size.X - Taken;
 
 		// Without a width yet there is nothing to fit: being resized builds again.
 		if (Size.X <= 0 || Fits(_name))

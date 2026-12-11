@@ -107,12 +107,14 @@ public static class DialogueTabs
 				},
 			]),
 			new ConfigGroup("Look", [
-				new ChoiceProperty("Position", System.Enum.GetNames<IconSide>(), () => avatar.Side,
+				new ChoiceProperty("Position",
+					["Left", "Right", "Above", "Below", "Left of name", "Right of name"], () => avatar.Side,
 					side => actions.SetSetting(widget, avatar, AvatarStyle.PropertyName.Side, side),
-					Reset: (int)IconSide.Left)
+					Reset: (int)AccessorySide.Left)
 				{
-					Tooltip = "Where the avatar is, compared to the name and text. Flipping the " +
-						"widget swaps left and right.",
+					Tooltip = "Where the avatar is: beside the name and text, or on the name's " +
+						"line. With the name beside the text, the name positions act as Left. " +
+						"Flipping the widget swaps left and right.",
 					Shown = shown,
 				},
 				WholeNumber(widget, actions, avatar, "Size", AvatarStyle.PropertyName.Size,

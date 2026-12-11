@@ -31,11 +31,6 @@ public partial class ChatCard : PanelContainer
 	private bool _alignRight;
 	// Null without one.
 	private Control _badge;
-	// Null without one.
-	private Control _accessory;
-	// What the accessory was last placed by, or null before the first time.
-	private (IconSide Side, int Spacing, bool AlignRight)? _placed;
-	private (IconSide Side, int Spacing) _wanted = (IconSide.Left, 0);
 
 	// Godot needs a constructor without parameters.
 	public ChatCard() { }
@@ -78,37 +73,6 @@ public partial class ChatCard : PanelContainer
 			PlaceIcon();
 			PlaceAccessory(_wanted.Side, _wanted.Spacing);
 		}
-	}
-
-	// Something to show beside the name and text, such as a picture. Set once; position it
-	// with PlaceAccessory.
-	public Control Accessory
-	{
-		set
-		{
-			_accessory = value;
-			_outer.AddChild(value);
-			value.SizeFlagsHorizontal = SizeFlags.ShrinkCenter;
-			value.SizeFlagsVertical = SizeFlags.ShrinkCenter;
-			PlaceAccessory(_wanted.Side, _wanted.Spacing);
-		}
-	}
-
-	// Where the accessory is, compared to the name and text, and the room between. Aligned
-	// right swaps left and right, as the icon moves. Cheap enough to call every frame.
-	public void PlaceAccessory(IconSide side, int spacing)
-	{
-		_wanted = (side, spacing);
-		if (_accessory is null || _placed == (side, spacing, _alignRight))
-			return;
-
-		_placed = (side, spacing, _alignRight);
-		if (_alignRight)
-			side = side switch { IconSide.Left => IconSide.Right, IconSide.Right => IconSide.Left, _ => side };
-
-		_outer.Vertical = side is IconSide.Above or IconSide.Below;
-		_outer.MoveChild(_accessory, side is IconSide.Left or IconSide.Above ? 0 : -1);
-		_outer.AddThemeConstantOverride("separation", spacing);
 	}
 
 	// Something more to show beside the role icon. Set once.
