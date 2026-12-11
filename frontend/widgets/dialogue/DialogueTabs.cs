@@ -11,6 +11,7 @@ public static class DialogueTabs
 			new ConfigTab("Box", Box(widget, actions), "The box around the message"),
 			new ConfigTab("Text", Text(widget, actions), "Names and messages"),
 			new ConfigTab("Typing", Typing(widget, actions), "How a message appears, letter by letter"),
+			new ConfigTab("Avatar", Avatar(widget, actions), "The sender's Twitch picture"),
 			new ConfigTab("Badges", Badges(widget, actions), "The small extras beside the name"),
 			new ConfigTab("Sounds", Sounds(widget, actions), "Everything you hear"),
 			new ConfigTab("Widget", ChatTabs.Widget(widget, actions),
@@ -64,6 +65,7 @@ public static class DialogueTabs
 			]),
 			new ConfigGroup("Enter and leave", [
 				ChatMotionWindow.Create(widget, actions, widget.Style),
+				.. AccentRows.Create(widget, actions, widget.Accent, "Next message motion"),
 			]),
 		];
 	}
@@ -88,6 +90,70 @@ public static class DialogueTabs
 				DialogueWidget.DefaultTypewriterSpeed)),
 			TypewriterRows.Bobbing(widget, actions, typewriter),
 		];
+	}
+
+	private static ConfigGroup[] Avatar(DialogueWidget widget, WidgetActions actions)
+	{
+		AvatarStyle avatar = widget.Avatar;
+		System.Func<bool> shown = () => avatar.Show;
+		return [
+			new ConfigGroup(null, [
+				new ToggleProperty("Show avatar", () => avatar.Show,
+					on => actions.SetSetting(widget, avatar, AvatarStyle.PropertyName.Show, on),
+					Reset: false)
+				{
+					Tooltip = "Shows the sender's Twitch avatar. Needs a Twitch login: without " +
+						"one, messages show without it.",
+				},
+			]),
+			new ConfigGroup("Look", [
+				// Two rows, one shown: there is no line to join with the name beside the text.
+				Position(widget, actions, nameBeside: false),
+				Position(widget, actions, nameBeside: true),
+				WholeNumber(widget, actions, avatar, "Size", AvatarStyle.PropertyName.Size,
+					AvatarStyle.MinSize, AvatarStyle.MaxSize, AvatarStyle.DefaultSize,
+					"How big the avatar is, in pixels on a side.", shown),
+				WholeNumber(widget, actions, avatar, "Spacing", AvatarStyle.PropertyName.Spacing,
+					0, AvatarStyle.MaxSpacing, AvatarStyle.DefaultSpacing,
+					"The space between the avatar and the text, in pixels.", shown),
+				ChatRows.Number(widget, actions, avatar, "Roundness",
+					"0 is a square, 1 is a circle.", AvatarStyle.PropertyName.Roundness, 0, 1, 0.01,
+					1) with { Shown = shown },
+			]),
+		];
+	}
+
+	private static ChoiceProperty Position(DialogueWidget widget, WidgetActions actions,
+		bool nameBeside)
+	{
+		AvatarStyle avatar = widget.Avatar;
+		string[] choices = ["Left", "Right", "Above", "Below", "Left of name", "Right of name"];
+		if (nameBeside)
+			choices = choices[..(int)AccessorySide.NameLeft];
+
+		return new ChoiceProperty("Position", choices,
+			// A name position that is not on offer counts as Left, as the card shows it.
+			() => avatar.Side < choices.Length ? avatar.Side : (int)AccessorySide.Left,
+			side => actions.SetSetting(widget, avatar, AvatarStyle.PropertyName.Side, side),
+			Reset: (int)AccessorySide.Left)
+		{
+			Tooltip = "Where the avatar is: beside the name and text, or on the name's line " +
+				"while the name is above. Flipping the widget swaps left and right.",
+			Shown = () => avatar.Show && widget.Style.NameBeside == nameBeside,
+		};
+	}
+
+	private static NumberProperty WholeNumber(DialogueWidget widget, WidgetActions actions,
+		AvatarStyle avatar, string label, StringName property, int min, int max, int reset,
+		string tooltip, System.Func<bool> shown)
+	{
+		return new NumberProperty(label, min, max, 1, () => avatar.Get(property).AsInt32(),
+			(value, scrolled) => actions.SetSetting(widget, avatar, property, (int)value, scrolled),
+			Reset: reset, Preview: value => avatar.Set(property, (int)value))
+		{
+			Tooltip = tooltip,
+			Shown = shown,
+		};
 	}
 
 	private static ConfigGroup[] Badges(DialogueWidget widget, WidgetActions actions)

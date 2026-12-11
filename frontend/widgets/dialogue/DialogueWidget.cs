@@ -41,7 +41,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	public ChatTester Tester { get; }
 
 	// Whether the box is there also without a message in it.
-	private bool BoxStays => _queue.Count > 0 || !Settings.HideWhenEmpty || EditMode.Editing;
+	private bool BoxStays => HeldReady || !Settings.HideWhenEmpty || EditMode.Editing;
 
 	// Text upside down would be unreadable.
 	public override bool CanFlipVertically => false;
@@ -64,10 +64,17 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		LogDropped(_queue.Trim(Settings.MaxQueue));
 		// While hidden or deleted, messages wait.
 		if (IsDrawn)
+		{
 			Advance(delta);
+			RequestAvatars();
+		}
+
 		// A box that is leaving keeps the numbers it had.
 		if (_card is not null)
+		{
 			CountRemaining();
+			_card.PlaceAccessory((AccessorySide)Avatar.Side, Avatar.Spacing);
+		}
 		ShowBox();
 	}
 
@@ -90,8 +97,8 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 			return;
 		}
 
-		if (_box is { IsLeaving: false } && _queue.TryTake(out ChatMessage next))
-			Begin(next);
+		if (_box is not { IsLeaving: true })
+			StartNext(delta);
 	}
 
 	// followsAnother: it takes the place of the message before it.
@@ -99,9 +106,10 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 	{
 		_badge = new RemainingBadge(Badge);
 		_card = new ChatCard(message, Style, PlayLetterSounds) { AlignRight = FlipH, Badge = _badge };
+		AddAvatar(_card, message);
 		_inRun = followsAnother ? _inRun + 1 : 1;
 		CountRemaining();
-		_box.Hold(_card);
+		_box.Hold(_card, followsAnother);
 		_shownFor = 0;
 		_time = DialogueTiming.Seconds(DialogueTiming.Letters(message), Settings.BaseTime,
 			Settings.TimePerLetter, Settings.MinTime, Settings.MaxTime);
@@ -136,7 +144,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		bool wanted = _card is not null || BoxStays;
 		if (wanted && _box is null)
 		{
-			_box = new DialogueBox(Style);
+			_box = new DialogueBox(Style, Accent);
 			Content.AddChild(_box);
 		}
 		else if (!wanted && _box is { IsLeaving: false })
@@ -174,7 +182,12 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 
 	public void Listen(IChatSource source) => _feed.Listen(source);
 
-	public override MenuEntry[] Menu(WidgetActions actions) => [Tester.Entry(), .. base.Menu(actions)];
+	public override MenuEntry[] Menu(WidgetActions actions) =>
+	[
+		Tester.Entry(),
+		new MenuEntry("Send test message with avatar", ReceiveTestWithAvatar, Icon: Icons.Load("bug")),
+		.. base.Menu(actions),
+	];
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions) =>
 		DialogueTabs.Create(this, actions);
@@ -194,6 +207,8 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		Sound.Load(file, Name);
 		Settings.Load(file, Name);
 		Badge.Load(file, Name);
+		Avatar.Load(file, Name);
+		Accent.Load(file, Name);
 	}
 
 	public override void Save(ConfigFile file)
@@ -204,5 +219,7 @@ public partial class DialogueWidget : BoxWidget, IChatListener
 		Sound.Save(file, Name);
 		Settings.Save(file, Name);
 		Badge.Save(file, Name);
+		Avatar.Save(file, Name);
+		Accent.Save(file, Name);
 	}
 }

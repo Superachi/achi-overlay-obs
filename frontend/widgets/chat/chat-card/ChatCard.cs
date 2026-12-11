@@ -15,6 +15,8 @@ public partial class ChatCard : PanelContainer
 	private readonly HBoxContainer _body = new();
 	private readonly ChatRoleIcon _icon;
 	private readonly MarginContainer _padding = new();
+	// The name and text, and an accessory beside them.
+	private readonly BoxContainer _outer = new();
 	private readonly Surface _box;
 	private readonly ChatName _name;
 	private readonly ChatText _text;
@@ -46,8 +48,9 @@ public partial class ChatCard : PanelContainer
 		var margin = new MarginContainer { ThemeTypeVariation = "ChatMargin" };
 		AddChild(_padding);
 		_padding.AddChild(margin);
-		var rows = new VBoxContainer();
-		margin.AddChild(rows);
+		margin.AddChild(_outer);
+		var rows = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
+		_outer.AddChild(rows);
 
 		rows.AddChild(_header);
 		_header.AddChild(_name);
@@ -68,6 +71,7 @@ public partial class ChatCard : PanelContainer
 			_name.Alignment = alignment;
 			_text.HorizontalAlignment = alignment;
 			PlaceIcon();
+			PlaceAccessory(_wanted.Side, _wanted.Spacing);
 		}
 	}
 

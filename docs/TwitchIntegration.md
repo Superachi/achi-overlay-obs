@@ -70,6 +70,7 @@ To add an event: add an `EventSubTopic`, a record in `StreamEvent.cs` and a case
 
 - `EventSubChatParser` builds `ChatMessage`: text from the fragments, emote positions in Unicode characters, role from `ChatRoles`.
 - Other channels need a Helix users lookup (`TwitchUsers`).
+- `ChatMessage.UserId` is `chatter_user_id` (EventSub) or the `user-id` tag (IRC). `TwitchUsers.AvatarUrls` asks Helix for up to 100 users' `profile_image_url`; `AvatarCache` batches those and downloads the 150x150 version (issue #89). Needs a login, no extra scope.
 - Leaving a channel deletes its subscription (Helix delete by the id from the create reply).
 - IRC is used whenever EventSub isn't: no login, no chat permission, no connection (also while it reconnects), or a channel Twitch won't give.
   - Refused or not found: IRC until another channel is joined or the user logs out.
