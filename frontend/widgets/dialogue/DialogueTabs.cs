@@ -107,16 +107,9 @@ public static class DialogueTabs
 				},
 			]),
 			new ConfigGroup("Look", [
-				new ChoiceProperty("Position",
-					["Left", "Right", "Above", "Below", "Left of name", "Right of name"], () => avatar.Side,
-					side => actions.SetSetting(widget, avatar, AvatarStyle.PropertyName.Side, side),
-					Reset: (int)AccessorySide.Left)
-				{
-					Tooltip = "Where the avatar is: beside the name and text, or on the name's " +
-						"line. With the name beside the text, the name positions act as Left. " +
-						"Flipping the widget swaps left and right.",
-					Shown = shown,
-				},
+				// Two rows, one shown: there is no line to join with the name beside the text.
+				Position(widget, actions, nameBeside: false),
+				Position(widget, actions, nameBeside: true),
 				WholeNumber(widget, actions, avatar, "Size", AvatarStyle.PropertyName.Size,
 					AvatarStyle.MinSize, AvatarStyle.MaxSize, AvatarStyle.DefaultSize,
 					"How big the avatar is, in pixels on a side.", shown),
@@ -128,6 +121,26 @@ public static class DialogueTabs
 					1) with { Shown = shown },
 			]),
 		];
+	}
+
+	private static ChoiceProperty Position(DialogueWidget widget, WidgetActions actions,
+		bool nameBeside)
+	{
+		AvatarStyle avatar = widget.Avatar;
+		string[] choices = ["Left", "Right", "Above", "Below", "Left of name", "Right of name"];
+		if (nameBeside)
+			choices = choices[..(int)AccessorySide.NameLeft];
+
+		return new ChoiceProperty("Position", choices,
+			// A name position that is not on offer counts as Left, as the card shows it.
+			() => avatar.Side < choices.Length ? avatar.Side : (int)AccessorySide.Left,
+			side => actions.SetSetting(widget, avatar, AvatarStyle.PropertyName.Side, side),
+			Reset: (int)AccessorySide.Left)
+		{
+			Tooltip = "Where the avatar is: beside the name and text, or on the name's line " +
+				"while the name is above. Flipping the widget swaps left and right.",
+			Shown = () => avatar.Show && widget.Style.NameBeside == nameBeside,
+		};
 	}
 
 	private static NumberProperty WholeNumber(DialogueWidget widget, WidgetActions actions,
