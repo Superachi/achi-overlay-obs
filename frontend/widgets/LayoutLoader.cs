@@ -13,6 +13,7 @@ public static class LayoutLoader
 	{
 		return type switch
 		{
+			AlertWidget.TypeId => new AlertWidget(),
 			ChatWidget.TypeId => new ChatWidget(),
 			ClockWidget.TypeId => new ClockWidget(),
 			DialogueWidget.TypeId => new DialogueWidget(),

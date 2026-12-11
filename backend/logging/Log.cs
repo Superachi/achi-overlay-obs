@@ -24,7 +24,7 @@ public static class Log
 	// run. A new category works without being added here, but only shows once it logs.
 	private static readonly HashSet<string> _categories = [
 		DefaultCategory, LogFilter.DataCategory,
-		"Audio", "Chat", "Config", "Edit", "Font", "Image", "Layout", "Log", "Twitch", "Window", "WindowTitle",
+		"Alert", "Audio", "Chat", "Config", "Edit", "Font", "Image", "Layout", "Log", "Twitch", "Window", "WindowTitle",
 	];
 
 	// Raised for every new line, on the thread that logged it.
