@@ -9,10 +9,14 @@ public partial class AlertWidget : BoxWidget
 
 	private const int DefaultTextSize = 48;
 
+	// Where the shown alert is.
+	private enum Phase { None, Entering, Staying, Leaving }
+
 	private readonly AlertView _view;
 	// The alert not yet shown, or null.
 	private AlertContent _next;
-	// Seconds the shown alert has left.
+	private Phase _phase;
+	// Seconds the shown alert has left to stay.
 	private double _left;
 
 	public const string TypeId = "alert_box";
@@ -56,27 +60,46 @@ public partial class AlertWidget : BoxWidget
 			Begin(_next);
 			_next = null;
 		}
-		else if (_view.Visible)
+		else if (_phase == Phase.Entering && !_view.IsMoving)
+		{
+			_phase = Phase.Staying;
+		}
+		else if (_phase == Phase.Staying)
 		{
 			_left -= delta;
-			if (_left <= 0)
-				_view.Visible = false;
+			if (_left > 0)
+				return;
+
+			_phase = Phase.Leaving;
+			_view.Leave();
+		}
+		else if (_phase == Phase.Leaving && !_view.IsMoving)
+		{
+			End();
 		}
 	}
 
 	private void Begin(AlertContent content)
 	{
-		_view.Text = content.Text;
-		_view.Visible = true;
+		_view.Enter(content.Text);
+		Sounds.Play(Settings.Sound);
+		_phase = Phase.Entering;
 		_left = Settings.Duration;
 		_log.Debug("Showing an alert on {Widget}", Name);
+	}
+
+	private void End()
+	{
+		_view.Clear();
+		_phase = Phase.None;
 	}
 
 	// A deleted widget keeps nothing to come back to.
 	private void Stop()
 	{
 		_next = null;
-		_view.Visible = false;
+		if (_phase != Phase.None)
+			End();
 	}
 
 	// Shows an alert. The one way in for every trigger.

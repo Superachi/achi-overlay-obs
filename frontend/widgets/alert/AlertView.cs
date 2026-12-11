@@ -34,12 +34,8 @@ public partial class AlertView : BoxContainer
 		AddChild(_text);
 	}
 
-	// The text of the alert shown.
-	public string Text
-	{
-		get => _label.Value;
-		set => _label.Value = value;
-	}
+	// Whether a part is still coming in or leaving.
+	public bool IsMoving => _image.IsMoving || _text.IsMoving;
 
 	// The scale it ends up at on screen, which keeps an SVG sharp.
 	public float ShownScale
@@ -55,6 +51,30 @@ public partial class AlertView : BoxContainer
 	public override void _Process(double delta)
 	{
 		Arrange();
+	}
+
+	// Shows an alert with this text, each part with its own motion.
+	public void Enter(string text)
+	{
+		_label.Value = text;
+		Arrange();
+		Visible = true;
+		_image.Enter(_settings.ImageEnter);
+		_text.Enter(_settings.TextEnter);
+	}
+
+	public void Leave()
+	{
+		_image.Leave(_settings.ImageExit);
+		_text.Leave(_settings.TextExit);
+	}
+
+	// Gone at once.
+	public void Clear()
+	{
+		_image.Stop();
+		_text.Stop();
+		Visible = false;
 	}
 
 	private void Arrange()

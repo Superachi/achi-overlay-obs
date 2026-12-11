@@ -23,6 +23,8 @@ public static class AlertTabs
 					"Seconds an alert stays, not counting how it comes in and leaves.",
 					AlertSettings.PropertyName.Duration, AlertSettings.MinDuration,
 					AlertSettings.MaxDuration, 0.5, AlertSettings.DefaultDuration),
+				SoundRow.Create(widget, actions, "Alert sound", "Played as an alert starts.",
+					widget.Settings.Sound),
 				new ButtonProperty("Test alert", () => widget.Show(new AlertContent(widget.Settings.Text)))
 				{
 					Tooltip = "Shows the alert once, as it looks on stream.",
@@ -57,6 +59,16 @@ public static class AlertTabs
 					Tooltip = "Where the picture is, compared to the text.",
 				},
 			]),
+			.. Motions(widget, actions, settings.ImageEnter, settings.ImageExit),
+		];
+	}
+
+	private static ConfigGroup[] Motions(AlertWidget widget, WidgetActions actions, Motion enter,
+		Motion exit)
+	{
+		return [
+			new ConfigGroup("Enter", MotionRows.Create(widget, actions, enter, "Slide in from")),
+			new ConfigGroup("Exit", MotionRows.Create(widget, actions, exit, "Slide out to")),
 		];
 	}
 
@@ -74,6 +86,7 @@ public static class AlertTabs
 			]),
 			new ConfigGroup("Font", TextStyleRows.Create(widget.Style, (property, value, scrolled) =>
 				actions.SetSetting(widget, widget.Style, property, value, scrolled))),
+			.. Motions(widget, actions, settings.TextEnter, settings.TextExit),
 		];
 	}
 

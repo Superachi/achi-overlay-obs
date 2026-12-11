@@ -42,6 +42,16 @@ public partial class AlertSettings : RefCounted
 
 	public string Text { get; set; } = DefaultText;
 
+	// Played as an alert starts.
+	public SoundSettings Sound { get; } = new("alert_sound");
+
+	public Motion ImageEnter { get; } = new("image_enter");
+	public Motion ImageExit { get; } = new("image_exit");
+	public Motion TextEnter { get; } = new("text_enter");
+	public Motion TextExit { get; } = new("text_exit");
+
+	private Motion[] Motions => [ImageEnter, ImageExit, TextEnter, TextExit];
+
 	// Values missing from the file keep what is already here.
 	public void Load(ConfigFile file, string section)
 	{
@@ -50,6 +60,9 @@ public partial class AlertSettings : RefCounted
 		ImageSize = file.GetValue(section, "image_size", ImageSize).AsInt32();
 		ImagePosition = file.GetValue(section, "image_position", ImagePosition).AsInt32();
 		Text = file.GetValue(section, "text", Text).AsString();
+		Sound.Load(file, section);
+		foreach (Motion motion in Motions)
+			motion.Load(file, section);
 	}
 
 	public void Save(ConfigFile file, string section)
@@ -60,5 +73,8 @@ public partial class AlertSettings : RefCounted
 		file.SetValue(section, "image_size", ImageSize);
 		file.SetValue(section, "image_position", ImagePosition);
 		file.SetValue(section, "text", Text);
+		Sound.Save(file, section);
+		foreach (Motion motion in Motions)
+			motion.Save(file, section);
 	}
 }
