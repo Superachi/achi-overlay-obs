@@ -10,6 +10,7 @@ public static class AddWidgetEntries
 
 		return [
 			new MenuEntry("General", Children: [
+				Add("Alert box", AlertWidget.TypeId),
 				Add("Chat stream", ChatWidget.TypeId),
 				Add("Clock", ClockWidget.TypeId),
 				Add("Dialogue", DialogueWidget.TypeId),
