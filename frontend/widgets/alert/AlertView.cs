@@ -20,7 +20,11 @@ public partial class AlertView : BoxContainer
 	{
 		_settings = settings;
 		_style = style;
-		_label = new StyledLabel(style) { FitContent = true, HorizontalAlignment = HorizontalAlignment.Center };
+		_label = new StyledLabel(style, settings.Letters)
+		{
+			FitContent = true,
+			HorizontalAlignment = HorizontalAlignment.Center,
+		};
 
 		MouseFilter = MouseFilterEnum.Ignore;
 		Alignment = AlignmentMode.Center;
@@ -57,6 +61,7 @@ public partial class AlertView : BoxContainer
 	public void Enter(string text)
 	{
 		_label.Value = text;
+		_label.RestartAnimation();
 		Arrange();
 		Visible = true;
 		_image.Enter(_settings.ImageEnter);
@@ -96,7 +101,9 @@ public partial class AlertView : BoxContainer
 	// As wide as the text, wrapping where the box leaves less room than that.
 	private void FitText(float taken)
 	{
-		Vector2 natural = _style.CreateFont().GetMultilineStringSize(
+		// Animated letters use another font, which can differ in width.
+		bool smooth = _settings.Letters is { Any: true, Smooth: true };
+		Vector2 natural = _style.CreateFont(smooth).GetMultilineStringSize(
 			_label.Value, HorizontalAlignment.Left, -1, _style.Size);
 		// With a little room, which grows with the letters, for slanted ones.
 		float width = Mathf.Min(Mathf.Ceil(natural.X + _style.Size * 0.1f), Mathf.Max(Size.X - taken, _style.Size));

@@ -12,9 +12,12 @@ public partial class AlertWidget : BoxWidget
 	// Where the shown alert is.
 	private enum Phase { None, Entering, Staying, Leaving }
 
+	// The most alerts waiting, not counting the one shown.
+	private const int MaxQueue = 20;
+
+	// Alerts waiting their turn. Not saved.
+	private readonly DialogueQueue<AlertContent> _queue = new();
 	private readonly AlertView _view;
-	// The alert not yet shown, or null.
-	private AlertContent _next;
 	private Phase _phase;
 	// Seconds the shown alert has left to stay.
 	private double _left;
@@ -55,10 +58,10 @@ public partial class AlertWidget : BoxWidget
 
 	private void Advance(double delta)
 	{
-		if (_next is not null)
+		if (_phase == Phase.None)
 		{
-			Begin(_next);
-			_next = null;
+			if (_queue.TryTake(out AlertContent next))
+				Begin(next);
 		}
 		else if (_phase == Phase.Entering && !_view.IsMoving)
 		{
@@ -97,7 +100,7 @@ public partial class AlertWidget : BoxWidget
 	// A deleted widget keeps nothing to come back to.
 	private void Stop()
 	{
-		_next = null;
+		_queue.Trim(0);
 		if (_phase != Phase.None)
 			End();
 	}
@@ -105,7 +108,10 @@ public partial class AlertWidget : BoxWidget
 	// Shows an alert. The one way in for every trigger.
 	public void Show(AlertContent content)
 	{
-		_next = content;
+		int dropped = _queue.Add(content, MaxQueue).Count;
+		_log.Debug("Queued an alert on {Widget}, {Waiting} waiting", Name, _queue.Count);
+		if (dropped > 0)
+			_log.Info("Alert queue of {Widget} is full: dropped the oldest alert", Name);
 	}
 
 	public override ConfigTab[] ConfigTabs(WidgetActions actions) => AlertTabs.Create(this, actions);

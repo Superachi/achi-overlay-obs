@@ -42,6 +42,9 @@ public partial class AlertSettings : RefCounted
 
 	public string Text { get; set; } = DefaultText;
 
+	// How the letters move while an alert shows.
+	public TextAnimation Letters { get; } = new();
+
 	// Played as an alert starts.
 	public SoundSettings Sound { get; } = new("alert_sound");
 
@@ -60,6 +63,7 @@ public partial class AlertSettings : RefCounted
 		ImageSize = file.GetValue(section, "image_size", ImageSize).AsInt32();
 		ImagePosition = file.GetValue(section, "image_position", ImagePosition).AsInt32();
 		Text = file.GetValue(section, "text", Text).AsString();
+		Letters.Load(file, section, "letters");
 		Sound.Load(file, section);
 		foreach (Motion motion in Motions)
 			motion.Load(file, section);
@@ -73,6 +77,7 @@ public partial class AlertSettings : RefCounted
 		file.SetValue(section, "image_size", ImageSize);
 		file.SetValue(section, "image_position", ImagePosition);
 		file.SetValue(section, "text", Text);
+		Letters.Save(file, section, "letters");
 		Sound.Save(file, section);
 		foreach (Motion motion in Motions)
 			motion.Save(file, section);

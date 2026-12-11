@@ -83,6 +83,8 @@ public static class AlertTabs
 				{
 					Tooltip = "What the alert says. Press Enter for more lines.",
 				},
+				TextAnimationWindow.Create(widget, actions, settings.Letters, "Letter animations",
+					"Letters that hop, wiggle, bulge and more while the alert shows."),
 			]),
 			new ConfigGroup("Font", TextStyleRows.Create(widget.Style, (property, value, scrolled) =>
 				actions.SetSetting(widget, widget.Style, property, value, scrolled))),
