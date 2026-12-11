@@ -67,6 +67,12 @@ public partial class BackgroundPanel : FloatingPanel
 			{
 				Tooltip = "Removes the overlay's background, so you see what is behind the window.",
 			},
+			new ToggleProperty("Clear when unfocused",
+				() => background.ClearWhenUnfocused, on => background.ClearWhenUnfocused = on,
+				defaults.ClearWhenUnfocused)
+			{
+				Tooltip = "Clears the background, grid included, while another program has focus.",
+			},
 			new NumberProperty("Grid size", 10, 200, 1,
 				() => background.GridSize,
 				(value, _) => background.GridSize = (int)value,

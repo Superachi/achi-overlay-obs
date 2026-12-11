@@ -93,6 +93,8 @@ public static class ConfigLoader
 		Variant Get(string key, Variant fallback) => file.GetValue("background", key, fallback);
 
 		background.Transparent = Get("transparent", background.Transparent).AsBool();
+		background.ClearWhenUnfocused =
+			Get("clear_when_unfocused", background.ClearWhenUnfocused).AsBool();
 		background.GridSize = Get("grid_size", background.GridSize).AsInt32();
 		background.GridTransparency =
 			Get("grid_transparency", background.GridTransparency).AsSingle();
@@ -103,6 +105,7 @@ public static class ConfigLoader
 	private static void SetBackground(ConfigFile file, BackgroundConfig background)
 	{
 		file.SetValue("background", "transparent", background.Transparent);
+		file.SetValue("background", "clear_when_unfocused", background.ClearWhenUnfocused);
 		file.SetValue("background", "grid_size", background.GridSize);
 		file.SetValue("background", "grid_transparency", background.GridTransparency);
 		file.SetValue("background", "grid_color_1", background.GridColor1);

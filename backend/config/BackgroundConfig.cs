@@ -5,6 +5,8 @@ public class BackgroundConfig
 {
 	// Whether what is behind the overlay shows through.
 	public bool Transparent { get; set; }
+	// Whether the background is cleared while another program has focus.
+	public bool ClearWhenUnfocused { get; set; }
 	// The side of one square of the grid.
 	public int GridSize { get; set; } = 40;
 	// 0 is solid, 1 is no grid.

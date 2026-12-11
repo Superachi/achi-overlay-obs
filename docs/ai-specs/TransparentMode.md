@@ -26,6 +26,7 @@ The `Background` button opens a floating panel, replacing the dropdown's four ch
 | Setting | Range | Step | Default | Note |
 |---------|-------|------|---------|------|
 | Transparent | on, off | | off | Off is the normal background |
+| Clear when unfocused | on, off | | off | While another program has focus: transparent, no grid. The file picker and files dragged in count as focus. Issue #86 |
 | Grid size | 10 to 200 | 1 | 40 | Side of one square, in pixels at 1920x1080 |
 | Grid transparency | 0 to 1 | 0.01 | 0.5 | 0 is solid, 1 is no grid, as elsewhere |
 | Grid color 1 | any colour | | #B3B3B3 | Every other square |

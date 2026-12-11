@@ -1,15 +1,21 @@
+using System;
+using System.Runtime.InteropServices;
 using Godot;
 
 // What is behind the widgets: the normal background, or nothing, with a
 // checkerboard that shows this window sits in front of something else.
 // Changes are saved in the config file.
-// See docs/ai-specs/TransparentMode.md.
+// See docs/ai-specs/TransparentMode.md and issue #86 (Clear when unfocused).
 public partial class Background : CanvasLayer
 {
 	// Below the widgets and all UI.
 	private const int BackgroundLayer = -100;
 
+	private static readonly Logger _log = Log.For("Window");
+	private static readonly Logger _dataLog = Log.For("Data");
+
 	private readonly Checkerboard _grid = new();
+	private bool _focused = true;
 	private readonly BackgroundConfig _settings;
 	private bool _unsaved;
 
@@ -28,6 +34,21 @@ public partial class Background : CanvasLayer
 		set
 		{
 			_settings.Transparent = value;
+			Change();
+		}
+	}
+
+	// Clears the background, grid included, while another program has focus.
+	public bool ClearWhenUnfocused
+	{
+		get => _settings.ClearWhenUnfocused;
+		set
+		{
+			if (_settings.ClearWhenUnfocused == value)
+				return;
+
+			_settings.ClearWhenUnfocused = value;
+			_dataLog.Info("Clear when unfocused set to {Value}.", value);
 			Change();
 		}
 	}
@@ -84,6 +105,7 @@ public partial class Background : CanvasLayer
 	// Not while a button is held: a slider being dragged changes every frame.
 	public override void _Process(double delta)
 	{
+		CheckFocus();
 		if (!Input.IsMouseButtonPressed(MouseButton.Left))
 			Save();
 	}
@@ -100,16 +122,58 @@ public partial class Background : CanvasLayer
 		Apply();
 	}
 
+	// Focus changes only re-apply; they never save. Checked every frame: the
+	// signals miss the file picker (it has focus, but is ours) and the start.
+	private void CheckFocus()
+	{
+		bool focused = IsOurWindowInFront();
+		if (focused == _focused)
+			return;
+
+		_focused = focused;
+		if (_settings.ClearWhenUnfocused)
+			_log.Debug("Background {State}: the overlay {Focus} focus.",
+				focused ? "restored" : "cleared", focused ? "has" : "lost");
+		Apply();
+	}
+
+	// True while the foreground window belongs to this process, which includes
+	// the file picker. Files being dragged in count too: Explorer has focus then.
+	private static bool IsOurWindowInFront()
+	{
+		if (FileDrag.Files is not null)
+			return true;
+
+		if (!OperatingSystem.IsWindows())
+			return Engine.GetMainLoop() is SceneTree tree && tree.Root.HasFocus();
+
+		IntPtr front = GetForegroundWindow();
+		if (front == IntPtr.Zero)
+			return true;
+
+		GetWindowThreadProcessId(front, out uint process);
+		return process == (uint)System.Environment.ProcessId;
+	}
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr GetForegroundWindow();
+
+	[DllImport("user32.dll")]
+	private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+
 	private void Apply()
 	{
+		bool cleared = _settings.ClearWhenUnfocused && !_focused;
+		bool transparent = _settings.Transparent || cleared;
+
 		Window window = GetWindow();
-		window.Transparent = _settings.Transparent;
-		window.TransparentBg = _settings.Transparent;
+		window.Transparent = transparent;
+		window.TransparentBg = transparent;
 
 		_grid.Square = _settings.GridSize;
 		_grid.Color1 = _settings.GridColor1;
 		_grid.Color2 = _settings.GridColor2;
-		_grid.Visible = _settings.Transparent && _settings.GridTransparency < 1;
+		_grid.Visible = _settings.Transparent && !cleared && _settings.GridTransparency < 1;
 		_grid.Modulate = new Color(1, 1, 1, 1 - _settings.GridTransparency);
 	}
 
