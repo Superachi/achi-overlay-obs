@@ -70,6 +70,7 @@ public partial class NineSliceGuides : Control
 		_texture = _drawn?.Invoke();
 		// There is nothing to cut without a picture.
 		Visible = _widget?.IsSelected == true && _texture is { Enabled: true, SettingsOpen: > 0, Sliced: true }
+			&& EditMode.Editing
 			&& _texture.ImageSize != Vector2.Zero;
 		if (!Visible)
 			return;
