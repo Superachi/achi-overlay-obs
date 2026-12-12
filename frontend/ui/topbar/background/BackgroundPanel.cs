@@ -73,7 +73,7 @@ public partial class BackgroundPanel : FloatingPanel
 			{
 				Tooltip = "Clears the background, grid included, while another program has focus.",
 			},
-			new NumberProperty("Fade delay", 0, 5, 0.1,
+			new NumberProperty("Fade out delay", 0, 5, 0.1,
 				() => background.FadeDelay,
 				(value, _) => background.FadeDelay = (float)value,
 				defaults.FadeDelay,
@@ -81,13 +81,21 @@ public partial class BackgroundPanel : FloatingPanel
 			{
 				Tooltip = "Seconds without focus before the background starts to fade out.",
 			},
-			new NumberProperty("Fade time", 0, 5, 0.1,
-				() => background.FadeTime,
-				(value, _) => background.FadeTime = (float)value,
-				defaults.FadeTime,
-				value => background.FadeTime = (float)value)
+			new NumberProperty("Fade out time", 0, 5, 0.1,
+				() => background.FadeOutTime,
+				(value, _) => background.FadeOutTime = (float)value,
+				defaults.FadeOutTime,
+				value => background.FadeOutTime = (float)value)
 			{
-				Tooltip = "Seconds the fade takes. 0 clears at once.",
+				Tooltip = "Seconds fading out takes. 0 clears at once.",
+			},
+			new NumberProperty("Fade in time", 0, 5, 0.1,
+				() => background.FadeInTime,
+				(value, _) => background.FadeInTime = (float)value,
+				defaults.FadeInTime,
+				value => background.FadeInTime = (float)value)
+			{
+				Tooltip = "Seconds the background takes to fade back in. 0 is at once.",
 			},
 			new NumberProperty("Grid size", 10, 200, 1,
 				() => background.GridSize,

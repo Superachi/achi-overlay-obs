@@ -3,8 +3,8 @@ using System.Runtime.InteropServices;
 using Godot;
 
 // How far the background has faded out while another program has focus:
-// 0 is as set, 1 is gone. It waits a moment first, so passing by another window
-// doesn't flicker, and comes back at once with the focus. See issue #86.
+// 0 is as set, 1 is gone. It waits a moment before fading out, so passing by
+// another window doesn't flicker, and fades back in with the focus. See issue #86.
 public class FocusFade
 {
 	private double _away;
@@ -12,16 +12,23 @@ public class FocusFade
 	public bool Focused { get; private set; } = true;
 	public float Amount { get; private set; }
 
-	// delay and duration are in seconds.
-	public void Update(double delta, bool enabled, double delay, double duration)
+	// The times are in seconds; a fade of 0 is at once.
+	public void Update(double delta, bool enabled, double delay,
+		double outTime, double inTime)
 	{
 		Focused = IsOurWindowInFront(Focused);
 		_away = Focused ? 0 : _away + delta;
 
-		if (!enabled || Focused || _away < delay)
+		if (!enabled)
+		{
 			Amount = 0;
-		else
-			Amount = duration <= 0 ? 1 : (float)Math.Min((_away - delay) / duration, 1);
+			return;
+		}
+
+		bool clearing = !Focused && _away >= delay;
+		double time = clearing ? outTime : inTime;
+		float step = time <= 0 ? 1 : (float)(delta / time);
+		Amount = Mathf.MoveToward(Amount, clearing ? 1 : 0, step);
 	}
 
 	// True while the foreground window belongs to this process, which includes

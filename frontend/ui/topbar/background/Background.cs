@@ -63,13 +63,24 @@ public partial class Background : CanvasLayer
 		}
 	}
 
-	// Seconds the fade takes; 0 is at once.
-	public float FadeTime
+	// Seconds fading out takes; 0 is at once.
+	public float FadeOutTime
 	{
-		get => _settings.FadeTime;
+		get => _settings.FadeOutTime;
 		set
 		{
-			_settings.FadeTime = value;
+			_settings.FadeOutTime = value;
+			Change();
+		}
+	}
+
+	// Seconds fading back in takes; 0 is at once.
+	public float FadeInTime
+	{
+		get => _settings.FadeInTime;
+		set
+		{
+			_settings.FadeInTime = value;
 			Change();
 		}
 	}
@@ -151,7 +162,8 @@ public partial class Background : CanvasLayer
 		bool focused = _fade.Focused;
 		float amount = _fade.Amount;
 		_fade.Update(delta, _settings.ClearWhenUnfocused,
-			_settings.FadeDelay, _settings.FadeTime);
+			_settings.FadeDelay,
+			_settings.FadeOutTime, _settings.FadeInTime);
 
 		if (_settings.ClearWhenUnfocused && focused != _fade.Focused)
 			_log.Debug("The overlay {Focus} focus; its background follows.",
