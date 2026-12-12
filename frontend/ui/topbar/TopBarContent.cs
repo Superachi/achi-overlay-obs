@@ -17,9 +17,20 @@ public static class TopBarContent
 		Dropdown debug = CreateDebugMenu(editMode.Panels, () => bar.FreeArea);
 		ToggleButton list = LayerListToggle.Create(editMode, config);
 		ToggleButton edit = null;
-		// Edit mode goes off as the background clears: we are away from the overlay.
+		// Edit mode goes off while the background is cleared, as we are away from the
+		// overlay, and comes back with it if it was on.
+		bool editAgain = false;
 		ActionButton background = CreateBackgroundButton(host, editMode.Panels, config.Background,
-			() => bar.FreeArea, () => edit.SwitchOff());
+			() => bar.FreeArea, clearing =>
+			{
+				if (clearing)
+				{
+					editAgain = edit.IsOn;
+					edit.SwitchOff();
+				}
+				else if (editAgain)
+					edit.SwitchOn();
+			});
 
 		// Only in edit mode: a layout switch would show on the stream.
 		ActionButton layouts = CreateLayoutsButton(host, editMode, () => bar.FreeArea);
@@ -83,10 +94,10 @@ public static class TopBarContent
 
 	// Opens the background's panel, or closes it.
 	private static ActionButton CreateBackgroundButton(Node host, Control panels,
-		BackgroundConfig settings, Func<Rect2> freeArea, Action onClearing)
+		BackgroundConfig settings, Func<Rect2> freeArea, Action<bool> onClearing)
 	{
 		var background = new Background(settings);
-		background.ClearingStarted += onClearing;
+		background.ClearingChanged += onClearing;
 		host.AddChild(background);
 		BackgroundPanel panel = null;
 

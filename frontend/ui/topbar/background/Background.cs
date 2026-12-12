@@ -19,8 +19,9 @@ public partial class Background : CanvasLayer
 	private readonly BackgroundConfig _settings;
 	private bool _unsaved;
 
-	// The background starts to clear, as another program has focus.
-	public event Action ClearingStarted;
+	// True when the background starts to clear, as another program has focus,
+	// and false when it starts to come back.
+	public event Action<bool> ClearingChanged;
 
 	// Godot needs a constructor without parameters.
 	public Background() : this(new BackgroundConfig()) { }
@@ -173,8 +174,8 @@ public partial class Background : CanvasLayer
 		if (_settings.ClearWhenUnfocused && focused != _fade.Focused)
 			_log.Debug("The overlay {Focus} focus; its background follows.",
 				_fade.Focused ? "has" : "lost");
-		if (!clearing && _fade.Clearing)
-			ClearingStarted?.Invoke();
+		if (clearing != _fade.Clearing)
+			ClearingChanged?.Invoke(_fade.Clearing);
 		if (amount != _fade.Amount)
 			Apply();
 	}
