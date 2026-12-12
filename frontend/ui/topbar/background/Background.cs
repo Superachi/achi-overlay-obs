@@ -64,18 +64,16 @@ public partial class Background : CanvasLayer
 	// Fading only re-applies; it never saves.
 	private void Fade(double delta)
 	{
-		bool focused = _fade.Focused;
 		float amount = _fade.Amount;
 		bool clearing = _fade.Clearing;
-		_fade.Update(delta, _settings.ClearWhenUnfocused,
-			_settings.FadeDelay,
+		_fade.Update(delta, _settings.ClearWhenUnfocused, _settings.FadeDelay,
 			_settings.FadeOutTime, _settings.FadeInTime);
 
-		if (_settings.ClearWhenUnfocused && focused != _fade.Focused)
-			_log.Debug("The overlay {Focus} focus; its background follows.",
-				_fade.Focused ? "has" : "lost");
 		if (clearing != _fade.Clearing)
+		{
+			_log.Debug("Background {State}.", _fade.Clearing ? "clearing" : "restoring");
 			ClearingChanged?.Invoke(_fade.Clearing);
+		}
 		if (amount != _fade.Amount)
 			Apply();
 	}
