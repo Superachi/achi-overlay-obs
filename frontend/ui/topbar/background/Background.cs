@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 // What is behind the widgets: the normal background, or nothing, with a
@@ -17,6 +18,9 @@ public partial class Background : CanvasLayer
 	private readonly FocusFade _fade = new();
 	private readonly BackgroundConfig _settings;
 	private bool _unsaved;
+
+	// The background starts to clear, as another program has focus.
+	public event Action ClearingStarted;
 
 	// Godot needs a constructor without parameters.
 	public Background() : this(new BackgroundConfig()) { }
@@ -161,6 +165,7 @@ public partial class Background : CanvasLayer
 	{
 		bool focused = _fade.Focused;
 		float amount = _fade.Amount;
+		bool clearing = _fade.Clearing;
 		_fade.Update(delta, _settings.ClearWhenUnfocused,
 			_settings.FadeDelay,
 			_settings.FadeOutTime, _settings.FadeInTime);
@@ -168,6 +173,8 @@ public partial class Background : CanvasLayer
 		if (_settings.ClearWhenUnfocused && focused != _fade.Focused)
 			_log.Debug("The overlay {Focus} focus; its background follows.",
 				_fade.Focused ? "has" : "lost");
+		if (!clearing && _fade.Clearing)
+			ClearingStarted?.Invoke();
 		if (amount != _fade.Amount)
 			Apply();
 	}

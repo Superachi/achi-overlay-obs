@@ -11,6 +11,8 @@ public class FocusFade
 
 	public bool Focused { get; private set; } = true;
 	public float Amount { get; private set; }
+	// Whether it is fading out, or gone: false again as soon as the focus is back.
+	public bool Clearing { get; private set; }
 
 	// The times are in seconds; a fade of 0 is at once.
 	public void Update(double delta, bool enabled, double delay,
@@ -22,13 +24,14 @@ public class FocusFade
 		if (!enabled)
 		{
 			Amount = 0;
+			Clearing = false;
 			return;
 		}
 
-		bool clearing = !Focused && _away >= delay;
-		double time = clearing ? outTime : inTime;
+		Clearing = !Focused && _away >= delay;
+		double time = Clearing ? outTime : inTime;
 		float step = time <= 0 ? 1 : (float)(delta / time);
-		Amount = Mathf.MoveToward(Amount, clearing ? 1 : 0, step);
+		Amount = Mathf.MoveToward(Amount, Clearing ? 1 : 0, step);
 	}
 
 	// True while the foreground window belongs to this process, which includes
