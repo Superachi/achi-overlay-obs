@@ -1,0 +1,6 @@
+10:27:45 INF Log [LogFile.cs:59] Logging to user://logs, session 122cc197
+10:27:45 INF App [Main.cs:17] Started version 0.1.0, exported: False
+10:27:45 INF Data [LayoutCleanup.cs:143] Removed unused file user://images/drag.png
+10:27:45 INF Image [TextureSource.cs:77] Loaded texture "pick.png" (200x120, 1 frames).
+10:27:45 INF Twitch [SwitchingChatSource.cs:150] Reading chat through IRC.
+WARNING: 10:27:46 WRN Twitch [AnonymousIrcChatSource.cs:88] No Twitch channel set in user://config.cfg.

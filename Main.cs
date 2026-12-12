@@ -70,7 +70,7 @@ public partial class Main : Node
 		AddChild(topBar);
 		// A click that closes a menu must not also select a widget.
 		editMode.IsBlocked = () => topBar.IsMenuOpen;
-		topBar.KeepShown = () => editMode.IsOn;
+		topBar.KeepShown = () => editMode.IsOn && !editMode.IsPaused;
 		editMode.FreeArea = () => topBar.FreeArea;
 
 		// Viewers' words are only logged at Debug: username and length are enough otherwise.
