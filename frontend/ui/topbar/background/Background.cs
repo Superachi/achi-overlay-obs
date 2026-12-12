@@ -1,5 +1,3 @@
-using System;
-using System.Runtime.InteropServices;
 using Godot;
 
 // What is behind the widgets: the normal background, or nothing, with a
@@ -15,7 +13,8 @@ public partial class Background : CanvasLayer
 	private static readonly Logger _dataLog = Log.For("Data");
 
 	private readonly Checkerboard _grid = new();
-	private bool _focused = true;
+	private readonly ColorRect _cover = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
+	private readonly FocusFade _fade = new();
 	private readonly BackgroundConfig _settings;
 	private bool _unsaved;
 
@@ -49,6 +48,28 @@ public partial class Background : CanvasLayer
 
 			_settings.ClearWhenUnfocused = value;
 			_dataLog.Info("Clear when unfocused set to {Value}.", value);
+			Change();
+		}
+	}
+
+	// Seconds without focus before the background starts to fade.
+	public float FadeDelay
+	{
+		get => _settings.FadeDelay;
+		set
+		{
+			_settings.FadeDelay = value;
+			Change();
+		}
+	}
+
+	// Seconds the fade takes; 0 is at once.
+	public float FadeTime
+	{
+		get => _settings.FadeTime;
+		set
+		{
+			_settings.FadeTime = value;
 			Change();
 		}
 	}
@@ -97,6 +118,8 @@ public partial class Background : CanvasLayer
 
 	public override void _Ready()
 	{
+		AddChild(_cover);
+		_cover.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		AddChild(_grid);
 		_grid.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
 		Apply();
@@ -105,7 +128,7 @@ public partial class Background : CanvasLayer
 	// Not while a button is held: a slider being dragged changes every frame.
 	public override void _Process(double delta)
 	{
-		CheckFocus();
+		Fade(delta);
 		if (!Input.IsMouseButtonPressed(MouseButton.Left))
 			Save();
 	}
@@ -122,59 +145,41 @@ public partial class Background : CanvasLayer
 		Apply();
 	}
 
-	// Focus changes only re-apply; they never save. Checked every frame: the
-	// signals miss the file picker (it has focus, but is ours) and the start.
-	private void CheckFocus()
+	// Fading only re-applies; it never saves.
+	private void Fade(double delta)
 	{
-		bool focused = IsOurWindowInFront();
-		if (focused == _focused)
-			return;
+		bool focused = _fade.Focused;
+		float amount = _fade.Amount;
+		_fade.Update(delta, _settings.ClearWhenUnfocused,
+			_settings.FadeDelay, _settings.FadeTime);
 
-		_focused = focused;
-		if (_settings.ClearWhenUnfocused)
-			_log.Debug("Background {State}: the overlay {Focus} focus.",
-				focused ? "restored" : "cleared", focused ? "has" : "lost");
-		Apply();
+		if (_settings.ClearWhenUnfocused && focused != _fade.Focused)
+			_log.Debug("The overlay {Focus} focus; its background follows.",
+				_fade.Focused ? "has" : "lost");
+		if (amount != _fade.Amount)
+			Apply();
 	}
-
-	// True while the foreground window belongs to this process, which includes
-	// the file picker. Files being dragged in count too: Explorer has focus then.
-	private static bool IsOurWindowInFront()
-	{
-		if (FileDrag.Files is not null)
-			return true;
-
-		if (!OperatingSystem.IsWindows())
-			return Engine.GetMainLoop() is SceneTree tree && tree.Root.HasFocus();
-
-		IntPtr front = GetForegroundWindow();
-		if (front == IntPtr.Zero)
-			return true;
-
-		GetWindowThreadProcessId(front, out uint process);
-		return process == (uint)System.Environment.ProcessId;
-	}
-
-	[DllImport("user32.dll")]
-	private static extern IntPtr GetForegroundWindow();
-
-	[DllImport("user32.dll")]
-	private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
 
 	private void Apply()
 	{
-		bool cleared = _settings.ClearWhenUnfocused && !_focused;
-		bool transparent = _settings.Transparent || cleared;
+		float cleared = _fade.Amount;
+		bool transparent = _settings.Transparent || cleared > 0;
 
 		Window window = GetWindow();
 		window.Transparent = transparent;
 		window.TransparentBg = transparent;
 
+		// Stands in for the normal background while that fades out.
+		Color normal = RenderingServer.GetDefaultClearColor();
+		_cover.Color = new Color(normal, normal.A * (1 - cleared));
+		_cover.Visible = !_settings.Transparent && cleared > 0 && cleared < 1;
+
+		float opacity = (1 - _settings.GridTransparency) * (1 - cleared);
 		_grid.Square = _settings.GridSize;
 		_grid.Color1 = _settings.GridColor1;
 		_grid.Color2 = _settings.GridColor2;
-		_grid.Visible = _settings.Transparent && !cleared && _settings.GridTransparency < 1;
-		_grid.Modulate = new Color(1, 1, 1, 1 - _settings.GridTransparency);
+		_grid.Visible = _settings.Transparent && opacity > 0;
+		_grid.Modulate = new Color(1, 1, 1, opacity);
 	}
 
 	private void Save()

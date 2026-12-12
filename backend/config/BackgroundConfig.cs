@@ -7,6 +7,9 @@ public class BackgroundConfig
 	public bool Transparent { get; set; }
 	// Whether the background is cleared while another program has focus.
 	public bool ClearWhenUnfocused { get; set; }
+	// Seconds without focus before fading starts, and seconds the fade takes.
+	public float FadeDelay { get; set; } = 0.5f;
+	public float FadeTime { get; set; } = 0.5f;
 	// The side of one square of the grid.
 	public int GridSize { get; set; } = 40;
 	// 0 is solid, 1 is no grid.
