@@ -17,19 +17,24 @@ The `Background` button opens a floating panel, replacing the dropdown's four ch
 
 ```
 ┌ ⚙ Background ───────────────────── ✕ ┐
-│ Transparent          [ on ]          │
-│ Grid size          ↻ [ 40  ] ──●──── │
-│ Grid transparency  ↻ [ 0.50 ] ──●─── │
+├──────────────────────────────────────┤
+│ [General]  Pattern                   │
+│ Transparent                 ( on  )  │
+│ Clear when unfocused        ( off )  │
+│ Fade out delay   ↺  [ 0.5 ]  ──o───  │
+│ Fade out time    ↺  [ 0.5 ]  ──o───  │
+│ Fade in time     ↺  [ 0.5 ]  ──o───  │
 └──────────────────────────────────────┘
 ```
 
 | Setting | Range | Step | Default | Note |
 |---------|-------|------|---------|------|
 | Transparent | on, off | | off | Off is the normal background |
-| Clear when unfocused | on, off | | off | While another program has focus: transparent, no grid, and edit mode goes off until focus returns. The file picker and files dragged in count as focus. Issue #86 |
+| Clear when unfocused | on, off | | off | While another program has focus: transparent, no grid, and edit mode is paused until focus returns. The file picker and files dragged in count as focus. Issue #86 |
 | Fade out delay | 0 to 5 s | 0.1 | 0.5 | Time without focus before fading out starts |
 | Fade out time | 0 to 5 s | 0.1 | 0.5 | How long fading out takes; 0 is at once |
 | Fade in time | 0 to 5 s | 0.1 | 0.5 | How long the background takes to fade back in with the focus |
+
 The panel has two tabs: `General` (the settings above) and `Pattern` (issue #86):
 
 | Setting | Range | Step | Default | Note |
