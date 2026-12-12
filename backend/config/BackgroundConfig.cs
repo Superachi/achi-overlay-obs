@@ -1,5 +1,8 @@
 using Godot;
 
+// What Transparent shows in front of the see-through window.
+public enum PatternStyle { Grid, DiagonalLines }
+
 // The [background] section of the config file. The values here are the defaults.
 public class BackgroundConfig
 {
@@ -11,7 +14,8 @@ public class BackgroundConfig
 	public float FadeDelay { get; set; } = 0.5f;
 	public float FadeOutTime { get; set; } = 0.5f;
 	public float FadeInTime { get; set; } = 0.5f;
-	// The side of one square of the grid.
+	public PatternStyle Pattern { get; set; }
+	// The side of one square, or the width of one diagonal stripe.
 	public int GridSize { get; set; } = 40;
 	// 0 is solid, 1 is no grid.
 	public float GridTransparency { get; set; } = 0.5f;

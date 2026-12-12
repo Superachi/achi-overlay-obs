@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Godot;
 
 // The settings of the Background, in a floating panel like a widget's Properties.
@@ -8,7 +9,7 @@ public partial class BackgroundPanel : FloatingPanel
 	// As a widget's single page: as high as its settings need.
 	private static readonly Vector2 SmallestSize = new(340, 160);
 
-	private readonly ConfigPage _page;
+	private readonly ConfigPage[] _pages;
 
 	// Godot needs a constructor without parameters.
 	public BackgroundPanel() { }
@@ -21,10 +22,16 @@ public partial class BackgroundPanel : FloatingPanel
 		CustomMinimumSize = SmallestSize;
 		Rows.AddChild(new HSeparator());
 
-		var tab = new ConfigTab("Background", [new ConfigGroup(null, Settings(background))]);
+		ConfigTab[] tabs =
+		[
+			new("General", [new ConfigGroup(null, General(background))],
+				"Transparency and fading"),
+			new("Pattern", [new ConfigGroup(null, Pattern(background))],
+				"What Transparent shows"),
+		];
 		// There is no text area among them to be told about.
-		_page = new ConfigPage(tab, _ => { }) { Visible = true };
-		Rows.AddChild(_page);
+		new ConfigTabBar(Rows, tabs, Padding, _ => { });
+		_pages = Rows.GetChildren().OfType<ConfigPage>().ToArray();
 		// Space below the list, as in a widget's menu.
 		Rows.AddChild(new Control { CustomMinimumSize = new Vector2(0, Padding / 2) });
 	}
@@ -35,21 +42,26 @@ public partial class BackgroundPanel : FloatingPanel
 		Frost.Apply(this);
 	}
 
-	// Builds the settings first, which pop in along with us.
+	// Builds the open tab's settings first, which pop in along with us. The other
+	// builds when it is first shown.
 	protected override async void Open()
 	{
-		if (!await Prepare(SmallestSize, _page))
+		ConfigPage page = Shown();
+		if (!await Prepare(SmallestSize, page))
 			return;
 
 		base.Open();
-		PopInSequence.Play(_page);
+		PopInSequence.Play(page);
 	}
 
 	public override void _Process(double delta)
 	{
-		FitHeight(_page, SmallestSize);
+		if (!IsUnseen)
+			GrowWithPage(Shown(), SmallestSize);
 		base._Process(delta);
 	}
+
+	private ConfigPage Shown() => _pages.First(page => page.Visible);
 
 	// Top left of the free area, below the top bar and its button.
 	protected override void Place()
@@ -57,7 +69,7 @@ public partial class BackgroundPanel : FloatingPanel
 		Position = FreeArea().Position + new Vector2(Padding, Padding);
 	}
 
-	private static WidgetProperty[] Settings(Background background)
+	private static WidgetProperty[] General(Background background)
 	{
 		var defaults = new BackgroundConfig();
 
@@ -97,38 +109,52 @@ public partial class BackgroundPanel : FloatingPanel
 			{
 				Tooltip = "Seconds the background takes to fade back in. 0 is at once.",
 			},
-			new NumberProperty("Grid size", 10, 200, 1,
+		];
+	}
+
+	private static WidgetProperty[] Pattern(Background background)
+	{
+		var defaults = new BackgroundConfig();
+
+		return [
+			new ChoiceProperty("Style", ["Grid", "Diagonal lines"],
+				() => (int)background.Pattern, choice => background.Pattern = (PatternStyle)choice,
+				(int)defaults.Pattern)
+			{
+				Tooltip = "Squares or diagonal lines. Shown while Transparent is on.",
+			},
+			new NumberProperty("Size", 10, 200, 1,
 				() => background.GridSize,
 				(value, _) => background.GridSize = (int)value,
 				defaults.GridSize,
 				value => background.GridSize = (int)value)
 			{
-				Tooltip = "The size of the checkerboard's squares.",
+				Tooltip = "The size of the squares, or the width of the lines.",
 			},
-			new NumberProperty("Grid transparency", 0, 1, 0.01,
+			new NumberProperty("Transparency", 0, 1, 0.01,
 				() => background.GridTransparency,
 				(value, _) => background.GridTransparency = (float)value,
 				defaults.GridTransparency,
 				value => background.GridTransparency = (float)value)
 			{
-				Tooltip = "How see-through the checkerboard is. 1 hides it.",
+				Tooltip = "How see-through the pattern is. 1 hides it.",
 			},
-			new ColorProperty("Grid color 1",
+			new ColorProperty("Color 1",
 				() => background.GridColor1, color => background.GridColor1 = color,
 				color => background.GridColor1 = color, defaults.GridColor1)
 			{
-				Tooltip = "One of the checkerboard's two colours.",
+				Tooltip = "One of the pattern's two colours.",
 			},
-			new ColorProperty("Grid color 2",
+			new ColorProperty("Color 2",
 				() => background.GridColor2, color => background.GridColor2 = color,
 				color => background.GridColor2 = color, defaults.GridColor2)
 			{
-				Tooltip = "One of the checkerboard's two colours.",
+				Tooltip = "One of the pattern's two colours.",
 			},
 			new ButtonProperty("Match color 2 to color 1",
 				() => background.GridColor2 = background.GridColor1)
 			{
-				Tooltip = "Gives both squares the same colour.",
+				Tooltip = "Gives the pattern one colour.",
 			},
 		];
 	}
