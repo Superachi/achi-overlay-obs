@@ -102,6 +102,9 @@ public static class ConfigLoader
 		int pattern = Get("pattern", (int)background.Pattern).AsInt32();
 		if (System.Enum.IsDefined((PatternStyle)pattern))
 			background.Pattern = (PatternStyle)pattern;
+		else
+			_log.Warning("Unknown background pattern {Pattern}, using {Default}.",
+				pattern, background.Pattern);
 		background.GridSize = Get("grid_size", background.GridSize).AsInt32();
 		background.GridTransparency =
 			Get("grid_transparency", background.GridTransparency).AsSingle();
