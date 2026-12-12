@@ -72,6 +72,9 @@ public partial class EditMode : CanvasLayer
 
 	public bool IsOn => _catcher.Visible;
 
+	// On, but out of sight until we are back: see SetPaused.
+	public bool IsPaused { get; private set; }
+
 	// Whether edit mode is on, for what only belongs there, such as a widget's hints.
 	public static bool Editing { get; private set; }
 
@@ -156,8 +159,27 @@ public partial class EditMode : CanvasLayer
 		GetViewport().SetInputAsHandled();
 	}
 
+	// Hides all of edit mode and its panels without closing anything, so the
+	// selection, menus and file pickers are still there afterwards.
+	public void SetPaused(bool paused)
+	{
+		// A drag or held nudge would not see its release.
+		if (paused)
+		{
+			EndDrag();
+			_nudger.End();
+		}
+
+		IsPaused = paused;
+		Visible = !paused;
+		Editing = IsOn && !paused;
+		_log.Info("edit mode {State}", paused ? "paused" : "resumed");
+	}
+
 	public void Set(bool on)
 	{
+		IsPaused = false;
+		Visible = true;
 		_catcher.Visible = on;
 		Editing = on;
 		EndDrag();

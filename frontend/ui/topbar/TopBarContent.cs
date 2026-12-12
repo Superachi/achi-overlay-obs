@@ -17,20 +17,9 @@ public static class TopBarContent
 		Dropdown debug = CreateDebugMenu(editMode.Panels, () => bar.FreeArea);
 		ToggleButton list = LayerListToggle.Create(editMode, config);
 		ToggleButton edit = null;
-		// Edit mode goes off while the background is cleared, as we are away from the
-		// overlay, and comes back with it if it was on.
-		bool editAgain = false;
+		EditPause pause = null;
 		ActionButton background = CreateBackgroundButton(host, editMode.Panels, config.Background,
-			() => bar.FreeArea, clearing =>
-			{
-				if (clearing)
-				{
-					editAgain = edit.IsOn;
-					edit.SwitchOff();
-				}
-				else if (editAgain)
-					edit.SwitchOn();
-			});
+			() => bar.FreeArea, clearing => pause.OnClearingChanged(clearing));
 
 		// Only in edit mode: a layout switch would show on the stream.
 		ActionButton layouts = CreateLayoutsButton(host, editMode, () => bar.FreeArea);
@@ -39,10 +28,20 @@ public static class TopBarContent
 		edit = new ToggleButton(new MenuEntry("Edit mode", Tooltip: "Arrange the overlay",
 			Icon: Icons.Load("pen-to-square")), on =>
 			{
+				// Clicked while paused, where it shows as off: we carry on as before.
+				if (on && editMode.IsPaused)
+				{
+					pause.Set(false);
+					return;
+				}
+
 				editMode.Set(on);
 				list.SetShown(on);
 				layouts.SetShown(on);
 			});
+
+		pause = new EditPause(editMode, edit, list, layouts);
+		host.AddChild(pause);
 
 		// Deferred, so the whole bar is on screen when it is switched on.
 		if (EditModeNote.Take())
