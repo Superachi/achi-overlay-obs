@@ -57,13 +57,15 @@ Example: `StateTestWidget` (`test_state`).
 
 | Part | Real widgets using it |
 |---|---|
-| Text style | Clock, chat, icon + label |
+| Text style | Clock, chat, icon + label, alert box |
 | Chat messages (`ChatFeed`, `ChatCard`, `ChatSound`, `ChatTester`; `ChatMessage.UserId`, `AvatarCache`) | `ChatWidget`, `DialogueWidget` (see [Dialogue](../Dialogue.md)). `IChatListener` gets a widget the chat |
-| One at a time, from a queue | `DialogueWidget` (`DialogueQueue`) |
+| One at a time, from a queue | `DialogueWidget`, `AlertWidget` (`DialogueQueue`) |
+| Showing something on an event | `AlertWidget.Show(AlertContent)`: a trigger calls only this |
+| Image and text that move separately | `AlertView` (`AlertPart`: a container places it, a `MotionPlayer` moves what is inside) |
 | Icon and text | `IconLabelWidget` |
 | Other programs' window titles | `WindowTitleWidget` |
-| Letter animations | Clock and window title (whole text), chat (names and highlighted words) |
-| Enter and exit motion | Chat cards and the dialogue box (`ChatCardMotion`), window title (a new title, through `MotionSwap`) |
+| Letter animations | Clock, window title and alert box (whole text), chat (names and highlighted words) |
+| Enter and exit motion | Chat cards and the dialogue box (`ChatCardMotion`), window title (a new title, through `MotionSwap`), alert box (image and text) |
 | Rectangle (surface) | `StylizedRectangleWidget`; clock box, chat cards and chat panel, randomizer box (via `RectangleWindow`) |
 | Texture input | The rectangle's texture and mask |
 

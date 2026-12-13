@@ -12,6 +12,7 @@ unzip it anywhere and start `AchiOverlayOBS.exe`. The release page has the detai
 
 | Widget              | Does                                           |
 |---------------------|------------------------------------------------|
+| Alert box           | An image and text that pop up for a while, with motion and sound (test button only, no Twitch triggers yet) |
 | Chat stream         | Shows your Twitch chat, with emotes            |
 | Clock               | Shows the time                                 |
 | Dialogue            | Chat one message at a time, as in an RPG       |
