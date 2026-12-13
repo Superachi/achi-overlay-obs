@@ -1,0 +1,43 @@
+10:25:06 INF Log [LogFile.cs:59] Logging to user://logs, session a1402769
+10:25:06 INF App [Main.cs:17] Started version 0.1.0, exported: False
+10:25:06 INF Twitch [SwitchingChatSource.cs:150] Reading chat through IRC.
+10:25:11 INF Data [Background.Settings.cs:26] Clear when unfocused set to True.
+10:25:20 INF Data [Background.Settings.cs:26] Clear when unfocused set to False.
+10:25:22 INF Data [Background.Settings.cs:26] Clear when unfocused set to True.
+10:26:04 INF Edit [EditMode.cs:191] edit mode on
+10:26:07 INF Edit [EditMode.cs:176] edit mode paused
+10:26:09 INF Edit [EditMode.cs:176] edit mode resumed
+10:26:12 INF Data [Background.Settings.cs:26] Clear when unfocused set to False.
+10:26:14 INF Data [Background.Settings.cs:26] Clear when unfocused set to True.
+10:26:14 INF Edit [EditMode.cs:176] edit mode paused
+10:26:18 INF Edit [EditMode.cs:176] edit mode resumed
+10:26:19 INF Edit [EditMode.cs:176] edit mode paused
+10:26:23 INF Edit [EditMode.cs:176] edit mode resumed
+10:26:24 INF Edit [EditMode.cs:176] edit mode paused
+10:26:28 INF Edit [EditMode.cs:176] edit mode resumed
+10:26:29 INF Edit [EditMode.cs:176] edit mode paused
+10:26:33 INF Edit [EditMode.cs:176] edit mode resumed
+10:26:34 INF Edit [EditMode.cs:176] edit mode paused
+10:26:38 INF Edit [EditMode.cs:176] edit mode resumed
+10:26:39 INF Edit [EditMode.cs:176] edit mode paused
+10:26:42 INF Edit [EditMode.cs:176] edit mode resumed
+10:26:43 INF Edit [EditMode.cs:191] edit mode off
+10:26:47 INF Edit [EditMode.cs:191] edit mode on
+10:26:50 INF Edit [EditMode.cs:176] edit mode paused
+10:26:51 INF Edit [EditMode.cs:176] edit mode resumed
+10:26:54 INF Image [TextureSource.cs:77] Loaded texture "drag.png" (200x120, 1 frames).
+10:26:54 INF Edit [EditMode.cs:176] edit mode paused
+10:26:55 INF Edit [EditMode.cs:176] edit mode resumed
+10:27:00 INF Edit [EditMode.cs:176] edit mode paused
+10:27:01 INF Edit [EditMode.cs:176] edit mode resumed
+10:27:03 INF Image [TextureSource.cs:77] Loaded texture "pick.png" (200x120, 1 frames).
+10:27:04 INF Edit [EditMode.cs:176] edit mode paused
+10:27:16 INF Edit [EditMode.cs:176] edit mode resumed
+10:27:17 INF Data [LayoutSlots.cs:130] Saved slot uat-slot with 2 widgets, overwrote: False
+10:27:20 INF Edit [EditMode.cs:176] edit mode paused
+10:27:22 INF Edit [EditMode.cs:176] edit mode resumed
+10:27:23 INF Data [LayoutSlots.cs:200] Deleted slot uat-slot
+10:27:30 INF Edit [EditMode.cs:176] edit mode paused
+10:27:31 INF Edit [EditMode.cs:176] edit mode resumed
+10:27:32 INF Edit [EditMode.cs:191] edit mode off
+WARNING: 10:25:07 WRN Twitch [AnonymousIrcChatSource.cs:88] No Twitch channel set in user://config.cfg.

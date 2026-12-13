@@ -1,0 +1,54 @@
+RUN 1 started, window in front at start: True
+PASS 1.1: toggle off by default=True, after switching away amount=0, window transparent=False
+  1.2 at 0.26s amount=0.00 focused=False
+  1.2 at 0.51s amount=0.27 focused=False
+  1.2 at 0.77s amount=0.80 focused=False
+  1.2 at 1.04s amount=1.00 focused=False
+  1.2 at 1.31s amount=1.00 focused=False
+  1.2 at 1.57s amount=1.00 focused=False
+  1.2 at 1.84s amount=1.00 focused=False
+  1.2 at 2.11s amount=1.00 focused=False
+PASS 1.2: amount=1, window transparent=True, grid=False
+PASS 1.3: amount=0, window transparent=False
+PASS 1.4: grid hidden away=True, visible back=True
+PASS 1.5: Transparent and grid values unchanged while away=True
+PASS 1.6: amount=0
+PASS 1.7: away/back amounts=1,0,1,0,1,0, minimized=1, restored=0
+PASS 1.13: lowest amount over 12 switches between other windows=1
+PASS 1.14: fade out began after 2.00s (2), gone at 5.12s (5), back in 2.97s (3)
+PASS 1.17: left at amount 0.48, largest step per frame 0.011, then 0.82
+PASS 1.15: highest amount=0
+PASS 1.16a: at 0.2s away=1, back=0
+PASS 1.18: paused=True, edit layer visible=False, button on=False
+PASS 1.19: on=True, selection kept=True, panels 2 of 2
+PASS 1.20: paused within delay=False, paused with toggle off=False
+  1.26 clicking (285.5, 23.5), bar button rect (219, 8), (133, 31), mouse (288, 23)
+  1.26 try 1: off before click=True, on=True, paused=False, button=True, focused=True
+  1.26 clicking (285.5, 23.5), bar button rect (219, 8), (133, 31), mouse (288, 23)
+  1.26 try 2: off before click=True, on=True, paused=False, button=True, focused=True
+  1.26 clicking (285.5, 23.5), bar button rect (219, 8), (133, 31), mouse (288, 23)
+  1.26 try 3: off before click=True, on=True, paused=False, button=True, focused=True
+  1.26 clicking (285.5, 23.5), bar button rect (219, 8), (133, 31), mouse (288, 23)
+  1.26 try 4: off before click=True, on=True, paused=False, button=True, focused=True
+  1.26 clicking (285.5, 23.5), bar button rect (219, 8), (133, 31), mouse (288, 23)
+  1.26 try 5: off before click=True, on=True, paused=False, button=True, focused=True
+  1.26 clicking (285.5, 23.5), bar button rect (219, 8), (133, 31), mouse (288, 23)
+  1.26 try 6: off before click=True, on=True, paused=False, button=True, focused=True
+PASS 1.26: 6 of 6 clicks ended with edit mode on
+PASS 1.21: on=False
+PASS 1.27: paused before drag=True, back while dragging=True, field='drag.png', widgets 2 of 2
+PASS 1.8: picker open=True, highest amount with it open=0
+PASS 1.9: amount=1
+PASS 1.28a: field after picking='pick.png'
+PASS 1.28b: slot deleted=True, panel still there=True
+PASS 1.29: guides shown before=True, shown while away=False
+PASS 1.22: General rows fit=True, Pattern rows fit=True
+PASS 1.23: style drawn=DiagonalLines
+PASS 1.24: changes applied at once in both styles=True
+RUN 1 done
+RUN 2 started, window in front at start: True
+PASS 1.11: amount=1 (window took focus at start: True)
+PASS 1.10: toggle remembered=True, focused amount=0
+PASS 1.16b: sliders after restart=0.7,0.8,0.9
+PASS 1.25: style=DiagonalLines, size=60, transparency=0.3, color1=(1, 0, 0, 1)
+RUN 2 done

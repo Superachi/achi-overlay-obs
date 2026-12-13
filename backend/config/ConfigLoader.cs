@@ -93,6 +93,18 @@ public static class ConfigLoader
 		Variant Get(string key, Variant fallback) => file.GetValue("background", key, fallback);
 
 		background.Transparent = Get("transparent", background.Transparent).AsBool();
+		background.ClearWhenUnfocused =
+			Get("clear_when_unfocused", background.ClearWhenUnfocused).AsBool();
+		background.FadeDelay = Get("fade_delay", background.FadeDelay).AsSingle();
+		background.FadeOutTime =
+			Get("fade_out_time", background.FadeOutTime).AsSingle();
+		background.FadeInTime = Get("fade_in_time", background.FadeInTime).AsSingle();
+		int pattern = Get("pattern", (int)background.Pattern).AsInt32();
+		if (System.Enum.IsDefined((PatternStyle)pattern))
+			background.Pattern = (PatternStyle)pattern;
+		else
+			_log.Warning("Unknown background pattern {Pattern}, using {Default}.",
+				pattern, background.Pattern);
 		background.GridSize = Get("grid_size", background.GridSize).AsInt32();
 		background.GridTransparency =
 			Get("grid_transparency", background.GridTransparency).AsSingle();
@@ -103,6 +115,11 @@ public static class ConfigLoader
 	private static void SetBackground(ConfigFile file, BackgroundConfig background)
 	{
 		file.SetValue("background", "transparent", background.Transparent);
+		file.SetValue("background", "clear_when_unfocused", background.ClearWhenUnfocused);
+		file.SetValue("background", "fade_delay", background.FadeDelay);
+		file.SetValue("background", "fade_out_time", background.FadeOutTime);
+		file.SetValue("background", "fade_in_time", background.FadeInTime);
+		file.SetValue("background", "pattern", (int)background.Pattern);
 		file.SetValue("background", "grid_size", background.GridSize);
 		file.SetValue("background", "grid_transparency", background.GridTransparency);
 		file.SetValue("background", "grid_color_1", background.GridColor1);
