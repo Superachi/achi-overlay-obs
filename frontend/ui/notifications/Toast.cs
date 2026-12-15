@@ -12,6 +12,9 @@ public partial class Toast : PanelContainer
 	private const string Group = "toasts";
 	public const float Width = 340;
 	private const int Padding = 10;
+	private const float GlideSpeed = 14;
+	// A new pop-up starts this far below its place.
+	private const float RiseFrom = 24;
 	// Info and warnings.
 	private const double ShortSeconds = 5;
 	private const double ErrorSeconds = 10;
@@ -20,6 +23,9 @@ public partial class Toast : PanelContainer
 	private readonly Transition _fading;
 	private double _left;
 	private double _total = ShortSeconds;
+	// How far it is down the screen, gliding to where the stack wants it.
+	private readonly SmoothValue _y = new(GlideSpeed);
+	private bool _placed;
 	private bool _closing;
 	// Set when closing starts: whether the list gets it once it is gone.
 	private bool _collectOnExit;
@@ -102,6 +108,19 @@ public partial class Toast : PanelContainer
 	}
 
 	public bool IsClosing => _closing;
+
+	// Moves towards where it belongs. A new one rises into place from just below.
+	public void GlideTo(Vector2 target, double delta)
+	{
+		if (!_placed)
+		{
+			_placed = true;
+			_y.Jump(target.Y + RiseFrom);
+		}
+
+		_y.Target = target.Y;
+		Position = new Vector2(target.X, _y.Update(delta));
+	}
 
 	public override void _Ready()
 	{

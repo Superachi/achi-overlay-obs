@@ -4,6 +4,8 @@ using Godot;
 
 // The corner where pop-ups appear: the bottom right of the free area, so below the top
 // bar when it is at the bottom. At most a few at a time, the newest at the bottom.
+// We place the pop-ups ourselves, not a container, so that they glide up when a new one
+// arrives and glide down when one leaves.
 public partial class ToastStack : CanvasLayer
 {
 	// Above the top bar (2), below modals (50).
@@ -12,7 +14,7 @@ public partial class ToastStack : CanvasLayer
 	private const int Margin = 12;
 	private const int Gap = 8;
 
-	private readonly VBoxContainer _column = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
+	private readonly Control _toasts = new() { MouseFilter = Control.MouseFilterEnum.Ignore };
 	private readonly Func<Rect2> _freeArea;
 
 	// Godot needs a constructor without parameters.
@@ -22,19 +24,34 @@ public partial class ToastStack : CanvasLayer
 	{
 		_freeArea = freeArea;
 		Layer = StackLayer;
-		_column.AddThemeConstantOverride("separation", Gap);
-		AddChild(_column);
+		AddChild(_toasts);
 	}
 
 	public override void _EnterTree() => Notifications.Posted += OnPosted;
 
 	public override void _ExitTree() => Notifications.Posted -= OnPosted;
 
+	// From the bottom up: the newest rests on the corner, the older ones above it. A
+	// pop-up that is leaving stays where it is, while the others close the gap.
 	public override void _Process(double delta)
 	{
-		_column.ResetSize();
 		Rect2 free = _freeArea();
-		_column.Position = (free.End - _column.Size - new Vector2(Margin, Margin)).Round();
+		float x = free.End.X - Toast.Width - Margin;
+		float bottom = free.End.Y - Margin;
+
+		foreach (Toast toast in Shown().Reverse())
+		{
+			toast.ResetSize();
+			bottom -= toast.Size.Y;
+			toast.GlideTo(new Vector2(x, bottom), delta);
+			bottom -= Gap;
+		}
+	}
+
+	// Oldest first.
+	private Toast[] Shown()
+	{
+		return _toasts.GetChildren().OfType<Toast>().Where(toast => !toast.IsClosing).ToArray();
 	}
 
 	// Any thread: the card is made on the main one.
@@ -45,7 +62,7 @@ public partial class ToastStack : CanvasLayer
 
 	private void Add(Notification notification)
 	{
-		Toast[] shown = _column.GetChildren().OfType<Toast>().Where(toast => !toast.IsClosing).ToArray();
+		Toast[] shown = Shown();
 
 		Toast same = shown.FirstOrDefault(toast => toast.Notification.Matches(notification));
 		if (same is not null)
@@ -58,6 +75,6 @@ public partial class ToastStack : CanvasLayer
 		for (int index = 0; index <= shown.Length - MostShown; index++)
 			shown[index].Close(collect: true, fade: false);
 
-		_column.AddChild(new Toast(notification));
+		_toasts.AddChild(new Toast(notification));
 	}
 }
