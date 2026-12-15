@@ -100,8 +100,14 @@ public partial class MicrophoneTestWidget : BoxWidget
 			return;
 
 		float value = _smooth ? _sum / _count : listening ? microphone.RawDb : AudioLevel.Floor;
-		_graph.Add(value);
-		_sinceGraph = 0;
+		// Keeps the remainder, so the points stay an exact interval apart whatever the frame
+		// rate. A long frame adds the same value for each point it covers.
+		while (_sinceGraph >= _graph.Interval)
+		{
+			_graph.Add(value);
+			_sinceGraph -= _graph.Interval;
+		}
+
 		_sum = 0;
 		_count = 0;
 	}
