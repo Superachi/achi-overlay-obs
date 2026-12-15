@@ -277,6 +277,35 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 
+; A notification, in a pop-up or in the list: the modal's box with a stripe in the
+; colour of its level on the left.
+[sub_resource type="StyleBoxFlat" id="notice_info"]
+bg_color = Color(0.14, 0.14, 0.16, 1)
+border_width_left = 4
+border_color = Color(0.36, 0.62, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="notice_warning"]
+bg_color = Color(0.14, 0.14, 0.16, 1)
+border_width_left = 4
+border_color = Color(1, 0.74, 0.22, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="notice_error"]
+bg_color = Color(0.14, 0.14, 0.16, 1)
+border_width_left = 4
+border_color = Color(0.92, 0.3, 0.3, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [sub_resource type="StyleBoxFlat" id="frosted"]
 bg_color = Color(0.14, 0.14, 0.16, 0.55)
 corner_radius_top_left = 6
@@ -462,6 +491,12 @@ LineEdit/styles/focus = SubResource("input_focus")
 LineEdit/styles/normal = SubResource("input")
 ModalPanel/base_type = &"PanelContainer"
 ModalPanel/styles/panel = SubResource("modal")
+NoticeError/base_type = &"PanelContainer"
+NoticeError/styles/panel = SubResource("notice_error")
+NoticeInfo/base_type = &"PanelContainer"
+NoticeInfo/styles/panel = SubResource("notice_info")
+NoticeWarning/base_type = &"PanelContainer"
+NoticeWarning/styles/panel = SubResource("notice_warning")
 PanelContainer/styles/panel = SubResource("bar")
 PopupPanel/styles/panel = SubResource("popup")
 PopupMenu/styles/hover = SubResource("menu_hover")

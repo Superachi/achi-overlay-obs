@@ -16,9 +16,6 @@ public partial class LayoutsPanel : FloatingPanel
 		SizeFlagsHorizontal = SizeFlags.ExpandFill,
 	};
 	private readonly VBoxContainer _list = new();
-	// A failure to tell the user once no other modal is open: the one that asked
-	// is still fading out, and a second modal is not opened.
-	private (string Title, string Message)? _problem;
 
 	// Godot needs a constructor without parameters.
 	public LayoutsPanel() { }
@@ -181,18 +178,9 @@ public partial class LayoutsPanel : FloatingPanel
 		CallDeferred(Control.MethodName.ResetSize);
 	}
 
-	private void Tell(string title, string message)
+	private static void Tell(string title, string message)
 	{
-		_problem = message is null ? null : (title, message);
-	}
-
-	public override void _Process(double delta)
-	{
-		base._Process(delta);
-		if (_problem is not var (title, message) || Modal.IsOpen)
-			return;
-
-		_problem = null;
-		_host.AddChild(Modal.Notice(title, message));
+		if (message is not null)
+			Notifications.Warning(title, message);
 	}
 }

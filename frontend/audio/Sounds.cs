@@ -97,7 +97,10 @@ public partial class Sounds : Node
 
 		stream = Load(Folder + file);
 		if (stream is null)
+		{
 			_log.Warning("Could not play \"{Path}\".", Folder + file);
+			Notifications.Warning("Can't play the sound", $"\"{file}\" could not be read.");
+		}
 		else
 			_streams[file] = stream;
 

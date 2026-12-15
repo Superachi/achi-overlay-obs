@@ -35,12 +35,14 @@ public partial class ImageDropHandler : Node
 	{
 		Vector2 position = DropPoint.In(this);
 		// What is dropped on a floating panel is for its settings.
-		if (Modal.IsOpen || FloatingPanel.Covers(GetTree(), position))
+		if (Modal.IsOpen || FloatingPanel.Covers(GetTree(), position)
+			|| Toast.Covers(GetTree(), position))
 			return;
 
 		if (!_editMode.IsOn)
 		{
 			_log.Warning("Images can only be dropped in edit mode.");
+			Notifications.Warning("Can't add the image", "Images can only be dropped in edit mode.");
 			return;
 		}
 
@@ -51,6 +53,8 @@ public partial class ImageDropHandler : Node
 			if (source.GetExtension().ToLowerInvariant() is "wav" or "mp3")
 			{
 				_log.Warning("Drop sounds on a sound button's Sound setting, in its Properties.");
+				Notifications.Warning("Can't add the sound",
+					"Drop sounds on a sound button's Sound setting, in its Properties.");
 				continue;
 			}
 

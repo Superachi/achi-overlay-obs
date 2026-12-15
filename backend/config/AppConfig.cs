@@ -7,4 +7,5 @@ public class AppConfig
 	public EditConfig Edit { get; } = new();
 	public LayerListConfig LayerList { get; } = new();
 	public LogConfig Log { get; } = new();
+	public NotificationsConfig Notifications { get; } = new();
 }

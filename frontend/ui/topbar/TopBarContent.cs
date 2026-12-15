@@ -48,7 +48,11 @@ public static class TopBarContent
 			Callable.From(edit.SwitchOn).CallDeferred();
 
 		// Twitch is on the right, where nothing appears or disappears next to it.
-		Control[] right = [TwitchButton.Create(host, auth), .. CreateWindowButtons(host, editMode)];
+		Control[] right = [
+			TwitchButton.Create(host, auth),
+			BellButton.Create(editMode.Panels, () => bar.FreeArea),
+			.. CreateWindowButtons(host, editMode),
+		];
 		bar = new TopBar(left: [debug, background, edit, list, layouts], right: right);
 		return bar;
 	}

@@ -130,7 +130,8 @@ public partial class FileField : VBoxContainer
 	private void OnFilesDropped(string[] files)
 	{
 		// Only the first of several.
-		if (!Modal.Blocks(this) && files.Length > 0 && IsOnZone(DropPoint.In(this)))
+		if (!Modal.Blocks(this) && files.Length > 0 && IsOnZone(DropPoint.In(this))
+			&& !Toast.Covers(GetTree(), DropPoint.In(this)))
 			Import(files[0]);
 	}
 
@@ -139,9 +140,17 @@ public partial class FileField : VBoxContainer
 		if (Takes(file))
 			_property.Import(file);
 		else
-			// The file name only: the folder may have the user's name in it.
-			_log.Warning("\"{File}\" is not a file for {Setting}.",
-				System.IO.Path.GetFileName(file), _property.Label);
+			Refuse(file);
+	}
+
+	// The file name only: the folder may have the user's name in it.
+	private void Refuse(string file)
+	{
+		string name = System.IO.Path.GetFileName(file);
+		_log.Warning("\"{File}\" is not a file for {Setting}.", name, _property.Label);
+		Notifications.Warning("Can't use that file",
+			$"{_property.Label} takes {string.Join(", ", _property.Extensions.Select(e => e.ToUpperInvariant()))} files, " +
+			$"not \"{name}\".");
 	}
 
 	private bool Takes(string file)

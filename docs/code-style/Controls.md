@@ -91,7 +91,8 @@ a reset button starts its row with `FieldStart.AddTo`.
 
 | Type           | For                                                        |
 |----------------|------------------------------------------------------------|
-| `Modal`        | A question or settings to deal with first; `Modal.Confirm` asks, `Modal.Notice` tells. Tell the user with a modal, never only in `Log`: that is for developers |
+| `Modal`        | A question or settings to deal with first; `Modal.Confirm` asks |
+| `Notifications` | Tells the user something that needs no answer, as a pop-up and a list behind the bell. Never only in `Log`: that is for developers. See [Notifications.md](../Notifications.md) |
 | `Tooltip`      | `Tooltip.Attach(control, text)`                            |
 | `SmoothScroll` | A list that scrolls smoothly                               |
 | `ResizeGrip`   | Dragging a corner to resize                                || `RangeSlider`  | A slider with two handles, looking like an `HSlider`       |

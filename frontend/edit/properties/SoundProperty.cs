@@ -20,8 +20,10 @@ public record SoundProperty(string Label, SoundSettings Sound, Action<string> Se
 		if (Sounds.Load(source) is null)
 		{
 			// The file name only: the folder may have the user's name in it.
-			_log.Warning("\"{File}\" is not a readable WAV or MP3.",
-				System.IO.Path.GetFileName(source));
+			string name = System.IO.Path.GetFileName(source);
+			_log.Warning("\"{File}\" is not a readable WAV or MP3.", name);
+			Notifications.Warning("Can't read the sound",
+				$"\"{name}\" is not a readable WAV or MP3. The old sound stays.");
 			return;
 		}
 
