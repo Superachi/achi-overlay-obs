@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 // The bell's list: every notification that faded unseen, newest first, with a way to
@@ -12,6 +13,8 @@ public partial class NotificationsPanel : FloatingPanel
 	private readonly VBoxContainer _list = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 	private readonly ActionButton _clearAll;
 	private int _shownVersion = -1;
+	// Entries on their way out.
+	private int _leaving;
 	// What the list showed last time, or null before the first.
 	private HashSet<Notification> _known;
 
@@ -30,7 +33,7 @@ public partial class NotificationsPanel : FloatingPanel
 		Rows.AddChild(popups);
 		Rows.AddChild(new HSeparator());
 
-		_clearAll = new ActionButton(new MenuEntry("Clear all", Notifications.Clear,
+		_clearAll = new ActionButton(new MenuEntry("Clear all", ClearAll,
 			Tooltip: "Remove every notification from the list"));
 		var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };
 		buttons.AddChild(_clearAll);
@@ -58,7 +61,8 @@ public partial class NotificationsPanel : FloatingPanel
 		if (!IsClosing)
 			Notifications.MarkRead();
 
-		if (_shownVersion != Notifications.Version)
+		// Not while entries are leaving: a redraw would bring them back mid-way.
+		if (_leaving == 0 && _shownVersion != Notifications.Version)
 			Refresh();
 	}
 
@@ -67,6 +71,43 @@ public partial class NotificationsPanel : FloatingPanel
 	{
 		Rect2 free = FreeArea();
 		Position = new Vector2(free.End.X - SmallestSize.X - Padding, free.Position.Y + Padding);
+	}
+
+	// The slot fades and shrinks away, and then done runs. Redraws wait until then.
+	private bool Leave(PopInSlot slot, Action done)
+	{
+		_leaving++;
+		bool started = slot.PopOut(() =>
+		{
+			_leaving--;
+			done();
+		});
+
+		if (!started)
+			_leaving--;
+
+		return started;
+	}
+
+	// Every entry leaves at once; the list is cleared when the last one has gone.
+	private void ClearAll()
+	{
+		_clearAll.Disabled = true;
+		int waiting = 0;
+		foreach (PopInSlot slot in _list.GetChildren().OfType<PopInSlot>().ToArray())
+		{
+			waiting++;
+			if (!Leave(slot, () =>
+			{
+				if (--waiting == 0)
+					Notifications.Clear();
+			}))
+				waiting--;
+		}
+
+		// Nothing was left to animate, such as when the list was empty.
+		if (waiting == 0)
+			Notifications.Clear();
 	}
 
 	private static void SetShowPopups(bool on)
@@ -99,7 +140,7 @@ public partial class NotificationsPanel : FloatingPanel
 		{
 			PopInSlot slot = null;
 			slot = new PopInSlot(CreateRow(notification,
-				() => slot.PopOut(() => Notifications.Remove(notification))));
+				() => Leave(slot, () => Notifications.Remove(notification))));
 			if (!opening && !_known.Contains(notification))
 				slot.PopIn(0);
 

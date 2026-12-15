@@ -44,10 +44,11 @@ public partial class PopInSlot : Control
 	}
 
 	// Fades out and shrinks away, then calls gone, when the owner removes the slot.
-	public void PopOut(Action gone)
+	// False if it was already leaving, so gone is not called for this request.
+	public bool PopOut(Action gone)
 	{
 		if (_gone is not null)
-			return;
+			return false;
 
 		_gone = gone;
 		_wait = null;
@@ -55,6 +56,7 @@ public partial class PopInSlot : Control
 		ClipContents = true;
 		_appearance.Hidden += StartCollapse;
 		_appearance.Hide();
+		return true;
 	}
 
 	private void StartCollapse()
