@@ -32,8 +32,8 @@ public partial class RotatorWidget : BoxWidget
 	private int _direction = WordStrip.Up;
 	private float _pause = DefaultPause;
 	private float _slide = DefaultSlide;
-	// Seconds until the next automatic step.
-	private double _wait = DefaultPause;
+	// Seconds the list has stood still since the last step, compared with Pause as it is now.
+	private double _stayed;
 
 	// Clicked outside edit mode, as the randomizer is.
 	protected override bool TakesMouse => true;
@@ -125,7 +125,7 @@ public partial class RotatorWidget : BoxWidget
 		{
 			if (Sliding)
 				AdvanceSlide(delta);
-			else if (Rotating && (_wait -= delta) <= 0)
+			else if (Rotating && (_stayed += delta) >= Pause)
 				Step(1);
 		}
 

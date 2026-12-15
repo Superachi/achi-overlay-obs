@@ -26,7 +26,7 @@ public partial class RotatorWidget
 		// Farther than one word takes proportionally longer, so the speed stays the same.
 		_duration = SlideTime * Math.Max(1, Math.Abs(_to - _from));
 		_progress = 0;
-		_wait = Pause;
+		_stayed = 0;
 		Sounds.Play(Tick);
 
 		_log.Debug("Rotator {Widget} stepped by {By}", Name, by);
