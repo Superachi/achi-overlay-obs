@@ -39,12 +39,12 @@ public partial class NotificationsPanel : FloatingPanel
 		buttons.AddChild(_clearAll);
 		Rows.AddChild(buttons);
 
-		var scroll = new ScrollContainer
+		var scroll = new SmoothScroll
 		{
 			CustomMinimumSize = new Vector2(0, 260),
 			HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled,
 		};
-		scroll.AddChild(_list);
+		scroll.AddPadded(_list);
 		Rows.AddChild(scroll);
 	}
 
