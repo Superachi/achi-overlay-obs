@@ -1,20 +1,6 @@
 using System;
 using Godot;
 
-// What the microphone widgets can show instead of a level.
-public enum MicrophoneStatus
-{
-	// Not asked for lately, so closed.
-	Idle,
-	Listening,
-	// The chosen microphone isn't connected.
-	NotFound,
-	// Windows refused to open it, or there is none.
-	CantOpen,
-	// Open, but only exact silence for a while.
-	NoSignal,
-}
-
 // The overlay's one microphone. Only its loudness is read, straight from the audio server:
 // nothing is played, recorded, saved or sent. It is open only while a widget keeps asking
 // with Need(), and closes shortly after. One of these is added by Main.
@@ -93,20 +79,6 @@ public partial class Microphone : Node
 		_needLeft = KeepOpenSeconds;
 	}
 
-	// The connected microphones, "Default" first.
-	public static string[] Devices()
-	{
-		string[] all = AudioServer.GetInputDeviceList();
-		var list = new System.Collections.Generic.List<string> { MicrophoneConfig.DefaultDevice };
-		foreach (string name in all)
-		{
-			if (name != MicrophoneConfig.DefaultDevice)
-				list.Add(name);
-		}
-
-		return [.. list];
-	}
-
 	public override void _Process(double delta)
 	{
 		_needLeft -= delta;
@@ -133,7 +105,7 @@ public partial class Microphone : Node
 
 	private void TryOpen()
 	{
-		if (!IsConnected())
+		if (!MicrophoneDevices.IsConnected(_device))
 		{
 			Trouble(MicrophoneStatus.NotFound,
 				() => _log.Warning("Chosen microphone not found: {Device}", _device));
@@ -169,7 +141,7 @@ public partial class Microphone : Node
 		if (_check <= 0)
 		{
 			_check = CheckSeconds;
-			if (!IsConnected())
+			if (!MicrophoneDevices.IsConnected(_device))
 			{
 				Close();
 				Trouble(MicrophoneStatus.NotFound,
@@ -192,13 +164,6 @@ public partial class Microphone : Node
 		}
 
 		Status = silent ? MicrophoneStatus.NoSignal : MicrophoneStatus.Listening;
-	}
-
-	// "Default" is always there. A name Godot doesn't list would silently open the default.
-	private bool IsConnected()
-	{
-		return _device == MicrophoneConfig.DefaultDevice
-			|| Array.IndexOf(AudioServer.GetInputDeviceList(), _device) >= 0;
 	}
 
 	// Retries later. The line is only logged the first time, not on every retry.

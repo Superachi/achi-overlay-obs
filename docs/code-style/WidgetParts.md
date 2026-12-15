@@ -110,7 +110,7 @@ The overlay's one microphone: loudness only, never played, recorded, saved or se
 | Piece | Job |
 |---|---|
 | `AudioLevel` (`backend/microphone/`) | Samples in, RMS and peak in dBFS out (-60 to 0). No nodes or logging |
-| `Microphone` (`frontend/audio/`) | Node added by `Main`. `Need()` every frame the level is wanted; `LevelDb`, `PeakDb`, `Status`, `Device` |
+| `Microphone` (`frontend/audio/`; also `MicrophoneStatus`, `MicrophoneDevices`) | Node added by `Main`. `Need()` every frame the level is wanted; `LevelDb`, `PeakDb`, `Status`, `Device` |
 | `MicrophoneConfig` | `[microphone] device` in `config.cfg`, saved by `ConfigLoader.SaveMicrophone` |
 | `MicrophonePanel` | Top bar button: the device list, one choice for the overlay |
 | `LevelMeter` | Control drawing the bar, peak marker and dB or message |

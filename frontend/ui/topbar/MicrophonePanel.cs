@@ -8,7 +8,6 @@ using Godot;
 // so it is not in the edit history. Follows microphones being plugged in and out.
 public partial class MicrophonePanel : FloatingPanel
 {
-	private static readonly Logger _log = Log.For("Microphone");
 	private static readonly Vector2 SmallestSize = new(380, 120);
 	private const float ListHeight = 220;
 	private const double RefreshSeconds = 1;
@@ -74,7 +73,7 @@ public partial class MicrophonePanel : FloatingPanel
 	private void Refresh()
 	{
 		string chosen = Microphone.Instance?.Device ?? MicrophoneConfig.DefaultDevice;
-		string[] connected = Microphone.Devices();
+		string[] connected = MicrophoneDevices.List();
 		string[] names = connected;
 		// The chosen one stays listed while unplugged, so the choice is not lost.
 		if (!names.Contains(chosen))
@@ -124,6 +123,5 @@ public partial class MicrophonePanel : FloatingPanel
 
 		microphone.Device = name;
 		ConfigLoader.SaveMicrophone(name);
-		_log.Info("Microphone choice saved");
 	}
 }

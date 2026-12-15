@@ -3,7 +3,7 @@ using Godot;
 
 // Turns stereo samples into a loudness: average (RMS) level of the louder channel, in dBFS
 // from Floor to 0. Keeps the smoothed level and a peak marker that lingers. No nodes and
-// no logging, so it can be unit tested.
+// no logging, so it can be tested on its own.
 public class AudioLevel
 {
 	// Quietest value, shown as empty.
