@@ -47,6 +47,8 @@ public partial class Microphone : Node
 	public MicrophoneStatus Status { get; private set; } = MicrophoneStatus.Idle;
 	public float LevelDb => _level.LevelDb;
 	public float PeakDb => _level.PeakDb;
+	// The level of the latest samples, unsmoothed.
+	public float RawDb => _level.RawDb;
 
 	// The chosen microphone's name, or "Default" for what Windows uses.
 	public string Device

@@ -19,6 +19,8 @@ public class AudioLevel
 	// Rises at once, falls smoothly.
 	public float LevelDb { get; private set; } = Floor;
 	public float PeakDb { get; private set; } = Floor;
+	// The level of the latest samples as they came, without smoothing.
+	public float RawDb { get; private set; } = Floor;
 	// Whether the last samples held anything but exact digital silence.
 	public bool HadSound { get; private set; }
 
@@ -27,7 +29,10 @@ public class AudioLevel
 	{
 		float raw = Measure(samples, out bool sound);
 		if (samples.Length > 0)
+		{
 			HadSound = sound;
+			RawDb = raw;
+		}
 
 		LevelDb = Mathf.Max(raw, LevelDb - LevelFall * (float)delta);
 
@@ -48,6 +53,7 @@ public class AudioLevel
 	{
 		LevelDb = Floor;
 		PeakDb = Floor;
+		RawDb = Floor;
 		HadSound = false;
 		_holdLeft = 0;
 	}
