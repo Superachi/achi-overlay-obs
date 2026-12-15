@@ -24,6 +24,7 @@ public static class AddWidgetEntries
 					Add("Flash", FlashRandomizerWidget.TypeId),
 					Add("Reel", ReelRandomizerWidget.TypeId),
 				]),
+				Add("Word rotator", RotatorWidget.TypeId),
 			]),
 			// Widgets for trying out shared parts. More are added by the specs that need them.
 			new MenuEntry("Testing", Children: [

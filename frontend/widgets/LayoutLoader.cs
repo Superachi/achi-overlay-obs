@@ -20,6 +20,7 @@ public static class LayoutLoader
 			LogWidget.TypeId => new LogWidget(),
 			FlashRandomizerWidget.TypeId => new FlashRandomizerWidget(),
 			ReelRandomizerWidget.TypeId => new ReelRandomizerWidget(),
+			RotatorWidget.TypeId => new RotatorWidget(),
 			SoundButtonWidget.TypeId => new SoundButtonWidget(),
 			SpaceWidget.TypeId => new SpaceWidget(),
 			WindowTitleWidget.TypeId => new WindowTitleWidget(),
