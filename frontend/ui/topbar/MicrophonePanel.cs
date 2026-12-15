@@ -74,7 +74,8 @@ public partial class MicrophonePanel : FloatingPanel
 	private void Refresh()
 	{
 		string chosen = Microphone.Instance?.Device ?? MicrophoneConfig.DefaultDevice;
-		string[] names = Microphone.Devices();
+		string[] connected = Microphone.Devices();
+		string[] names = connected;
 		// The chosen one stays listed while unplugged, so the choice is not lost.
 		if (!names.Contains(chosen))
 			names = [.. names, chosen];
@@ -85,7 +86,6 @@ public partial class MicrophonePanel : FloatingPanel
 			_rows.Remove(gone);
 		}
 
-		string[] connected = Microphone.Devices();
 		for (int place = 0; place < names.Length; place++)
 		{
 			string name = names[place];
