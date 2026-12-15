@@ -54,6 +54,14 @@ public partial class PopInSlot : Control
 		_wait = null;
 		_fullHeight = _content.GetCombinedMinimumSize().Y;
 		ClipContents = true;
+
+		// Not shown yet, so there is nothing to fade and no end of it to wait for.
+		if (!_appearance.IsShowing && _appearance.Shown == 0)
+		{
+			StartCollapse();
+			return true;
+		}
+
 		_appearance.Hidden += StartCollapse;
 		_appearance.Hide();
 		return true;
