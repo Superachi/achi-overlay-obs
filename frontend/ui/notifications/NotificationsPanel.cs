@@ -97,7 +97,9 @@ public partial class NotificationsPanel : FloatingPanel
 		bool opening = _known is null;
 		foreach (Notification notification in collected)
 		{
-			var slot = new PopInSlot(CreateRow(notification));
+			PopInSlot slot = null;
+			slot = new PopInSlot(CreateRow(notification,
+				() => slot.PopOut(() => Notifications.Remove(notification))));
 			if (!opening && !_known.Contains(notification))
 				slot.PopIn(0);
 
@@ -107,7 +109,8 @@ public partial class NotificationsPanel : FloatingPanel
 		_known = [.. collected];
 	}
 
-	private static Control CreateRow(Notification notification)
+	// onRemove runs when its ✕ is clicked.
+	private static Control CreateRow(Notification notification, Action onRemove)
 	{
 		var box = new PanelContainer { ThemeTypeVariation = NoticeStyle.Box };
 		var row = new HBoxContainer();
@@ -128,7 +131,7 @@ public partial class NotificationsPanel : FloatingPanel
 			ThemeTypeVariation = "GroupTitle",
 		});
 		row.AddChild(text);
-		row.AddChild(new ActionButton(new MenuEntry("", () => Notifications.Remove(notification),
+		row.AddChild(new ActionButton(new MenuEntry("", onRemove,
 			Tooltip: "Remove", Icon: Icons.Load("xmark")))
 		{ SizeFlagsVertical = SizeFlags.ShrinkBegin });
 
