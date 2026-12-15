@@ -24,6 +24,7 @@ public partial class RotatorWidget
 		return [
 			new MenuEntry("Step forward", () => Step(1)),
 			new MenuEntry("Step back", () => Step(-1)),
+			MenuEntry.Separator,
 			.. base.Menu(actions),
 		];
 	}

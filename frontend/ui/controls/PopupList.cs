@@ -33,7 +33,12 @@ public partial class PopupList : PanelContainer
 			: null;
 
 		foreach (MenuEntry entry in entries)
-			_rows.AddChild(CreateRow(entry, blank));
+		{
+			if (entry.IsSeparator)
+				_rows.AddChild(new HSeparator { MouseFilter = MouseFilterEnum.Ignore });
+			else
+				_rows.AddChild(CreateRow(entry, blank));
+		}
 	}
 
 	// Raised when a row here or in a submenu was chosen.
