@@ -19,6 +19,8 @@ Never a plain Godot `Button`: ours animate and have our tooltips.
 
 All are described by a `MenuEntry`: text, action, children, tooltip, icon, style.
 
+`MenuEntry.Separator` in a `PopupList` draws a thin line with a little room around it, to group lines. It is compared by reference: use it as it is, never copy it with `with`.
+
 | `Style`        | Look                                              |
 |----------------|---------------------------------------------------|
 | none           | Default                                           |
