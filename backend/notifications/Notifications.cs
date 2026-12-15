@@ -79,7 +79,8 @@ public static class Notifications
 			if (_list.Count > Kept)
 				_list.RemoveRange(Kept, _list.Count - Kept);
 
-			_unread++;
+			// An entry that grew counts once as unread, not again for each repeat.
+			_unread = Math.Min(_unread + 1, _list.Count);
 			_version++;
 		}
 	}
@@ -106,9 +107,11 @@ public static class Notifications
 	{
 		lock (Lock)
 		{
-			if (!_list.Remove(notification))
+			// By what it says, not the whole record: a repeat may have changed its count.
+			if (_list.RemoveAll(notification.Matches) == 0)
 				return;
 
+			_unread = Math.Min(_unread, _list.Count);
 			_version++;
 		}
 

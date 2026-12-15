@@ -9,6 +9,7 @@ public record NotificationAction(string Label, Action Run);
 public record Notification(NotificationLevel Level, string Title, string Message,
 	NotificationAction Action, DateTime Time, int Count = 1)
 {
-	// Identical ones are shown, and listed, once.
-	public bool Matches(Notification other) => Title == other.Title && Message == other.Message;
+	// Identical ones are shown, and listed, once. Count and time may differ.
+	public bool Matches(Notification other) =>
+		Level == other.Level && Title == other.Title && Message == other.Message;
 }
