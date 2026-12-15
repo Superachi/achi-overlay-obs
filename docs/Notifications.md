@@ -26,7 +26,7 @@ Safe to call from any thread. The action button runs on the main thread.
 | Part | Detail |
 |------|--------|
 | Pop-up | Bottom right of the free area (above the top bar when it is at the bottom). At most 3; the oldest goes to the list |
-| Timer | Info 5 s, warnings and errors 10 s. Waits while the mouse is on it or a modal is open |
+| Timer | Info and warnings 5 s, errors 10 s. Waits while the mouse is on it or a modal is open |
 | Closed with ✕ or its button | Not listed: the user has seen it |
 | Left alone | Fades out and is collected in the bell's list (newest 50, not kept after a restart) |
 | Identical title and message | One entry with a count; the timer restarts |

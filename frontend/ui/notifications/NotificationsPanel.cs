@@ -112,10 +112,10 @@ public partial class NotificationsPanel : FloatingPanel
 		var box = new PanelContainer { ThemeTypeVariation = NoticeStyle.Box };
 		var row = new HBoxContainer();
 		row.AddThemeConstantOverride("separation", Padding);
-		row.AddChild(NoticeStyle.Icon(notification.Level));
 
 		var text = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		text.AddChild(new Label { Text = NoticeStyle.Heading(notification), ThemeTypeVariation = "WindowTitle" });
+		text.AddChild(NoticeStyle.Header(notification.Level,
+			new Label { Text = NoticeStyle.Heading(notification), ThemeTypeVariation = "WindowTitle" }));
 		text.AddChild(new Label
 		{
 			Text = notification.Message,

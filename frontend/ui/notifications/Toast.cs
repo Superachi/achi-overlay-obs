@@ -12,13 +12,14 @@ public partial class Toast : PanelContainer
 	private const string Group = "toasts";
 	public const float Width = 340;
 	private const int Padding = 10;
-	private const double InfoSeconds = 5;
-	private const double ProblemSeconds = 10;
+	// Info and warnings.
+	private const double ShortSeconds = 5;
+	private const double ErrorSeconds = 10;
 
 	private readonly Label _heading = new() { ThemeTypeVariation = "WindowTitle" };
 	private readonly Transition _fading;
 	private double _left;
-	private double _total = InfoSeconds;
+	private double _total = ShortSeconds;
 	private bool _closing;
 	// Set when closing starts: whether the list gets it once it is gone.
 	private bool _collectOnExit;
@@ -43,10 +44,9 @@ public partial class Toast : PanelContainer
 
 		var row = new HBoxContainer();
 		row.AddThemeConstantOverride("separation", Padding);
-		row.AddChild(NoticeStyle.Icon(notification.Level));
 
 		var text = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
-		text.AddChild(_heading);
+		text.AddChild(NoticeStyle.Header(notification.Level, _heading));
 		text.AddChild(new Label
 		{
 			Text = notification.Message,
@@ -160,7 +160,7 @@ public partial class Toast : PanelContainer
 
 	private void Restart()
 	{
-		_total = Notification.Level == NotificationLevel.Info ? InfoSeconds : ProblemSeconds;
+		_total = Notification.Level == NotificationLevel.Error ? ErrorSeconds : ShortSeconds;
 		_left = _total;
 	}
 

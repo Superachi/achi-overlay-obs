@@ -13,6 +13,19 @@ public static class NoticeStyle
 		_ => Palette.Info,
 	};
 
+	// The icon and the title, centred on each other.
+	public static HBoxContainer Header(NotificationLevel level, Label title)
+	{
+		var header = new HBoxContainer();
+		header.AddThemeConstantOverride("separation", 8);
+		TextureRect icon = Icon(level);
+		icon.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+		header.AddChild(icon);
+		title.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		header.AddChild(title);
+		return header;
+	}
+
 	// The level's icon in its colour.
 	public static TextureRect Icon(NotificationLevel level)
 	{
