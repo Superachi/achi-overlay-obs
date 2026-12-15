@@ -37,6 +37,9 @@ public partial class Main : Node
 
 		// Before the widgets that play through it.
 		AddChild(new Sounds());
+		// Reads the chosen microphone for the widgets that ask (issue #92).
+		var microphone = new Microphone(config.Microphone.Device);
+		AddChild(microphone);
 		AddChild(new EmoteCache());
 		AddChild(new AvatarCache(auth));
 

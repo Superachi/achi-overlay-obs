@@ -33,6 +33,7 @@ public static class LayoutLoader
 			LetterTestWidget.TypeId => new LetterTestWidget(),
 			SpriteTestWidget.TypeId => new SpriteTestWidget(),
 			StateTestWidget.TypeId => new StateTestWidget(),
+			MicrophoneTestWidget.TypeId => new MicrophoneTestWidget(),
 			_ => null
 		};
 	}

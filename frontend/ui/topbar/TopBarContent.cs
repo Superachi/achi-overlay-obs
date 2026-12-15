@@ -21,6 +21,8 @@ public static class TopBarContent
 		ActionButton background = CreateBackgroundButton(host, editMode.Panels, config.Background,
 			() => bar.FreeArea, clearing => pause.OnClearingChanged(clearing));
 
+		ActionButton microphone = CreateMicrophoneButton(editMode.Panels, () => bar.FreeArea);
+
 		// Only in edit mode: a layout switch would show on the stream.
 		ActionButton layouts = CreateLayoutsButton(host, editMode, () => bar.FreeArea);
 		layouts.Visible = false;
@@ -53,7 +55,7 @@ public static class TopBarContent
 			BellButton.Create(editMode.Panels, () => bar.FreeArea),
 			.. CreateWindowButtons(host, editMode),
 		];
-		bar = new TopBar(left: [debug, background, edit, list, layouts], right: right);
+		bar = new TopBar(left: [debug, background, microphone, edit, list, layouts], right: right);
 		return bar;
 	}
 
@@ -141,6 +143,25 @@ public static class TopBarContent
 			panel = new BackgroundPanel(background, freeArea);
 			panels.AddChild(panel);
 		}, Tooltip: "What is behind the widgets"));
+	}
+
+	// Opens the microphone's panel, or closes it.
+	private static ActionButton CreateMicrophoneButton(Control panels, Func<Rect2> freeArea)
+	{
+		MicrophonePanel panel = null;
+
+		return new ActionButton(new MenuEntry("Microphone", () =>
+		{
+			if (GodotObject.IsInstanceValid(panel) && !panel.IsClosing)
+			{
+				panel.Close();
+				return;
+			}
+
+			panel = new MicrophonePanel(freeArea);
+			panels.AddChild(panel);
+		}, Tooltip: "Pick the microphone the overlay listens to. " +
+			"The list shows your device names, so keep it closed on stream."));
 	}
 
 	// Opens the layouts panel, or closes it.

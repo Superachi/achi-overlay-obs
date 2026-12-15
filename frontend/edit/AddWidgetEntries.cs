@@ -30,6 +30,7 @@ public static class AddWidgetEntries
 			new MenuEntry("Testing", Children: [
 				Add("Files test", FilesTestWidget.TypeId),
 				Add("Letter animation test", LetterTestWidget.TypeId),
+				Add("Microphone test", MicrophoneTestWidget.TypeId),
 				Add("Motion test", MotionTestWidget.TypeId),
 				Add("Sound test", SoundButtonWidget.TypeId),
 				Add("Sprite test", SpriteTestWidget.TypeId),
