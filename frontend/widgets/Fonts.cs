@@ -41,7 +41,11 @@ public static class Fonts
 			if (font is not null)
 				Cache[fileName] = font;
 			else if (Warned.Add(fileName))
+			{
 				_log.Warning("Could not read the font \"{File}\". Using the default font.", fileName);
+				Notifications.Warning("Can't read the font",
+					$"\"{fileName}\" could not be read. The default font is used.");
+			}
 		}
 
 		return font;

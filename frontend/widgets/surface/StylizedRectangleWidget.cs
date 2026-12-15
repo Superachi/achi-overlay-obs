@@ -174,7 +174,7 @@ public partial class StylizedRectangleWidget : BoxWidget, IImageDropTarget
 		string scale = Mathf.IsEqualApprox(Scale.X, 1)
 			? "The widget's scale is 1, so it isn't enlarged or shrunk."
 			: $"The widget itself is scaled, though: set Scale on the Widget tab back to 1 (it is {Scale.X:0.##} now).";
-		GetTree().Root.AddChild(Modal.Notice("Already the original size", $"{box}\n\n{scale}"));
+		Notifications.Info("Already the original size", $"{box}\n\n{scale}");
 	}
 
 	public override void Load(ConfigFile file)

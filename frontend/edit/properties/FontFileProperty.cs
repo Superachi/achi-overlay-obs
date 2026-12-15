@@ -21,8 +21,10 @@ public record FontFileProperty(string Label, StoredFile Font, Action<string> Set
 		if (Fonts.Load(source) is null)
 		{
 			// The file name only: the folder may have the user's name in it.
-			_log.Warning("\"{File}\" is not a readable TTF, OTF, WOFF or WOFF2 font.",
-				System.IO.Path.GetFileName(source));
+			string name = System.IO.Path.GetFileName(source);
+			_log.Warning("\"{File}\" is not a readable TTF, OTF, WOFF or WOFF2 font.", name);
+			Notifications.Warning("Can't read the font",
+				$"\"{name}\" is not a readable TTF, OTF, WOFF or WOFF2 font. The old font stays.");
 			return;
 		}
 

@@ -19,14 +19,11 @@ public class WidgetActions
 	private readonly Action<OverlayWidget> _showProperties;
 	private readonly TwitchChannel _channel;
 	private readonly TwitchAuth _auth;
-	// Puts a message on screen for the user.
-	private readonly Action<Modal> _showModal;
 
 	public WidgetActions(EditHistory history, Func<IEnumerable<OverlayWidget>> widgets,
 		Action<OverlayWidget> add, Action<OverlayWidget> showProperties, TwitchChannel channel,
-		TwitchAuth auth, Action<Modal> showModal)
+		TwitchAuth auth)
 	{
-		_showModal = showModal;
 		_history = history;
 		_widgets = widgets;
 		_add = add;
@@ -235,9 +232,9 @@ public class WidgetActions
 		string name = TwitchChannel.Normalize(_auth.Login);
 		if (string.IsNullOrEmpty(name))
 		{
-			_showModal(Modal.Notice("Use my channel",
+			Notifications.Info("Use my channel",
 				"Connect Twitch first, with the button in the top bar. " +
-				"Then this fills in your own channel."));
+				"Then this fills in your own channel.");
 			return;
 		}
 

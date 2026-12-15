@@ -14,6 +14,7 @@ public partial class Main : Node
 		AddChild(new FocusGlow());
 		AppConfig config = ConfigLoader.Load();
 		LogSettings.Start(config.Log);
+		Notifications.LoadShowPopups(config.Notifications.ShowPopups);
 		_appLog.Info("Started version {AppVersion}, exported: {Exported}",
 			AppVersion.Number, AppVersion.IsExport);
 		if (AppVersion.Number == "")
@@ -72,6 +73,8 @@ public partial class Main : Node
 		editMode.IsBlocked = () => topBar.IsMenuOpen;
 		topBar.KeepShown = () => editMode.IsOn && !editMode.IsPaused;
 		editMode.FreeArea = () => topBar.FreeArea;
+		// Pop-ups sit in the corner of what the top bar leaves free.
+		AddChild(new ToastStack(() => topBar.FreeArea));
 
 		// Viewers' words are only logged at Debug: username and length are enough otherwise.
 		chatSource.MessageReceived += message =>

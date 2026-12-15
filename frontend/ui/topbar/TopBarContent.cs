@@ -48,7 +48,11 @@ public static class TopBarContent
 			Callable.From(edit.SwitchOn).CallDeferred();
 
 		// Twitch is on the right, where nothing appears or disappears next to it.
-		Control[] right = [TwitchButton.Create(host, auth), .. CreateWindowButtons(host, editMode)];
+		Control[] right = [
+			TwitchButton.Create(host, auth),
+			BellButton.Create(editMode.Panels, () => bar.FreeArea),
+			.. CreateWindowButtons(host, editMode),
+		];
 		bar = new TopBar(left: [debug, background, edit, list, layouts], right: right);
 		return bar;
 	}
@@ -64,7 +68,33 @@ public static class TopBarContent
 				new MenuEntry("Logging", () => ToggleLogPanel(panels, freeArea),
 					Tooltip: "Choose which categories and levels are logged",
 					Icon: Icons.Load("wrench")),
+				TestNotifications(),
 			]));
+	}
+
+	// Debug > Test notification: one of each level, and a few at once to see them stack.
+	private static MenuEntry TestNotifications()
+	{
+		return new MenuEntry("Test notification", Tooltip: "Show a notification",
+			Icon: Icons.Load("bell"), Children: [
+				new MenuEntry("Info", () => Notifications.Info("Test info", "Something to know.")),
+				new MenuEntry("Warning", () => Notifications.Warning("Test warning", "Something to check.")),
+				new MenuEntry("Error", () => Notifications.Error("Test error", "Something went wrong.")),
+				new MenuEntry("With a button", () => Notifications.Warning("Test button",
+					"This one has a button.",
+					new NotificationAction("Do it", () => Notifications.Info("Test button", "Done.")))),
+				new MenuEntry("Several at once", TestSeveral,
+					Tooltip: "Four different ones, then the same one twice"),
+			]);
+	}
+
+	private static void TestSeveral()
+	{
+		for (int number = 1; number <= 4; number++)
+			Notifications.Info($"Test {number}", $"Message number {number}.");
+
+		Notifications.Warning("Test repeat", "The same again.");
+		Notifications.Warning("Test repeat", "The same again.");
 	}
 
 	private static LogPanel _logPanel;

@@ -38,8 +38,7 @@ public partial class EditMode : CanvasLayer
 	{
 		_nudger = new Nudger(_history, () => _box.Target, CanUseHistory);
 		_bounds = new BoundsOutlines(() => Widgets().Where(widget => !widget.IsHidden)) { Visible = false };
-		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel, auth,
-			modal => AddChild(modal));
+		_actions = new WidgetActions(_history, Widgets, Add, ShowProperties, channel, auth);
 	}
 
 	// Whether the widget list window is there while we are on.

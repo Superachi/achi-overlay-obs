@@ -12,6 +12,11 @@ public static class Palette
 	public static readonly Color Danger = new(0.698f, 0.18f, 0.19f);
 	public static readonly Color DangerDark = new(0.541f, 0.13f, 0.14f);
 
+	// The icons of notifications, by level.
+	public static readonly Color Info = new(0.36f, 0.62f, 1);
+	public static readonly Color Warning = new(1, 0.74f, 0.22f);
+	public static readonly Color Problem = new(0.92f, 0.3f, 0.3f);
+
 	// The see-through grey around widgets in edit mode, with Show bounds on.
 	public static readonly Color Bounds = new(0.6f, 0.6f, 0.6f, 0.5f);
 	// Guide lines drawn over a widget, such as where a 9-slice is cut.

@@ -9,8 +9,15 @@ public static class TwitchButton
 		var button = new ActionButton(new MenuEntry("Connect Twitch", () => Press(host, auth),
 			Tooltip: "Log in to Twitch, to read your channel's follows, subs, bits and raids"));
 
+		// A cancelled login falls back to it too, which is no news.
+		AuthState before = AuthState.Disconnected;
+
 		void Refresh()
 		{
+			if (auth.State == AuthState.NeedsReconnect && before is not (AuthState.NeedsReconnect or AuthState.LoggingIn))
+				TellReconnect(host, auth);
+
+			before = auth.State;
 			button.Disabled = auth.State == AuthState.LoggingIn;
 			button.Text = auth.State switch
 			{
@@ -34,6 +41,14 @@ public static class TwitchButton
 		// The login may have been restored before the button existed.
 		Refresh();
 		return button;
+	}
+
+	// A pop-up, not a modal: this can happen while streaming.
+	private static void TellReconnect(Node host, TwitchAuth auth)
+	{
+		Notifications.Warning("Twitch login",
+			$"The login for {auth.Login} expired, was revoked, or needs a new permission. Chat keeps working.",
+			new NotificationAction("Reconnect", () => host.AddChild(ReconnectChoice(auth))));
 	}
 
 	// The login no longer works: connect again, or forget it.

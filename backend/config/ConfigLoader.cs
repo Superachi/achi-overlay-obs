@@ -21,6 +21,7 @@ public static class ConfigLoader
 			SetBackground(file, config.Background);
 			file.SetValue("edit", "show_bounds", config.Edit.ShowBounds);
 			file.SetValue("layer_list", "open", config.LayerList.Open);
+			file.SetValue("notifications", "show_popups", config.Notifications.ShowPopups);
 			error = file.Save(Path);
 		}
 
@@ -43,7 +44,14 @@ public static class ConfigLoader
 			config.LayerList.Size = file.GetValue("layer_list", "size").AsVector2();
 		config.Log.Level = file.GetValue("log", "level", config.Log.Level).AsString();
 		config.Log.Disabled = file.GetValue("log", "disabled", config.Log.Disabled).AsStringArray();
+		config.Notifications.ShowPopups = file.GetValue("notifications", "show_popups",
+			config.Notifications.ShowPopups).AsBool();
 		return config;
+	}
+
+	public static void SaveShowPopups(bool show)
+	{
+		Save(file => file.SetValue("notifications", "show_popups", show), "[notifications] show_popups");
 	}
 
 	public static void SaveLog(LogConfig log)
