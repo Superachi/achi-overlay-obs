@@ -182,10 +182,8 @@ public partial class Microphone : Node
 		Vector2[] frames = available > 0 ? AudioServer.GetInputFrames(available) : [];
 		_level.Add(frames, delta);
 
-		if (frames.Length == 0)
-			return;
-
-		_silentFor = _level.HadSound ? 0 : _silentFor + delta;
+		// No frames at all counts as silence too: a device that never delivers is no signal.
+		_silentFor = frames.Length > 0 && _level.HadSound ? 0 : _silentFor + delta;
 		bool silent = _silentFor >= NoSignalSeconds;
 		if (silent && !_noSignalLogged)
 		{
