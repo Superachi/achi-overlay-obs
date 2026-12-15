@@ -10,6 +10,7 @@ public partial class LevelGraph : Control
 	private const int SegmentsPerPoint = 4;
 	private static readonly Color Track = new(1, 1, 1, 0.15f);
 	private static readonly Color Grid = new(1, 1, 1, 0.1f);
+	private static readonly Color Label = new(1, 1, 1, 0.6f);
 
 	// Oldest first, as a ring: _next is where the next one goes.
 	private float[] _values = [];
@@ -44,12 +45,26 @@ public partial class LevelGraph : Control
 	public override void _Draw()
 	{
 		DrawRect(new Rect2(Vector2.Zero, Size), Track);
-		// Every 20 dB.
-		for (float db = -40; db < 0; db += 20)
+		Font font = GetThemeDefaultFont();
+		int fontSize = GetThemeDefaultFontSize() - 4;
+		float ascent = font.GetAscent(fontSize);
+
+		// A line every 10 dB, named every 20. The text sits on the line.
+		for (int db = -50; db <= 0; db += 10)
 		{
 			float y = YFor(db);
-			DrawLine(new Vector2(0, y), new Vector2(Size.X, y), Grid);
+			if (db < 0)
+				DrawLine(new Vector2(0, y), new Vector2(Size.X, y), Grid);
+
+			if (db % 20 == 0)
+				DrawString(font, new Vector2(4, Mathf.Max(y - 2, ascent)), $"{db} dB",
+					HorizontalAlignment.Left, -1, fontSize, Label);
 		}
+
+		DrawString(font, new Vector2(4, Size.Y - 3), $"-{Seconds:0} s", HorizontalAlignment.Left,
+			-1, fontSize, Label);
+		DrawString(font, new Vector2(0, Size.Y - 3), "now", HorizontalAlignment.Right, Size.X - 4,
+			fontSize, Label);
 
 		int count = _values.Length;
 		var points = new Vector2[count];
