@@ -1,0 +1,26 @@
+12:04:16 INF Notify [Notifications.cs:57] Notification: Can't save the layout (Warning)
+12:04:26 INF Notify [Notifications.cs:57] Notification: Hold test (Warning)
+12:04:41 INF Notify [Notifications.cs:129] Notification list cleared, 2 removed
+12:04:41 INF Notify [Notifications.cs:57] Notification: Close test (Warning)
+12:04:43 INF Notify [Notifications.cs:129] Notification list cleared, 0 removed
+12:04:43 INF Notify [Notifications.cs:57] Notification: One (Info)
+12:04:43 INF Notify [Notifications.cs:57] Notification: Two (Info)
+12:04:43 INF Notify [Notifications.cs:57] Notification: Three (Info)
+12:04:43 INF Notify [Notifications.cs:57] Notification: Four (Info)
+12:04:43 INF Notify [Notifications.cs:57] Notification: Same (Warning)
+12:04:43 INF Notify [Notifications.cs:57] Notification: Same (Warning)
+12:04:56 INF Notify [Notifications.cs:129] Notification list cleared, 4 removed
+12:04:56 INF Notify [Notifications.cs:57] Notification: Closed by hand (Info)
+12:05:00 INF Notify [Notifications.cs:138] Pop-ups switched off
+12:05:01 INF Notify [Notifications.cs:57] Notification: A (Info)
+12:05:01 INF Notify [Notifications.cs:57] Notification: B (Warning)
+12:05:01 INF Notify [Notifications.cs:57] Notification: C (Error)
+12:05:05 INF Notify [Notifications.cs:115] Notification removed: C
+12:05:06 INF Notify [Notifications.cs:129] Notification list cleared, 2 removed
+12:05:07 INF Notify [Notifications.cs:138] Pop-ups switched on
+12:05:14 INF Notify [Notifications.cs:129] Notification list cleared, 0 removed
+12:05:15 INF Notify [Notifications.cs:57] Notification: Can't read the font (Warning)
+12:05:16 INF Notify [Notifications.cs:57] Notification: Can't read the sound (Warning)
+12:05:23 INF Notify [Notifications.cs:129] Notification list cleared, 2 removed
+12:05:23 INF Notify [Notifications.cs:57] Notification: Can't use that file (Warning)
+UAT LOG	PASS	see game log for Notify lines
