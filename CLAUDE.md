@@ -36,6 +36,17 @@ Order the body like this:
 
 When an open question is answered, remove it and work the answer into the rest of the spec. Drop the section once it is empty.
 
+Open questions are a table `Question | Impact | Proposal`, ordered by impact, so the user can answer in a short time. Write the impact with its coloured emoji (🔴 High, 🟡 Mid, 🟢 Low), as in the review table:
+
+| Impact | Meaning | What to do |
+|--------|---------|------------|
+| 🔴 High | Changes what the user sees or does, the scope, data on disk, or is costly to reverse later | Ask; the user decides |
+| 🟡 Mid  | Changes behaviour in a noticeable but contained way, or a setting's default | Ask, with a recommended answer the user can accept in a word |
+| 🟢 Low  | A detail the user would barely notice, or easy to change in the try-out | Don't ask: decide it, and list it as a bullet under *Decided* (not in the table) |
+
+- Keep the table short: aim for at most 5 High/Mid questions. Merge related ones; if there are more, the spec is too big, so split it.
+- Never ask what the code or docs can answer: look it up.
+
 The Testing table replaces a separate behaviour section. Per case: the iteration it can be tested after, what to do (concrete steps in the game) and what the user should see.
 
 Move the issue's Status as work goes:
