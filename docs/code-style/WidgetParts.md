@@ -114,7 +114,7 @@ The overlay's one microphone: loudness only, never played, recorded, saved or se
 | `MicrophoneConfig` | `[microphone] device` in `config.cfg`, saved by `ConfigLoader.SaveMicrophone` |
 | `MicrophonePanel` | Top bar button: the device list, one choice for the overlay |
 | `LevelMeter` | Control drawing the bar, peak marker and dB or message |
-| `LevelGraph` | Control plotting the last ~10 s of levels; `Add(db)` about 15 times a second |
+| `LevelGraph` | Control plotting the last ~10 s of levels; `Add(db)` every 100 ms, the widget averaging the dB of that period |
 
 | Step | Do |
 |---|---|

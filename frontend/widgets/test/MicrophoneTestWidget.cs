@@ -9,6 +9,9 @@ public partial class MicrophoneTestWidget : BoxWidget
 	private readonly LevelMeter _meter = new() { CustomMinimumSize = new Vector2(0, 50) };
 	private readonly LevelGraph _graph = new() { SizeFlagsVertical = SizeFlags.ExpandFill };
 	private double _sinceGraph;
+	// The levels seen since the last graph point, to average.
+	private float _sum;
+	private int _count;
 
 	public const string TypeId = "test_microphone";
 	protected override string Type => TypeId;
@@ -38,12 +41,17 @@ public partial class MicrophoneTestWidget : BoxWidget
 		microphone.Need();
 		_meter.Show(microphone.LevelDb, microphone.PeakDb, MessageFor(microphone.Status));
 
+		bool listening = microphone.Status == MicrophoneStatus.Listening;
+		_sum += listening ? microphone.LevelDb : AudioLevel.Floor;
+		_count++;
 		_sinceGraph += delta;
 		if (_sinceGraph >= LevelGraph.Interval)
 		{
+			// The average in dB of this period.
+			_graph.Add(_sum / _count);
 			_sinceGraph = 0;
-			bool listening = microphone.Status == MicrophoneStatus.Listening;
-			_graph.Add(listening ? microphone.LevelDb : AudioLevel.Floor);
+			_sum = 0;
+			_count = 0;
 		}
 	}
 

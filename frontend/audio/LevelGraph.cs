@@ -5,8 +5,8 @@ using Godot;
 public partial class LevelGraph : Control
 {
 	// How many points are kept, and the seconds between them (about 10 s in all).
-	private const int Points = 150;
-	public const double Interval = 1.0 / 15;
+	private const int Points = 100;
+	public const double Interval = 0.1;
 	private static readonly Color Track = new(1, 1, 1, 0.15f);
 	private static readonly Color Grid = new(1, 1, 1, 0.1f);
 
