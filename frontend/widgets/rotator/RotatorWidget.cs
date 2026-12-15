@@ -32,10 +32,6 @@ public partial class RotatorWidget : BoxWidget
 	private int _direction = WordStrip.Up;
 	private float _pause = DefaultPause;
 	private float _slide = DefaultSlide;
-	// The slide in progress: from where, to which whole position, and how far along (0-1).
-	private double _from;
-	private double _to;
-	private double _progress = 1;
 	// Seconds until the next automatic step.
 	private double _wait = DefaultPause;
 
@@ -123,40 +119,17 @@ public partial class RotatorWidget : BoxWidget
 
 		if (_list.Count <= WordsShown)
 		{
-			_from = _to = 0;
-			_progress = 1;
+			ResetSlide();
 		}
 		else
 		{
-			if (_progress < 1)
-				_progress = Math.Min(1, _progress + delta / SlideTime);
+			if (Sliding)
+				AdvanceSlide(delta);
 			else if (Rotating && (_wait -= delta) <= 0)
 				Step(1);
 		}
 
 		_strip.Place(_list, ListPosition());
-	}
-
-	// One word on, or back with -1. Starts the pause over.
-	public void Step(int by)
-	{
-		if (!IsDrawn || _list.Count <= WordsShown)
-			return;
-
-		_from = ListPosition();
-		_to += by;
-		_progress = 0;
-		_wait = Pause;
-		Sounds.Play(Tick);
-
-		_log.Debug("Rotator {Widget} stepped by {By}", Name, by);
-	}
-
-	// Where the list is now: the slide eased between whole positions.
-	private double ListPosition()
-	{
-		double eased = _progress * _progress * (3 - 2 * _progress);
-		return _from + (_to - _from) * eased;
 	}
 
 	private void OnClick(InputEvent input)

@@ -495,7 +495,7 @@ Shows some words of a list and slides it on one word at a time, round to the top
 | Good to know | Detail |
 |---|---|
 | Clicks | Left: a word on; right: a word back. Edit mode's catcher covers the widget, so only outside edit mode (and while it is paused) |
-| Position | A target moved by 1 per step; the slide eases to it. A click mid-slide restarts the ease from where it is. Not saved |
+| Position | A target moved by 1 per step; the slide eases to it. A step mid-slide carries on from the speed it has (`RotatorWidget.Slide.cs`), so fast clicks stay smooth. Not saved |
 | `WordStrip` and the reel | `ReelStyle` has its own placement (winner, fixed word array); not shared yet |
 
 ## Every X (`frontend/audio/Every.cs`)
