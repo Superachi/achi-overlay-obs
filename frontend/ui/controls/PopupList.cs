@@ -89,7 +89,8 @@ public partial class PopupList : PanelContainer
 	{
 		var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
 		margin.AddThemeConstantOverride("margin_top", SeparatorGap);
-		margin.AddThemeConstantOverride("margin_bottom", SeparatorGap);
+		// One less below: the line sits a pixel above the middle of its own height.
+		margin.AddThemeConstantOverride("margin_bottom", SeparatorGap - 1);
 		margin.AddChild(new HSeparator { MouseFilter = MouseFilterEnum.Ignore });
 		return margin;
 	}
