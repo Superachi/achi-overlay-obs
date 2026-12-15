@@ -61,7 +61,7 @@ public partial class MicrophoneTestWidget : BoxWidget
 			return;
 
 		microphone.Need();
-		_meter.Show(microphone.LevelDb, microphone.PeakDb, MessageFor(microphone.Status));
+		_meter.Show(microphone.LevelDb, microphone.PeakDb, MicrophoneMessages.For(microphone.Status));
 		FeedGraph(microphone, delta);
 	}
 
@@ -110,16 +110,5 @@ public partial class MicrophoneTestWidget : BoxWidget
 
 		_sum = 0;
 		_count = 0;
-	}
-
-	private static string MessageFor(MicrophoneStatus status)
-	{
-		return status switch
-		{
-			MicrophoneStatus.NotFound => "Microphone not found",
-			MicrophoneStatus.CantOpen => "Can't open microphone",
-			MicrophoneStatus.NoSignal => "No signal",
-			_ => "",
-		};
 	}
 }

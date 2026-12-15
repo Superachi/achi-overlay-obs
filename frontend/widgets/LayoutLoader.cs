@@ -18,6 +18,7 @@ public static class LayoutLoader
 			DialogueWidget.TypeId => new DialogueWidget(),
 			IconLabelWidget.TypeId => new IconLabelWidget(),
 			LogWidget.TypeId => new LogWidget(),
+			PngTuberWidget.TypeId => new PngTuberWidget(),
 			FlashRandomizerWidget.TypeId => new FlashRandomizerWidget(),
 			ReelRandomizerWidget.TypeId => new ReelRandomizerWidget(),
 			RotatorWidget.TypeId => new RotatorWidget(),

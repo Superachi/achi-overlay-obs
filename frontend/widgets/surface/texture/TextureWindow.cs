@@ -11,7 +11,7 @@ public static class TextureWindow
 	// in TextureRows.File.
 	public static WidgetProperty[] Create(OverlayWidget widget, WidgetActions actions,
 		TextureStyle texture, string label, string tooltip, bool mask = false,
-		Func<string, Vector2?> boxFor = null)
+		Func<string, Vector2?> boxFor = null, bool switchable = true)
 	{
 		var window = new LinkedWindow($"{WidgetTitle.Of(widget.Name)} - {label}", () =>
 		{
@@ -28,20 +28,24 @@ public static class TextureWindow
 			return page;
 		});
 
+		// A picture that can't be switched off is always there.
+		Func<bool> shown = () => !switchable || texture.Enabled;
 		return [
-			new ToggleProperty($"Use {label.ToLower()}", () => texture.Enabled,
-				on => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Enabled, on), true)
-			{
-				Tooltip = "Off leaves the image out, and keeps it and its settings for later.",
-			},
-			TextureRows.File(widget, actions, texture, label, tooltip, boxFor) with
-			{
-				Shown = () => texture.Enabled,
-			},
+			.. switchable
+				? new WidgetProperty[]
+				{
+					new ToggleProperty($"Use {label.ToLower()}", () => texture.Enabled,
+						on => actions.SetSetting(widget, texture, TextureStyle.PropertyName.Enabled, on), true)
+					{
+						Tooltip = "Off leaves the image out, and keeps it and its settings for later.",
+					},
+				}
+				: [],
+			TextureRows.File(widget, actions, texture, label, tooltip, boxFor) with { Shown = shown },
 			new LinkedProperty($"{label} settings", window)
 			{
 				Tooltip = "How the image is drawn: filtering, blur, turning, animation, 9-slice, fit, tiling and scrolling.",
-				Shown = () => texture.Enabled,
+				Shown = shown,
 			},
 		];
 	}

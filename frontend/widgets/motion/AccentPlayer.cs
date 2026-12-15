@@ -11,6 +11,9 @@ public partial class AccentPlayer : Node
 	private const float HopHeight = 20;
 	private const float BulgeAmount = 0.1f;
 	private const float WiggleAngle = 3;
+	// Squash: how much flatter and wider it gets at most.
+	private const float SquashFlatten = 0.2f;
+	private const float SquashWiden = 0.12f;
 	private const float WobbleRadius = 6;
 	private const float ShakeDistance = 6;
 	// How many times a second a shake jumps, and how many swings a wiggle makes.
@@ -62,7 +65,7 @@ public partial class AccentPlayer : Node
 	public void Stop()
 	{
 		SetProcess(false);
-		Show(Vector2.Zero, 1, 0);
+		Show(Vector2.Zero, Vector2.One, 0);
 	}
 
 	public override void _Process(double delta)
@@ -80,22 +83,27 @@ public partial class AccentPlayer : Node
 		switch (_effect)
 		{
 			case AccentEffect.Hop:
-				Show(new Vector2(0, -HopHeight * _strength * Mathf.Sin(Mathf.Pi * t)), 1, 0);
+				Show(new Vector2(0, -HopHeight * _strength * Mathf.Sin(Mathf.Pi * t)), Vector2.One, 0);
 				break;
 			case AccentEffect.Bulge:
-				Show(Vector2.Zero, 1 + BulgeAmount * _strength * Mathf.Sin(Mathf.Pi * t), 0);
+				Show(Vector2.Zero, Vector2.One * (1 + BulgeAmount * _strength * Mathf.Sin(Mathf.Pi * t)), 0);
 				break;
 			case AccentEffect.Wobble:
 				// A loop that starts and ends at rest.
 				var loop = new Vector2(Mathf.Sin(Mathf.Tau * t), 1 - Mathf.Cos(Mathf.Tau * t));
-				Show(loop * WobbleRadius * _strength * fading, 1, 0);
+				Show(loop * WobbleRadius * _strength * fading, Vector2.One, 0);
 				break;
 			case AccentEffect.Wiggle:
 				float swing = Mathf.Sin(Mathf.Tau * WiggleSwings * t) * fading;
-				Show(Vector2.Zero, 1, Mathf.DegToRad(WiggleAngle * _strength) * swing);
+				Show(Vector2.Zero, Vector2.One, Mathf.DegToRad(WiggleAngle * _strength) * swing);
 				break;
 			case AccentEffect.Shake:
-				Show(ShakeOffset(), 1, 0);
+				Show(ShakeOffset(), Vector2.One, 0);
+				break;
+			case AccentEffect.Squash:
+				// Flat and wide first, then a little tall and thin, then at rest.
+				float flat = Mathf.Sin(Mathf.Tau * t) * fading * _strength;
+				Show(Vector2.Zero, new Vector2(1 + SquashWiden * flat, 1 - SquashFlatten * flat), 0);
 				break;
 		}
 
@@ -114,11 +122,11 @@ public partial class AccentPlayer : Node
 		return Vector2.FromAngle(angle) * distance * fading;
 	}
 
-	private void Show(Vector2 offset, float scale, float rotation)
+	private void Show(Vector2 offset, Vector2 scale, float rotation)
 	{
 		_target.PivotOffset = _pivot;
 		_target.Position = offset;
-		_target.Scale = Vector2.One * scale;
+		_target.Scale = scale;
 		_target.Rotation = rotation;
 	}
 }

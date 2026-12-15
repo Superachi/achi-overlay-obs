@@ -36,6 +36,9 @@ public class PictureLayer
 	// Null for no layer.
 	public TextureStyle Style { get; set; }
 
+	// How many frames the file has as it is cut now: 0 until it is loaded, or if it can't be.
+	public int FrameCount => _frames?.Frames.GetFrameCount(GifSprite.Animation) ?? 0;
+
 	// True while there is a style but its file has no usable image.
 	public bool Missing => Style is { Enabled: true } && _frames == null;
 
@@ -52,7 +55,9 @@ public class PictureLayer
 		if (_frames == null)
 			return false;
 
-		if (_clip.Advance(delta, Style.Sheet, _inStep()))
+		bool pinChanged = _clip.Pinned != Style.PinnedFrame;
+		_clip.Pinned = Style.PinnedFrame;
+		if (_clip.Advance(delta, Style.Sheet, _inStep()) || pinChanged)
 			SetTexture();
 
 		// Stopped: back to where it rests, not wherever the scroll left it. A 9-slice doesn't
@@ -166,6 +171,7 @@ public class PictureLayer
 			return;
 
 		// So a new layer in step doesn't flash the first frame.
+		_clip.Pinned = Style.PinnedFrame;
 		_clip.Advance(0, Style.Sheet, _inStep());
 		SetTexture();
 		_material.SetShaderParameter($"{_name}_sharp", Style.Pixelated);

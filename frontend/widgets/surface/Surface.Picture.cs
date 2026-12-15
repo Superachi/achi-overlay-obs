@@ -37,6 +37,12 @@ public partial class Surface
 	// True while a picture is set and its file has no usable image.
 	public bool PictureMissing => _pictureLayer?.Missing ?? false;
 
+	// True once the picture's file was tried and gave nothing: it is missing or can't be read.
+	public bool PictureBroken => _pictureLayer?.Broken ?? false;
+
+	// The picture's frames as it is cut now, 0 while not loaded. Loaded while in the tree.
+	public int PictureFrameCount => _pictureLayer?.FrameCount ?? 0;
+
 	// Reads the picture again, for a file that was missing and is back under the same name.
 	public void ReloadPicture()
 	{

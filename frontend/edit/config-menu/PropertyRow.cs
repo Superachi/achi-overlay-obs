@@ -92,6 +92,7 @@ public static class PropertyRow
 			ChoiceProperty choice => new ChoiceField(choice.Choices, choice.Get, choice.Set,
 				choice.Reset),
 			ToggleProperty toggle => new ToggleField(toggle.Get, toggle.Set, toggle.Reset),
+			MeterProperty meter => new MeterField(meter),
 			_ => throw new ArgumentException($"No row for {property.GetType().Name}")
 		};
 	}

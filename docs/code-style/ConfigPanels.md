@@ -48,6 +48,10 @@ Only the tab being looked at costs anything.
 | Size | Grows for a bigger tab, or when a setting reveals more rows (`GrowWithPage`); never shrinks, not during a search |
 | User's size | After the grip or a text box is dragged, a config menu no longer grows by itself |
 
+## Live meters
+
+A row that isn't a field: `MeterProperty(label, threshold, active)`, drawn by `PropertyRow` as a `MeterField` (a `LevelMeter`). It calls `Microphone.Need()` only while its page is on screen **and** `active()` is true, so an open settings window doesn't keep the microphone open for a hidden widget.
+
 ## Linked windows
 
 A second panel that belongs to another one, joined to it by a dotted line. In
