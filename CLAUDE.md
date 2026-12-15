@@ -126,6 +126,13 @@ When asked to start or stop the game, use these scripts, not Godot directly.
 
 If the game is already running, don't ask to restart it after a change: the user does that with the in-game rebuild and restart button.
 
+## Testing
+
+- Never ask to take over the user's desktop (no computer use, no full-screen control).
+- Run and test the game in a scratch copy of the project in `D:\ClaudeScratchpad\<task>\`, so the user's own layouts, config and Twitch login are never touched. Don't run the real project's game for tests.
+- Drive it from inside the scratch copy: a test script (autoload) that posts events, sends input and saves viewport screenshots. Never commit that script to the real project.
+- What can't be tested that way (real Twitch, OBS, the user's data) is listed as *not tested*.
+
 ## Releasing
 
 Releases are made by the user, with `scripts/release/new-release.ps1`; see `docs/Releasing.md`. Don't push version tags unasked. Merge messages become the release notes: `Merge feature/<name>: what it does (#<issue>)`.
