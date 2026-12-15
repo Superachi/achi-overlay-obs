@@ -469,7 +469,7 @@ Two widgets: `Word flash randomizer` (type `randomizer`) and `Word reel randomiz
 | 4    | Call `ShowedWord(number, reveal)` per word, `reveal` for the winner                   |
 | 5    | `Lingers`: true while it still shows something around the winner after settling        |
 | 6    | A `RandomizerWidget` subclass: `TypeId` (returned by `Type`) and `CreateSpin`          |
-| 7    | Add it to `LayoutLoader` and the `Word randomizer` submenu in `LayerListTools`         |
+| 7    | Add it to `LayoutLoader` and the `Word randomizer` submenu in `AddWidgetEntries`       |
 
 A subclass can also override:
 
@@ -482,6 +482,21 @@ A subclass can also override:
 | `Load`, `Save`     | Its own settings (call base)                   |
 
 The widget picks the winner, so every style has the same odds. The style must end on it, in the middle of its box; once `Advance` returns true, the widget shows the winner there in its own look. A style that lingers hides its own copy of the winner.
+
+## Word rotator (`frontend/widgets/rotator/`)
+
+Shows some words of a list and slides it on one word at a time, round to the top (issue #97). Type `word_rotator`, under `Add widget` > `Interactive`.
+
+| Piece | Job |
+|---|---|
+| `WordStrip` | Words in slots along one axis, slid by a fractional position; wraps round; fades words moving in or out. A list that fits the slots is shown once, centred. Reusable for any sliding list |
+| `RotatorWidget` | Settings, pause timer, slide, clicks, box, text style, tick sound. Layout keys `rot_*` |
+
+| Good to know | Detail |
+|---|---|
+| Clicks | Left: a word on; right: a word back. Edit mode's catcher covers the widget, so only outside edit mode (and while it is paused) |
+| Position | A target moved by 1 per step; the slide eases to it. A step mid-slide carries on from the speed it has (`RotatorWidget.Slide.cs`), so fast clicks stay smooth. Not saved |
+| `WordStrip` and the reel | `ReelStyle` has its own placement (winner, fixed word array); not shared yet |
 
 ## Every X (`frontend/audio/Every.cs`)
 

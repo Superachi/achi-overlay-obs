@@ -33,7 +33,12 @@ public partial class PopupList : PanelContainer
 			: null;
 
 		foreach (MenuEntry entry in entries)
-			_rows.AddChild(CreateRow(entry, blank));
+		{
+			if (entry.IsSeparator)
+				_rows.AddChild(CreateSeparator());
+			else
+				_rows.AddChild(CreateRow(entry, blank));
+		}
 	}
 
 	// Raised when a row here or in a submenu was chosen.
@@ -75,6 +80,19 @@ public partial class PopupList : PanelContainer
 	public bool ContainsPoint(Vector2 point)
 	{
 		return IsOpen && (GetGlobalRect().HasPoint(point) || _openSubmenu?.ContainsPoint(point) == true);
+	}
+
+	// A line with some room above and below it, in pixels.
+	private const int SeparatorGap = 5;
+
+	private static MarginContainer CreateSeparator()
+	{
+		var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+		margin.AddThemeConstantOverride("margin_top", SeparatorGap);
+		// One less below: the line sits a pixel above the middle of its own height.
+		margin.AddThemeConstantOverride("margin_bottom", SeparatorGap - 1);
+		margin.AddChild(new HSeparator { MouseFilter = MouseFilterEnum.Ignore });
+		return margin;
 	}
 
 	private Button CreateRow(MenuEntry entry, Texture2D blank)
