@@ -59,15 +59,16 @@ public partial class Toast : PanelContainer
 			AutowrapMode = TextServer.AutowrapMode.WordSmart,
 			Modulate = new Color(1, 1, 1, 0.8f),
 		});
-		row.AddChild(text);
 
+		// Buttons go underneath the text.
 		if (notification.Action is NotificationAction action)
 		{
-			row.AddChild(new ActionButton(new MenuEntry(action.Label, () => Run(action)))
-			{
-				SizeFlagsVertical = SizeFlags.ShrinkCenter,
-			});
+			var buttons = new HBoxContainer();
+			buttons.AddChild(new ActionButton(new MenuEntry(action.Label, () => Run(action))));
+			text.AddChild(buttons);
 		}
+
+		row.AddChild(text);
 
 		row.AddChild(new ActionButton(new MenuEntry("", () => Close(collect: false),
 			Tooltip: "Close", Icon: Icons.Load("xmark")))
