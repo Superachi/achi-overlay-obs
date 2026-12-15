@@ -8,4 +8,5 @@ public class AppConfig
 	public LayerListConfig LayerList { get; } = new();
 	public LogConfig Log { get; } = new();
 	public NotificationsConfig Notifications { get; } = new();
+	public MicrophoneConfig Microphone { get; } = new();
 }

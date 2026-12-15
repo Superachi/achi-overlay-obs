@@ -22,6 +22,7 @@ public static class ConfigLoader
 			file.SetValue("edit", "show_bounds", config.Edit.ShowBounds);
 			file.SetValue("layer_list", "open", config.LayerList.Open);
 			file.SetValue("notifications", "show_popups", config.Notifications.ShowPopups);
+			file.SetValue("microphone", "device", config.Microphone.Device);
 			error = file.Save(Path);
 		}
 
@@ -46,12 +47,19 @@ public static class ConfigLoader
 		config.Log.Disabled = file.GetValue("log", "disabled", config.Log.Disabled).AsStringArray();
 		config.Notifications.ShowPopups = file.GetValue("notifications", "show_popups",
 			config.Notifications.ShowPopups).AsBool();
+		config.Microphone.Device =
+			file.GetValue("microphone", "device", config.Microphone.Device).AsString();
 		return config;
 	}
 
 	public static void SaveShowPopups(bool show)
 	{
 		Save(file => file.SetValue("notifications", "show_popups", show), "[notifications] show_popups");
+	}
+
+	public static void SaveMicrophone(string device)
+	{
+		Save(file => file.SetValue("microphone", "device", device), "[microphone] device");
 	}
 
 	public static void SaveLog(LogConfig log)

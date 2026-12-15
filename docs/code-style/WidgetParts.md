@@ -103,6 +103,33 @@ The last two are in `frontend/widgets/window-title/`.
 | Cost | `List()` usually takes under a millisecond, a few when new windows appear; a follower calls it once per read, to know the program's other windows |
 | Closed | A hidden or minimised window still exists. `List()` leaves hidden ones out |
 
+## Microphone (issue #92)
+
+The overlay's one microphone: loudness only, never played, recorded, saved or sent. Widgets ask for the level, so it is open only while one is drawn.
+
+| Piece | Job |
+|---|---|
+| `AudioLevel` (`backend/microphone/`) | Samples in, RMS and peak in dBFS out (-60 to 0). No nodes or logging |
+| `Microphone` (`frontend/audio/`) | Node added by `Main`. `Need()` every frame the level is wanted; `LevelDb`, `PeakDb`, `Status`, `Device` |
+| `MicrophoneConfig` | `[microphone] device` in `config.cfg`, saved by `ConfigLoader.SaveMicrophone` |
+| `MicrophonePanel` | Top bar button: the device list, one choice for the overlay |
+| `LevelMeter` | Control drawing the bar, peak marker and dB or message |
+
+| Step | Do |
+|---|---|
+| 1 | In `_Process`, if `IsDrawn`, call `Microphone.Instance.Need()` |
+| 2 | Read `LevelDb`, `PeakDb`, `Status` |
+
+Example: `MicrophoneTestWidget` (`test_microphone`).
+
+| Good to know | Detail |
+|---|---|
+| Direct read | `AudioServer.set_input_device_active` + `get_input_frames`, no bus. Godot marks these experimental |
+| Closing | Closes about 0.5 s after the last `Need()`, so Windows' microphone icon goes away |
+| Trouble | Not found or can't open: retried every 3 s, logged once. Never switches to another microphone by itself |
+| Known limits | More than 2 channels doesn't work; of identical names the first is used; a Bluetooth headset may sound worse while open; picking may open the default for a moment |
+| No signal | Only exact digital silence for 3 s. A noise gate or mute button causes it too |
+
 ## Changing saved settings
 
 When a widget moves to a shared part and its keys in the layout file differ:

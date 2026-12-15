@@ -54,6 +54,7 @@ _log.Info("Saved slot {Slot} with {Count} widgets", name, count);
 | `Edit`, `Window` | Edit mode, undo history, panels and the top bar |
 | `Data` | Anything that removes or changes user data, and the logging switches |
 | `Notify` | Notifications shown (title only), removed or cleared, pop-ups switched on or off, a failed action button |
+| `Microphone` | Microphone picked, opened, closed, not found, can't open, no signal (by device name; once per problem). Never audio or levels |
 | `WindowTitle` | Windows picked, lost and found, by program name. Titles are private: only their length |
 
 - Log events and failures, not every frame or every mouse move.

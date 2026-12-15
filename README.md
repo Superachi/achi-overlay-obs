@@ -25,6 +25,11 @@ unzip it anywhere and start `AchiOverlayOBS.exe`. The release page has the detai
 **Window titles can show private things on stream**, such as a mail subject in your
 browser. That also goes for the list of windows while you choose one.
 
+**Microphone:** the top bar's `Microphone` button picks which microphone the overlay
+listens to (one choice for the whole overlay). Only its loudness is read: your voice is
+never played, recorded, saved or sent. The `Microphone test` widget (in `Testing`) shows
+the level. The list shows your device names, so keep it closed on stream.
+
 Layouts can be saved and switched. Connecting Twitch is optional.
 
 ## Building it yourself
