@@ -39,7 +39,7 @@ Safe to call from any thread. The action button runs on the main thread.
 | `Notifications`, `Notification` | `backend/notifications/`: the list, unread count and events. No UI |
 | `ToastStack`, `Toast` | `frontend/ui/notifications/`: the pop-ups, on layer 10 (above the top bar, below modals) |
 | `BellButton`, `NotificationsPanel` | `frontend/ui/notifications/`: the top bar's bell and its list |
-| `NoticeInfo`, `NoticeWarning`, `NoticeError` | `theme.tres`: the box of a notification, with the colour of its level |
+| `NoticeStyle` | The level's icon and colour (`Palette`); the box is `ModalPanel` |
 
 Pop-ups stop clicks: `Toast.Covers` is checked where `FloatingPanel.Covers` is, for dropped files.
 Log category: `Notify`.

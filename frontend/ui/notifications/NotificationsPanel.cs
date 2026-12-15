@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 
 // The bell's list: every notification that faded unseen, newest first, with a way to
@@ -11,6 +12,8 @@ public partial class NotificationsPanel : FloatingPanel
 	private readonly VBoxContainer _list = new() { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 	private readonly ActionButton _clearAll;
 	private int _shownVersion = -1;
+	// What the list showed last time, or null before the first.
+	private HashSet<Notification> _known;
 
 	// Godot needs a constructor without parameters.
 	public NotificationsPanel() { }
@@ -90,15 +93,26 @@ public partial class NotificationsPanel : FloatingPanel
 		if (collected.Length == 0)
 			_list.AddChild(new Label { Text = "No notifications.", Modulate = new Color(1, 1, 1, 0.6f) });
 
+		// What is new since last time pops in. Not what was there when the panel opened.
+		bool opening = _known is null;
 		foreach (Notification notification in collected)
-			_list.AddChild(CreateRow(notification));
+		{
+			var slot = new PopInSlot(CreateRow(notification));
+			if (!opening && !_known.Contains(notification))
+				slot.PopIn(0);
+
+			_list.AddChild(slot);
+		}
+
+		_known = [.. collected];
 	}
 
 	private static Control CreateRow(Notification notification)
 	{
-		var box = new PanelContainer { ThemeTypeVariation = NoticeStyle.For(notification.Level) };
+		var box = new PanelContainer { ThemeTypeVariation = NoticeStyle.Box };
 		var row = new HBoxContainer();
 		row.AddThemeConstantOverride("separation", Padding);
+		row.AddChild(NoticeStyle.Icon(notification.Level));
 
 		var text = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		text.AddChild(new Label { Text = NoticeStyle.Heading(notification), ThemeTypeVariation = "WindowTitle" });

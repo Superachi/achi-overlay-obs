@@ -18,6 +18,7 @@ public partial class Toast : PanelContainer
 	private readonly Label _heading = new() { ThemeTypeVariation = "WindowTitle" };
 	private readonly Transition _fading;
 	private double _left;
+	private double _total = InfoSeconds;
 	private bool _closing;
 	// Set when closing starts: whether the list gets it once it is gone.
 	private bool _collectOnExit;
@@ -32,7 +33,7 @@ public partial class Toast : PanelContainer
 	{
 		Notification = notification;
 		AddToGroup(Group);
-		ThemeTypeVariation = NoticeStyle.For(notification.Level);
+		ThemeTypeVariation = NoticeStyle.Box;
 		CustomMinimumSize = new Vector2(Width, 0);
 		// Clicks stop here: nothing behind it is selected or dropped on.
 		MouseFilter = MouseFilterEnum.Stop;
@@ -42,6 +43,7 @@ public partial class Toast : PanelContainer
 
 		var row = new HBoxContainer();
 		row.AddThemeConstantOverride("separation", Padding);
+		row.AddChild(NoticeStyle.Icon(notification.Level));
 
 		var text = new VBoxContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill };
 		text.AddChild(_heading);
@@ -70,7 +72,20 @@ public partial class Toast : PanelContainer
 			margin.AddThemeConstantOverride($"margin_{side}", Padding);
 
 		margin.AddChild(row);
-		AddChild(margin);
+
+		// The bar sits along the bottom, inside the box.
+		var timer = new ToastTimerBar(() => (float)(_left / _total), NoticeStyle.ColorOf(notification.Level));
+		var timerMargin = new MarginContainer();
+		timerMargin.AddThemeConstantOverride("margin_left", Padding);
+		timerMargin.AddThemeConstantOverride("margin_right", Padding);
+		timerMargin.AddThemeConstantOverride("margin_bottom", Padding - 4);
+		timerMargin.AddChild(timer);
+
+		var rows = new VBoxContainer();
+		rows.AddThemeConstantOverride("separation", 0);
+		rows.AddChild(margin);
+		rows.AddChild(timerMargin);
+		AddChild(rows);
 		ShowHeading();
 	}
 
@@ -145,7 +160,8 @@ public partial class Toast : PanelContainer
 
 	private void Restart()
 	{
-		_left = Notification.Level == NotificationLevel.Info ? InfoSeconds : ProblemSeconds;
+		_total = Notification.Level == NotificationLevel.Info ? InfoSeconds : ProblemSeconds;
+		_left = _total;
 	}
 
 	private void ShowHeading() => _heading.Text = NoticeStyle.Heading(Notification);
