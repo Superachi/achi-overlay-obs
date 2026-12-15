@@ -1,0 +1,25 @@
+found a=true b=true c=true edit=true
+M1.1a PASS: ["Player 1", "Player 2", "Player 3", "Player 4", "Player 5", "Player 6", "Player 7", "Player 8"]
+M1.1b first-word changes (ms since manual step, full-alpha first word changes when slide ends/starts): [26, 4581, 9214]
+M1.2 words at the wrap: ["Player 10", "Player 11", "Player 1", "Player 2", "Player 3", "Player 4", "Player 5"]
+M1.2 first words seen: ["Player 4", "Player 5", "Player 6", "Player 7", "Player 8", "Player 9", "Player 10", "Player 11", "Player 1", "Player 2", "Player 3", "Player 4", "Player 5", "Player 6", "Player 7", "Player 8", "Player 9", "Player 10"]
+M1.2 PASS: wrapped=true, largest gap between neighbours = 1.000 x slot
+M1.3-Up PASS: Player 2 axis 150.0 -> 100.0
+M1.3-Down PASS: Player 2 axis 200.0 -> 250.0
+M1.3-Left PASS: Player 2 axis 112.5 -> 75.0
+M1.3-Right PASS: Player 2 axis 150.0 -> 187.5
+M1.4 PASS: Pause lowered 4 -> 1 right after a step: next step after 865 ms (expected about 1000)
+M1.5 PASS: ["Alpha", "Bravo", "Charlie", "Delta", "Echo"] then ["Alpha", "Bravo", "Charlie", "Delta", "Echo"] after 6 s
+M2.1 PASS: Player 2 -> left click -> Player 3 -> right click -> Player 2
+M2.2 PASS: top Player 1, one back -> Player 11
+M2.3 about to send 5 clicks at t=51357
+M2.3 speeds (px/frame): peak 3.46, slowest frame while clicking 0.93, stalled frames 0, direction reversals 0
+M2.3 PASS: first word Player 10 -> Player 4 after 5 fast clicks (expected Player 4)
+M2.4 PASS: click moved Player 4 -> Player 5; next automatic step 2897 ms after (Pause 3 s)
+M2.5a PASS: edit mode on: first word Player 6 -> Player 6 after a click and a right-click
+M2.5b PASS: Step (menu entry / button) in edit mode: Player 6 -> Player 7
+M2.5c PASS: paused edit mode: Player 7 -> left -> Player 8 -> right -> Player 7
+M2.5d PASS: Click to step off: Player 7 -> Player 7
+M3.1 TextStyle properties: ["RefCounted", "script", "TextStyle"]
+M3.1 PASS: a: size 24, gold text, box off; b keeps its box (see screenshots)
+DONE
