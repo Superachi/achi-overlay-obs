@@ -62,6 +62,10 @@ public partial class ToastStack : CanvasLayer
 
 	private void Add(Notification notification)
 	{
+		// A deferred call can arrive after we are gone, such as at shutdown.
+		if (!IsInstanceValid(this) || !IsInsideTree())
+			return;
+
 		Toast[] shown = Shown();
 
 		Toast same = shown.FirstOrDefault(toast => toast.Notification.Matches(notification));
