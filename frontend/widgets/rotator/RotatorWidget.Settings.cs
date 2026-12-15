@@ -19,6 +19,15 @@ public partial class RotatorWidget
 		];
 	}
 
+	public override MenuEntry[] Menu(WidgetActions actions)
+	{
+		return [
+			new MenuEntry("Step forward", () => Step(1)),
+			new MenuEntry("Step back", () => Step(-1)),
+			.. base.Menu(actions),
+		];
+	}
+
 	public override void Load(ConfigFile file)
 	{
 		base.Load(file);
