@@ -14,6 +14,11 @@ public partial class LevelGraph : Control
 
 	// Oldest first, as a ring: _next is where the next one goes.
 	private float[] _values = [];
+	// Reused by every redraw.
+	private Vector2[] _points = [];
+	private Vector2[] _curve = [];
+	private static readonly string[] DbLabels = ["-60 dB", "-40 dB", "-20 dB", "0 dB"];
+	private static readonly string StartLabel = StartLabel;
 	private int _next;
 
 	// Seconds between points; set with Configure.
@@ -31,6 +36,8 @@ public partial class LevelGraph : Control
 		Interval = interval;
 		_values = new float[(int)System.Math.Round(Seconds / interval)];
 		System.Array.Fill(_values, AudioLevel.Floor);
+		_points = new Vector2[_values.Length];
+		_curve = new Vector2[(_values.Length - 1) * SegmentsPerPoint + 1];
 		_next = 0;
 		QueueRedraw();
 	}
@@ -57,7 +64,7 @@ public partial class LevelGraph : Control
 				DrawLine(new Vector2(0, y), new Vector2(Size.X, y), Grid);
 
 			if (db % 20 == 0)
-				DrawString(font, new Vector2(4, Mathf.Max(y - 2, ascent)), $"{db} dB",
+				DrawString(font, new Vector2(4, Mathf.Max(y - 2, ascent)), DbLabels[(db + 60) / 20],
 					HorizontalAlignment.Left, -1, fontSize, Label);
 		}
 
@@ -67,7 +74,7 @@ public partial class LevelGraph : Control
 			fontSize, Label);
 
 		int count = _values.Length;
-		var points = new Vector2[count];
+		Vector2[] points = _points;
 		for (int index = 0; index < count; index++)
 			points[index] = new Vector2(Size.X * index / (count - 1), YFor(_values[(_next + index) % count]));
 
@@ -77,7 +84,7 @@ public partial class LevelGraph : Control
 	// Catmull-Rom through the points, kept inside the graph.
 	private Vector2[] Curve(Vector2[] points)
 	{
-		var line = new Vector2[(points.Length - 1) * SegmentsPerPoint + 1];
+		Vector2[] line = _curve;
 		for (int index = 0; index < points.Length - 1; index++)
 		{
 			Vector2 before = points[System.Math.Max(index - 1, 0)];
