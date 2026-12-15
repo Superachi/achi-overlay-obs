@@ -21,6 +21,8 @@ public partial class Sounds : Node
 		Bus = Bus
 	};
 	private readonly Dictionary<string, AudioStream> _streams = new();
+	// Files the user was told about, so a failing one is told once.
+	private readonly HashSet<string> _warned = new();
 	// The plays of each sound that may still be going, oldest first.
 	private readonly Dictionary<SoundSettings, List<long>> _voices = new();
 
@@ -99,7 +101,9 @@ public partial class Sounds : Node
 		if (stream is null)
 		{
 			_log.Warning("Could not play \"{Path}\".", Folder + file);
-			Notifications.Warning("Can't play the sound", $"\"{file}\" could not be read.");
+			// Once per file: a sound that plays on every chat message would keep the pop-up up.
+			if (_warned.Add(file))
+				Notifications.Warning("Can't play the sound", $"\"{file}\" could not be read.");
 		}
 		else
 			_streams[file] = stream;
