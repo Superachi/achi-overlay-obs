@@ -16,7 +16,7 @@ public static class AddWidgetEntries
 				Add("Icon + label", IconLabelWidget.TypeId),
 				Add("Reserved space", SpaceWidget.TypeId),
 				Add("Image", StylizedRectangleWidget.ImagePresetId),
-				Add("PNGTuber (Beta)", PngTuberWidget.TypeId),
+				Add("PNGTuber", PngTuberWidget.TypeId),
 				Add("Stylized rectangle", StylizedRectangleWidget.TypeId),
 				Add("Window title", WindowTitleWidget.TypeId),
 			]),
