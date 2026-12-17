@@ -113,7 +113,10 @@ The overlay's one microphone: loudness only, never played, recorded, saved or se
 | `Microphone` (`frontend/audio/`; also `MicrophoneStatus`, `MicrophoneDevices`) | Node added by `Main`. `Need()` every frame the level is wanted; `LevelDb`, `PeakDb`, `Status`, `Device` |
 | `MicrophoneConfig` | `[microphone] device` in `config.cfg`, saved by `ConfigLoader.SaveMicrophone` |
 | `MicrophonePanel` | Top bar button: the device list, one choice for the overlay |
-| `LevelMeter` | Control drawing the bar, peak marker and dB or message |
+| `LevelMeter` | Control drawing the bar, peak marker, an optional `ThresholdDb` line and dB or message |
+| `VoiceLevel` (`backend/microphone/`) | `RawDb` in, smoothed level, `Speaking` and a 0-1 `Amount` out (attack, release, threshold). See [PNGTuber](../PngTuber.md) |
+| `MicrophoneMessages` | The text for a status that gives no level, for any widget |
+| `MeterProperty` | A live meter as a settings row (`MeterField`); asks for the microphone only while shown and `Active` |
 | `LevelGraph` | Control plotting the last ~10 s; `Configure(interval)`, `Add(db)`, `Smooth` draws a curve. `AudioLevel.RawDb` is the unsmoothed level, `LevelDb` the smoothed one |
 
 | Step | Do |
@@ -121,7 +124,7 @@ The overlay's one microphone: loudness only, never played, recorded, saved or se
 | 1 | In `_Process`, if `IsDrawn`, call `Microphone.Instance.Need()` |
 | 2 | Read `LevelDb`, `PeakDb`, `Status` |
 
-Example: `MicrophoneTestWidget` (`test_microphone`).
+Examples: `MicrophoneTestWidget` (`test_microphone`) and `PngTuberWidget` (`pngtuber`, [docs](../PngTuber.md)).
 
 | Good to know | Detail |
 |---|---|
@@ -359,11 +362,11 @@ Example: `WindowTitleWidget`.
 
 ### One short movement (`AccentStyle`)
 
-A movement of a whole control, played once now and then: `Hop`, `Bulge`, `Wobble`, `Wiggle`, `Shake`. Unlike a `Motion` it ends where it started.
+A movement of a whole control, played once now and then: `Hop`, `Bulge`, `Wobble`, `Wiggle`, `Shake`, `Squash`. Unlike a `Motion` it ends where it started.
 
 | Piece | Job |
 |---|---|
-| `AccentStyle` | Effect, strength, duration; `Load`/`Save(file, section)` under `accent_*` |
+| `AccentStyle` | Effect, strength, duration; `Load`/`Save(file, section)` under `accent_*`, or `new AccentStyle("accent_start")` for another prefix when a widget has several |
 | `AccentPlayer(target, style)` | `Play(pivot)` once, `Stop()` back at rest. The target rests at (0, 0), unscaled and unturned: a plain control around the content, not the widget |
 | `AccentRows` | The effect, strength and duration rows |
 

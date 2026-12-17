@@ -11,7 +11,14 @@ public class SpriteSheetClip
 	private double _time;
 
 	// The frame to show now, or null with nothing to play.
-	public Texture2D Current => _frames?.GetFrameTexture(GifSprite.Animation, _index);
+	public Texture2D Current => _frames?.GetFrameTexture(GifSprite.Animation, Shown);
+
+	// A frame to hold still on, or -1 to play. A number past the last frame holds the last.
+	public int Pinned { get; set; } = -1;
+
+	private int Shown => _frames is null || Pinned < 0
+		? _index
+		: Mathf.Min(Pinned, _frames.GetFrameCount(GifSprite.Animation) - 1);
 
 	// Starts over on other frames, or on none.
 	public void Set(SpriteFrames frames)
@@ -25,7 +32,7 @@ public class SpriteSheetClip
 	// run instead of when this clip started, so every clip of the frames shows the same.
 	public bool Advance(double delta, SpriteSheet sheet, bool inStep = false)
 	{
-		if (_frames is null || _frames.GetFrameCount(GifSprite.Animation) < 2)
+		if (_frames is null || Pinned >= 0 || _frames.GetFrameCount(GifSprite.Animation) < 2)
 			return false;
 
 		int count = _frames.GetFrameCount(GifSprite.Animation);

@@ -18,6 +18,7 @@ unzip it anywhere and start `AchiOverlayOBS.exe`. The release page has the detai
 | Icon + label        | An image next to text, such as your socials    |
 | Reserved space      | Marks where your game capture goes             |
 | Image               | A picture or GIF                               |
+| PNGTuber            | A picture that changes and moves with your voice |
 | Stylized rectangle  | A box with colours, textures, corners and outlines |
 | Word randomizer     | Picks a word, as a flash or a reel             |
 | Window title        | The title of another window, such as the song playing, with optional animations |
@@ -28,7 +29,7 @@ browser. That also goes for the list of windows while you choose one.
 **Microphone:** the top bar's `Microphone` button picks which microphone the overlay
 listens to (one choice for the whole overlay). Only its loudness is read: your voice is
 never played, recorded, saved or sent. The `Microphone test` widget (in `Testing`) shows
-the level. The list shows your device names, so keep it closed on stream.
+the level, and the `PNGTuber` widget reacts to it ([docs](docs/PngTuber.md)). The list shows your device names, so keep it closed on stream.
 
 Layouts can be saved and switched. Connecting Twitch is optional.
 

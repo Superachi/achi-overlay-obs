@@ -78,6 +78,11 @@ public partial class TextureStyle : RefCounted
 	// one. Set by the surface that draws it; not saved, and no change.
 	public Vector2 ImageSize { get; set; }
 
+	// A frame of the sprite sheet or GIF to hold still on, or -1 to play it. For a widget that
+	// picks the frame itself, such as open or closed eyes. Not saved, and no change: the
+	// layer follows it each frame.
+	public int PinnedFrame { get; set; } = -1;
+
 	// How many windows with these settings are open, which is when guides show. Kept by
 	// TextureWindow; not saved, and no change.
 	public int SettingsOpen { get; set; }
